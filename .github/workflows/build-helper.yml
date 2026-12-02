@@ -49,7 +49,7 @@ jobs:
           answer=$(printf '{"cmd":"version"}\n{"cmd":"close"}\n' | /lib64/ld-linux-x86-64.so.2 "$HELPER" | head -n 1)
           echo "$answer"
           echo "$answer" | grep -q '"ok":true'
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@v4
         with:
           subject-path: ${{ env.HELPER }}
       - name: Commit the built helper
