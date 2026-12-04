@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
+"Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
+compatibility reports and a SECURITY.md on GitHub.
+
 **New in 1.2.2:** a tank mixed just below the shower temperature (e.g. 41.7 °C for a shower at 42 °C) no longer shows
 "0 l / 0 min": water up to 2 K below the shower counts as it is (a slightly cooler shower); the card says "warm enough to
 shower" (in the 2 K below that it fades out instead of jumping). Shower temperature and flow are now also set on the page (Settings → Hot water) and as number entities, not
@@ -202,6 +206,16 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Filter im Schema:** Steht ein Filterwechsel an, zeigt das Luftweg-Schema auf „Zuhause“ beide Filter (Abluft und
+  Frischluft) – gelb mit „Filter bald wechseln“, rot mit „Filterwechsel fällig“, sobald die Restlaufzeit 0 ist.
+* **Letzte erfolgreiche Abfrage:** Ein neuer Diagnose-Sensor zeigt, wann die Anlage zuletzt vollständig geantwortet hat.
+  Er bleibt auf diesem Zeitpunkt stehen, solange sie nicht antwortet – z. B. für eine Automation „Proxon antwortet seit
+  30 Minuten nicht“.
+* **GitHub:** Formulare für Fehler- und Kompatibilitätsmeldungen und eine SECURITY.md (Sicherheitslücken vertraulich
+  melden).
 
 ### Neu in Version 1.2.2
 

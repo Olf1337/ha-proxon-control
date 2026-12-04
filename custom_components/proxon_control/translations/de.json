@@ -182,6 +182,9 @@
       "unit_clock": {
         "name": "Uhr der Anlage"
       },
+      "last_reading": {
+        "name": "Letzte erfolgreiche Abfrage"
+      },
       "response_time": {
         "name": "Antwortzeit"
       },

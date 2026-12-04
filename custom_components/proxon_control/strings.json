@@ -182,6 +182,9 @@
       "unit_clock": {
         "name": "Unit clock"
       },
+      "last_reading": {
+        "name": "Last successful reading"
+      },
       "response_time": {
         "name": "Response time"
       },

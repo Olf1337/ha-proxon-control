@@ -9,7 +9,7 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
-    tapUnit: "antippen zum Einstellen", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
+    tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
     hx: "Wärmetauscher", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
@@ -92,7 +92,7 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
-    tapUnit: "tap to adjust", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
+    tapUnit: "tap to adjust", filterDue: "Filter change due", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
     hx: "Heat exchanger", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
@@ -523,6 +523,10 @@ button.card:active { transform: scale(.985); }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
 svg.diagram { display: block; width: 100%; max-width: 760px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
+.filters rect { fill: var(--warm); stroke: var(--surface-solid, #fff); stroke-width: 2; }
+.filters path { stroke: #fff; stroke-width: 1.4; opacity: .8; fill: none; }
+.filters .due { fill: var(--warm); font-weight: 700; }
+.filters.now rect { fill: var(--danger); } .filters.now .due { fill: var(--danger); }
 .tube { fill: none; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; opacity: .62; }
 .flow { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 14; opacity: .85; }
 .unit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -878,6 +882,12 @@ class ProxonPanel extends HTMLElement {
                 <rect x="326" y="146" width="68" height="68" rx="10" transform="rotate(45 360 180)" fill="var(--glass-strong)" stroke="var(--edge)"/>
                 <path d="M 345 165 L 375 195 M 375 165 L 345 195 M 360 155 L 360 205 M 335 180 L 385 180" stroke="var(--fg-3)" stroke-width="1" opacity=".6"/>
                 <text class="t-small" x="360" y="236" text-anchor="middle">${t.hx}</text>
+                <g id="filters" class="filters" style="display: none">
+                  <g transform="translate(158 96)"><rect x="-7" y="-19" width="14" height="38" rx="4"/><path d="M -7 -9 L 7 -15 M -7 1 L 7 -5 M -7 11 L 7 5 M -7 19 L 7 15"/></g>
+                  <g transform="translate(562 96)"><rect x="-7" y="-19" width="14" height="38" rx="4"/><path d="M -7 -9 L 7 -15 M -7 1 L 7 -5 M -7 11 L 7 5 M -7 19 L 7 15"/></g>
+                  <text class="t-small due" x="158" y="136" text-anchor="middle"></text>
+                  <text class="t-small due" x="562" y="136" text-anchor="middle"></text>
+                </g>
                 <circle cx="250" cy="264" r="44" fill="url(#g-glow)" id="hp-glow"/>
                 <rect x="238" y="240" width="24" height="48" rx="6" id="hp-supply"/>
                 <rect x="458" y="240" width="24" height="48" rx="6" id="hp-exhaust"/>
@@ -1018,6 +1028,10 @@ class ProxonPanel extends HTMLElement {
     if (op) this.$("c-op").textContent = this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state;
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
     this.$("c-ok").textContent = fault ? t.fault : filter ? t.filter : t.ok;
+    // both filters marked in the diagram: amber while a change is coming up, red once it is due
+    const fg = this.$("filters"), due = filter && this.num("FilterRestStunden") === 0;
+    fg.style.display = filter ? "" : "none"; fg.classList.toggle("now", due);
+    fg.querySelectorAll(".due").forEach(x => { x.textContent = due ? t.filterDue : t.filterSoon; });
     this.$("c-dot").style.background = fault ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";
     // unit
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {

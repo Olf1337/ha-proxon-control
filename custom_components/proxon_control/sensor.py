@@ -307,6 +307,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                                             [S_OFF, S_COLLECTING, S_SUMMER, S_WINTER, S_MANUAL, S_BLOCKED]))
     if "Antwortzeit" in data:
         entities += [ProxonResponseTime(coordinator), ProxonConnectionPath(coordinator)]
+    entities.append(ProxonLastReading(coordinator))
     async_add_entities(entities)
 
     # a room connected later: its temperature and heating element at the next reading
@@ -950,3 +951,22 @@ class ProxonFeatureStatus(ProxonEnergyEntity, SensorEntity):
         if saved is not None:
             attrs["previous_level"] = saved
         return attrs
+
+
+class ProxonLastReading(ProxonEntity, SensorEntity):
+    """When the unit last answered a full reading. Stays at that time while readings fail - so an automation can tell
+    "Proxon hasn't answered for 30 minutes" (e.g. a template or a time pattern comparing it with now)."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "LetzteAbfrage", "last_reading")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_success is not None
+
+    @property
+    def native_value(self):
+        return self.coordinator.last_success

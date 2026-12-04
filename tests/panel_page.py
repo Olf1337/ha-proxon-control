@@ -354,6 +354,26 @@ def check(page, data: dict) -> dict:
     # the settings: automations in two groups, the shower supply in "Hot water", the cooling section jumps to its automations
     js(f"() => {root}.getElementById('tab-settings').click()")
     page.wait_for_timeout(300)
+    # the diagram's filters: hidden, amber while a change is coming up, red once due
+    fw = data["config"]["entities"].get("FilterRestStunden_warning")
+    fr = data["config"]["entities"].get("FilterRestStunden")
+    if fw and fr:
+        tab = js(f"() => {root}.querySelector('[role=tab][aria-selected=true]').id")
+        js(f"() => {root}.getElementById('tab-home').click()")
+        look = f"() => {{ const g = {root}.getElementById('filters'); return [g.style.display !== 'none', g.classList.contains('now'), g.querySelector('.due').textContent]; }}"
+        put = """([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }"""
+        was = js(f"() => [window.hassFake.states['{fw}'].state, window.hassFake.states['{fr}'].state]")
+        r["filters"] = []
+        for warn, rest in (("off", "2000"), ("on", "200"), ("on", "0")):
+            js(put, [fw, warn])
+            js(put, [fr, rest])
+            page.wait_for_timeout(100)
+            r["filters"].append(js(look))
+        js(put, [fw, was[0]])
+        js(put, [fr, was[1]])
+        page.wait_for_timeout(100)
+        js(f"() => {root}.getElementById('{tab}').click()")  # back where the checks below expect it
+        page.wait_for_timeout(200)
     r["shower_rows"] = js(f"() => ['DuschTemperatur', 'DuschDurchfluss'].map(k => !!{root}.querySelector('#sec-water #out-' + k) || !!{root}.getElementById('out-' + k))")
     # the shower supply's hint and range follow a changed shower at once (before: as built)
     r["shower_follow"] = js(f"""() => {{ const h = window.hassFake, e = window.panel._config.entities, te = e.DuschTemperatur, so = e.DuschvorratSoll;

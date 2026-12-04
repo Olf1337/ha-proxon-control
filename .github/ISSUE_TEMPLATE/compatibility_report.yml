@@ -1,0 +1,48 @@
+name: Kompatibilität melden / Compatibility report
+description: Läuft (oder läuft nicht) mit deiner Proxon-Anlage. / Works (or not) with your Proxon unit.
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Hilf anderen: Welche Anlage hast du, und was funktioniert damit? Auch „alles läuft“ ist eine wertvolle Meldung.
+        Help others: which unit do you have, and what works with it? "Everything works" is useful too.
+  - type: input
+    id: model
+    attributes:
+      label: Anlage / Unit
+      description: Typenschild oder Proxon-App, z. B. „P2 ECO 300“, „FWT 2-L“.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: Sensor „Firmware-Version“ (und „Firmware Warmwasser“, falls vorhanden).
+  - type: dropdown
+    id: t300
+    attributes:
+      label: Warmwasser-Modul T300 / Hot-water module T300
+      options:
+        - Ja / yes
+        - Nein / no
+    validations:
+      required: true
+  - type: input
+    id: rooms
+    attributes:
+      label: Raumbedienteile / Room panels
+      description: Wie viele Räume zeigt die Integration, stimmt die Zahl?
+  - type: input
+    id: version
+    attributes:
+      label: Version von Proxon Control / Proxon Control version
+      placeholder: "1.2.2"
+    validations:
+      required: true
+  - type: textarea
+    id: works
+    attributes:
+      label: Was funktioniert, was nicht? / What works, what doesn't?
+    validations:
+      required: true

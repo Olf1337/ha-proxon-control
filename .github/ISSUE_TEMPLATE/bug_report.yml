@@ -1,0 +1,54 @@
+name: Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet. / Something doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Bitte keine Passwörter, Seriennummern oder vollständigen Diagnose-Dateien öffentlich posten –
+        lade die Diagnose-Datei nur hoch, wenn du sie vorher angesehen hast (sie enthält keine Passwörter).
+        Thanks for reporting! Please don't post passwords, serial numbers or full diagnostics publicly unless you checked them.
+  - type: input
+    id: version
+    attributes:
+      label: Version von Proxon Control / Proxon Control version
+      description: Einstellungen → Geräte & Dienste → Proxon Control, oder unten auf der Seite „Proxon“.
+      placeholder: "1.2.2"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home-Assistant-Version / Home Assistant version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Verbindung / Connection
+      options:
+        - Heimnetz (lokal) / home network
+        - Proxon-Server (Cloud)
+        - Bridge-Add-on
+        - Weiß nicht / don't know
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was passiert? / What happens?
+      description: Was hast du getan, was hast du erwartet, was ist stattdessen passiert? Screenshots helfen.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log-Auszug / Log excerpt
+      description: Einstellungen → System → Protokolle, nach „proxon“ filtern. Nur den relevanten Teil.
+      render: text
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnose / Diagnostics
+      description: Optional – Proxon Control → ⋮ → Diagnose herunterladen, angesehen, dann hier anhängen.

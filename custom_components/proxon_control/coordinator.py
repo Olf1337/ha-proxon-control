@@ -1,7 +1,7 @@
 """Reads all values at the chosen interval (default 10 seconds) and writes changes with read-back."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 import time
 from typing import TYPE_CHECKING, Any
@@ -73,6 +73,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.shower = (float(entry.options.get(CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP)), float(entry.options.get(CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)))
         # below how many minutes of shower supply "hot water low" comes on (set by its number entity, restored at start)
         self.shower_low_limit = 10.0
+        # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
+        self.last_success: datetime | None = None
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
         # which rooms' heating elements heat, by the unit's thresholds (needs the previous state: switch-on/off gap)
@@ -137,6 +139,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     {k: data.get(k) for k in sorted(data) if k.endswith("Verbunden") or k.startswith("NBEverbunden")},
                     {k: data.get(k) for k in sorted(data) if k.endswith("name")},
                 )
+            self.last_success = dt_util.utcnow()
             return data
         except AuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err

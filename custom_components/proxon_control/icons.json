@@ -237,6 +237,9 @@
       "ptc_on_threshold": {
         "default": "mdi:thermometer-chevron-down"
       },
+      "last_reading": {
+        "default": "mdi:clock-check-outline"
+      },
       "response_time": {
         "default": "mdi:timer-sand"
       },

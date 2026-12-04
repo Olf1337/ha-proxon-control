@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Fragen und Ideen im Home-Assistant-Forum / Questions and ideas in the forum
+    url: https://community.home-assistant.io/t/add-proxon-heating-system-to-ha-via-modbus/585674
+    about: Allgemeine Fragen, Erfahrungen und Wünsche. / General questions, experiences and wishes.
+  - name: Sicherheitslücke vertraulich melden / Report a vulnerability privately
+    url: https://github.com/Olf1337/ha-proxon-control/security/advisories/new
+    about: Bitte nicht öffentlich als Issue. / Please not as a public issue.

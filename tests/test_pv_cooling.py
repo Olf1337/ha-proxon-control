@@ -157,3 +157,23 @@ async def test_hot_water_relays_running(hass: HomeAssistant, device) -> None:
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(pump).state == "off" and hass.states.get(heater).state == "on"
+
+
+async def test_last_successful_reading_stays_while_readings_fail(hass: HomeAssistant, device, monkeypatch) -> None:
+    """The time of the last full reading: stays (and available) while the unit doesn't answer."""
+    from custom_components.proxon_control.api import ProxonError
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    sensor = eid(hass, "sensor", "LetzteAbfrage")
+    first = hass.states.get(sensor)
+    assert first.attributes["device_class"] == "timestamp" and dt_util.parse_datetime(first.state) == coord.last_success.replace(microsecond=0)
+
+    def fail():
+        raise ProxonError("unit away (test)")
+
+    monkeypatch.setattr(coord.api, "read", fail)
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert not coord.last_update_success
+    assert hass.states.get(sensor).state == first.state  # still the last good one, not "unavailable"
