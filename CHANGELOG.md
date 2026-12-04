@@ -7,7 +7,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 **Not released yet:** the main unit's filter reminder (0:48 bit 1) no longer counts as a fault and no longer blocks writing - it marks the filter as due (issue #8); the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
 "Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
-compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …").
+compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …"); a blueprint "Unit not answering" notifies after a chosen time and again when it is back.
 
 **New in 1.2.2:** a tank mixed just below the shower temperature (e.g. 41.7 °C for a shower at 42 °C) no longer shows
 "0 l / 0 min": water up to 2 K below the shower counts as it is (a slightly cooler shower); the card says "warm enough to
@@ -222,6 +222,9 @@ nobody home).
 * **Hinweis bei Verbindungsausfall:** Antwortet die Anlage nicht (oder seit über 15 Minuten nicht mehr vollständig),
   steht oben auf der Seite „Keine Verbindung zur Anlage seit 14:05 – die Werte sind nicht aktuell.“, und der Status zeigt
   „Keine Verbindung“ statt „Alles in Ordnung“.
+* **Vorlage „Anlage antwortet nicht“:** Eine neue Automations-Vorlage meldet sich, wenn die Anlage eine wählbare Zeit
+  (Standard 30 Minuten) nicht antwortet, und auf Wunsch noch einmal, wenn sie wieder da ist. Kurze Aussetzer lösen nichts
+  aus. Zu finden unter *Einstellungen → Automationen & Szenen → Blueprints* nach dem Import aus dem Repository.
 * **GitHub:** Formulare für Fehler- und Kompatibilitätsmeldungen und eine SECURITY.md (Sicherheitslücken vertraulich
   melden).
 

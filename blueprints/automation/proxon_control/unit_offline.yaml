@@ -1,0 +1,75 @@
+blueprint:
+  name: Proxon – Anlage antwortet nicht
+  description: >-
+    Meldet sich, wenn die Proxon-Anlage eine Weile nicht antwortet (Werte „nicht verfügbar“), z. B. weil das Netzwerk, der
+    Proxon-Server oder die Anlage selbst ausgefallen ist – und auf Wunsch noch einmal, sobald sie wieder antwortet.
+    Den Zeitpunkt der letzten Antwort zeigt der Sensor „Letzte erfolgreiche Abfrage“. (Unit not answering.)
+  domain: automation
+  author: Olf1337
+  source_url: https://github.com/Olf1337/ha-proxon-control/blob/main/blueprints/automation/proxon_control/unit_offline.yaml
+  homeassistant:
+    min_version: "2026.3.0"
+  input:
+    unit_sensor:
+      name: Ein Messwert der Anlage
+      description: >-
+        Irgendein Sensor der Anlage, der immer einen Wert hat, z. B. „T3 Frischluft“. Antwortet die Anlage nicht, ist er
+        „nicht verfügbar“.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: proxon_control
+    minutes:
+      name: Melden nach
+      description: So lange muss die Anlage stumm sein (kurze Aussetzer überbrückt die Integration selbst).
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    offline:
+      name: Was soll passieren, wenn sie nicht antwortet?
+      description: z. B. eine Benachrichtigung aufs Handy.
+      selector:
+        action:
+    back:
+      name: Was soll passieren, wenn sie wieder antwortet? (optional)
+      default: []
+      selector:
+        action:
+
+triggers:
+  - trigger: state
+    entity_id: !input unit_sensor
+    to: "unavailable"
+    for:
+      minutes: !input minutes
+    id: offline
+  - trigger: state
+    entity_id: !input unit_sensor
+    from: "unavailable"
+    id: back
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: offline
+        sequence: !input offline
+      - conditions:
+          - condition: trigger
+            id: back
+          # only after a real outage that was reported, not after a short blip
+          - condition: template
+            value_template: "{{ (now() - trigger.from_state.last_changed).total_seconds() >= (minutes | int) * 60 }}"
+        sequence: !input back
+
+variables:
+  minutes: !input minutes
+
+mode: single

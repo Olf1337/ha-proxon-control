@@ -301,6 +301,7 @@
   "blueprints/automation/proxon_control/humidity_boost.yaml",
   "blueprints/automation/proxon_control/nobody_home.yaml",
   "blueprints/automation/proxon_control/outdoor_air.yaml",
-  "blueprints/automation/proxon_control/stove_mode.yaml"
+  "blueprints/automation/proxon_control/stove_mode.yaml",
+  "blueprints/automation/proxon_control/unit_offline.yaml"
  ]
 }

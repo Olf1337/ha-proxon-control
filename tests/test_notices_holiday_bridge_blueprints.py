@@ -235,3 +235,44 @@ async def test_other_blueprints_load(hass: HomeAssistant, device, blueprints) ->
     autos = hass.states.async_entity_ids("automation")
     assert len(autos) == 2 and all(hass.states.get(a).state == "on" for a in autos)
     await hass.services.async_call("automation", "turn_off", {"entity_id": autos}, blocking=True)  # detach the daily timer
+
+
+async def test_unit_offline_blueprint_reports_and_back(hass: HomeAssistant, device, blueprints, monkeypatch, freezer) -> None:
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    from custom_components.proxon_control.api import ProxonError
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    gone, back = async_mock_service(hass, "test", "gone"), async_mock_service(hass, "test", "back")
+    sensor = eid(hass, "sensor", "T3Frischluft")
+    assert await async_setup_component(hass, "automation", {"automation": [
+        {"use_blueprint": {"path": "proxon_control/unit_offline.yaml", "input": {
+            "unit_sensor": sensor, "minutes": 10, "offline": [{"action": "test.gone"}], "back": [{"action": "test.back"}],
+        }}},
+    ]})
+    await hass.async_block_till_done()
+    read = coord.api.read
+
+    def fail():
+        raise ProxonError("unit away (test)")
+
+    async def answer(ok: bool) -> None:
+        monkeypatch.setattr(coord.api, "read", read if ok else fail)
+        await coord.async_refresh()
+        await hass.async_block_till_done()
+
+    # a short blip: neither message
+    await answer(False)
+    assert hass.states.get(sensor).state == "unavailable"
+    await answer(True)
+    assert not gone and not back
+    # a real outage: reported after 10 minutes, and again when it answers
+    await answer(False)
+    freezer.tick(timedelta(minutes=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(gone) == 1 and not back
+    await answer(True)
+    assert len(back) == 1
+    await hass.services.async_call("automation", "turn_off", {"entity_id": hass.states.async_entity_ids("automation")}, blocking=True)
