@@ -161,6 +161,26 @@ async def test_t300_filter_reminder_is_no_fault(hass: HomeAssistant, device) -> 
     await call(hass, "number", "set_value", entity_id=eid(hass, "number", "SollWassertemperatur"), value=45)  # not blocked
 
 
+
+def test_main_filter_reminder_is_no_fault() -> None:
+    """Issue #8: 0:48 bit 1 is the main unit's filter reminder - shown as "filter due", not a fault."""
+    assert R.active_faults({"Fehlerwort0_48": 2.0}) == {}
+    assert R.active_faults({"Fehlerwort0_48": 3.0}) == {"Fehlerwort0_48": 3}  # another bit with it: still a fault
+    assert R.unit_filter_due({"Fehlerwort0_48": 2.0}) and not R.unit_filter_due({"Fehlerwort0_48": 1.0}) and not R.unit_filter_due({})
+
+
+async def test_main_filter_reminder_doesnt_block_writes(hass: HomeAssistant, device) -> None:
+    device.raw[raw_key("Fehlerwort0_48")] = 1 << 1
+    entry = await setup(hass)
+    assert state(hass, "binary_sensor", "Stoerung").state == "off"
+    warn = hass.states.get(eid(hass, "binary_sensor", "FilterRestStunden_warning"))
+    assert warn.state == "on" and warn.attributes["unit_reports_due"] is True  # due by the unit, whatever the hours say
+    issues = ir.async_get(hass)
+    assert issues.async_get_issue(DOMAIN, f"unit_fault_{entry.entry_id}") is None
+    assert issues.async_get_issue(DOMAIN, f"filter_change_{entry.entry_id}").translation_placeholders["days"] == "0"
+    await call(hass, "select", "select_option", entity_id=eid(hass, "select", "Betriebsart"), option="stove")  # not blocked
+    assert writes(device)
+
 # ---------------- 0.12: room heat demand, heating elements, device type, compressor power ----------------
 def test_room_demand_and_heating() -> None:
     room = {"MittelTemperatur": 20.0, "OffsetTemperatur": 2.0}  # target 22 °C

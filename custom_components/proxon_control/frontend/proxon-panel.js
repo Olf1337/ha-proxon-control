@@ -1049,7 +1049,8 @@ class ProxonPanel extends HTMLElement {
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
     this.$("c-ok").textContent = this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok;
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
-    const fg = this.$("filters"), due = filter && this.num("FilterRestStunden") === 0;
+    const fw = (this.st("FilterRestStunden_warning") || {}).attributes || {};  // the unit's own reminder counts as due
+    const fg = this.$("filters"), due = filter && (this.num("FilterRestStunden") === 0 || fw.unit_reports_due === true);
     fg.style.display = filter ? "" : "none"; fg.classList.toggle("now", due);
     fg.querySelectorAll(".due").forEach(x => { x.textContent = due ? t.filterDue : t.filterSoon; });
     this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";

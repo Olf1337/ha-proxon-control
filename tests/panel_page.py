@@ -385,6 +385,14 @@ def check(page, data: dict) -> dict:
             js(put, [fr, rest])
             page.wait_for_timeout(100)
             r["filters"].append(js(look))
+        # the unit's own reminder (issue #8): due, even with hours left
+        js(put, [fr, "200"])
+        due = """([e, v]) => { const h = window.hassFake, a = { ...h.states[e].attributes, unit_reports_due: v };
+          h.states = { ...h.states, [e]: { ...h.states[e], attributes: a } }; window.panel.hass = { ...h }; }"""
+        js(due, [fw, True])
+        page.wait_for_timeout(100)
+        r["filters"].append(js(look))
+        js(due, [fw, False])
         js(put, [fw, was[0]])
         js(put, [fr, was[1]])
         page.wait_for_timeout(100)

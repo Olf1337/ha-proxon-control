@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ProxonConfigEntry
 from .entity import ProxonEntity, has_shower_target, room_device, watch_new_rooms
-from .registers import FAULT_POINTS, ROOM_COUNT, fault_key, heating_channels, room_connected, t300_fault_texts
+from .registers import FAULT_POINTS, ROOM_COUNT, fault_key, heating_channels, room_connected, t300_fault_texts, unit_filter_due
 
 # warn when 30 days or less are left (estimated; the original's exact threshold wasn't found)
 FILTER_WARN_HOURS = 30 * 24
@@ -102,7 +102,13 @@ class ProxonFilterWarning(ProxonEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool | None:
+        if unit_filter_due(self.coordinator.data or {}):  # the unit's own reminder: due now
+            return True
         return None if self.raw_value is None else self.raw_value <= FILTER_WARN_HOURS
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"unit_reports_due": unit_filter_due(self.coordinator.data or {})}
 
 
 class ProxonCompressor(ProxonEntity, BinarySensorEntity):

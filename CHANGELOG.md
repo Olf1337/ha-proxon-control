@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
+**Not released yet:** the main unit's filter reminder (0:48 bit 1) no longer counts as a fault and no longer blocks writing - it marks the filter as due (issue #8); the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
 "Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
 compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …").
 
@@ -209,6 +209,11 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+* **Filter-Hinweis der Anlage ist keine Störung mehr (Issue #8):** Läuft das Filterwechsel-Intervall der Hauptanlage ab,
+  setzt sie ein Bit in einem ihrer Fehlerwörter (Fehlerwort0_48, Bit 1). Das wurde bisher als Störung gewertet und hat die
+  Schreibsperre ausgelöst (nur noch Aus, Lüfterstufe, Raumtemperatur). Jetzt gilt es als Wartungshinweis wie beim Filter
+  des Warmwassermoduls: „Filterwechsel bald“ geht an, die Reparaturmeldung sagt „fällig“, das Schema zeigt die Filter rot –
+  aber nichts wird gesperrt. Danke an baetzmr für die Meldung.
 * **Filter im Schema:** Steht ein Filterwechsel an, zeigt das Luftweg-Schema auf „Zuhause“ beide Filter (Abluft und
   Frischluft) – gelb mit „Filter bald wechseln“, rot mit „Filterwechsel fällig“, sobald die Restlaufzeit 0 ist.
 * **Letzte erfolgreiche Abfrage:** Ein neuer Diagnose-Sensor zeigt, wann die Anlage zuletzt vollständig geantwortet hat.

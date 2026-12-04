@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
-from .registers import t300_fault_texts
+from .registers import t300_fault_texts, unit_filter_due
 
 # same limit as the binary sensor "Filter change soon" (30 days)
 FILTER_WARN_HOURS = 30 * 24
@@ -37,10 +37,12 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
     filter_id, fault_id, clock_id, cycling_id = _issue_ids(entry)
     data = data or {}
     hours = data.get("FilterRestStunden")
-    if isinstance(hours, (int, float)) and hours <= FILTER_WARN_HOURS:
+    due = unit_filter_due(data)  # the unit's own reminder: due now, whatever the counted hours say
+    if due or (isinstance(hours, (int, float)) and hours <= FILTER_WARN_HOURS):
+        days = 0 if due or not isinstance(hours, (int, float)) else round(hours / 24)
         ir.async_create_issue(
             hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="filter_change", translation_placeholders={"days": str(round(hours / 24))},
+            translation_key="filter_change", translation_placeholders={"days": str(days)},
         )
     else:
         ir.async_delete_issue(hass, DOMAIN, filter_id)

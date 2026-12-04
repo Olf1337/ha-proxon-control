@@ -100,8 +100,17 @@ def schedule_key(day: int, phase: int, field: int) -> str:
 # fault words of the unit (data points; any bit set = fault). Addresses as documented by the ha-lan-proxon project (MIT),
 # found on a real unit. Some bits are known, harmless notices and are not counted as a fault.
 FAULT_POINTS = ((0, 2), (0, 48), (0, 49), (0, 50), (0, 51), (1, 7), (2, 78), (2, 79), (2, 80), (3, 61))
-# (the hot-water module's "change filter" bit is a maintenance reminder, not a fault: it is shown, but doesn't block anything)
-TOLERATED_FAULT_BITS = {(0, 50): 64, (2, 79): 16, (3, 61): 1 << 14}
+# The "change filter" bits of the main unit and of the hot-water module are maintenance reminders, not faults: they are
+# shown, but don't block anything. The main unit's (0:48 bit 1) is set when its filter interval has run out and cleared
+# when the change is confirmed at the panel (issue #8, found on an FWT 2.0).
+MAIN_FILTER_BIT = ((0, 48), 1 << 1)
+TOLERATED_FAULT_BITS = {(0, 48): MAIN_FILTER_BIT[1], (0, 50): 64, (2, 79): 16, (3, 61): 1 << 14}
+
+
+def unit_filter_due(values: dict) -> bool:
+    """Whether the main unit itself reports that its filter change is due."""
+    word = values.get(fault_key(MAIN_FILTER_BIT[0]))
+    return isinstance(word, (int, float)) and bool(int(word) & MAIN_FILTER_BIT[1])
 
 
 def fault_key(point: tuple[int, int]) -> str:
