@@ -9,7 +9,7 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
-    tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
+    tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
     hx: "Wärmetauscher", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
@@ -92,7 +92,7 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
-    tapUnit: "tap to adjust", filterDue: "Filter change due", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
+    tapUnit: "tap to adjust", filterDue: "Filter change due", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
     hx: "Heat exchanger", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
@@ -211,6 +211,7 @@ const ENERGY_PARTS = [
 // a relay of the hot-water module: its running hours and starts today
 const RELAY_RUNTIME = { T300RelaisKompressor: ["WarmwasserKompressorLaufzeitHeute", "WarmwasserKompressorStartsHeute"],
   T300RelaisHeizstab: ["HeizstabLaufzeitHeute", "HeizstabStartsHeute"] };
+const OFFLINE_AFTER = 15 * 60 * 1000;  // no full answer for this long: the page says the values are old
 const RUNTIMES = [["comp", "KompressorLaufzeitHeute", "KompressorStartsHeute"], ["pump", "WarmwasserKompressorLaufzeitHeute", "WarmwasserKompressorStartsHeute"],
   ["heater", "HeizstabLaufzeitHeute", "HeizstabStartsHeute"]];
 
@@ -523,6 +524,10 @@ button.card:active { transform: scale(.985); }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
 svg.diagram { display: block; width: 100%; max-width: 760px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
+.offline { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; font-size: .875rem; font-weight: 600;
+  color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.offline[hidden] { display: none; }
+.offline svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .filters rect { fill: var(--warm); stroke: var(--surface-solid, #fff); stroke-width: 2; }
 .filters path { stroke: #fff; stroke-width: 1.4; opacity: .8; fill: none; }
 .filters .due { fill: var(--warm); font-weight: 700; }
@@ -845,6 +850,7 @@ class ProxonPanel extends HTMLElement {
           <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span></h1>
           <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
         </header>
+        <div class="offline" id="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/></svg><span id="offline-t"></span></div>
         <div class="view" id="v-home">
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
         <div class="status" id="status">
@@ -1010,9 +1016,23 @@ class ProxonPanel extends HTMLElement {
     if (instant) sp.set(1); else { sp.set(0); sp.to(1, { damping: 1, response: 0.35 }); }
   }
 
+  // ---------- the unit not answering: say so, with the time of its last answer, instead of showing old values silently ----------
+  _updateOffline() {
+    const t = this.t, last = this.st("LetzteAbfrage"), at = last ? Date.parse(last.state) : NaN;
+    const gone = (this.st("T7Abluft") || {}).state === "unavailable";  // the readings fail: the unit's values are unavailable
+    const old = Number.isFinite(at) && Date.now() - at > OFFLINE_AFTER;
+    const box = this.$("offline"); box.hidden = !(gone || old); this._offline = !box.hidden;
+    if (box.hidden) return;
+    const d = new Date(at), today = Number.isFinite(at) && d.toDateString() === new Date().toDateString(), lang = this._hass.language || undefined;
+    const when = !Number.isFinite(at) ? "" : today ? d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
+      : d.toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    this.$("offline-t").textContent = when ? fill(t.offline, { t: when }) : t.offlineNow;
+  }
+
   // ---------- live values ----------
   _update() {
     if (!this._built || !this._hass) return;
+    this._updateOffline();
     const t = this.t, dark = this._hass.themes && this._hass.themes.darkMode;
     this.toggleAttribute("dark", !!dark);
     const look = (this._config || {}).look;  // the look chosen in the options
@@ -1027,12 +1047,12 @@ class ProxonPanel extends HTMLElement {
     this.$("c-op-wrap").hidden = !op;
     if (op) this.$("c-op").textContent = this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state;
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
-    this.$("c-ok").textContent = fault ? t.fault : filter ? t.filter : t.ok;
+    this.$("c-ok").textContent = this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok;
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
     const fg = this.$("filters"), due = filter && this.num("FilterRestStunden") === 0;
     fg.style.display = filter ? "" : "none"; fg.classList.toggle("now", due);
     fg.querySelectorAll(".due").forEach(x => { x.textContent = due ? t.filterDue : t.filterSoon; });
-    this.$("c-dot").style.background = fault ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";
+    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";
     // unit
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
       this.$(`v-${el}`).textContent = deg(k); this.$(`m-${el}`).textContent = deg(k);

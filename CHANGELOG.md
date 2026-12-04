@@ -7,7 +7,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 **Not released yet:** the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
 "Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
-compatibility reports and a SECURITY.md on GitHub.
+compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …").
 
 **New in 1.2.2:** a tank mixed just below the shower temperature (e.g. 41.7 °C for a shower at 42 °C) no longer shows
 "0 l / 0 min": water up to 2 K below the shower counts as it is (a slightly cooler shower); the card says "warm enough to
@@ -214,6 +214,9 @@ nobody home).
 * **Letzte erfolgreiche Abfrage:** Ein neuer Diagnose-Sensor zeigt, wann die Anlage zuletzt vollständig geantwortet hat.
   Er bleibt auf diesem Zeitpunkt stehen, solange sie nicht antwortet – z. B. für eine Automation „Proxon antwortet seit
   30 Minuten nicht“.
+* **Hinweis bei Verbindungsausfall:** Antwortet die Anlage nicht (oder seit über 15 Minuten nicht mehr vollständig),
+  steht oben auf der Seite „Keine Verbindung zur Anlage seit 14:05 – die Werte sind nicht aktuell.“, und der Status zeigt
+  „Keine Verbindung“ statt „Alles in Ordnung“.
 * **GitHub:** Formulare für Fehler- und Kompatibilitätsmeldungen und eine SECURITY.md (Sicherheitslücken vertraulich
   melden).
 

@@ -354,6 +354,22 @@ def check(page, data: dict) -> dict:
     # the settings: automations in two groups, the shower supply in "Hot water", the cooling section jumps to its automations
     js(f"() => {root}.getElementById('tab-settings').click()")
     page.wait_for_timeout(300)
+    # the unit not answering: a note with the time of its last answer (old values said to be old)
+    la, ab = data["config"]["entities"].get("LetzteAbfrage"), data["config"]["entities"].get("T7Abluft")
+    if la and ab:
+        put = """([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }"""
+        note = f"() => {root}.getElementById('offline').hidden ? null : {root}.getElementById('offline-t').textContent"
+        was = js(f"() => [window.hassFake.states['{la}'].state, window.hassFake.states['{ab}'].state]")
+        r["offline"] = []
+        for at, extract in (("now", was[1]), ("20min", was[1]), ("now", "unavailable")):
+            when = js("(m) => new Date(Date.now() - (m === '20min' ? 20 * 60000 : 0)).toISOString()", at)
+            js(put, [la, when])
+            js(put, [ab, extract])
+            page.wait_for_timeout(100)
+            r["offline"].append([js(note), js(f"() => {root}.getElementById('c-ok').textContent")])
+        js(put, [la, was[0]])
+        js(put, [ab, was[1]])
+        page.wait_for_timeout(100)
     # the diagram's filters: hidden, amber while a change is coming up, red once due
     fw = data["config"]["entities"].get("FilterRestStunden_warning")
     fr = data["config"]["entities"].get("FilterRestStunden")
