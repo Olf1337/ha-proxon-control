@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the main unit's filter reminder (0:48 bit 1) no longer counts as a fault and no longer blocks writing - it marks the filter as due (issue #8); the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
+**New in 1.2.3:** the main unit's filter reminder (0:48 bit 1) no longer counts as a fault and no longer blocks writing - it marks the filter as due (issue #8); the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
 "Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
 compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …"); a blueprint "Unit not answering" notifies after a chosen time and again when it is back.
 
@@ -207,7 +207,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.3
 
 * **Filter-Hinweis der Anlage ist keine Störung mehr (Issue #8):** Läuft das Filterwechsel-Intervall der Hauptanlage ab,
   setzt sie ein Bit in einem ihrer Fehlerwörter (Fehlerwort0_48, Bit 1). Das wurde bisher als Störung gewertet und hat die
