@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the unit's diagram drawn as it is built: both filters where the air enters (extract air G4,
+**New in 1.2.4b1 (beta):** the unit's diagram drawn as it is built: both filters where the air enters (extract air G4,
 fresh air F7) with their fans behind them, always shown with their class; the bypass shown when open (faded heat
 exchanger, dashed outline, chip "Bypass open"); the heat pump's condenser and evaporator labelled (swapped while cooling).
 
@@ -211,7 +211,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.4b1 (Beta)
 
 * **Schaubild der Anlage richtig aufgebaut:** Die Luft kommt oben links (Abluft) und oben rechts (Frischluft) in die
   Anlage, dort sitzt zuerst der Filter – Abluft **G4** (gröber), Frischluft **F7** (feiner) – und direkt dahinter der
