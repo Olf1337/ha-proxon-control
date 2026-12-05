@@ -5,6 +5,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** diagram: the heat exchanger's recovery text is no longer covered by the compressor; in narrow
+windows and on phones the air paths end at the picture's edge instead of running out of the card.
+
 **New in 1.2.4b2 (beta):** the unit's diagram redrawn in more detail: tinted boxes for the four airs at the connections
 (with "warmer/cooler than extract"), the housing with filters, fans, a counterflow heat exchanger, condenser, evaporator,
 compressor and bypass flap, and callouts for the fans' speeds, the bypass, condenser, compressor (speed, hot gas,
@@ -216,6 +219,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Schaubild:** Der Text „… % zurückgewonnen“ unter dem Wärmetauscher wird nicht mehr vom Kompressor verdeckt (der
+  sitzt jetzt am unteren Rand des Gehäuses). In schmalen Fenstern und auf dem Handy enden die Luftwege am Bildrand,
+  statt über die Karte hinauszuragen.
 
 ### Neu in Version 1.2.4b2 (Beta)
 

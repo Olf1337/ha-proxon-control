@@ -122,7 +122,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "von" not in av["summary"] and av["summary"], av
         assert av["tags"] == 0 and av["switches"] == len(av["autos"]), av
         assert r["targets"] and not any(x.endswith(",0°") for x in r["targets"]), r["targets"]
-        assert r["diagram_box"] == ("150 104 460 206" if width == "phone" else "0 0 760 420"), r["diagram_box"]
+        assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "0 0 760 420"), r["diagram_box"]
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
         assert "Duschen bei 38 °C" in to["shower"], to

@@ -420,7 +420,7 @@ button { font: inherit; color: inherit; }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
   /* the unit's picture shrinks with the screen: its small labels go, the four air temperatures stand large below it */
   svg.diagram .t-small, svg.diagram .dg-port, svg.diagram .dg-cl, svg.diagram .f-cls, svg.diagram .dg-meas, svg.diagram [id^=ar-] { display: none; }
-  svg.diagram { width: calc(100% + 16px); margin: 2px -8px 0; }
+  svg.diagram { width: 100%; margin: 2px 0 0; overflow: hidden; }
   :host .unit-temps { display: grid; }
 }
 .unit-temps { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
@@ -914,8 +914,8 @@ class ProxonPanel extends HTMLElement {
                 <path id="ar-ext" d="M150 146 l12 10 l-12 10z"/><path id="ar-fre" d="M610 146 l-12 10 l12 10z"/>
                 <polygon class="bypass" id="bypass" points="312,205 346,150 414,150 448,205 414,260 346,260" style="display: none"/>
                 <polygon id="hx-box" class="dg-hx" points="320,205 350,158 410,158 440,205 410,252 350,252"/>
-                <text class="t-small dg-lbl" x="380" y="274" text-anchor="middle" id="hx-label">${t.hx}</text>
-                <text class="t-small dg-lbl" x="380" y="286" text-anchor="middle" id="hx-rec"></text>
+                <text class="t-small dg-lbl" x="380" y="270" text-anchor="middle" id="hx-label">${t.hx}</text>
+                <text class="t-small dg-lbl" x="380" y="283" text-anchor="middle" id="hx-rec"></text>
                 <g id="filters" class="filters">
                   <g transform="translate(186 156)"><rect x="-6" y="-17" width="12" height="34" rx="3"/><path d="M-6 -8 l12 -5 M-6 1 l12 -5 M-6 10 l12 -5 M-6 17 l12 -4"/></g>
                   <g transform="translate(574 156)"><rect x="-6" y="-17" width="12" height="34" rx="3"/><path d="M-6 -8 l12 -5 M-6 1 l12 -5 M-6 10 l12 -5 M-6 17 l12 -4"/></g>
@@ -928,8 +928,8 @@ class ProxonPanel extends HTMLElement {
                 <g transform="translate(514 156)"><circle r="19" class="dg-fan-ring"/><circle r="13" class="dg-fan-hub"/><g id="fan-s">${FAN_BLADES}</g></g>
                 <g transform="translate(232 254)" class="dg-coil" id="hp-supply"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
                 <g transform="translate(528 254)" class="dg-coil" id="hp-exhaust"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
-                <path class="dg-pipe" d="M232 274 V 290 H 362 M398 290 H 528 V 274"/>
-                <g transform="translate(380 290)" class="dg-comp" id="hp-comp"><rect x="-16" y="-12" width="32" height="24" rx="8"/><circle r="5"/></g>
+                <path class="dg-pipe" d="M232 274 V 302 H 362 M398 302 H 528 V 274"/>
+                <g transform="translate(380 302)" class="dg-comp" id="hp-comp"><rect x="-16" y="-12" width="32" height="24" rx="8"/><circle r="5"/></g>
                 <g transform="translate(380 118)" class="dg-flap" id="by-flap"><rect x="-16" y="-6" width="32" height="12" rx="4"/><line x1="-9" y1="0" x2="9" y2="0"/></g>
                 <g class="dg-meas" id="m12" transform="translate(284 254)"><rect x="-27" y="-11" width="54" height="22" rx="11"/><text id="m12-t" y="4" text-anchor="middle"></text></g>
                 <g class="dg-port">
@@ -943,7 +943,7 @@ class ProxonPanel extends HTMLElement {
                   <path class="dg-lead" d="M380 88 V 112"/><g transform="translate(336 40)"><rect width="88" height="48" rx="10"/><circle class="dot-n" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18">${t.bypass}</text><text class="dg-v2" id="by-v" x="10" y="38"></text></g>
                   <path class="dg-lead" d="M514 88 V 137"/><g transform="translate(460 40)"><rect width="108" height="48" rx="10"/><circle class="dot-f" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18">${t.supplyFan}</text><text class="dg-v2 num" id="rpm-s-t" x="10" y="38"></text></g>
                   <path class="dg-lead" d="M232 274 V 340"/><g transform="translate(164 340)"><rect width="136" height="58" rx="10"/><circle class="dot-hp" id="dot-s" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-s-name">${t.condenser}</text><text class="dg-v2" id="hp-s-v" x="10" y="37"></text><text class="dg-x" id="hp-s-x" x="10" y="51"></text></g>
-                  <path class="dg-lead" d="M380 302 V 340"/><g transform="translate(306 340)"><rect width="148" height="58" rx="10"/><circle class="dot-hp" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-label">${t.compressor}</text><text class="dg-v2 num" id="hp-c-v" x="10" y="37"></text><text class="dg-x" id="hp-c-x" x="10" y="51"></text></g>
+                  <path class="dg-lead" d="M380 314 V 340"/><g transform="translate(306 340)"><rect width="148" height="58" rx="10"/><circle class="dot-hp" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-label">${t.compressor}</text><text class="dg-v2 num" id="hp-c-v" x="10" y="37"></text><text class="dg-x" id="hp-c-x" x="10" y="51"></text></g>
                   <path class="dg-lead" d="M528 274 V 340"/><g transform="translate(460 340)"><rect width="150" height="58" rx="10"/><circle class="dot-c" id="dot-x" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-e-name">${t.evaporator}</text><text class="dg-v2" id="hp-e-v" x="10" y="37"></text><text class="dg-x" id="hp-e-x" x="10" y="51"></text></g>
                 </g>
               </svg>
@@ -1026,7 +1026,7 @@ class ProxonPanel extends HTMLElement {
     this._buildAir();
     // on a phone the picture shows only the drawing (its side labels are hidden there): about a fifth larger
     const diagram = this.shadowRoot.querySelector("svg.diagram"), narrow = matchMedia("(max-width: 600px)");
-    const crop = () => diagram.setAttribute("viewBox", narrow.matches ? "150 104 460 206" : "0 0 760 420");
+    const crop = () => diagram.setAttribute("viewBox", narrow.matches ? "140 104 480 214" : "0 0 760 420");
     if (this._cropOff) this._cropOff();
     crop(); narrow.addEventListener("change", crop); this._cropOff = () => narrow.removeEventListener("change", crop);
     this._startAir();
