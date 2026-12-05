@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** diagram: the heat exchanger's recovery text is no longer covered by the compressor; in narrow
+**New in 1.2.4b3 (beta):** diagram: the heat exchanger's recovery text is no longer covered by the compressor; in narrow
 windows and on phones the air paths end at the picture's edge instead of running out of the card.
 
 **New in 1.2.4b2 (beta):** the unit's diagram redrawn in more detail: tinted boxes for the four airs at the connections
@@ -220,7 +220,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.4b3 (Beta)
 
 * **Schaubild:** Der Text „… % zurückgewonnen“ unter dem Wärmetauscher wird nicht mehr vom Kompressor verdeckt (der
   sitzt jetzt am unteren Rand des Gehäuses). In schmalen Fenstern und auf dem Handy enden die Luftwege am Bildrand,
