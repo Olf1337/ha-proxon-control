@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** the unit's diagram redrawn in more detail: tinted boxes for the four airs at the connections
+(with "warmer/cooler than extract"), the housing with filters, fans, a counterflow heat exchanger, condenser, evaporator,
+compressor and bypass flap, and callouts for the fans' speeds, the bypass, condenser, compressor (speed, hot gas,
+power) and evaporator (suction gas, pressure); the supply air after the exchanger (T12) as a measuring point. On phones
+the unit alone, the values below it.
+
 **New in 1.2.4b1 (beta):** the unit's diagram drawn as it is built: both filters where the air enters (extract air G4,
 fresh air F7) with their fans behind them, always shown with their class; the bypass shown when open (faded heat
 exchanger, dashed outline, chip "Bypass open"); the heat pump's condenser and evaporator labelled (swapped while cooling).
@@ -210,6 +216,15 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Schaubild neu und ausführlicher:** An den vier Anschlüssen stehen Kästen mit Abluft, Zuluft, Frischluft und Fortluft,
+  eingefärbt nach Temperatur (mit „wärmer/kühler als Abluft“). Im Gehäuse: Filter, Lüfter, ein Gegenstrom-Wärmetauscher,
+  Verflüssiger, Verdampfer, Kompressor und die Bypass-Klappe (öffnet sichtbar). Kleine Infokarten zeigen die Drehzahlen
+  der Lüfter, den Bypass, den Verflüssiger („heizt Zuluft“, z. B. „+20,2° auf 48,3 °C“), den Kompressor (Drehzahl,
+  Druckgas-Temperatur, Leistung) und den Verdampfer (Sauggas, Druck). Die Zuluft nach dem Wärmetauscher (Fühler T12) steht
+  als Messpunkt auf der Leitung. Auf dem Handy nur das Gerät, die Werte darunter.
 
 ### Neu in Version 1.2.4b1 (Beta)
 

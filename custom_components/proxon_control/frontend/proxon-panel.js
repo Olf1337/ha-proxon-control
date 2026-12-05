@@ -11,7 +11,7 @@ const TEXT = {
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
-    hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
+    hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
@@ -94,7 +94,7 @@ const TEXT = {
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
-    hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
+    hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
@@ -419,7 +419,7 @@ button { font: inherit; color: inherit; }
   .tabs svg { display: block; }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
   /* the unit's picture shrinks with the screen: its small labels go, the four air temperatures stand large below it */
-  svg.diagram .t-val, svg.diagram .t-name, svg.diagram .t-small, svg.diagram .zone { display: none; }
+  svg.diagram .t-small, svg.diagram .dg-port, svg.diagram .dg-cl, svg.diagram .f-cls, svg.diagram .dg-meas, svg.diagram [id^=ar-] { display: none; }
   svg.diagram { width: calc(100% + 16px); margin: 2px -8px 0; }
   :host .unit-temps { display: grid; }
 }
@@ -528,17 +528,39 @@ svg.diagram { display: block; width: 100%; max-width: 760px; margin: 6px auto 0;
   color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 .offline[hidden] { display: none; }
 .offline svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.filters rect { fill: var(--glass-strong); stroke: var(--fg-3); stroke-width: 1.2; }
+.filters rect { fill: var(--surface-solid); stroke: var(--fg-3); stroke-width: 1.2; }
 .filters path { stroke: var(--fg-3); stroke-width: 1.2; opacity: .7; fill: none; }
 .hp-state { font-weight: 600; fill: var(--fg-2); }
-.f-cls { font: 700 12px var(--font); letter-spacing: .04em; fill: var(--fg-2); }
+.f-cls { font: 600 10px var(--font); letter-spacing: .02em; fill: var(--fg-2); }
 .filters .due { fill: var(--warm); font-weight: 700; }
 .filters.soon rect { fill: var(--warm); stroke: var(--surface-solid, #fff); } .filters.soon path { stroke: #fff; } .filters.soon .f-cls { fill: var(--warm); }
 .filters.now rect { fill: var(--danger); stroke: var(--surface-solid, #fff); } .filters.now path { stroke: #fff; }
 .filters.now .due, .filters.now .f-cls { fill: var(--danger); }
 .bypass { fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; }
-svg.diagram.by #hx-box, svg.diagram.by #hx-box + path { opacity: .35; }
-.tube { fill: none; stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; opacity: .62; }
+svg.diagram.by #hx-box { opacity: .35; }
+.dg-house { fill: color-mix(in srgb, var(--fg) 4%, var(--surface-solid)); stroke: color-mix(in srgb, var(--fg) 18%, transparent); stroke-width: 1.5; }
+.dg-rib { stroke: color-mix(in srgb, var(--fg) 10%, transparent); stroke-width: 2; }
+.dg-band { fill: none; stroke-width: 16; stroke-linejoin: round; opacity: .9; }
+.dg-hx { fill: url(#g-hatch); stroke: var(--fg-3); stroke-width: 1.5; fill-opacity: .55; }
+.dg-hatch-bg { fill: color-mix(in srgb, var(--fg) 5%, var(--surface-solid)); } .dg-hatch { stroke: color-mix(in srgb, var(--fg) 20%, transparent); stroke-width: 1.6; }
+.dg-lbl { font-weight: 600; }
+.dg-fan-ring { fill: color-mix(in srgb, var(--fg) 7%, var(--surface-solid)); stroke: var(--fg-3); stroke-width: 1.4; } .dg-fan-hub { fill: var(--surface-solid); stroke: var(--fg-3); }
+.dg-coil rect { fill: color-mix(in srgb, var(--fg-3) 14%, var(--surface-solid)); stroke: var(--fg-3); stroke-width: 1.5; } .dg-coil path { fill: none; stroke: var(--fg-3); stroke-width: 1.6; }
+.dg-coil.warm rect { fill: color-mix(in srgb, var(--water-hot) 18%, var(--surface-solid)); stroke: var(--water-hot); } .dg-coil.warm path { stroke: var(--water-hot); }
+.dg-coil.cold rect { fill: color-mix(in srgb, var(--cold) 18%, var(--surface-solid)); stroke: var(--cold); } .dg-coil.cold path { stroke: var(--cold); }
+.dg-pipe { fill: none; stroke: var(--fg-3); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .7; }
+.dg-comp rect { fill: var(--surface-solid); stroke: var(--fg-3); stroke-width: 1.5; } .dg-comp circle { fill: var(--fg-3); }
+.dg-comp.on rect { stroke: var(--water-hot); } .dg-comp.on circle { fill: var(--water-hot); }
+.dg-flap rect { fill: var(--surface-solid); stroke: var(--fg-3); } .dg-flap line { stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; transition: transform .4s; }
+svg.diagram.by .dg-flap line { transform: rotate(-60deg); }
+.dg-meas rect { fill: var(--surface-solid); stroke: color-mix(in srgb, var(--fg) 16%, transparent); } .dg-meas text { font: 700 11px var(--font); fill: var(--fg); }
+.dg-port rect { stroke: color-mix(in srgb, var(--fg) 10%, transparent); }
+.dg-k { font: 600 11px var(--font); fill: var(--fg-2); } .dg-x { font: 500 9.5px var(--font); fill: var(--fg-2); }
+.dg-v { font: 750 19px var(--font-display); letter-spacing: -.02em; fill: var(--fg); } .dg-v2 { font: 700 15px var(--font); letter-spacing: -.01em; fill: var(--fg); }
+.dg-cl rect { fill: var(--surface-solid); stroke: color-mix(in srgb, var(--fg) 12%, transparent); }
+.dg-lead { fill: none; stroke: color-mix(in srgb, var(--fg) 25%, transparent); stroke-width: 1; }
+.dot-e { fill: var(--warm); } .dot-f { fill: var(--fine); } .dot-n { fill: var(--fg-3); } .dot-hp { fill: var(--water-hot); } .dot-c { fill: var(--cold); }
+#ar-sup, #ar-ext { fill: var(--water-hot); } #ar-exh, #ar-fre { fill: var(--cold); }
 .flow { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 14; opacity: .85; }
 .unit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -870,56 +892,60 @@ class ProxonPanel extends HTMLElement {
               <button class="pill-switch" id="boost"><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></div>
             <button class="unit-tap" id="unit">
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapUnit}</div>
-              <svg class="diagram" viewBox="0 0 720 360" aria-hidden="true">
+              <svg class="diagram" viewBox="0 0 760 420" aria-hidden="true">
                 <defs>
-                  <linearGradient id="g-fresh" x1="1" x2="0"><stop id="gf0" offset="0"/><stop id="gf1" offset="1"/></linearGradient>
-                  <linearGradient id="g-supply" x1="1" x2="0"><stop id="gs0" offset="0"/><stop id="gs1" offset="1"/></linearGradient>
-                  <linearGradient id="g-extract" x1="0" x2="1"><stop id="ge0" offset="0"/><stop id="ge1" offset="1"/></linearGradient>
-                  <linearGradient id="g-exhaust" x1="0" x2="1"><stop id="gx0" offset="0"/><stop id="gx1" offset="1"/></linearGradient>
-                  <radialGradient id="g-glow"><stop offset="0" stop-color="var(--glowc)" stop-opacity=".55"/><stop offset="1" stop-color="var(--glowc)" stop-opacity="0"/></radialGradient>
-                  <linearGradient id="g-box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+                  <linearGradient id="g-band-e" x1="0" x2="1"><stop id="be0" offset="0"/><stop id="be1" offset=".55"/><stop id="be2" offset="1"/></linearGradient>
+                  <linearGradient id="g-band-f" x1="1" x2="0"><stop id="bf0" offset="0"/><stop id="bf1" offset=".5"/><stop id="bf2" offset="1"/></linearGradient>
+                  <pattern id="g-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="6" height="6" class="dg-hatch-bg"/><line x1="0" y1="0" x2="0" y2="6" class="dg-hatch"/></pattern>
+                  <radialGradient id="g-glow"><stop offset="0" stop-color="var(--glowc)" stop-opacity=".5"/><stop offset="1" stop-color="var(--glowc)" stop-opacity="0"/></radialGradient>
                 </defs>
-                <!-- as the unit is built: house side left (extract air in at the top, supply air out at the bottom), outside right
-                     (fresh air in at the top, exhaust air out at the bottom); the two paths cross in the heat exchanger -->
-                <text class="zone" x="8" y="186">${t.house}</text><text class="zone" x="712" y="186" text-anchor="end">${t.out}</text>
-                <rect x="150" y="36" width="420" height="288" rx="34" fill="url(#g-box)" stroke="var(--edge)" stroke-width="1.2"/>
-                <path class="tube" d="M 660 96 L 490 96 Q 460 96 440 116 L 380 176" stroke="url(#g-fresh)"/>
-                <path class="tube" d="M 340 184 L 280 244 Q 260 264 230 264 L 60 264" stroke="url(#g-supply)"/>
-                <path class="tube" d="M 60 96 L 230 96 Q 260 96 280 116 L 340 176" stroke="url(#g-extract)"/>
-                <path class="tube" d="M 380 184 L 440 244 Q 460 264 490 264 L 660 264" stroke="url(#g-exhaust)"/>
-                <path class="flow" d="M 660 96 L 490 96 Q 460 96 440 116 L 380 176"/>
-                <path class="flow" d="M 340 184 L 280 244 Q 260 264 230 264 L 60 264"/>
-                <path class="flow" d="M 60 96 L 230 96 Q 260 96 280 116 L 340 176"/>
-                <path class="flow" d="M 380 184 L 440 244 Q 460 264 490 264 L 660 264"/>
-                <!-- the bypass open: the air goes past the heat exchanger (summer) - the exchanger faded, a dashed outline around it -->
-                <rect class="bypass" id="bypass" x="322" y="142" width="76" height="76" rx="12" transform="rotate(45 360 180)" style="display: none"/>
-                <rect x="326" y="146" width="68" height="68" rx="10" transform="rotate(45 360 180)" fill="var(--glass-strong)" stroke="var(--edge)" id="hx-box"/>
-                <path d="M 345 165 L 375 195 M 375 165 L 345 195 M 360 155 L 360 205 M 335 180 L 385 180" stroke="var(--fg-3)" stroke-width="1" opacity=".6"/>
-                <text class="t-small" x="360" y="252" text-anchor="middle" id="hx-label">${t.hx}</text>
-                <circle cx="250" cy="264" r="44" fill="url(#g-glow)" id="hp-glow"/>
-                <rect x="238" y="240" width="24" height="48" rx="6" id="hp-supply"/>
-                <rect x="458" y="240" width="24" height="48" rx="6" id="hp-exhaust"/>
-                <!-- the heat pump's two exchangers: condenser in the supply air, evaporator in the exhaust air (swapped while cooling) -->
-                <text class="t-small" x="250" y="306" text-anchor="middle" id="hp-s-name">${t.condenser}</text>
-                <text class="t-small" x="470" y="306" text-anchor="middle" id="hp-e-name">${t.evaporator}</text>
-                <text class="t-small hp-state" x="360" y="306" text-anchor="middle" id="hp-label">${t.heatPump}</text>
-                <!-- where the air enters the unit: first its filter (extract air G4 coarse, fresh air F7 fine), then its fan -->
+                <!-- the unit as it is built: house side left (extract air in at the top, supply air out at the bottom), outside right
+                     (fresh air in at the top, exhaust air out at the bottom). Where the air enters: its filter, then its fan; the
+                     counterflow heat exchanger in the middle; the heat pump's condenser in the supply air, its evaporator in the
+                     exhaust air, the compressor between them; the bypass flap on top. Values in callouts, the four airs at the ports. -->
+                <rect class="dg-house" x="160" y="118" width="440" height="184" rx="18"/>
+                <line class="dg-rib" x1="176" y1="205" x2="300" y2="205"/><line class="dg-rib" x1="460" y1="205" x2="584" y2="205"/>
+                <circle cx="232" cy="254" r="40" fill="url(#g-glow)" id="hp-glow"/>
+                <path class="dg-band" stroke="url(#g-band-e)" d="M112 156 H 300 C 330 156, 340 168, 356 182 L 404 228 C 420 242, 430 254, 460 254 H 648"/>
+                <path class="dg-band" stroke="url(#g-band-f)" d="M648 156 H 460 C 430 156, 420 168, 404 182 L 356 228 C 340 242, 330 254, 300 254 H 112"/>
+                <path class="flow" d="M112 156 H 300 C 330 156, 340 168, 356 182 L 404 228 C 420 242, 430 254, 460 254 H 648"/>
+                <path class="flow" d="M648 156 H 460 C 430 156, 420 168, 404 182 L 356 228 C 340 242, 330 254, 300 254 H 112"/>
+                <path id="ar-sup" d="M112 244 l-14 10 l14 10z"/><path id="ar-exh" d="M648 244 l14 10 l-14 10z"/>
+                <path id="ar-ext" d="M150 146 l12 10 l-12 10z"/><path id="ar-fre" d="M610 146 l-12 10 l12 10z"/>
+                <polygon class="bypass" id="bypass" points="312,205 346,150 414,150 448,205 414,260 346,260" style="display: none"/>
+                <polygon id="hx-box" class="dg-hx" points="320,205 350,158 410,158 440,205 410,252 350,252"/>
+                <text class="t-small dg-lbl" x="380" y="274" text-anchor="middle" id="hx-label">${t.hx}</text>
+                <text class="t-small dg-lbl" x="380" y="286" text-anchor="middle" id="hx-rec"></text>
                 <g id="filters" class="filters">
-                  <g transform="translate(170 96)"><rect x="-7" y="-19" width="14" height="38" rx="4"/><path d="M -7 -9 L 7 -15 M -7 1 L 7 -5 M -7 11 L 7 5 M -7 19 L 7 15"/></g>
-                  <g transform="translate(550 96)"><rect x="-7" y="-19" width="14" height="38" rx="4"/><path d="M -7 -9 L 7 -15 M -7 1 L 7 -5 M -7 11 L 7 5 M -7 19 L 7 15"/></g>
-                  <text class="f-cls" x="170" y="66" text-anchor="middle">G4</text>
-                  <text class="f-cls" x="550" y="66" text-anchor="middle">F7</text>
-                  <text class="t-small due" x="170" y="152" text-anchor="middle"></text>
-                  <text class="t-small due" x="550" y="152" text-anchor="middle"></text>
+                  <g transform="translate(186 156)"><rect x="-6" y="-17" width="12" height="34" rx="3"/><path d="M-6 -8 l12 -5 M-6 1 l12 -5 M-6 10 l12 -5 M-6 17 l12 -4"/></g>
+                  <g transform="translate(574 156)"><rect x="-6" y="-17" width="12" height="34" rx="3"/><path d="M-6 -8 l12 -5 M-6 1 l12 -5 M-6 10 l12 -5 M-6 17 l12 -4"/></g>
+                  <text class="f-cls" x="186" y="133" text-anchor="middle">${t.extractFilter} G4</text>
+                  <text class="f-cls" x="574" y="133" text-anchor="middle">${t.freshFilter} F7</text>
+                  <text class="t-small due" x="186" y="190" text-anchor="middle"></text>
+                  <text class="t-small due" x="574" y="190" text-anchor="middle"></text>
                 </g>
-                <g transform="translate(212 96)"><circle r="17" fill="var(--glass-strong)" stroke="var(--edge)"/><g id="fan-e">${FAN_BLADES}</g></g>
-                <g transform="translate(508 96)"><circle r="17" fill="var(--glass-strong)" stroke="var(--edge)"/><g id="fan-s">${FAN_BLADES}</g></g>
-                <text class="t-small num" id="rpm-e-t" x="212" y="134" text-anchor="middle"></text>
-                <text class="t-small num" id="rpm-s-t" x="508" y="134" text-anchor="middle"></text>
-                <text class="t-name" x="60" y="44">${t.extract}</text><text class="t-val num" id="v-extract" x="60" y="76">–</text>
-                <text class="t-name" x="660" y="44" text-anchor="end">${t.fresh}</text><text class="t-val num" id="v-fresh" x="660" y="76" text-anchor="end">–</text>
-                <text class="t-name" x="660" y="312" text-anchor="end">${t.exhaust}</text><text class="t-val num" id="v-exhaust" x="660" y="344" text-anchor="end">–</text>
-                <text class="t-name" x="60" y="312">${t.supply}</text><text class="t-val num" id="v-supply" x="60" y="344">–</text>
+                <g transform="translate(246 156)"><circle r="19" class="dg-fan-ring"/><circle r="13" class="dg-fan-hub"/><g id="fan-e">${FAN_BLADES}</g></g>
+                <g transform="translate(514 156)"><circle r="19" class="dg-fan-ring"/><circle r="13" class="dg-fan-hub"/><g id="fan-s">${FAN_BLADES}</g></g>
+                <g transform="translate(232 254)" class="dg-coil" id="hp-supply"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
+                <g transform="translate(528 254)" class="dg-coil" id="hp-exhaust"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
+                <path class="dg-pipe" d="M232 274 V 290 H 362 M398 290 H 528 V 274"/>
+                <g transform="translate(380 290)" class="dg-comp" id="hp-comp"><rect x="-16" y="-12" width="32" height="24" rx="8"/><circle r="5"/></g>
+                <g transform="translate(380 118)" class="dg-flap" id="by-flap"><rect x="-16" y="-6" width="32" height="12" rx="4"/><line x1="-9" y1="0" x2="9" y2="0"/></g>
+                <g class="dg-meas" id="m12" transform="translate(284 254)"><rect x="-27" y="-11" width="54" height="22" rx="11"/><text id="m12-t" y="4" text-anchor="middle"></text></g>
+                <g class="dg-port">
+                  <rect id="p-extract" x="14" y="128" width="100" height="56" rx="12"/><text class="dg-k" x="26" y="148">${t.extract}</text><text class="dg-v num" id="v-extract" x="26" y="172">–</text>
+                  <rect id="p-supply" x="14" y="226" width="100" height="66" rx="12"/><text class="dg-k" x="26" y="246">${t.supply}</text><text class="dg-v num" id="v-supply" x="26" y="270">–</text><text class="dg-x" id="x-supply" x="26" y="284"></text>
+                  <rect id="p-fresh" x="646" y="128" width="100" height="56" rx="12"/><text class="dg-k" x="734" y="148" text-anchor="end">${t.fresh}</text><text class="dg-v num" id="v-fresh" x="734" y="172" text-anchor="end">–</text>
+                  <rect id="p-exhaust" x="646" y="226" width="100" height="66" rx="12"/><text class="dg-k" x="734" y="246" text-anchor="end">${t.exhaust}</text><text class="dg-v num" id="v-exhaust" x="734" y="270" text-anchor="end">–</text><text class="dg-x" id="x-exhaust" x="734" y="284" text-anchor="end"></text>
+                </g>
+                <g class="dg-cl">
+                  <path class="dg-lead" d="M246 88 V 137"/><g transform="translate(192 40)"><rect width="108" height="48" rx="10"/><circle class="dot-e" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18">${t.extractFan}</text><text class="dg-v2 num" id="rpm-e-t" x="10" y="38"></text></g>
+                  <path class="dg-lead" d="M380 88 V 112"/><g transform="translate(336 40)"><rect width="88" height="48" rx="10"/><circle class="dot-n" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18">${t.bypass}</text><text class="dg-v2" id="by-v" x="10" y="38"></text></g>
+                  <path class="dg-lead" d="M514 88 V 137"/><g transform="translate(460 40)"><rect width="108" height="48" rx="10"/><circle class="dot-f" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18">${t.supplyFan}</text><text class="dg-v2 num" id="rpm-s-t" x="10" y="38"></text></g>
+                  <path class="dg-lead" d="M232 274 V 340"/><g transform="translate(164 340)"><rect width="136" height="58" rx="10"/><circle class="dot-hp" id="dot-s" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-s-name">${t.condenser}</text><text class="dg-v2" id="hp-s-v" x="10" y="37"></text><text class="dg-x" id="hp-s-x" x="10" y="51"></text></g>
+                  <path class="dg-lead" d="M380 302 V 340"/><g transform="translate(306 340)"><rect width="148" height="58" rx="10"/><circle class="dot-hp" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-label">${t.compressor}</text><text class="dg-v2 num" id="hp-c-v" x="10" y="37"></text><text class="dg-x" id="hp-c-x" x="10" y="51"></text></g>
+                  <path class="dg-lead" d="M528 274 V 340"/><g transform="translate(460 340)"><rect width="150" height="58" rx="10"/><circle class="dot-c" id="dot-x" cx="12" cy="15" r="3.5"/><text class="dg-k" x="20" y="18" id="hp-e-name">${t.evaporator}</text><text class="dg-v2" id="hp-e-v" x="10" y="37"></text><text class="dg-x" id="hp-e-x" x="10" y="51"></text></g>
+                </g>
               </svg>
               <div class="unit-temps">
                 <div><span>${t.extract}</span><b class="num" id="m-extract">–</b></div><div><span>${t.fresh}</span><b class="num" id="m-fresh">–</b></div>
@@ -1000,7 +1026,7 @@ class ProxonPanel extends HTMLElement {
     this._buildAir();
     // on a phone the picture shows only the drawing (its side labels are hidden there): about a fifth larger
     const diagram = this.shadowRoot.querySelector("svg.diagram"), narrow = matchMedia("(max-width: 600px)");
-    const crop = () => diagram.setAttribute("viewBox", narrow.matches ? "48 28 624 304" : "0 0 720 360");
+    const crop = () => diagram.setAttribute("viewBox", narrow.matches ? "150 104 460 206" : "0 0 760 420");
     if (this._cropOff) this._cropOff();
     crop(); narrow.addEventListener("change", crop); this._cropOff = () => narrow.removeEventListener("change", crop);
     this._startAir();
@@ -1074,29 +1100,45 @@ class ProxonPanel extends HTMLElement {
     this.shadowRoot.querySelector("svg.diagram").classList.toggle("by", by);
     this.$("by-wrap").hidden = !by;
     this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";
-    // unit
+    // unit: the four airs at the ports (tinted by their temperature), the bands coloured from inlet to outlet
+    const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
       this.$(`v-${el}`).textContent = deg(k); this.$(`m-${el}`).textContent = deg(k);
       this.$(`m-${el}`).parentElement.style.setProperty("--rt", tempTint(this.num(k), this.hasAttribute("dark")));
+      this.$(`p-${el}`).style.fill = `color-mix(in srgb, ${tc(this.num(k))} 20%, var(--surface-solid))`;
     });
+    const rel = v => (v === null || tA === null ? "" : v > tA ? t.relWarmer : v < tA ? t.relCooler : "");
+    this.$("x-supply").textContent = rel(tZ); this.$("x-exhaust").textContent = rel(tO);
+    const mid = (a, b) => (a !== null && b !== null ? (a + b) / 2 : a ?? b);
+    [["be0", tA], ["be1", mid(tA, tO)], ["be2", tO], ["bf0", tF], ["bf1", mid(tF, tZ)], ["bf2", tZ]].forEach(([id, v]) => this.$(id).setAttribute("stop-color", tc(v)));
     const rs = this.num("DrehzahlZuluft"), re = this.num("DrehzahlAbluft");
     const rpm = v => v === null ? "–" : Math.round(v).toLocaleString(this._hass.language || undefined);
-    this.$("rpm-s-t").textContent = rs === null ? "" : `${rpm(rs)} U/min`; this.$("rpm-e-t").textContent = re === null ? "" : `${rpm(re)} U/min`;
+    this.$("rpm-s-t").textContent = rs === null ? "–" : `${rpm(rs)} U/min`; this.$("rpm-e-t").textContent = re === null ? "–" : `${rpm(re)} U/min`;
     this._rpm = rs || 0; this._rpmS = rs || 0; this._rpmE = re || 0;
-    // the tubes coloured by temperature: inlet and outlet of each air path (the exchanger in the middle)
-    const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
-    const mid = (a, b) => (a !== null && b !== null ? (a + b) / 2 : a ?? b);
-    [["gf0", tF], ["gf1", mid(tF, tZ)], ["gs0", mid(tF, tZ)], ["gs1", tZ], ["ge0", tA], ["ge1", mid(tA, tO)], ["gx0", mid(tA, tO)], ["gx1", tO]]
-      .forEach(([id, v]) => this.$(id).setAttribute("stop-color", tc(v)));
-    // the heat pump: heating (warm on the supply side), cooling (cold on the supply side) or off
+    this.$("by-v").textContent = by ? t.bypassOn : t.bypassOff;
+    const rec0 = this.num("Waermerueckgewinnung");
+    this.$("hx-rec").textContent = rec0 === null ? "" : fill(t.recBack, { n: this.fmt(rec0, 0) });
+    // the supply air between the exchanger and the condenser (T12), where the unit measures it
+    const t12 = this.num("T12VorKondensator");
+    this.$("m12").style.display = t12 === null ? "none" : ""; this.$("m12-t").textContent = t12 === null ? "" : `${this.fmt(t12)} °C`;
+    // the heat pump: heating (condenser in the supply air warms it) or cooling (the roles swapped), off when the compressor stands
     const comp = this.num("DrehzahlKompressor"), opSt = this.st("AktuellerBetrieb"), mode = opSt ? opSt.state : null;
     const runs = (comp || 0) > 0, cooling = mode === "cooling";
-    this.$("hp-supply").setAttribute("fill", runs ? (cooling ? "var(--cold)" : "var(--water-hot)") : "var(--fg-3)");
-    this.$("hp-exhaust").setAttribute("fill", runs ? (cooling ? "var(--water-hot)" : "var(--cold)") : "var(--fg-3)");
+    this.$("hp-supply").setAttribute("class", `dg-coil ${runs ? (cooling ? "cold" : "warm") : ""}`);
+    this.$("hp-exhaust").setAttribute("class", `dg-coil ${runs ? (cooling ? "warm" : "cold") : ""}`);
+    this.$("hp-comp").setAttribute("class", `dg-comp${runs ? " on" : ""}`);
     this.$("hp-glow").style.display = runs ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").style.setProperty("--glowc", cooling ? "var(--cold)" : "var(--water-hot)");
-    this.$("hp-label").textContent = runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle;
     this.$("hp-s-name").textContent = cooling ? t.evaporator : t.condenser; this.$("hp-e-name").textContent = cooling ? t.condenser : t.evaporator;
+    this.$("hp-s-v").textContent = !runs ? t.hpOff : cooling ? t.coolsSupply : t.heatsSupply;
+    this.$("hp-e-v").textContent = !runs ? t.hpOff : cooling ? t.warmsExhaust : t.coolsExhaust;
+    const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${this.fmt(Math.abs(v))}°`;
+    this.$("hp-s-x").textContent = runs && t12 !== null && tZ !== null ? fill(t.stepTo, { d: sgn(tZ - t12), v: `${this.fmt(tZ)} °C` }) : "";
+    const t13 = this.num("T13Kompressor"), t14 = this.num("T14Sauggas"), p14 = this.num("DruckVerdampfer"), pw = this.num("LeistungKompressor");
+    this.$("hp-label").textContent = runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle;
+    this.$("hp-c-v").textContent = runs ? `${rpm(comp)} U/min` : t.hpOff;
+    this.$("hp-c-x").textContent = [t13 === null ? null : `${t.hotGas} ${this.fmt(t13)} °C`, pw === null || !runs ? null : pw >= 1000 ? `${this.fmt(pw / 1000, 1)} kW` : `${this.fmt(pw, 0)} W`].filter(Boolean).join(" · ");
+    this.$("hp-e-x").textContent = [t14 === null ? null : `${t.suction} ${this.fmt(t14)} °C`, p14 === null ? null : `${this.fmt(p14, 1)} bar`].filter(Boolean).join(" · ");
     this.$("ch-comp").hidden = comp === null;
     this.$("comp").textContent = runs ? `${rpm(comp)} U/min` : t.compOff;
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");

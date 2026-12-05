@@ -71,7 +71,7 @@ def check(page, data: dict) -> dict:
     r["sliders"] = js(f"() => {root}.querySelectorAll('.slider, input[type=range]').length")
     # the four air temperatures: in the picture on wide screens, large below it on a phone
     r["unit_temps"] = js(f"""() => [getComputedStyle({root}.querySelector('.unit-temps')).display,
-      [...{root}.querySelectorAll('.unit-temps b')].map(b => b.textContent), getComputedStyle({root}.getElementById('v-fresh')).display]""")
+      [...{root}.querySelectorAll('.unit-temps b')].map(b => b.textContent), getComputedStyle({root}.getElementById('v-fresh').closest('.dg-port')).display]""")
 
     # a sideways swipe over the hot-water card and a room tile changes nothing
     for sel in ("#water", ".room"):
@@ -370,6 +370,8 @@ def check(page, data: dict) -> dict:
         js(put, [la, was[0]])
         js(put, [ab, was[1]])
         page.wait_for_timeout(100)
+    # the ports say how the supply and exhaust air compare with the extract air
+    r["port_hints"] = js(f"() => [{root}.getElementById('x-supply').textContent, {root}.getElementById('x-exhaust').textContent]")
     # the heat pump's exchangers named, swapped while cooling
     op = data["config"]["entities"].get("AktuellerBetrieb")
     if op:

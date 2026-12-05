@@ -49,7 +49,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["sliders"] == 0, f"{width}: a slider is back"
         grid, temps, in_picture = r["unit_temps"]
         assert all(v.endswith("°") for v in temps) and len(temps) == 4, f"{width}: {r['unit_temps']}"
-        assert (grid, in_picture) == (("grid", "none") if width == "phone" else ("none", "block")), f"{width}: {r['unit_temps']}"
+        assert (grid, in_picture) == (("grid", "none") if width == "phone" else ("none", "inline")), f"{width}: {r['unit_temps']}"
         assert r["calls_after_swipes"] == [], f"{width}: a swipe over a card changed a value"
         step = r["water_step"]
         assert not step["sheet_open"], f"{width}: + opened the sheet"
@@ -108,6 +108,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off
         fl = r["filters"]
         assert fl[0] == [False, False, ""] and fl[1] == [True, False, "Filter bald wechseln"] and fl[2] == fl[3] == [False, True, "Filterwechsel fällig"], fl
+        assert all(h in ("wärmer als Abluft", "kühler als Abluft", "") for h in r["port_hints"]) and any(r["port_hints"]), r["port_hints"]
         assert r["hp_names"] == [["Verflüssiger", "Verdampfer"], ["Verdampfer", "Verflüssiger"]], r["hp_names"]
         assert r["bypass"] == [[True, "Wärmetauscher", True], [False, "Wärmetauscher", False]], r["bypass"]
         sf = r["shower_follow"]
@@ -121,7 +122,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "von" not in av["summary"] and av["summary"], av
         assert av["tags"] == 0 and av["switches"] == len(av["autos"]), av
         assert r["targets"] and not any(x.endswith(",0°") for x in r["targets"]), r["targets"]
-        assert r["diagram_box"] == ("48 28 624 304" if width == "phone" else "0 0 720 360"), r["diagram_box"]
+        assert r["diagram_box"] == ("150 104 460 206" if width == "phone" else "0 0 760 420"), r["diagram_box"]
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
         assert "Duschen bei 38 °C" in to["shower"], to
