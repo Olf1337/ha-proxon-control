@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the unit's diagram redrawn in more detail: tinted boxes for the four airs at the connections
+**New in 1.2.4b2 (beta):** the unit's diagram redrawn in more detail: tinted boxes for the four airs at the connections
 (with "warmer/cooler than extract"), the housing with filters, fans, a counterflow heat exchanger, condenser, evaporator,
 compressor and bypass flap, and callouts for the fans' speeds, the bypass, condenser, compressor (speed, hot gas,
 power) and evaporator (suction gas, pressure); the supply air after the exchanger (T12) as a measuring point. On phones
@@ -217,7 +217,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.4b2 (Beta)
 
 * **Schaubild neu und ausführlicher:** An den vier Anschlüssen stehen Kästen mit Abluft, Zuluft, Frischluft und Fortluft,
   eingefärbt nach Temperatur (mit „wärmer/kühler als Abluft“). Im Gehäuse: Filter, Lüfter, ein Gegenstrom-Wärmetauscher,
