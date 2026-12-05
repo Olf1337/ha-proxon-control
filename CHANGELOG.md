@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.4:** contains everything from 1.2.4b1 to 1.2.4b3 (details in the CHANGELOG below): the unit's diagram redrawn
+as the unit is built and in more detail - tinted boxes for the four airs at the connections, the housing with G4/F7
+filters, fans, a counterflow heat exchanger, condenser, evaporator, compressor and bypass flap, callouts for fan speeds,
+bypass, condenser, compressor and evaporator, the supply air after the exchanger as a measuring point; a compact view on
+phones.
+
 **New in 1.2.4b3 (beta):** diagram: the heat exchanger's recovery text is no longer covered by the compressor; in narrow
 windows and on phones the air paths end at the picture's edge instead of running out of the card.
 
@@ -219,6 +225,18 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.4
+
+Die volle Version mit allem aus 1.2.4b1 bis 1.2.4b3 (Abschnitte darunter) – das **Schaubild der Anlage neu und
+ausführlicher**, so aufgebaut wie die Anlage selbst:
+
+* Kästen an den vier Anschlüssen mit Abluft, Zuluft, Frischluft und Fortluft, eingefärbt nach Temperatur.
+* Im Gehäuse die Filter (Abluft G4, Frischluft F7) mit den Lüftern dahinter, der Gegenstrom-Wärmetauscher, Verflüssiger,
+  Verdampfer, Kompressor und die Bypass-Klappe; Filter gelb/rot, wenn ein Wechsel ansteht.
+* Infokarten für die Lüfter-Drehzahlen, den Bypass, den Verflüssiger, den Kompressor (Drehzahl, Druckgas, Leistung) und den
+  Verdampfer (Sauggas, Druck); die Zuluft nach dem Wärmetauscher als Messpunkt.
+* Auf dem Handy nur das Gerät, die vier Werte darunter.
 
 ### Neu in Version 1.2.4b3 (Beta)
 
