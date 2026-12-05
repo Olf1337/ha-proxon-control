@@ -370,13 +370,21 @@ def check(page, data: dict) -> dict:
         js(put, [la, was[0]])
         js(put, [ab, was[1]])
         page.wait_for_timeout(100)
-    # the diagram's filters: hidden, amber while a change is coming up, red once due
+    # the bypass: drawn while open, said under the heat exchanger
+    bp = data["config"]["entities"].get("Bypass")
+    if bp:
+        r["bypass"] = []
+        for v in ("on", "off"):
+            js("""([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }""", [bp, v])
+            page.wait_for_timeout(100)
+            r["bypass"].append(js(f"() => [{root}.getElementById('bypass').style.display !== 'none', {root}.getElementById('hx-label').textContent, !{root}.getElementById('by-wrap').hidden]"))
+    # the diagram's filters: always drawn (G4 extract, F7 fresh air), amber while a change is coming up, red once due
     fw = data["config"]["entities"].get("FilterRestStunden_warning")
     fr = data["config"]["entities"].get("FilterRestStunden")
     if fw and fr:
         tab = js(f"() => {root}.querySelector('[role=tab][aria-selected=true]').id")
         js(f"() => {root}.getElementById('tab-home').click()")
-        look = f"() => {{ const g = {root}.getElementById('filters'); return [g.style.display !== 'none', g.classList.contains('now'), g.querySelector('.due').textContent]; }}"
+        look = f"() => {{ const g = {root}.getElementById('filters'); return [g.classList.contains('soon'), g.classList.contains('now'), g.querySelector('.due').textContent]; }}"
         put = """([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }"""
         was = js(f"() => [window.hassFake.states['{fw}'].state, window.hassFake.states['{fr}'].state]")
         r["filters"] = []

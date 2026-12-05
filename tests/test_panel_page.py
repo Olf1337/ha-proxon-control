@@ -107,7 +107,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert off[0][0] is None and off[0][1] != "Keine Verbindung", off
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off
         fl = r["filters"]
-        assert fl[0][0] is False and fl[1][:2] == [True, False] and fl[1][2] == "Filter bald wechseln" and fl[2] == fl[3] == [True, True, "Filterwechsel fällig"], fl
+        assert fl[0] == [False, False, ""] and fl[1] == [True, False, "Filter bald wechseln"] and fl[2] == fl[3] == [False, True, "Filterwechsel fällig"], fl
+        assert r["bypass"] == [[True, "Wärmetauscher", True], [False, "Wärmetauscher", False]], r["bypass"]
         sf = r["shower_follow"]
         assert "42 °C" in sf[0] and sf[1] == "30 min bis 50 min", sf
         kl = r["key_lock"]

@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** the unit's diagram drawn as it is built: both filters where the air enters (extract air G4,
+fresh air F7) with their fans behind them, always shown with their class; the bypass shown when open (faded heat
+exchanger, dashed outline, chip "Bypass open").
+
 **New in 1.2.3:** the main unit's filter reminder (0:48 bit 1) no longer counts as a fault and no longer blocks writing - it marks the filter as due (issue #8); the diagram on "Home" marks both filters (amber: change soon, red: due); a new diagnostic sensor
 "Last successful reading" (stays at the last good reading while the unit doesn't answer); issue forms for bug and
 compatibility reports and a SECURITY.md on GitHub; the page says when the unit has stopped answering ("No connection since …"); a blueprint "Unit not answering" notifies after a chosen time and again when it is back.
@@ -206,6 +210,15 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Schaubild der Anlage richtig aufgebaut:** Die Luft kommt oben links (Abluft) und oben rechts (Frischluft) in die
+  Anlage, dort sitzt zuerst der Filter – Abluft **G4** (gröber), Frischluft **F7** (feiner) – und direkt dahinter der
+  Lüfter mit seiner Drehzahl. Die Filter sind jetzt immer zu sehen, mit ihrer Klasse; gelb oder rot, wenn ein Wechsel
+  ansteht. (Vorher saßen die Lüfter unten bei Zuluft und Fortluft.)
+* **Bypass:** Ist der Bypass offen (die Luft geht am Wärmetauscher vorbei, z. B. im Sommer), wird der Wärmetauscher blass
+  und gestrichelt umrandet, und unter dem Schaubild steht der Chip „Bypass offen“.
 
 ### Neu in Version 1.2.3
 
