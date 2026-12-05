@@ -370,6 +370,17 @@ def check(page, data: dict) -> dict:
         js(put, [la, was[0]])
         js(put, [ab, was[1]])
         page.wait_for_timeout(100)
+    # the heat pump's exchangers named, swapped while cooling
+    op = data["config"]["entities"].get("AktuellerBetrieb")
+    if op:
+        names = f"() => [{root}.getElementById('hp-s-name').textContent, {root}.getElementById('hp-e-name').textContent]"
+        was = js(f"() => window.hassFake.states['{op}'].state")
+        r["hp_names"] = []
+        for v in ("heating", "cooling"):
+            js("""([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }""", [op, v])
+            page.wait_for_timeout(100)
+            r["hp_names"].append(js(names))
+        js("""([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }""", [op, was])
     # the bypass: drawn while open, said under the heat exchanger
     bp = data["config"]["entities"].get("Bypass")
     if bp:

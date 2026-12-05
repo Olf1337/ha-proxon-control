@@ -11,7 +11,7 @@ const TEXT = {
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
-    hx: "Wärmetauscher", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
+    hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
@@ -94,7 +94,7 @@ const TEXT = {
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
-    hx: "Heat exchanger", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
+    hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
@@ -530,6 +530,7 @@ svg.diagram { display: block; width: 100%; max-width: 760px; margin: 6px auto 0;
 .offline svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .filters rect { fill: var(--glass-strong); stroke: var(--fg-3); stroke-width: 1.2; }
 .filters path { stroke: var(--fg-3); stroke-width: 1.2; opacity: .7; fill: none; }
+.hp-state { font-weight: 600; fill: var(--fg-2); }
 .f-cls { font: 700 12px var(--font); letter-spacing: .04em; fill: var(--fg-2); }
 .filters .due { fill: var(--warm); font-weight: 700; }
 .filters.soon rect { fill: var(--warm); stroke: var(--surface-solid, #fff); } .filters.soon path { stroke: #fff; } .filters.soon .f-cls { fill: var(--warm); }
@@ -898,7 +899,10 @@ class ProxonPanel extends HTMLElement {
                 <circle cx="250" cy="264" r="44" fill="url(#g-glow)" id="hp-glow"/>
                 <rect x="238" y="240" width="24" height="48" rx="6" id="hp-supply"/>
                 <rect x="458" y="240" width="24" height="48" rx="6" id="hp-exhaust"/>
-                <text class="t-small" x="250" y="306" text-anchor="middle" id="hp-label">${t.heatPump}</text>
+                <!-- the heat pump's two exchangers: condenser in the supply air, evaporator in the exhaust air (swapped while cooling) -->
+                <text class="t-small" x="250" y="306" text-anchor="middle" id="hp-s-name">${t.condenser}</text>
+                <text class="t-small" x="470" y="306" text-anchor="middle" id="hp-e-name">${t.evaporator}</text>
+                <text class="t-small hp-state" x="360" y="306" text-anchor="middle" id="hp-label">${t.heatPump}</text>
                 <!-- where the air enters the unit: first its filter (extract air G4 coarse, fresh air F7 fine), then its fan -->
                 <g id="filters" class="filters">
                   <g transform="translate(170 96)"><rect x="-7" y="-19" width="14" height="38" rx="4"/><path d="M -7 -9 L 7 -15 M -7 1 L 7 -5 M -7 11 L 7 5 M -7 19 L 7 15"/></g>
@@ -1092,6 +1096,7 @@ class ProxonPanel extends HTMLElement {
     this.$("hp-glow").style.display = runs ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").style.setProperty("--glowc", cooling ? "var(--cold)" : "var(--water-hot)");
     this.$("hp-label").textContent = runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle;
+    this.$("hp-s-name").textContent = cooling ? t.evaporator : t.condenser; this.$("hp-e-name").textContent = cooling ? t.condenser : t.evaporator;
     this.$("ch-comp").hidden = comp === null;
     this.$("comp").textContent = runs ? `${rpm(comp)} U/min` : t.compOff;
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
