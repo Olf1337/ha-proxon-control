@@ -304,7 +304,10 @@ async def test_fault_blueprint_reports_and_cleared(hass: HomeAssistant, device, 
     await hass.async_block_till_done()
     assert len(fault) == 1
     device.raw[raw_key(R.fault_key((0, 2)))] = 0
-    coord.last_fault = None  # the fault is no longer held (FAULT_HOLD)
+    await coord.async_refresh()  # cleared at the unit; the integration still holds it for FAULT_HOLD
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=16))  # past the hold (not by resetting it: a refresh in flight could set it again)
+    async_fire_time_changed(hass)
     await coord.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get(sensor).state == "off" and len(cleared) == 1
