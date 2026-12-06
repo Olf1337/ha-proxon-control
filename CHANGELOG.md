@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the unit's diagram in a style of its own: the four air temperatures stand directly at the ends of the air paths, the details (heat pump, compressor, hot gas, suction gas, power, bypass, filters) sit as chips below the diagram; the callout boxes and port boxes are gone. A tap on a temperature, fan, coil, the compressor or the heat exchanger still opens its history. New README pictures.
+**New in 1.2.5b6 (beta):** the unit's diagram in a style of its own: the four air temperatures stand directly at the ends of the air paths, the details (heat pump, compressor, hot gas, suction gas, power, bypass, filters) sit as chips below the diagram; the callout boxes and port boxes are gone. A tap on a temperature, fan, coil, the compressor or the heat exchanger still opens its history. New README pictures.
 
 **New in 1.2.5b5 (beta):** "full about …": a short pause of the relay (up to 10 minutes) no longer throws away what was seen;
 the sensor "Hot water full at" says in its attributes why it is empty (`reason`: not_heating, too_short, not_rising,
@@ -250,7 +250,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b6 (Beta)
 
 - Das Schaubild der Anlage hat einen eigenen Stil: Die vier Lufttemperaturen stehen direkt an den Enden der Luftwege, die Details (Wärmepumpe, Kompressor, Druckgas, Sauggas, Leistung, Bypass, Filter) als Chips unter dem Schaubild. Die Kästen mit Hinweislinien und die Anschlusskästen sind weg.
 - Ein Tipp auf eine Temperatur, einen Lüfter, ein Register, den Kompressor oder den Wärmetauscher öffnet weiterhin den Verlauf.
