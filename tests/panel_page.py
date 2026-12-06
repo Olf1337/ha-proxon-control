@@ -397,6 +397,12 @@ def check(page, data: dict) -> dict:
     r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('.dg-cl [data-k="DrehzahlKompressor"]');
       g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
       return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
+    # the hot-water card: its values open Home Assistant's details too (the rest of the card the hot-water sheet)
+    r["water_tap"] = js(f"""() => {{ const r = {root}, out = [];
+      for (const sel of ['.tankA', '[data-k=WarmwasserUntenTemperatur]', '#w-shower-wrap', '#w-charge-wrap']) {{
+        window.moreInfo = []; r.querySelector('#water ' + sel).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
+        out.push(window.moreInfo[0] || null); }}
+      return [out, !r.getElementById('sheet').hidden]; }}""")
     # the heat pump's exchangers named, swapped while cooling
     op = data["config"]["entities"].get("AktuellerBetrieb")
     if op:

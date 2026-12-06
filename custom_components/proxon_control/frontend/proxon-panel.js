@@ -568,6 +568,8 @@ svg.diagram.by .dg-flap line { transform: rotate(-60deg); }
 .dg-v { font: 750 19px var(--font-display); letter-spacing: -.02em; fill: var(--fg); } .dg-v2 { font: 700 15px var(--font); letter-spacing: -.01em; fill: var(--fg); }
 .dg-cl rect { fill: var(--surface-solid); stroke: color-mix(in srgb, var(--fg) 12%, transparent); }
 svg.diagram [data-k] { cursor: pointer; }
+#water [data-k] { cursor: pointer; }
+@media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover .sensor b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
 @media (hover: hover) { svg.diagram .dg-cl [data-k]:hover rect, svg.diagram .dg-port [data-k]:hover rect { stroke: var(--accent); } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dg-lead { fill: none; stroke: color-mix(in srgb, var(--fg) 25%, transparent); stroke-width: 1; }
@@ -978,7 +980,7 @@ class ProxonPanel extends HTMLElement {
               <span class="working" id="w-working" hidden><svg width="14" height="14" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg><span id="w-who"></span></span>
               <span class="hint" id="w-hint">${t.tapUnit}</span></div>
             <div class="a-body">
-              <div class="tankA">
+              <div class="tankA" data-k="WarmwasserIstTemperatur">
                 <svg viewBox="0 0 150 330" aria-hidden="true">
                   <defs><clipPath id="tank-clip"><rect x="6" y="6" width="138" height="318" rx="56"/></clipPath>
                     <linearGradient id="wg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--tank-deep)"/><stop offset=".55" stop-color="var(--tank-mid)"/><stop offset="1" stop-color="var(--tank-top)"/></linearGradient>
@@ -991,12 +993,12 @@ class ProxonPanel extends HTMLElement {
                   <text x="75" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" opacity=".85">${TANK_L} l</text>
                 </svg>
                 <span class="sensor" style="top: 50%">${t.middle} <b class="num" id="w-mid">–</b></span>
-                <span class="sensor" style="top: 84%">${t.bottom} <b class="num" id="w-bottom">–</b></span>
+                <span class="sensor" style="top: 84%" data-k="WarmwasserUntenTemperatur">${t.bottom} <b class="num" id="w-bottom">–</b></span>
               </div>
               <div class="a-facts">
-                <div class="fact" id="w-liters-wrap"><span class="huge num" id="w-liters">–</span><span id="w-liters-sub">${t.litersSub}</span></div>
-                <div class="fact" id="w-shower-wrap"><span class="huge num" id="w-shower">–</span><span id="w-shower-sub">${fill(t.showerSub, this._shower())}</span></div>
-                <div class="fact"><span class="huge num" id="w-temp">–</span><span>${t.middle}<span id="w-charge-wrap"> · ${t.charge} <b class="num" id="w-charge">–</b></span></span></div>
+                <div class="fact" id="w-liters-wrap" data-k="WarmwasserDuschminuten"><span class="huge num" id="w-liters">–</span><span id="w-liters-sub">${t.litersSub}</span></div>
+                <div class="fact" id="w-shower-wrap" data-k="WarmwasserDuschminuten"><span class="huge num" id="w-shower">–</span><span id="w-shower-sub">${fill(t.showerSub, this._shower())}</span></div>
+                <div class="fact" data-k="WarmwasserIstTemperatur"><span class="huge num" id="w-temp">–</span><span>${t.middle}<span id="w-charge-wrap" data-k="WarmwasserLadezustand"> · ${t.charge} <b class="num" id="w-charge">–</b></span></span></div>
               </div>
             </div>
             <div class="water-set" id="w-set-wrap"><span class="w-set-l"><span id="w-set-t">${t.target}</span><span class="saved" id="w-saved">${t.sent}</span></span>
@@ -1031,6 +1033,9 @@ class ProxonPanel extends HTMLElement {
         clearTimeout(this._wDetailT); this._wDetailT = setTimeout(() => this._updateFunctions(), 5100);
         return;
       }
+      // a value (the tank, its temperatures, litres, minutes, charge): Home Assistant's details with its history
+      const hit = e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
+      if (id) { e.stopPropagation(); this.moreInfo(id); return; }
       if (!e.target.closest(".stepper")) this._sheetWater(water);
     });
     water.addEventListener("keydown", e => { if (e.target === water && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this._sheetWater(water); } });

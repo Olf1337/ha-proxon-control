@@ -110,6 +110,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         fl = r["filters"]
         assert fl[0] == [False, False, ""] and fl[1] == [True, False, "Filter bald wechseln"] and fl[2] == fl[3] == [False, True, "Filterwechsel fällig"], fl
         assert all(h in ("wärmer als Abluft", "kühler als Abluft", "") for h in r["port_hints"]) and any(r["port_hints"]), r["port_hints"]
+        E = data["config"]["entities"]
+        wt = r["water_tap"]
+        assert wt[0] == [E["WarmwasserIstTemperatur"], E["WarmwasserUntenTemperatur"], E["WarmwasserDuschminuten"], E["WarmwasserLadezustand"]] and not wt[1], wt
         tap = r["dg_tap"]
         assert tap[0] == [data["config"]["entities"]["DrehzahlKompressor"]] and not tap[1], tap
         assert tap[2].startswith("Abluft ") and "Fortluft" in tap[2] and "Bypass" in tap[2] and "Filter" in tap[2], tap

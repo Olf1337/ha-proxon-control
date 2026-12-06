@@ -7,7 +7,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 **Not released yet:** a sensor "Filters last changed" (seen when the unit's filter hours start again after a change at
 its panel; estimated until then) and a line about it in the ventilation sheet; a sensor "Hot water full at" and "full
-about 14:30" on the hot-water card while the heat pump or the immersion heater heats.
+about 14:30" on the hot-water card while the heat pump or the immersion heater heats; a tap on the hot-water
+card's values (tank, middle and bottom temperature, litres, minutes, charge) opens their history.
 
 **New in 1.2.5b2 (beta):** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
 callout, port, filter or the heat exchanger in the diagram opens Home Assistant's details of that value with its history;
@@ -248,6 +249,9 @@ nobody home).
 * **Warmwasser „voll ca. 14:30“:** Während Wärmepumpe oder Heizstab laden, schätzt die Integration aus dem Anstieg der
   letzten Minuten, wann das Soll erreicht ist (Sensor „Warmwasser voll um“). Auf der Warmwasser-Karte steht dann z. B.
   „Wärmepumpe läuft · voll ca. 14:30“. Die ersten Minuten nach dem Start und bei kaum steigender Temperatur bleibt es leer.
+* **Warmwasser antippen:** Ein Tipp auf den Tank (Mitte), die untere Temperatur, die Liter, die Duschminuten oder den
+  Ladezustand öffnet das Detailfenster von Home Assistant mit dem Verlauf – wie beim Schaubild der Lüftung. Ein Tipp auf
+  den Rest der Karte öffnet wie bisher die Warmwasser-Einstellungen.
 
 ### Neu in Version 1.2.5b2 (Beta)
 
