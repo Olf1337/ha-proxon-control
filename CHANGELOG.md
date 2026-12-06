@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "full about …" on the hot-water card now appears while the heat pump loads: the estimate takes
+**New in 1.2.5b4 (beta):** "full about …" on the hot-water card now appears while the heat pump loads: the estimate takes
 the slow rise of the middle temperature (about 0.03 K a minute on a real unit) over an hour; before, it waited for a
 faster rise and stayed empty.
 
@@ -244,7 +244,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b4 (Beta)
 
 * **„voll ca.“ erscheint jetzt auch beim Laden mit der Wärmepumpe:** Die Mitte des Speichers steigt dabei nur langsam (an
   einer echten Anlage etwa 0,03 °C pro Minute, 5 °C in gut 3 Stunden, in Schritten von 0,1 °C). Die Schätzung wartete auf
