@@ -397,6 +397,19 @@ def check(page, data: dict) -> dict:
     r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('#hp-comp');
       g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
       return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
+    # with a mouse a ring marks the tappable part under the pointer (a fan here); not with a finger, gone on leaving
+    hv_tab = js(f"() => {root}.querySelector('[role=tab][aria-selected=true]').id")
+    js(f"() => {root}.getElementById('tab-home').click()")
+    page.wait_for_timeout(200)
+    r["dg_hover"] = js(f"""() => {{ const r = {root}, svg = r.querySelector('svg.diagram'), ring = r.getElementById('dg-hover');
+      const fan = r.querySelector('[data-k=DrehzahlAbluft] circle'), c = fan.getBoundingClientRect(), out = [];
+      const move = t => fan.dispatchEvent(new PointerEvent('pointermove', {{ bubbles: true, composed: true, pointerType: t, clientX: c.x + c.width / 2, clientY: c.y + c.height / 2 }}));
+      move('touch'); out.push(ring.classList.contains('on'));
+      move('mouse'); out.push(ring.classList.contains('on'), Math.round(+ring.getAttribute('width')), Math.round(+ring.getAttribute('height')));
+      svg.dispatchEvent(new PointerEvent('pointerleave', {{ pointerType: 'mouse' }})); out.push(ring.classList.contains('on'));
+      return out; }}""")
+    js(f"() => {root}.getElementById('{hv_tab}').click()")
+    page.wait_for_timeout(200)
     # the hot-water card: its values open Home Assistant's details too (the rest of the card the hot-water sheet)
     r["water_tap"] = js(f"""() => {{ const r = {root}, out = [];
       for (const sel of ['.tankA', '[data-k=WarmwasserUntenTemperatur]', '#w-shower-wrap', '#w-charge-wrap']) {{

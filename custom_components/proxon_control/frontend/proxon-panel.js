@@ -571,6 +571,10 @@ svg.diagram [data-k] { cursor: pointer; }
 #water [data-k] { cursor: pointer; }
 @media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover .sensor b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
 @media (hover: hover) { svg.diagram .dg-end [data-k]:hover .dg-v { fill: var(--accent); } }
+/* a ring around the part of the diagram under the mouse that opens its details (fans, coils, compressor, filters, …) */
+svg.diagram .dg-hover { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity .15s; }
+svg.diagram .dg-hover.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { svg.diagram .dg-hover { transition: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #ar-sup, #ar-ext { fill: var(--water-hot); } #ar-exh, #ar-fre { fill: var(--cold); }
 .flow { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 14; opacity: .85; }
@@ -959,6 +963,7 @@ class ProxonPanel extends HTMLElement {
                   <g data-k="T1Zuluft"><text class="dg-k" x="40" y="290">← ${t.supply}</text><text class="dg-v num" id="v-supply" x="40" y="316">–</text></g>
                   <g data-k="T4Fortluft"><text class="dg-k" x="720" y="290" text-anchor="end">${t.exhaust} →</text><text class="dg-v num" id="v-exhaust" x="720" y="316" text-anchor="end">–</text></g>
                 </g>
+                <rect id="dg-hover" class="dg-hover" rx="9" width="0" height="0"/>
               </svg>
               <div class="unit-temps">
                 <div><span>${t.extract}</span><b class="num" id="m-extract">–</b></div><div><span>${t.fresh}</span><b class="num" id="m-fresh">–</b></div>
@@ -1028,6 +1033,24 @@ class ProxonPanel extends HTMLElement {
       if (id) { e.stopPropagation(); this.moreInfo(id); return; }
       this._sheetVentilation(e.currentTarget);
     });
+    // with a mouse: a ring around the tappable part under the pointer, so it is clear the fans, coils … open their details
+    const dgSvg = this.shadowRoot.querySelector("svg.diagram"), ring = this.$("dg-hover");
+    const ringOff = () => ring.classList.remove("on");
+    dgSvg.addEventListener("pointermove", e => {
+      const hit = e.pointerType === "mouse" && e.target.closest && e.target.closest("[data-k]");
+      if (!hit || !dgSvg.contains(hit)) { ringOff(); return; }
+      const inv = dgSvg.getScreenCTM().inverse(), at = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
+      // the two filters share one value: ring only the one under the pointer
+      let el = hit;
+      if (hit.id === "filters") el = [...hit.querySelectorAll(":scope > g")].sort((a, b) => Math.abs(a.getCTM().e - at.x) - Math.abs(b.getCTM().e - at.x))[0] || hit;
+      const b = el.getBBox(), m = inv.multiply(el.getScreenCTM()), pad = 5;
+      const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
+      setAttr(ring, "x", x.toFixed(1)); setAttr(ring, "y", y.toFixed(1));
+      setAttr(ring, "width", (Math.max(...xs) + pad - x).toFixed(1)); setAttr(ring, "height", (Math.max(...ys) + pad - y).toFixed(1));
+      ring.classList.add("on");
+    });
+    dgSvg.addEventListener("pointerleave", ringOff);
     // the card opens the sheet; the target changes only with − and + (a swipe over the card while scrolling changed it)
     const water = this.$("water");
     water.addEventListener("click", e => {

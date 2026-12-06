@@ -134,6 +134,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert av["tags"] == 0 and av["switches"] == len(av["autos"]), av
         assert r["targets"] and not any(x.endswith(",0°") for x in r["targets"]), r["targets"]
         assert r["diagram_clip"] == ("hidden" if width == "phone" else "visible"), r["diagram_clip"]
+        dh = r["dg_hover"]
+        assert dh[0] is False and dh[1] is True and dh[2] == dh[3] == 48 and dh[4] is False, dh
         assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "28 96 704 248"), r["diagram_box"]
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
