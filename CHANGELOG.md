@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** on iPhones the settings no longer jump back up when you scroll to their end: live updates only
+**New in 1.2.5b1 (beta):** on iPhones the settings no longer jump back up when you scroll to their end: live updates only
 write what changed (before, every update rewrote all texts, and iOS reset the scroll position while bouncing at the end).
 
 **New in 1.2.4:** contains everything from 1.2.4b1 to 1.2.4b3 (details in the CHANGELOG below): the unit's diagram redrawn
@@ -229,7 +229,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b1 (Beta)
 
 * **Einstellungen springen auf dem iPhone nicht mehr nach oben:** Scrollte man in einem Bereich ganz nach unten, sprang
   die Ansicht immer wieder ein Stück zurück. Ursache: Jedes Live-Update schrieb alle Texte der Seite neu, auch wenn sie
