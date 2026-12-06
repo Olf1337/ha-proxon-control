@@ -504,7 +504,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   font-size: .875rem; color: var(--fg-2); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
 .chip b { color: var(--fg); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fine); }
-.top { display: grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap: 20px; }
+.top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; }
 @media (max-width: 820px) { .top { grid-template-columns: minmax(0,1fr); } }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
   backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); padding: 18px 18px 16px; text-align: left;
@@ -532,7 +532,7 @@ button.card:active { transform: scale(.985); }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
-svg.diagram { display: block; width: 100%; max-width: 760px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
+svg.diagram { display: block; width: 100%; max-width: 980px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
 .offline { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; font-size: .875rem; font-weight: 600;
   color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 .offline[hidden] { display: none; }
@@ -908,7 +908,7 @@ class ProxonPanel extends HTMLElement {
               <button class="pill-switch" id="boost"><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapUnit}</div>
-              <svg class="diagram" viewBox="0 0 760 420" aria-hidden="true">
+              <svg class="diagram" viewBox="28 96 704 248" aria-hidden="true">
                 <defs>
                   <linearGradient id="g-band-e" x1="0" x2="1"><stop id="be0" offset="0"/><stop id="be1" offset=".55"/><stop id="be2" offset="1"/></linearGradient>
                   <linearGradient id="g-band-f" x1="1" x2="0"><stop id="bf0" offset="0"/><stop id="bf1" offset=".5"/><stop id="bf2" offset="1"/></linearGradient>
@@ -1055,7 +1055,7 @@ class ProxonPanel extends HTMLElement {
     // phones and the tile wall: only the unit itself (the values stand large below it)
     const crop = () => {
       const small = narrow.matches || this.hasAttribute("tiles");
-      setAttr(diagram, "viewBox", small ? "140 104 480 214" : "0 0 760 420");
+      setAttr(diagram, "viewBox", small ? "140 104 480 214" : "28 96 704 248");
       diagram.style.overflow = small ? "hidden" : "";  // the air paths end at the picture's edge, not beyond the card
     };
     this._crop = crop;
