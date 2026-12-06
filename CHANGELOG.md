@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** a sensor "Filters last changed" (seen when the unit's filter hours start again after a change at
+**New in 1.2.5b3 (beta):** a sensor "Filters last changed" (seen when the unit's filter hours start again after a change at
 its panel; estimated until then) and a line about it in the ventilation sheet; a sensor "Hot water full at" and "full
 about 14:30" on the hot-water card while the heat pump or the immersion heater heats; a tap on the hot-water
 card's values (tank, middle and bottom temperature, litres, minutes, charge) opens their history.
@@ -240,7 +240,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b3 (Beta)
 
 * **Filter zuletzt gewechselt:** Ein neuer Sensor merkt sich, wann die Filter gewechselt wurden. Die Anlage sagt das nicht
   selbst, aber ihr Filter-Laufzeitzähler beginnt nach dem Bestätigen am Bedienteil wieder bei 0 – genau das erkennt die
