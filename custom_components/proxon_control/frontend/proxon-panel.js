@@ -858,6 +858,9 @@ class ProxonPanel extends HTMLElement {
   id(key) { return ((this._config || {}).entities || {})[key]; }
   st(key) { const e = this.id(key); return e ? this._hass.states[e] : undefined; }
   num(key) { const s = this.st(key); const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; }
+  // a duration in hours, whatever unit the user (or Home Assistant's suggestion, e.g. days) shows the sensor in
+  hours(key) { const v = this.num(key), u = ((this.st(key) || {}).attributes || {}).unit_of_measurement;
+    const f = { s: 1 / 3600, min: 1 / 60, h: 1, d: 24, w: 168 }[u]; return v === null ? null : v * (f === undefined ? 1 : f); }
   fmt(v, d = 1) { return v === null || v === undefined ? "–" : Number(v).toLocaleString(this._hass.language || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); }
   // an action of an entity; a failure (e.g. "solar surplus needs a sensor") is shown in the page's own toast, like its
   // other hints, instead of Home Assistant's; the caller only puts its view back
@@ -1121,7 +1124,7 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok);
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
     const fw = (this.st("FilterRestStunden_warning") || {}).attributes || {};  // the unit's own reminder counts as due
-    const fg = this.$("filters"), due = filter && (this.num("FilterRestStunden") === 0 || fw.unit_reports_due === true);
+    const fg = this.$("filters"), due = filter && (this.hours("FilterRestStunden") === 0 || fw.unit_reports_due === true);
     fg.classList.toggle("soon", !!filter && !due); fg.classList.toggle("now", !!due);  // always drawn, coloured when a change is coming
     fg.querySelectorAll(".due").forEach(x => { setText(x, !filter ? "" : due ? t.filterDue : t.filterSoon); });
     // the bypass: fresh air past the heat exchanger while open
@@ -1143,7 +1146,7 @@ class ProxonPanel extends HTMLElement {
     this._rpm = rs || 0; this._rpmS = rs || 0; this._rpmE = re || 0;
     setText(this.$("by-v"), by ? t.bypassOn : t.bypassOff);
     // the filters as a chip: days left, coloured once a change is coming up
-    const fl = this.num("FilterRestStunden");
+    const fl = this.hours("FilterRestStunden");
     this.$("ch-flt").hidden = fl === null; setText(this.$("f-left"), fl === null ? "" : fill(t.filterLeft, { n: this.fmt(Math.max(0, Math.round(fl / 24)), 0) }));
     this.$("f-dot").style.background = this.$("filters").classList.contains("now") ? "var(--danger)" : this.$("filters").classList.contains("soon") ? "var(--warm)" : "var(--fine)";
     const rec0 = this.num("Waermerueckgewinnung");
@@ -2236,7 +2239,7 @@ class ProxonPanel extends HTMLElement {
     }, () => {
       setText(this.$("v-sub"), `${t.supply} ${this.$("v-supply").textContent} · ${t.extract} ${this.$("v-extract").textContent} · ${this.$("rpm-s-t").textContent}`);
       // the filters: when they were changed (estimated until a change has been seen) and how long they still last
-      const fc = this.st("FilterGewechselt"), at = fc ? Date.parse(fc.state) : NaN, left = this.num("FilterRestStunden"), vf = this.$("v-filter");
+      const fc = this.st("FilterGewechselt"), at = fc ? Date.parse(fc.state) : NaN, left = this.hours("FilterRestStunden"), vf = this.$("v-filter");
       const parts = [Number.isFinite(at) ? fill(fc.attributes.estimated ? t.filterSinceEst : t.filterSince,
         { d: new Date(at).toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "short", year: "numeric" }) }) : null,
         left === null ? null : fill(t.filterLeft, { n: this.fmt(Math.max(0, Math.round(left / 24)), 0) })].filter(Boolean);

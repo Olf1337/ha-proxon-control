@@ -452,6 +452,15 @@ def check(page, data: dict) -> dict:
         page.wait_for_timeout(100)
         r["filters"].append(js(look))
         js(due, [fw, False])
+        # the chip says the days left whatever unit the sensor is shown in (Home Assistant suggests days)
+        unit = """([e, v, u]) => { const h = window.hassFake, a = { ...h.states[e].attributes, unit_of_measurement: u };
+          h.states = { ...h.states, [e]: { ...h.states[e], state: v, attributes: a } }; window.panel.hass = { ...h }; }"""
+        r["filter_days"] = []
+        for v, u in (("2624", "h"), ("109.33", "d")):
+            js(unit, [fr, v, u])
+            page.wait_for_timeout(100)
+            r["filter_days"].append(js(f"() => {root}.getElementById('f-left').textContent"))
+        js(unit, [fr, was[1], "h"])
         js(put, [fw, was[0]])
         js(put, [fr, was[1]])
         page.wait_for_timeout(100)

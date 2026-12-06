@@ -109,6 +109,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off
         fl = r["filters"]
         assert fl[0] == [False, False, ""] and fl[1] == [True, False, "Filter bald wechseln"] and fl[2] == fl[3] == [False, True, "Filterwechsel fällig"], fl
+        assert r["filter_days"] == ["noch 109 Tage", "noch 109 Tage"], r["filter_days"]
         assert r["port_hints"][0] in ("zu", "offen") and r["port_hints"][1].startswith("Wärmepumpe"), r["port_hints"]
         E = data["config"]["entities"]
         wt = r["water_tap"]
