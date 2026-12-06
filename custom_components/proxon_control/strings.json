@@ -291,7 +291,8 @@
         "state": {
           "ventilation": "Ventilation mode",
           "heating": "Heating mode",
-          "cooling": "Cooling mode"
+          "cooling": "Cooling mode",
+          "off": "Off"
         }
       },
       "power_total": {

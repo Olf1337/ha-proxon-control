@@ -291,7 +291,8 @@
         "state": {
           "ventilation": "Lüftungsbetrieb",
           "heating": "Heizbetrieb",
-          "cooling": "Kühlbetrieb"
+          "cooling": "Kühlbetrieb",
+          "off": "Aus"
         }
       },
       "power_total": {

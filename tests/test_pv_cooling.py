@@ -177,3 +177,13 @@ async def test_last_successful_reading_stays_while_readings_fail(hass: HomeAssis
     await hass.async_block_till_done()
     assert not coord.last_update_success
     assert hass.states.get(sensor).state == first.state  # still the last good one, not "unavailable"
+
+
+async def test_operation_says_off_when_the_unit_is_off(hass: HomeAssistant, device) -> None:
+    """Forum (Steffen): with the unit switched off, "Current operation" said "unavailable" - now it says "off"."""
+    entry = await setup(hass)
+    set_raw(device, Betriebsart=0)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    st = hass.states.get(eid(hass, "sensor", "AktuellerBetrieb"))
+    assert st.state == "off" and "off" in st.attributes["options"]

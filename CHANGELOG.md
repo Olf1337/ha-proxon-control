@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
+callout, port, filter or the heat exchanger in the diagram opens Home Assistant's details of that value with its history;
+the diagram is described in words for screen readers.
+
 **New in 1.2.5b1 (beta):** on iPhones the settings no longer jump back up when you scroll to their end: live updates only
 write what changed (before, every update rewrote all texts, and iOS reset the scroll position while bouncing at the end).
 
@@ -228,6 +232,15 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **„Aktueller Betrieb“ zeigt „Aus“:** Ist die Anlage ausgeschaltet, war der Sensor „nicht verfügbar“ – jetzt steht dort
+  „Aus“ (Wunsch aus dem Forum, danke Steffen).
+* **Schaubild antippen:** Ein Tipp auf eine Infokarte (Lüfter, Bypass, Verflüssiger, Kompressor, Verdampfer), einen der
+  vier Anschlüsse, die Filter oder den Wärmetauscher öffnet das Detailfenster von Home Assistant für diesen Wert, mit
+  Verlauf. Ein Tipp auf den Rest des Schaubilds öffnet wie bisher die Lüftungseinstellungen.
+* **Für Screenreader:** Das Schaubild wird in Worten beschrieben (Temperaturen, Wärmepumpe, Bypass, Filter).
 
 ### Neu in Version 1.2.5b1 (Beta)
 

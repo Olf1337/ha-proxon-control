@@ -68,7 +68,8 @@ def test_operation_from_compressor_and_valve() -> None:
     assert R.operation({"DrehzahlKompressor": 3000.0, "Kuehlbetrieb4Wegeventil": 0.0, "Betriebsart": 2.0}) == 1.0
     assert R.operation({"DrehzahlKompressor": 3000.0, "Kuehlbetrieb4Wegeventil": 1.0, "Betriebsart": 1.0}) == 2.0
     assert R.operation({"DrehzahlKompressor": 0.0, "Betriebsart": 3.0}) == 0.0
-    assert R.operation({"DrehzahlKompressor": 0.0, "Betriebsart": 0.0}) is None  # unit off
+    assert R.operation({"DrehzahlKompressor": 0.0, "Betriebsart": 0.0}) == 3.0  # unit off: said, not unavailable
+    assert R.operation({"Betriebsart": 0.0}) == 3.0 and R.operation({"Betriebsart": 3.0}) is None
 
 
 async def test_probe_values_are_in_the_diagnostics(hass: HomeAssistant, device) -> None:

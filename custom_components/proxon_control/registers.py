@@ -29,7 +29,7 @@ MODE_KEYS = {
 MODE_CHOICES = [MODE_COMFORT, MODE_WINTER, MODE_SUMMER, MODE_STOVE, MODE_OFF]
 
 # what the unit is doing right now: worked out from the compressor and the 4-way valve (see operation())
-OPERATION_KEYS = {0: "ventilation", 1: "heating", 2: "cooling"}
+OPERATION_KEYS = {0: "ventilation", 1: "heating", 2: "cooling", 3: "off"}
 
 # Data points named in Proxon's Modbus register list (FWT 2.0) whose meaning over the network isn't confirmed yet: read only
 # into the diagnostics download, so a real unit's values can show what they hold (air volume, fault flag). (Confirmed on a
@@ -439,11 +439,14 @@ def read_all(client, names: bool = True) -> dict[str, float | str]:
 
 
 def operation(values: dict) -> float | None:
-    """0 ventilating, 1 heating, 2 cooling - from the compressor and the 4-way valve, like the status line of the original app.
-    (The data point ha-lan-proxon documents for this turned out to stay 0 on a real unit while the compressor ran.)"""
+    """0 ventilating, 1 heating, 2 cooling, 3 off (the unit switched off) - from the compressor and the 4-way valve, like the
+    status line of the original app. (The data point ha-lan-proxon documents for this turned out to stay 0 on a real unit
+    while the compressor ran.)"""
     rpm = values.get("DrehzahlKompressor")
     mode = values.get("Betriebsart")
-    if not isinstance(rpm, (int, float)) or (isinstance(mode, (int, float)) and int(mode) == MODE_OFF):
+    if isinstance(mode, (int, float)) and int(mode) == MODE_OFF:
+        return 3.0  # switched off: said, not "unavailable"
+    if not isinstance(rpm, (int, float)):
         return None
     if rpm > 0:
         return 2.0 if values.get("Kuehlbetrieb4Wegeventil") else 1.0

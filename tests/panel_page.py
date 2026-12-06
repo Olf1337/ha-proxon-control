@@ -372,6 +372,11 @@ def check(page, data: dict) -> dict:
         page.wait_for_timeout(100)
     # the ports say how the supply and exhaust air compare with the extract air
     r["port_hints"] = js(f"() => [{root}.getElementById('x-supply').textContent, {root}.getElementById('x-exhaust').textContent]")
+    # the diagram: a callout opens Home Assistant's details of its value (not the ventilation sheet); said for screen readers
+    js("() => { window.moreInfo = []; window.panel.addEventListener('hass-more-info', e => window.moreInfo.push(e.detail.entityId)); }")
+    r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('.dg-cl [data-k="DrehzahlKompressor"]');
+      g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
+      return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
     # the heat pump's exchangers named, swapped while cooling
     op = data["config"]["entities"].get("AktuellerBetrieb")
     if op:
