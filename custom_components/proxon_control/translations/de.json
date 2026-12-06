@@ -182,6 +182,12 @@
       "unit_clock": {
         "name": "Uhr der Anlage"
       },
+      "hot_water_full_at": {
+        "name": "Warmwasser voll um"
+      },
+      "filter_changed": {
+        "name": "Filter zuletzt gewechselt"
+      },
       "last_reading": {
         "name": "Letzte erfolgreiche Abfrage"
       },

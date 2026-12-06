@@ -187,3 +187,20 @@ async def test_operation_says_off_when_the_unit_is_off(hass: HomeAssistant, devi
     await hass.async_block_till_done()
     st = hass.states.get(eid(hass, "sensor", "AktuellerBetrieb"))
     assert st.state == "off" and "off" in st.attributes["options"]
+
+
+async def test_filter_changed_is_seen_and_kept(hass: HomeAssistant, device) -> None:
+    """When the filters were last changed: estimated from the unit's filter hours, exact once they start again from 0."""
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    sensor = eid(hass, "sensor", "FilterGewechselt")
+    first = hass.states.get(sensor)
+    hours = coord.data["LaufzeitFilter"]
+    when = dt_util.parse_datetime(first.state)
+    assert first.attributes["estimated"] is True and first.attributes["device_class"] == "timestamp"
+    assert abs((dt_util.utcnow() - when).total_seconds() - hours * 3600) < 120
+    set_raw(device, LaufzeitFilter=0)  # confirmed at the panel: the running hours start again
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    now = hass.states.get(sensor)
+    assert now.attributes["estimated"] is False and abs((dt_util.utcnow() - dt_util.parse_datetime(now.state)).total_seconds()) < 120

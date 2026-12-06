@@ -237,6 +237,12 @@
       "ptc_on_threshold": {
         "default": "mdi:thermometer-chevron-down"
       },
+      "hot_water_full_at": {
+        "default": "mdi:water-boiler-alert"
+      },
+      "filter_changed": {
+        "default": "mdi:air-filter"
+      },
       "last_reading": {
         "default": "mdi:clock-check-outline"
       },

@@ -182,6 +182,12 @@
       "unit_clock": {
         "name": "Unit clock"
       },
+      "hot_water_full_at": {
+        "name": "Hot water full at"
+      },
+      "filter_changed": {
+        "name": "Filters last changed"
+      },
       "last_reading": {
         "name": "Last successful reading"
       },

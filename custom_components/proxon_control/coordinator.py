@@ -1,6 +1,7 @@
 """Reads all values at the chosen interval (default 10 seconds) and writes changes with read-back."""
 from __future__ import annotations
 
+from collections import deque
 from datetime import datetime, timedelta
 import logging
 import time
@@ -75,6 +76,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.shower_low_limit = 10.0
         # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
         self.last_success: datetime | None = None
+        # the hot water's middle temperature while it is being heated: (time, degrees), for 'full at about'
+        self._water_rise: deque[tuple[datetime, float]] = deque(maxlen=120)
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
         # which rooms' heating elements heat, by the unit's thresholds (needs the previous state: switch-on/off gap)
@@ -124,6 +127,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["UhrAbweichung"] = float(drift)
             data.update(self.heating.update(data))
             data.update(self.water_power(data))
+            data.update(self.water_full(data, dt_util.utcnow()))
             # the shower supply as this household showers (the unit's reading assumes 40 °C and 8 l/min)
             if (minutes := shower_minutes(data, *self.shower)) is not None:
                 data["WarmwasserDuschminuten"] = minutes
@@ -145,6 +149,21 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProxonError as err:
             raise UpdateFailed(str(err)) from err
+
+    def water_full(self, data: dict[str, Any], now: datetime) -> dict[str, Any]:
+        """When the hot water is probably full, while the heat pump or the immersion heater heats it: the middle
+        temperature's rise over the last minutes, carried on to the target. Nothing while it isn't heated, not rising, or
+        too little seen yet."""
+        heating = bool(data.get("T300RelaisKompressor")) or bool(data.get("T300RelaisHeizstab"))
+        mid = data.get("WarmwasserIstTemperatur")
+        if not heating or not isinstance(mid, (int, float)):
+            self._water_rise.clear()
+            return {}
+        self._water_rise.append((now, float(mid)))
+        heater_only = bool(data.get("T300RelaisHeizstab")) and not data.get("T300RelaisKompressor")
+        target = data.get("Soll-E-Heizstab-Temperatur" if heater_only else "SollWassertemperatur")
+        when = water_full_at(list(self._water_rise), float(target) if isinstance(target, (int, float)) else None, now)
+        return {"WarmwasserVollUm": when} if when else {}
 
     def water_power(self, data: dict[str, Any]) -> dict[str, float]:
         """Power of the hot-water module, estimated: its rated power while its compressor / heater runs (the unit doesn't
@@ -224,3 +243,29 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _remember_schedule(self, values: dict) -> None:
         self._schedule.update({k: v for k, v in values.items() if k in SCHEDULE_KEYS})
+
+
+WATER_RISE_MIN = timedelta(minutes=8)  # look at least this long before saying anything
+WATER_RISE_LOOK = timedelta(minutes=30)  # and at most at this much of the heating
+
+
+def water_full_at(samples: list[tuple[datetime, float]], target: float | None, now: datetime) -> datetime | None:
+    """When the middle temperature reaches `target`, from its rise in `samples` ((time, degrees), oldest first): a straight
+    line through the last WATER_RISE_LOOK of them. None while it isn't rising, it is already there, or too little is seen."""
+    if target is None or not samples:
+        return None
+    recent = [(t, v) for t, v in samples if now - t <= WATER_RISE_LOOK]
+    if len(recent) < 3 or recent[-1][0] - recent[0][0] < WATER_RISE_MIN or recent[-1][1] >= target:
+        return None
+    t0 = recent[0][0]
+    xs = [(t - t0).total_seconds() for t, _ in recent]
+    ys = [v for _, v in recent]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    den = sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / den if den else 0.0  # K per second
+    if slope <= 0.05 / 60:  # under 0.05 K a minute: not really rising
+        return None
+    eta = (target - ys[-1]) / slope
+    if eta > 12 * 3600:
+        return None
+    return now + timedelta(seconds=eta)

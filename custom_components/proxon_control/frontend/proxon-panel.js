@@ -9,9 +9,9 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
-    tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
+    tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
-    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
+    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} Tage", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
@@ -92,9 +92,9 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
-    tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
+    tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
-    unitSay: "Extract {a}, supply {z}, fresh air {r}, exhaust {o}. {h}. {b}. {f}.", filterOk: "Filters fine", hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
+    unitSay: "Extract {a}, supply {z}, fresh air {r}, exhaust {o}. {h}. {b}. {f}.", filterOk: "Filters fine", filterSince: "Filters changed on {d}", filterSinceEst: "Filters changed around {d}", filterLeft: "{n} days left", hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
@@ -1285,6 +1285,9 @@ class ProxonPanel extends HTMLElement {
     const chip = this.$("w-working");
     chip.classList.toggle("heater", relay === "T300RelaisHeizstab");  // the costly way: red, not orange
     chip.classList.toggle("tap", runs); chip.title = runs ? t.runTap : "";
+    const full = this.st("WarmwasserVollUm"), fullAt = full ? Date.parse(full.state) : NaN;
+    if (who && relay && !(runs && Date.now() < (this._wDetail || 0)) && Number.isFinite(fullAt) && fullAt > Date.now())
+      who = `${who} · ${fill(t.fullAt, { t: new Date(fullAt).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) })}`;
     chip.hidden = !who; setText(this.$("w-who"), who); this.$("w-hint").hidden = !!who;
   }
   _fnDetail(f, running, planned) {
@@ -2210,7 +2213,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, sel = this.st("Betriebsart"), opts = sel ? sel.attributes.options || [] : [];
     const label = o => (this._hass.formatEntityState ? this._hass.formatEntityState(sel, o) : o);
     const hasLevel = !!this.id("Luefterstufe");
-    this._openSheet(`<h3>${t.ventilation}</h3><p class="sub" id="v-sub"></p>
+    this._openSheet(`<h3>${t.ventilation}</h3><p class="sub" id="v-sub"></p><p class="sub" id="v-filter" hidden></p>
       ${hasLevel ? `<div class="row-label">${t.level}</div><div class="seg level-seg num" id="level" role="group" aria-label="${t.level}">
         ${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-label="${t.level} ${n}">${n}</button>`).join("")}</div>
         <p class="level-note" id="level-note" hidden>${t.levelAuto}</p>` : ""}
@@ -2225,6 +2228,12 @@ class ProxonPanel extends HTMLElement {
       if (hasLevel) this._wireLevel();
     }, () => {
       setText(this.$("v-sub"), `${t.supply} ${this.$("v-supply").textContent} · ${t.extract} ${this.$("v-extract").textContent} · ${this.$("rpm-s-t").textContent}`);
+      // the filters: when they were changed (estimated until a change has been seen) and how long they still last
+      const fc = this.st("FilterGewechselt"), at = fc ? Date.parse(fc.state) : NaN, left = this.num("FilterRestStunden"), vf = this.$("v-filter");
+      const parts = [Number.isFinite(at) ? fill(fc.attributes.estimated ? t.filterSinceEst : t.filterSince,
+        { d: new Date(at).toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "short", year: "numeric" }) }) : null,
+        left === null ? null : fill(t.filterLeft, { n: this.fmt(Math.max(0, Math.round(left / 24)), 0) })].filter(Boolean);
+      vf.hidden = !parts.length; setText(vf, parts.join(" · "));
       const m = this.st("Betriebsart"); this.shadowRoot.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", !!m && b.dataset.o === m.state));
       this._swDraw("s-boost", "Intensivlueftung");
       const auto = (m && m.state === "eco_comfort") || (this.st("Intensivlueftung") || {}).state === "on";

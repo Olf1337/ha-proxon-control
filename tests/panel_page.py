@@ -336,6 +336,17 @@ def check(page, data: dict) -> dict:
             page.wait_for_timeout(150)
             r["relay"].append(js(said))
             r["relay_class"].append(js(chip))
+        # while it heats: when it will probably be full
+        full = data["config"]["entities"].get("WarmwasserVollUm")
+        if full:
+            js(set_state, [relays["T300RelaisKompressor"], "on"])
+            js("""([e]) => { const h = window.hassFake, at = new Date(Date.now() + 40 * 60000).toISOString();
+              h.states = { ...h.states, [e]: { ...(h.states[e] || { entity_id: e, attributes: {} }), state: at } }; window.panel.hass = { ...h }; }""", [full])
+            page.wait_for_timeout(150)
+            r["full_at"] = js(said)
+            js(set_state, [full, "unknown"])
+            js(set_state, [relays["T300RelaisKompressor"], "off"])
+            page.wait_for_timeout(100)
         # a tap on the running chip: today's running time instead of the sheet; a second tap back
         js(set_state, [relays["T300RelaisKompressor"], "on"])
         page.wait_for_timeout(150)
@@ -397,6 +408,13 @@ def check(page, data: dict) -> dict:
             page.wait_for_timeout(100)
             r["hp_names"].append(js(names))
         js("""([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }""", [op, was])
+    # the ventilation sheet says when the filters were changed and how long they still last
+    fcid = data["config"]["entities"].get("FilterGewechselt")
+    if fcid:
+        r["filter_line"] = js(f"""() => {{ const h = window.hassFake;
+          h.states = {{ ...h.states, '{fcid}': {{ entity_id: '{fcid}', state: '2026-12-03T10:00:00+00:00', attributes: {{ estimated: false }} }} }};
+          window.panel.hass = {{ ...h }}; window.panel._sheetVentilation(null);
+          const line = {root}.getElementById('v-filter').textContent; window.panel._closeSheet(); return line; }}""")
     # the bypass: drawn while open, said under the heat exchanger
     bp = data["config"]["entities"].get("Bypass")
     if bp:

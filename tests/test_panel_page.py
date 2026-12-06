@@ -96,6 +96,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["water_gap"] < 40, f"{width}: empty strip below the hot-water target ({r['water_gap']} px)"
         assert r["cool_chip"] and "freigegeben" in r["cool_chip"][0], r["cool_chip"]
         assert r["relay"] == ["Wärmepumpe läuft", "Heizstab heizt", None], r["relay"]
+        assert r["full_at"].startswith("Wärmepumpe läuft · voll ca. "), r["full_at"]
         rc = r["relay_class"]
         assert "tap" in rc[0] and "heater" not in rc[0] and "heater" in rc[1], rc
         tap = r["relay_tap"]
@@ -113,6 +114,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert tap[0] == [data["config"]["entities"]["DrehzahlKompressor"]] and not tap[1], tap
         assert tap[2].startswith("Abluft ") and "Fortluft" in tap[2] and "Bypass" in tap[2] and "Filter" in tap[2], tap
         assert r["hp_names"] == [["Verflüssiger", "Verdampfer"], ["Verdampfer", "Verflüssiger"]], r["hp_names"]
+        assert r["filter_line"].startswith("Filter gewechselt am 3. Dez. 2026"), r["filter_line"]
         assert r["bypass"] == [[True, "Wärmetauscher", True], [False, "Wärmetauscher", False]], r["bypass"]
         sf = r["shower_follow"]
         assert "42 °C" in sf[0] and sf[1] == "30 min bis 50 min", sf

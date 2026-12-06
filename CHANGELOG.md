@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** a sensor "Filters last changed" (seen when the unit's filter hours start again after a change at
+its panel; estimated until then) and a line about it in the ventilation sheet; a sensor "Hot water full at" and "full
+about 14:30" on the hot-water card while the heat pump or the immersion heater heats.
+
 **New in 1.2.5b2 (beta):** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
 callout, port, filter or the heat exchanger in the diagram opens Home Assistant's details of that value with its history;
 the diagram is described in words for screen readers; the tile wall look shows the unit's diagram too; the energy tab
@@ -234,6 +238,16 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Filter zuletzt gewechselt:** Ein neuer Sensor merkt sich, wann die Filter gewechselt wurden. Die Anlage sagt das nicht
+  selbst, aber ihr Filter-Laufzeitzähler beginnt nach dem Bestätigen am Bedienteil wieder bei 0 – genau das erkennt die
+  Integration. Bis dahin wird das Datum aus dem Zähler geschätzt (Attribut `estimated`). Im Lüftungsfenster der Seite
+  (Schaubild antippen) steht „Filter gewechselt am 3. Dez. 2026 · noch 98 Tage“.
+* **Warmwasser „voll ca. 14:30“:** Während Wärmepumpe oder Heizstab laden, schätzt die Integration aus dem Anstieg der
+  letzten Minuten, wann das Soll erreicht ist (Sensor „Warmwasser voll um“). Auf der Warmwasser-Karte steht dann z. B.
+  „Wärmepumpe läuft · voll ca. 14:30“. Die ersten Minuten nach dem Start und bei kaum steigender Temperatur bleibt es leer.
 
 ### Neu in Version 1.2.5b2 (Beta)
 

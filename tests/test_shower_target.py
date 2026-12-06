@@ -191,3 +191,39 @@ async def test_shower_temperature_and_flow_as_entities(hass: HomeAssistant, devi
     coord.set_shower(temp=41)
     assert coord.data is None and coord.shower == (41.0, 8.0) and entry.options["shower_temperature"] == 41.0
     coord.data = data
+
+
+def test_hot_water_full_at() -> None:
+    """While it heats: the middle temperature's rise carried on to the target; nothing too early, falling or reached."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.proxon_control.coordinator import water_full_at
+
+    now = dt_util.utcnow()
+    rising = [(now - timedelta(minutes=m), 40.0 + (20 - m) * 0.1) for m in range(20, -1, -2)]  # 0.1 K a minute, now 42 °C
+    when = water_full_at(rising, 45.0, now)
+    assert when is not None and abs((when - now).total_seconds() - 30 * 60) < 60  # 3 K at 0.1 K/min: half an hour
+    assert water_full_at(rising[-3:], 45.0, now) is None  # only 4 minutes seen
+    assert water_full_at([(t, 42.0) for t, _ in rising], 45.0, now) is None  # not rising
+    assert water_full_at(rising, 41.0, now) is None and water_full_at(rising, None, now) is None  # reached / no target
+    assert water_full_at([(t, 40.0 + (20 - m) * 0.06 / 60) for (t, _), m in zip(rising, range(20, -1, -2))], 45.0, now) is None  # crawling
+
+
+async def test_hot_water_full_at_sensor(hass: HomeAssistant, device) -> None:
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    sensor = eid(hass, "sensor", "WarmwasserVollUm")
+    now = dt_util.utcnow()
+    data = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 45.0}
+    coord._water_rise.clear()  # the readings at setup (the test unit's heat pump runs) don't belong to this rise
+    for m in range(20, -1, -2):
+        out = coord.water_full({**data, "WarmwasserIstTemperatur": 40.0 + (20 - m) * 0.1}, now - timedelta(minutes=m))
+    assert "WarmwasserVollUm" in out
+    assert coord.water_full({**data, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 42.0}, now) == {}  # stopped: forgotten
+    assert hass.states.get(sensor) is not None

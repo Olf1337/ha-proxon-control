@@ -308,6 +308,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if "Antwortzeit" in data:
         entities += [ProxonResponseTime(coordinator), ProxonConnectionPath(coordinator)]
     entities.append(ProxonLastReading(coordinator))
+    if "LaufzeitFilter" in data:
+        entities.append(ProxonFilterChanged(coordinator))
+    if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
+        entities.append(ProxonWaterFullAt(coordinator))
     async_add_entities(entities)
 
     # a room connected later: its temperature and heating element at the next reading
@@ -970,3 +974,73 @@ class ProxonLastReading(ProxonEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.last_success
+
+
+FILTER_RESET_HOURS = 24  # the filter's running hours dropping by more than this: the filter was changed (reset at the unit)
+
+
+class ProxonFilterChanged(ProxonEntity, RestoreSensor):
+    """When the filters were last changed. The unit doesn't say; its filter running hours start again from 0 when the change
+    is confirmed at its panel, so a drop of them is the change. Until one is seen, estimated from the running hours (the unit
+    runs around the clock), marked as estimated. Kept across restarts."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "FilterGewechselt", "filter_changed")
+        self._changed: datetime | None = None
+        self._estimated = True
+        self._prev: float | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is not None and (when := dt_util.parse_datetime(last.state)) is not None:
+            self._changed, self._estimated = when, bool(last.attributes.get("estimated", True))
+        self._follow()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._follow()
+        super()._handle_coordinator_update()
+
+    def _follow(self) -> None:
+        hours = (self.coordinator.data or {}).get("LaufzeitFilter")
+        if not isinstance(hours, (int, float)):
+            return
+        now = dt_util.utcnow()
+        if self._prev is not None and hours < self._prev - FILTER_RESET_HOURS:  # the running hours started again: changed now
+            self._changed, self._estimated = now, False
+        elif self._changed is None or (self._estimated and abs((now - timedelta(hours=float(hours)) - self._changed).total_seconds()) > 86400):
+            self._changed, self._estimated = now - timedelta(hours=float(hours)), True  # not seen yet: from the running hours
+        self._prev = float(hours)
+
+    @property
+    def available(self) -> bool:
+        return self._changed is not None
+
+    @property
+    def native_value(self):
+        return self._changed
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"estimated": self._estimated}
+
+
+class ProxonWaterFullAt(ProxonEntity, SensorEntity):
+    """When the hot water is probably full: while the heat pump or the immersion heater heats it, from how fast the middle
+    temperature rises (after some minutes of heating). Empty while it isn't heated."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "WarmwasserVollUm", "hot_water_full_at")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self):
+        return (self.coordinator.data or {}).get("WarmwasserVollUm")
