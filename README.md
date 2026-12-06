@@ -55,6 +55,8 @@ mypy, ruff and bandit.
 
 **What's new:** see [CHANGELOG.md](CHANGELOG.md).
 
+**Other ways:** to read the unit without a Modbus module, straight from its HESP bus, there is the project **PROXON HESP for Home Assistant** (DNier/proxon-hesp-homeassistant on GitHub).
+
 ---
 
 # Proxon Control – Integration für Home Assistant
@@ -310,6 +312,10 @@ Ein Raum, den die Anlage nicht mehr meldet, lässt sich auf seiner Geräteseite 
   nach `/config/proxon_control/helper.log`.
 * Nach dem Aktualisieren der Dateien Home Assistant neu starten. Heruntergeladene Dateien bleiben erhalten (`/config/proxon_control/`).
   Soll alles neu geladen werden, den Unterordner `runtime` darin über den File-Editor entfernen.
+
+## Weitere Möglichkeiten
+
+Wer seine Anlage ohne Modbus-Modul direkt am HESP-Bus mitlesen möchte, findet mit **PROXON HESP für Home Assistant** (DNier/proxon-hesp-homeassistant auf GitHub) einen anderen Weg.
 
 ## Support / Unterstützen
 

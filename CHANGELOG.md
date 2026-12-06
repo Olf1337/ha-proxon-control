@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.5:** contains everything from 1.2.5b1 to 1.2.5b7 (details in the CHANGELOG below): the unit's diagram in a style of its own and larger - the four air temperatures at the ends of the air paths, the details as chips below, a tap on a value opens its history, described in words for screen readers, also in the tile wall; hot water: "full about 14:30" while it heats (sensor "Hot water full at" with its reasons as attributes) and a tap on the card's values opens their history; a sensor "Filters last changed"; the filter days left shown right in any unit; "Current operation" says "Off" when the unit is off; heat recovery over time in the energy tab; a blueprint "Report a fault"; on iPhones the settings no longer jump back up; README: a note on the HESP project as another way.
+
 **New in 1.2.5b7 (beta):** the filter chip and the ventilation sheet show the right days left again ("5 days" instead of 109): Home Assistant shows the filter sensor in days, and the panel divided that by 24 once more. The unit's diagram is larger: the picture is cut close around the unit and the ventilation card takes two thirds of the width (was three fifths).
 
 **New in 1.2.5b6 (beta):** the unit's diagram in a style of its own: the four air temperatures stand directly at the ends of the air paths, the details (heat pump, compressor, hot gas, suction gas, power, bypass, filters) sit as chips below the diagram; the callout boxes and port boxes are gone. A tap on a temperature, fan, coil, the compressor or the heat exchanger still opens its history. New README pictures.
@@ -251,6 +253,18 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.5
+
+Die volle Version mit allem aus 1.2.5b1 bis 1.2.5b7 (Abschnitte darunter):
+
+* **Schaubild der Anlage im eigenen Stil und größer:** Die vier Lufttemperaturen stehen an den Enden der Luftwege, die Details (Wärmepumpe, Kompressor, Druckgas, Sauggas, Leistung, Bypass, Filter) als Chips darunter. Ein Tipp auf einen Wert öffnet seinen Verlauf; für Screenreader in Worten beschrieben; jetzt auch in der Kachelwand.
+* **Warmwasser:** „voll ca. 14:30“, solange geheizt wird (Sensor „Warmwasser voll um“, der in seinen Attributen sagt, warum er gerade leer ist); ein Tipp auf die Werte der Karte öffnet ihren Verlauf.
+* **Filter:** neuer Sensor „Filter gewechselt“; die Restlaufzeit stimmt jetzt in jeder Einheit (es stand „noch 5 Tage“ statt 109).
+* **„Aktueller Betrieb“ zeigt „Aus“**, wenn die Anlage ausgeschaltet ist (bisher „nicht verfügbar“).
+* **Wärmerückgewinnung im Verlauf** im Reiter „Energie“ und eine **Vorlage „Störung melden“**.
+* **iPhone:** Die Einstellungen springen beim Scrollen nicht mehr nach oben.
+* **README:** Hinweis auf das Projekt PROXON HESP als weitere Möglichkeit, die Anlage einzubinden.
 
 ### Neu in Version 1.2.5b7 (Beta)
 
