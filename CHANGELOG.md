@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
+**New in 1.2.5b2 (beta):** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
 callout, port, filter or the heat exchanger in the diagram opens Home Assistant's details of that value with its history;
 the diagram is described in words for screen readers; the tile wall look shows the unit's diagram too; the energy tab
 shows the heat recovery over the period (daily means, average, range); a blueprint "Report a fault"; on phones the
@@ -235,7 +235,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b2 (Beta)
 
 * **„Aktueller Betrieb“ zeigt „Aus“:** Ist die Anlage ausgeschaltet, war der Sensor „nicht verfügbar“ – jetzt steht dort
   „Aus“ (Wunsch aus dem Forum, danke Steffen).
