@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** the filter chip and the ventilation sheet show the right days left again ("5 days" instead of 109): Home Assistant shows the filter sensor in days, and the panel divided that by 24 once more. The unit's diagram is larger: the picture is cut close around the unit and the ventilation card takes two thirds of the width (was three fifths).
+**New in 1.2.5b7 (beta):** the filter chip and the ventilation sheet show the right days left again ("5 days" instead of 109): Home Assistant shows the filter sensor in days, and the panel divided that by 24 once more. The unit's diagram is larger: the picture is cut close around the unit and the ventilation card takes two thirds of the width (was three fifths).
 
 **New in 1.2.5b6 (beta):** the unit's diagram in a style of its own: the four air temperatures stand directly at the ends of the air paths, the details (heat pump, compressor, hot gas, suction gas, power, bypass, filters) sit as chips below the diagram; the callout boxes and port boxes are gone. A tap on a temperature, fan, coil, the compressor or the heat exchanger still opens its history. New README pictures.
 
@@ -252,7 +252,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.5b7 (Beta)
 
 - Der Filter-Chip und das Lüftungsblatt zeigen wieder die richtige Restlaufzeit (es stand „noch 5 Tage“ statt 109): Home Assistant zeigt den Filtersensor in Tagen an, und das Panel hat diesen Wert noch einmal durch 24 geteilt.
 - Das Schaubild der Anlage ist größer: Das Bild ist eng um die Anlage zugeschnitten, und die Lüftungskarte nimmt zwei Drittel der Breite ein (bisher drei Fünftel).
