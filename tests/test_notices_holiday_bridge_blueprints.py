@@ -276,3 +276,36 @@ async def test_unit_offline_blueprint_reports_and_back(hass: HomeAssistant, devi
     await answer(True)
     assert len(back) == 1
     await hass.services.async_call("automation", "turn_off", {"entity_id": hass.states.async_entity_ids("automation")}, blocking=True)
+
+
+async def test_fault_blueprint_reports_and_cleared(hass: HomeAssistant, device, blueprints, freezer) -> None:
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    from custom_components.proxon_control import registers as R
+
+    from .test_v09 import raw_key
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    fault, cleared = async_mock_service(hass, "test", "fault"), async_mock_service(hass, "test", "cleared")
+    sensor = eid(hass, "binary_sensor", "Stoerung")
+    assert await async_setup_component(hass, "automation", {"automation": [
+        {"use_blueprint": {"path": "proxon_control/fault_notify.yaml", "input": {
+            "fault_sensor": sensor, "minutes": 2, "fault": [{"action": "test.fault"}], "cleared": [{"action": "test.cleared"}],
+        }}},
+    ]})
+    await hass.async_block_till_done()
+    device.raw[raw_key(R.fault_key((0, 2)))] = 1
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).state == "on" and not fault
+    freezer.tick(timedelta(minutes=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(fault) == 1
+    device.raw[raw_key(R.fault_key((0, 2)))] = 0
+    coord.last_fault = None  # the fault is no longer held (FAULT_HOLD)
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(sensor).state == "off" and len(cleared) == 1
+    await hass.services.async_call("automation", "turn_off", {"entity_id": hass.states.async_entity_ids("automation")}, blocking=True)

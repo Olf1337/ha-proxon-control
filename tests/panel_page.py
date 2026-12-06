@@ -171,6 +171,15 @@ def check(page, data: dict) -> dict:
     page.wait_for_timeout(300)
     r["energy_tz"] = js(f"""() => ({{ cols: [...{root}.querySelectorAll('.e-col')].map(c => c.children.length), total: {root}.getElementById('e-total').textContent,
       sub: {root}.getElementById('e-sub').textContent }})""")
+    # heat recovery over the period: the daily means as a line, their average and range
+    r["recovery"] = js(f"""() => new Promise(done => {{
+      const k = new Date(Date.now() + 14 * 3600e3), back = (k.getUTCDay() + 6) % 7 + 7;
+      const mon = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - back) - 14 * 3600e3, tue = mon + 86400e3;
+      const id = window.panel._config.entities.Waermerueckgewinnung, before = window.wsAnswer;
+      window.wsAnswer = msg => msg.types && msg.types.includes('mean') ? {{ [id]: [{{ start: mon, mean: 80 }}, {{ start: tue, mean: 84 }}] }} : before(msg);
+      window.panel._eRec = {{}}; window.panel._updateEnergy();
+      setTimeout(() => done([{root}.getElementById('e-rec-card').hidden, {root}.getElementById('e-rec-avg').textContent,
+        {root}.getElementById('e-rec-sub').textContent, {root}.querySelectorAll('#e-rec circle').length]), 300); }})""")
     # the shown period as a CSV download: one row per day, kWh per part and the total (German: ";" and a decimal comma)
     r["energy_csv"] = js(f"""async () => {{
       let blob = null, name = null; const make = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
@@ -458,6 +467,7 @@ def check(page, data: dict) -> dict:
     # a room's target: a decimal only where there is one; the unit's picture cropped to the drawing on a phone
     r["targets"] = js(f"() => [...{root}.querySelectorAll('.rooms .tv')].map(x => x.textContent)")
     r["diagram_box"] = js(f"() => {root}.querySelector('svg.diagram').getAttribute('viewBox')")
+    r["diagram_clip"] = js(f"() => getComputedStyle({root}.querySelector('svg.diagram')).overflow")
 
     # the hot water as a shower supply (switch in the automations): the card's label, value and − / + follow it
     E = data["config"]["entities"]

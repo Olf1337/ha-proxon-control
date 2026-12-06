@@ -1,0 +1,67 @@
+blueprint:
+  name: Proxon – Störung melden
+  description: >-
+    Meldet sich, wenn die Proxon-Anlage eine Störung meldet (Sensor „Störung“), z. B. mit einer Nachricht aufs Handy – und
+    auf Wunsch noch einmal, wenn sie wieder behoben ist. Welche Fehlerwörter gesetzt sind, steht in den Attributen des
+    Sensors. Ein fälliger Filterwechsel ist keine Störung und löst hier nichts aus. (Report a fault.)
+  domain: automation
+  author: Olf1337
+  source_url: https://github.com/Olf1337/ha-proxon-control/blob/main/blueprints/automation/proxon_control/fault_notify.yaml
+  homeassistant:
+    min_version: "2026.3.0"
+  input:
+    fault_sensor:
+      name: Störung
+      description: Sensor „Störung“ der Proxon-Anlage.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: proxon_control
+    minutes:
+      name: Melden nach
+      description: So lange muss die Störung anstehen (0 = sofort).
+      default: 2
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 1
+          unit_of_measurement: min
+    fault:
+      name: Was soll passieren, wenn eine Störung ansteht?
+      description: z. B. eine Benachrichtigung aufs Handy.
+      selector:
+        action:
+    cleared:
+      name: Was soll passieren, wenn sie behoben ist? (optional)
+      default: []
+      selector:
+        action:
+
+triggers:
+  - trigger: state
+    entity_id: !input fault_sensor
+    from: "off"
+    to: "on"
+    for:
+      minutes: !input minutes
+    id: fault
+  - trigger: state
+    entity_id: !input fault_sensor
+    from: "on"
+    to: "off"
+    id: cleared
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: fault
+        sequence: !input fault
+      - conditions:
+          - condition: trigger
+            id: cleared
+        sequence: !input cleared
+
+mode: single

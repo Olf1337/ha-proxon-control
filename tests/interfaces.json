@@ -297,6 +297,7 @@
  ],
  "blueprints": [
   "blueprints/automation/proxon_control/away_holiday.yaml",
+  "blueprints/automation/proxon_control/fault_notify.yaml",
   "blueprints/automation/proxon_control/filter_reminder.yaml",
   "blueprints/automation/proxon_control/humidity_boost.yaml",
   "blueprints/automation/proxon_control/nobody_home.yaml",

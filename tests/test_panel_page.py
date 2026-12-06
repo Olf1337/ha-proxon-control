@@ -116,6 +116,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["bypass"] == [[True, "Wärmetauscher", True], [False, "Wärmetauscher", False]], r["bypass"]
         sf = r["shower_follow"]
         assert "42 °C" in sf[0] and sf[1] == "30 min bis 50 min", sf
+        assert r["recovery"] == [False, "Ø 82 %", "niedrigster Tag 80 %, höchster 84 %", 2], r["recovery"]
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
@@ -126,6 +127,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "von" not in av["summary"] and av["summary"], av
         assert av["tags"] == 0 and av["switches"] == len(av["autos"]), av
         assert r["targets"] and not any(x.endswith(",0°") for x in r["targets"]), r["targets"]
+        assert r["diagram_clip"] == ("hidden" if width == "phone" else "visible"), r["diagram_clip"]
         assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "0 0 760 420"), r["diagram_box"]
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
@@ -141,7 +143,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert esc["found"] == [0, 0, 0] and esc["img"] == 0 and esc["xss"] == 0, f"{width}: markup from an entity name ran {esc}"
         tl = r["tiles"]
         assert tl["on"] and tl["hero"] == "Filter wechseln."  # the test unit: filter change in 5 days and tl["heroShown"] == "grid" and tl["font"], f"{width}: tile wall {tl}"
-        assert tl["unit"] == "grid" and tl["picture"] == "none" and tl["tint"].startswith("color-mix"), f"{width}: {tl}"
+        assert tl["unit"] == "grid" and tl["picture"] == "block" and tl["tint"].startswith("color-mix"), f"{width}: {tl}"
         assert tl["before"] == [False, "none"] and tl["opened"] == [True, "block", True] and tl["details"], f"{width}: tap opens {tl}"
         assert tl["closed"] == [False, True], f"{width}: a second tap closes the tile again {tl}"
         assert tl["overflow"] <= 0, f"{width}: the tile wall runs out sideways {tl}"

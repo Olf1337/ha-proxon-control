@@ -28,7 +28,7 @@ const TEXT = {
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", settings: "Einstellungen", status: "Status",
-    e: { usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", per: { week: "Woche", month: "Monat", year: "Jahr" },
+    e: { usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", recovery: "Wärmerückgewinnung", recSpan: "niedrigster Tag {a} %, höchster {b} %", recNone: "Für diesen Zeitraum gibt es noch keine Werte.", recHint: "Gemessen nur, solange die Wärmepumpe steht und der Bypass zu ist. Sinkt der Wert über Wochen, lohnt ein Blick auf die Filter.", per: { week: "Woche", month: "Monat", year: "Jahr" },
       earlier: "Früher", later: "Später", cmp: "Mit dem Zeitraum davor vergleichen", vs: "{v} gegenüber {p}", prevName: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" },
       table: "Werte als Tabelle", tSum: "Summe", tAvgDay: "Ø Tag", tAvgMonth: "Ø Monat", tMin: "Min.", tMax: "Max.", tTotal: "Gesamt", csv: "Als CSV herunterladen", csvDate: "Datum", csvMonth: "Monat", csvTotal: "Summe", csvPrev: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" }, failed: "Die Statistik von Home Assistant ist gerade nicht erreichbar. Gleich noch einmal versuchen.", cost: "Kosten", running: "Bisher", expected: "Voraussichtlich", fc: "{p} (Hochrechnung)",
       avgMonth: "Im Schnitt pro Monat", ofWater: "davon Warmwasser {v}",
@@ -111,7 +111,7 @@ const TEXT = {
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", settings: "Settings", status: "Status",
-    e: { usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", per: { week: "Week", month: "Month", year: "Year" },
+    e: { usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", recovery: "Heat recovery", recSpan: "lowest day {a} %, highest {b} %", recNone: "No values for this period yet.", recHint: "Measured only while the heat pump stands and the bypass is closed. If it drops over weeks, check the filters.", per: { week: "Week", month: "Month", year: "Year" },
       earlier: "Earlier", later: "Later", cmp: "Compare with the period before", vs: "{v} compared with {p}", prevName: { week: "the week before", month: "the month before", year: "the year before" },
       table: "Values as a table", tSum: "Total", tAvgDay: "Ø day", tAvgMonth: "Ø month", tMin: "Min", tMax: "Max", tTotal: "Total", csv: "Download as CSV", csvDate: "Date", csvMonth: "Month", csvTotal: "Total", csvPrev: { week: "Week before", month: "Month before", year: "Year before" }, failed: "Home Assistant's statistics can't be reached right now. Try again in a moment.", cost: "Cost", running: "So far", expected: "Expected", fc: "{p} (forecast)",
       avgMonth: "On average per month", ofWater: "of which hot water {v}",
@@ -367,6 +367,10 @@ button { font: inherit; color: inherit; }
 /* energy: one colour per part of the consumption */
 :host { --e-comp: #8e6fd6; --e-vent: #3b8fd9; --e-water: #f07a3a; }
 :host([dark]) { --e-comp: #a98cf0; --e-vent: #5aa8ec; --e-water: #f58a4c; }
+.e-rec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
+.e-rec-line { fill: none; stroke: var(--fine); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.e-rec-dot circle { fill: var(--fine); } .e-rec-avg { stroke: var(--fg-3); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .e-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
 .e-card { display: grid; gap: 10px; align-content: start; }
 .e-big { font: 700 2.6rem/1 var(--font-display); letter-spacing: -.03em; }
@@ -779,7 +783,8 @@ svg.diagram [data-k] { cursor: pointer; }
 :host([tiles]) .hero p { margin: 0; font-size: 1.1rem; color: var(--fg-2); }
 :host([tiles]) .status > .chip { display: none; }  /* outside, mode and status are in the headline; the function pills stay */
 /* the unit: its four air temperatures as tiles instead of the drawn picture */
-:host([tiles]) svg.diagram { display: none; }
+:host([tiles]) svg.diagram { margin: 4px 0 12px; overflow: hidden; }
+:host([tiles]) svg.diagram .t-small, :host([tiles]) svg.diagram .dg-port, :host([tiles]) svg.diagram .dg-cl, :host([tiles]) svg.diagram .f-cls, :host([tiles]) svg.diagram .dg-meas, :host([tiles]) svg.diagram [id^=ar-] { display: none; }
 :host([tiles]) .unit-temps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 600px) { :host([tiles]) .unit-temps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 :host([tiles]) .unit-temps div { background: var(--rt, var(--line)); border: 1px solid var(--tile-line); padding: 14px; }
@@ -1039,7 +1044,13 @@ class ProxonPanel extends HTMLElement {
     this._buildAir();
     // on a phone the picture shows only the drawing (its side labels are hidden there): about a fifth larger
     const diagram = this.shadowRoot.querySelector("svg.diagram"), narrow = matchMedia("(max-width: 600px)");
-    const crop = () => diagram.setAttribute("viewBox", narrow.matches ? "140 104 480 214" : "0 0 760 420");
+    // phones and the tile wall: only the unit itself (the values stand large below it)
+    const crop = () => {
+      const small = narrow.matches || this.hasAttribute("tiles");
+      setAttr(diagram, "viewBox", small ? "140 104 480 214" : "0 0 760 420");
+      diagram.style.overflow = small ? "hidden" : "";  // the air paths end at the picture's edge, not beyond the card
+    };
+    this._crop = crop;
     if (this._cropOff) this._cropOff();
     crop(); narrow.addEventListener("change", crop); this._cropOff = () => narrow.removeEventListener("change", crop);
     this._startAir();
@@ -1092,6 +1103,7 @@ class ProxonPanel extends HTMLElement {
     const look = (this._config || {}).look;  // the look chosen in the options
     this.toggleAttribute("softui", look === "soft");
     this.toggleAttribute("tiles", look === "tiles");
+    if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
     this.setAttribute("tl-layout", tl.layout || "row"); this.setAttribute("tl-size", tl.size || "medium"); this.setAttribute("tl-accent", tl.accent || "amber");
@@ -1464,7 +1476,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- energy: stacked columns per day (week, month) or month (year), from Home Assistant's statistics; today and
   // the running month live from the sensors. Back and forth through weeks, months and years. ----------
   _buildEnergy() {
-    this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {};
+    this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
     this.$("v-energy").innerHTML = `<section class="card e-card">
@@ -1482,6 +1494,10 @@ class ProxonPanel extends HTMLElement {
         <p class="hint" id="e-cost-none" hidden>${e.noPrice}</p></section>
       <div class="e-grid"><section class="card e-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
         <section class="card e-card" id="e-run-card"><span class="label">${e.runtime}</span><div id="e-run"></div></section></div>
+      <section class="card e-card" id="e-rec-card" hidden><span class="label">${e.recovery}</span>
+        <div class="e-rec-head"><span class="e-mid num" id="e-rec-avg"></span><span class="sub num" id="e-rec-sub"></span></div>
+        <svg class="e-rec" id="e-rec" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="hint" id="e-rec-none" hidden>${e.recNone}</p><p class="hint">${e.recHint}</p></section>
       <p class="e-note">${e.note}</p>`;
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
@@ -1635,6 +1651,40 @@ class ProxonPanel extends HTMLElement {
       statistic_ids: keys.map(k => this.id(k)), period: gran, types: ["change"] }).then(r => finish(r), () => finish({}, true));
     return entry.done ? entry : null;
   }
+  // heat recovery over the period: Home Assistant's daily (monthly) mean of the efficiency, a line from 0 to 100 %. The
+  // efficiency is only measured while the heat pump stands and the bypass is closed - days without such hours stay empty.
+  _updateRecovery(P) {
+    const card = this.$("e-rec-card"), id = this.id("Waermerueckgewinnung"), e = this.t.e;
+    card.hidden = !id; if (!id) return;
+    const tag = `${P.per}${P.start.getTime()}${P.current ? `@${Math.floor(Date.now() / 3600000)}` : ""}`;
+    let entry = this._eRec[tag];
+    if (!entry || (entry.failed && Date.now() > entry.retryAt)) {
+      entry = this._eRec[tag] = { done: false, failed: false, rows: [] };
+      const finish = (res, failed) => {
+        entry.rows = ((res || {})[id] || []).filter(r => Number.isFinite(r.mean)).map(r => ({ day: this._civil(new Date(r.start)).day, mean: r.mean }));
+        entry.done = true; entry.failed = !!failed; entry.retryAt = Date.now() + 30000;
+        if (this._current === "energy") this._updateRecovery(this._ePeriod());
+      };
+      if (!this._hass.callWS) finish({});
+      else this._hass.callWS({ type: "recorder/statistics_during_period", start_time: P.start.toISOString(), end_time: P.end.toISOString(),
+        statistic_ids: [id], period: P.gran, types: ["mean"] }).then(r => finish(r), () => finish({}, true));
+    }
+    const same = (a, b) => a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() && (P.gran === "month" || a.getUTCDate() === b.getUTCDate());
+    const vals = P.cols.map(d => { const r = entry.rows.find(x => same(x.day, d)); return r ? r.mean : null; });
+    const got = vals.filter(v => v !== null);
+    this.$("e-rec-none").hidden = !entry.done || got.length > 0;
+    if (!got.length) { setText(this.$("e-rec-avg"), "–"); setText(this.$("e-rec-sub"), ""); this.$("e-rec").innerHTML = ""; return; }
+    const avg = got.reduce((a, b) => a + b, 0) / got.length, lo = Math.min(...got), hi = Math.max(...got);
+    setText(this.$("e-rec-avg"), `Ø ${this.fmt(avg, 0)} %`);
+    setText(this.$("e-rec-sub"), fill(e.recSpan, { a: this.fmt(lo, 0), b: this.fmt(hi, 0) }));
+    // the line: one point per day (month), gaps where there is no value
+    const n = vals.length, x = i => (n <= 1 ? 300 : 10 + i * 580 / (n - 1)), y = v => 112 - clamp(v, 0, 100) * 1.04;
+    let path = "", pen = false;
+    vals.forEach((v, i) => { if (v === null) { pen = false; return; } path += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; pen = true; });
+    const dots = vals.map((v, i) => (v === null ? "" : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"/>`)).join("");
+    const svg = `<line class="e-rec-avg" x1="0" x2="600" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/><path class="e-rec-line" d="${path}"/><g class="e-rec-dot">${dots}</g>`;
+    if (this._recSvg !== svg) { this._recSvg = svg; this.$("e-rec").innerHTML = svg; }
+  }
   // costs: what today, this week, month and year cost so far, and what the month and the year will probably cost
   _updateCosts(parts) {
     const e = this.t.e, lang = this._hass.language || undefined, today = this._civil(new Date()).day, has = !!this.id("Stromkosten") || this._ePrice() !== null;
@@ -1757,6 +1807,7 @@ class ProxonPanel extends HTMLElement {
     this._eTable(P, parts, cols, totals, empty || failed);
     this._eLast = { P, parts, cols, empty, prev }; this.$("e-csv").disabled = empty || failed;
     this._updateCosts(parts);
+    this._updateRecovery(P);
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").innerHTML = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

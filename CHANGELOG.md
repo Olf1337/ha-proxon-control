@@ -7,7 +7,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 **Not released yet:** "Current operation" says "Off" when the unit is switched off (was "unavailable"); a tap on a
 callout, port, filter or the heat exchanger in the diagram opens Home Assistant's details of that value with its history;
-the diagram is described in words for screen readers.
+the diagram is described in words for screen readers; the tile wall look shows the unit's diagram too; the energy tab
+shows the heat recovery over the period (daily means, average, range); a blueprint "Report a fault"; on phones the
+diagram no longer runs beyond the card; new README pictures.
 
 **New in 1.2.5b1 (beta):** on iPhones the settings no longer jump back up when you scroll to their end: live updates only
 write what changed (before, every update rewrote all texts, and iOS reset the scroll position while bouncing at the end).
@@ -241,6 +243,14 @@ nobody home).
   vier Anschlüsse, die Filter oder den Wärmetauscher öffnet das Detailfenster von Home Assistant für diesen Wert, mit
   Verlauf. Ein Tipp auf den Rest des Schaubilds öffnet wie bisher die Lüftungseinstellungen.
 * **Für Screenreader:** Das Schaubild wird in Worten beschrieben (Temperaturen, Wärmepumpe, Bypass, Filter).
+* **Schaubild auch in der Kachelwand:** Dort fehlte es bisher; jetzt steht das Gerät kompakt über den vier großen Werten.
+* **Wärmerückgewinnung im Verlauf:** Im Reiter „Energie“ zeigt eine neue Karte den Rückgewinnungsgrad über den gewählten
+  Zeitraum – ein Punkt pro Tag (beim Jahr pro Monat), dazu Durchschnitt, niedrigster und höchster Tag. Sinkt er über
+  Wochen, lohnt ein Blick auf die Filter.
+* **Vorlage „Störung melden“:** Meldet sich, wenn die Anlage eine Störung meldet (nach wählbarer Zeit, Standard 2 Minuten),
+  und auf Wunsch noch einmal, wenn sie behoben ist. Ein fälliger Filterwechsel löst sie nicht aus.
+* **Handy:** Die Luftwege im Schaubild enden jetzt wirklich am Bildrand, statt über die Karte hinauszuragen.
+* **README:** neue Bilder der Seite „Proxon“ mit dem aktuellen Schaubild in allen drei Looks.
 
 ### Neu in Version 1.2.5b1 (Beta)
 
