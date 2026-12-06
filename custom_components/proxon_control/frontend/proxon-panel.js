@@ -275,6 +275,11 @@ function loadTileFont(base) {
   document.head.appendChild(style);
 }
 // a tile's colour from its temperature: cool blue-grey (17 °C and below) to warm amber (24 °C and above), quiet enough for text
+// write only what changed: every live update rewrote all texts, and iOS resets the scroll position when the page is laid
+// out again while it bounces at its end (the settings jumped back up)
+function setText(el, v) { const s = v == null ? "" : String(v); if (el && el.textContent !== s) el.textContent = s; }
+function setAttr(el, k, v) { const s = String(v); if (el && el.getAttribute(k) !== s) el.setAttribute(k, s); }
+function setVal(el, v) { if (el && el.value !== v) el.value = v; }
 function tempTint(temp, dark) {
   if (typeof temp !== "number") return "";
   const k = Math.round(Math.max(0, Math.min(1, (temp - 17) / 7)) * 100);  // a straight blend, no greens on the way
@@ -1041,7 +1046,7 @@ class ProxonPanel extends HTMLElement {
     this._current = name;
     try { sessionStorage.setItem("proxon-tab", name); } catch (_) { /* no storage */ }
     for (const n of order) { this.$(`tab-${n}`).setAttribute("aria-selected", n === name); this.$(`v-${n}`).hidden = n !== name; }
-    this.$("h-title").textContent = this.t[name];
+    setText(this.$("h-title"), this.t[name]);
     if (name === "settings" && !this._settingsBuilt) this._buildSettings();
     if (name === "energy" && !this._energyBuilt) this._buildEnergy();
     this._slideIn(this.$(`v-${name}`), order.indexOf(name) < from ? -1 : 1, instant);
@@ -1067,7 +1072,7 @@ class ProxonPanel extends HTMLElement {
     const d = new Date(at), today = Number.isFinite(at) && d.toDateString() === new Date().toDateString(), lang = this._hass.language || undefined;
     const when = !Number.isFinite(at) ? "" : today ? d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
       : d.toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    this.$("offline-t").textContent = when ? fill(t.offline, { t: when }) : t.offlineNow;
+    setText(this.$("offline-t"), when ? fill(t.offline, { t: when }) : t.offlineNow);
   }
 
   // ---------- live values ----------
@@ -1083,17 +1088,17 @@ class ProxonPanel extends HTMLElement {
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
     this.setAttribute("tl-layout", tl.layout || "row"); this.setAttribute("tl-size", tl.size || "medium"); this.setAttribute("tl-accent", tl.accent || "amber");
     const deg = key => { const v = this.num(key); return v === null ? "–" : `${this.fmt(v)}°`; };
-    this.$("c-out").textContent = deg("T3Frischluft");
+    setText(this.$("c-out"), deg("T3Frischluft"));
     const op = this.st("AktuellerBetrieb");
     this.$("c-op-wrap").hidden = !op;
-    if (op) this.$("c-op").textContent = this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state;
+    if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
-    this.$("c-ok").textContent = this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok;
+    setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok);
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
     const fw = (this.st("FilterRestStunden_warning") || {}).attributes || {};  // the unit's own reminder counts as due
     const fg = this.$("filters"), due = filter && (this.num("FilterRestStunden") === 0 || fw.unit_reports_due === true);
     fg.classList.toggle("soon", !!filter && !due); fg.classList.toggle("now", !!due);  // always drawn, coloured when a change is coming
-    fg.querySelectorAll(".due").forEach(x => { x.textContent = !filter ? "" : due ? t.filterDue : t.filterSoon; });
+    fg.querySelectorAll(".due").forEach(x => { setText(x, !filter ? "" : due ? t.filterDue : t.filterSoon); });
     // the bypass: fresh air past the heat exchanger while open
     const by = (this.st("Bypass") || {}).state === "on";
     this.$("bypass").style.display = by ? "" : "none";
@@ -1103,24 +1108,24 @@ class ProxonPanel extends HTMLElement {
     // unit: the four airs at the ports (tinted by their temperature), the bands coloured from inlet to outlet
     const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
-      this.$(`v-${el}`).textContent = deg(k); this.$(`m-${el}`).textContent = deg(k);
+      setText(this.$(`v-${el}`), deg(k)); setText(this.$(`m-${el}`), deg(k));
       this.$(`m-${el}`).parentElement.style.setProperty("--rt", tempTint(this.num(k), this.hasAttribute("dark")));
       this.$(`p-${el}`).style.fill = `color-mix(in srgb, ${tc(this.num(k))} 20%, var(--surface-solid))`;
     });
     const rel = v => (v === null || tA === null ? "" : v > tA ? t.relWarmer : v < tA ? t.relCooler : "");
-    this.$("x-supply").textContent = rel(tZ); this.$("x-exhaust").textContent = rel(tO);
+    setText(this.$("x-supply"), rel(tZ)); setText(this.$("x-exhaust"), rel(tO));
     const mid = (a, b) => (a !== null && b !== null ? (a + b) / 2 : a ?? b);
     [["be0", tA], ["be1", mid(tA, tO)], ["be2", tO], ["bf0", tF], ["bf1", mid(tF, tZ)], ["bf2", tZ]].forEach(([id, v]) => this.$(id).setAttribute("stop-color", tc(v)));
     const rs = this.num("DrehzahlZuluft"), re = this.num("DrehzahlAbluft");
     const rpm = v => v === null ? "–" : Math.round(v).toLocaleString(this._hass.language || undefined);
-    this.$("rpm-s-t").textContent = rs === null ? "–" : `${rpm(rs)} U/min`; this.$("rpm-e-t").textContent = re === null ? "–" : `${rpm(re)} U/min`;
+    setText(this.$("rpm-s-t"), rs === null ? "–" : `${rpm(rs)} U/min`); setText(this.$("rpm-e-t"), re === null ? "–" : `${rpm(re)} U/min`);
     this._rpm = rs || 0; this._rpmS = rs || 0; this._rpmE = re || 0;
-    this.$("by-v").textContent = by ? t.bypassOn : t.bypassOff;
+    setText(this.$("by-v"), by ? t.bypassOn : t.bypassOff);
     const rec0 = this.num("Waermerueckgewinnung");
-    this.$("hx-rec").textContent = rec0 === null ? "" : fill(t.recBack, { n: this.fmt(rec0, 0) });
+    setText(this.$("hx-rec"), rec0 === null ? "" : fill(t.recBack, { n: this.fmt(rec0, 0) }));
     // the supply air between the exchanger and the condenser (T12), where the unit measures it
     const t12 = this.num("T12VorKondensator");
-    this.$("m12").style.display = t12 === null ? "none" : ""; this.$("m12-t").textContent = t12 === null ? "" : `${this.fmt(t12)} °C`;
+    this.$("m12").style.display = t12 === null ? "none" : ""; setText(this.$("m12-t"), t12 === null ? "" : `${this.fmt(t12)} °C`);
     // the heat pump: heating (condenser in the supply air warms it) or cooling (the roles swapped), off when the compressor stands
     const comp = this.num("DrehzahlKompressor"), opSt = this.st("AktuellerBetrieb"), mode = opSt ? opSt.state : null;
     const runs = (comp || 0) > 0, cooling = mode === "cooling";
@@ -1129,21 +1134,21 @@ class ProxonPanel extends HTMLElement {
     this.$("hp-comp").setAttribute("class", `dg-comp${runs ? " on" : ""}`);
     this.$("hp-glow").style.display = runs ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").style.setProperty("--glowc", cooling ? "var(--cold)" : "var(--water-hot)");
-    this.$("hp-s-name").textContent = cooling ? t.evaporator : t.condenser; this.$("hp-e-name").textContent = cooling ? t.condenser : t.evaporator;
-    this.$("hp-s-v").textContent = !runs ? t.hpOff : cooling ? t.coolsSupply : t.heatsSupply;
-    this.$("hp-e-v").textContent = !runs ? t.hpOff : cooling ? t.warmsExhaust : t.coolsExhaust;
+    setText(this.$("hp-s-name"), cooling ? t.evaporator : t.condenser); setText(this.$("hp-e-name"), cooling ? t.condenser : t.evaporator);
+    setText(this.$("hp-s-v"), !runs ? t.hpOff : cooling ? t.coolsSupply : t.heatsSupply);
+    setText(this.$("hp-e-v"), !runs ? t.hpOff : cooling ? t.warmsExhaust : t.coolsExhaust);
     const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${this.fmt(Math.abs(v))}°`;
-    this.$("hp-s-x").textContent = runs && t12 !== null && tZ !== null ? fill(t.stepTo, { d: sgn(tZ - t12), v: `${this.fmt(tZ)} °C` }) : "";
+    setText(this.$("hp-s-x"), runs && t12 !== null && tZ !== null ? fill(t.stepTo, { d: sgn(tZ - t12), v: `${this.fmt(tZ)} °C` }) : "");
     const t13 = this.num("T13Kompressor"), t14 = this.num("T14Sauggas"), p14 = this.num("DruckVerdampfer"), pw = this.num("LeistungKompressor");
-    this.$("hp-label").textContent = runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle;
-    this.$("hp-c-v").textContent = runs ? `${rpm(comp)} U/min` : t.hpOff;
-    this.$("hp-c-x").textContent = [t13 === null ? null : `${t.hotGas} ${this.fmt(t13)} °C`, pw === null || !runs ? null : pw >= 1000 ? `${this.fmt(pw / 1000, 1)} kW` : `${this.fmt(pw, 0)} W`].filter(Boolean).join(" · ");
-    this.$("hp-e-x").textContent = [t14 === null ? null : `${t.suction} ${this.fmt(t14)} °C`, p14 === null ? null : `${this.fmt(p14, 1)} bar`].filter(Boolean).join(" · ");
+    setText(this.$("hp-label"), runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle);
+    setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min` : t.hpOff);
+    setText(this.$("hp-c-x"), [t13 === null ? null : `${t.hotGas} ${this.fmt(t13)} °C`, pw === null || !runs ? null : pw >= 1000 ? `${this.fmt(pw / 1000, 1)} kW` : `${this.fmt(pw, 0)} W`].filter(Boolean).join(" · "));
+    setText(this.$("hp-e-x"), [t14 === null ? null : `${t.suction} ${this.fmt(t14)} °C`, p14 === null ? null : `${this.fmt(p14, 1)} bar`].filter(Boolean).join(" · "));
     this.$("ch-comp").hidden = comp === null;
-    this.$("comp").textContent = runs ? `${rpm(comp)} U/min` : t.compOff;
+    setText(this.$("comp"), runs ? `${rpm(comp)} U/min` : t.compOff);
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
-    this.$("co2-wrap").hidden = !co2; this.$("co2").textContent = `${this.fmt(co2, 0)} ppm`;
-    this.$("hum-wrap").hidden = hum === null; this.$("hum").textContent = `${this.fmt(hum, 0)} %`;
+    this.$("co2-wrap").hidden = !co2; setText(this.$("co2"), `${this.fmt(co2, 0)} ppm`);
+    this.$("hum-wrap").hidden = hum === null; setText(this.$("hum"), `${this.fmt(hum, 0)} %`);
     const boost = (this.st("Intensivlueftung") || {}).state === "on";
     this.$("boost").hidden = !this.st("Intensivlueftung");
     this.$("boost").setAttribute("aria-pressed", this.swOn("Intensivlueftung")); this.$("boost-sw").setAttribute("aria-checked", this.swOn("Intensivlueftung"));
@@ -1151,39 +1156,39 @@ class ProxonPanel extends HTMLElement {
     const left = this.num("IntensivlueftungsRestDauer");
     // the time left, small below the name, while boost ventilation runs
     this.$("boost-left").hidden = !boost || left === null;
-    this.$("boost-left").textContent = left > 0 ? fill(t.left, { m: this.fmt(left, 0) }) : t.leftSoon;
+    setText(this.$("boost-left"), left > 0 ? fill(t.left, { m: this.fmt(left, 0) }) : t.leftSoon);
     const lvl = this.num("IstLuefterstufe") ?? this.num("Luefterstufe");
-    this.$("u-level").textContent = boost ? t.levelBoost : lvl === null ? "–" : Math.round(lvl);
+    setText(this.$("u-level"), boost ? t.levelBoost : lvl === null ? "–" : Math.round(lvl));
     // the tile wall's headline: is everything running, and the unit in one line
-    this.$("hero-h").textContent = fault ? t.heroFault : filter ? t.heroFilter : t.heroOk;
+    setText(this.$("hero-h"), fault ? t.heroFault : filter ? t.heroFilter : t.heroOk);
     this.$("hero-sub").textContent = [op ? this.$("c-op").textContent : null, boost ? t.levelBoost : lvl === null ? null : fill(t.heroLevel, { n: Math.round(lvl) }),
       this.num("T3Frischluft") === null ? null : fill(t.heroOut, { v: deg("T3Frischluft") })].filter(Boolean).join(" · ");
     const rec = this.num("Waermerueckgewinnung");
-    this.$("rec-wrap").hidden = rec === null; this.$("rec").textContent = `${this.fmt(rec, 0)} %`;
+    this.$("rec-wrap").hidden = rec === null; setText(this.$("rec"), `${this.fmt(rec, 0)} %`);
     this._level = boost ? 4.5 : (lvl || 0);
     // hot water
     const hasWater = !!this.st("WarmwasserIstTemperatur");
     this.$("water").hidden = !hasWater;
     if (hasWater) {
       const w = this.num("WarmwasserIstTemperatur");
-      this.$("w-temp").textContent = w === null ? "–" : `${this.fmt(w)}°`;
-      this.$("w-mid").textContent = w === null ? "–" : `${this.fmt(w)}°`;
+      setText(this.$("w-temp"), w === null ? "–" : `${this.fmt(w)}°`);
+      setText(this.$("w-mid"), w === null ? "–" : `${this.fmt(w)}°`);
       const sh = this.num("WarmwasserDuschminuten");
-      this.$("w-shower-wrap").hidden = sh === null; this.$("w-shower").textContent = `${this.fmt(sh, 0)} ${t.min}`;
-      this.$("w-shower-sub").textContent = fill(t.showerSub, this._shower());  // the options may have changed
-      this.$("w-bottom").textContent = deg("WarmwasserUntenTemperatur");
+      this.$("w-shower-wrap").hidden = sh === null; setText(this.$("w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
+      setText(this.$("w-shower-sub"), fill(t.showerSub, this._shower()));  // the options may have changed
+      setText(this.$("w-bottom"), deg("WarmwasserUntenTemperatur"));
       const wn = this.st("SollWassertemperatur");
       this.$("w-set-wrap").hidden = !wn;
       const byShower = this._showerMode();
-      this.$("w-set-t").textContent = byShower ? t.showerTarget : t.target;
+      setText(this.$("w-set-t"), byShower ? t.showerTarget : t.target);
       this.$("w-dn").setAttribute("aria-label", byShower ? t.less : t.colder); this.$("w-up").setAttribute("aria-label", byShower ? t.more : t.warmer);
       this._wStep.sync();
       const ch = this.num("WarmwasserLadezustand");
-      this.$("w-charge-wrap").hidden = ch === null; this.$("w-charge").textContent = `${this.fmt(ch, 0)} %`;
+      this.$("w-charge-wrap").hidden = ch === null; setText(this.$("w-charge"), `${this.fmt(ch, 0)} %`);
       const hl = ((this.st("WarmwasserDuschminuten") || {}).attributes || {}).hot_liters;  // litres warmer than the shower (older versions: none)
       const liters = typeof hl === "number" ? hl : ch === null ? null : Math.round(TANK_L * ch / 100 / 10) * 10;
-      this.$("w-liters-wrap").hidden = liters === null; this.$("w-liters").textContent = `≈ ${this.fmt(liters, 0)} l`;
-      this.$("w-liters-sub").textContent = typeof hl === "number" ? t.litersHot : t.litersSub;
+      this.$("w-liters-wrap").hidden = liters === null; setText(this.$("w-liters"), `≈ ${this.fmt(liters, 0)} l`);
+      setText(this.$("w-liters-sub"), typeof hl === "number" ? t.litersHot : t.litersSub);
       const level = ch !== null ? ch / 100 : w !== null && wt ? clamp((w - 20) / Math.max(1, wt - 20), 0, 1) : 0;
       if (Math.abs((this._fill.target || 0) - level) > 0.001) this._fill.to(level, { damping: 1, response: 0.8 });
     }
@@ -1255,7 +1260,7 @@ class ProxonPanel extends HTMLElement {
     const chip = this.$("w-working");
     chip.classList.toggle("heater", relay === "T300RelaisHeizstab");  // the costly way: red, not orange
     chip.classList.toggle("tap", runs); chip.title = runs ? t.runTap : "";
-    chip.hidden = !who; this.$("w-who").textContent = who; this.$("w-hint").hidden = !!who;
+    chip.hidden = !who; setText(this.$("w-who"), who); this.$("w-hint").hidden = !!who;
   }
   _fnDetail(f, running, planned) {
     const card = this._fnCards.get(f.k); if (!card) return;
@@ -1282,7 +1287,7 @@ class ProxonPanel extends HTMLElement {
     else if (f.k === "legionella" && status && status.attributes.planned_next) {
       full = fill(t.fnNext, { s: said, d: when(status.attributes.planned_next) }); short = soon(status.attributes.planned_next);
     }
-    card.querySelector(".ft").textContent = short;
+    setText(card.querySelector(".ft"), short);
     card.classList.toggle("run", !!running);
     card.querySelector(".live").hidden = !running;
     const name = words[0];
@@ -1350,7 +1355,7 @@ class ProxonPanel extends HTMLElement {
       const all = this.st("WaermeelementeAlle"), list = [...this._rooms.keys()].map(n => this._room(n)).filter(Boolean);
       const on = list.filter(r => r.mode === "heat").length;
       if (!this._allBusy) sw.setAttribute("aria-checked", (all && all.state === "on") || false);
-      this.shadowRoot.getElementById("allel-sum").textContent = fill(this.t.allOn, { a: on, b: list.length });
+      setText(this.shadowRoot.getElementById("allel-sum"), fill(this.t.allOn, { a: on, b: list.length }));
     }
   }
   // switches every room's heating panel at once; undo puts each room back as it was (also when only some were on)
@@ -1390,7 +1395,7 @@ class ProxonPanel extends HTMLElement {
     const ring = x => (x.element === "heating" ? "var(--warm)" : x.temp - x.target < -1 ? "var(--cold)" : "transparent");
     const render = () => {
       r = this._room(n); if (!r) return;
-      $(".nm").textContent = r.name;
+      setText($(".nm"), r.name);
       $(".icon").innerHTML = r.element === "heating" ? `<svg class="elem" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg>`
         : `<svg class="elem ${r.element === "off" ? "off" : ""}" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg>`;
       $(".icon").title = t.element[r.element] || "";
@@ -1399,8 +1404,9 @@ class ProxonPanel extends HTMLElement {
       $(".room-temp").innerHTML = r.temp === undefined || r.temp === null ? "–" : `${this.fmt(r.temp)}<small>°</small>`;
       $(".state").style.setProperty("--ring", r.available && r.temp != null ? ring(r) : "transparent");
       el.style.setProperty("--rt", tempTint(r.temp, this.hasAttribute("dark")));
-      $(".tv").textContent = `${this.fmt(r.target, digits())}°`;
-      dn.disabled = !r.available || r.target <= r.min; up.disabled = !r.available || r.target >= r.max;
+      setText($(".tv"), `${this.fmt(r.target, digits())}°`);
+      const dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
+      if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
       el.setAttribute("aria-label", `${r.name}: ${this.fmt(r.temp)} °C, ${t.target} ${this.fmt(r.target, digits())} °C, ${t.element[r.element] || ""}`);
     };
     const saved = () => { const v = $(".rs-v"); v.classList.add("ok"); setTimeout(() => v.classList.remove("ok"), 1400); };
@@ -1676,7 +1682,7 @@ class ProxonPanel extends HTMLElement {
         return fixed !== null ? (a ?? 0) + c.total * fixed : a;
       }, null);
     }
-    this.$("e-title").textContent = P.title;
+    setText(this.$("e-title"), P.title);
     this.$("e-total").innerHTML = empty || failed ? "" : `${this._kwh(sum)}<small>kWh</small>`;
     let fcText = "";
     if (P.current && P.per !== "week") {
@@ -1714,7 +1720,7 @@ class ProxonPanel extends HTMLElement {
         }
       }
     }
-    this.$("e-sub").textContent = empty ? "" : [this._money(cost), fcText, vs].filter(Boolean).join(" · ");
+    setText(this.$("e-sub"), empty ? "" : [this._money(cost), fcText, vs].filter(Boolean).join(" · "));
     // the chart: a scale that ends on a round number, three lines
     const top = Math.max(...cols.map(c => c.total), ...(prev || []), 0);
     const step = top > 0 ? (() => { const raw = top / 2, mag = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw); })() : 1;
@@ -1922,8 +1928,9 @@ class ProxonPanel extends HTMLElement {
     };
     const show = () => {
       const v = value(), a = attrs();
-      out.textContent = v === null ? "–" : fmt(v);
-      dn.disabled = v === null || v <= Number(a.min); up.disabled = v === null || v >= Number(a.max);
+      setText(out, v === null ? "–" : fmt(v));
+      const dOff = v === null || v <= Number(a.min), uOff = v === null || v >= Number(a.max);
+      if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
     };
     const go = d => {
       const a = attrs(), step = (Number(a.step) || 1) * factor, base = value();
@@ -1956,9 +1963,9 @@ class ProxonPanel extends HTMLElement {
   _confirmButton(btn, act) {  // asks once, inline: a second tap within 4 s does it
     const label = btn.textContent; let armed = 0;
     btn.addEventListener("click", () => {
-      if (Date.now() - armed < 4000) { armed = 0; btn.textContent = label; act(); return; }
-      armed = Date.now(); btn.textContent = this.t.sure;
-      setTimeout(() => { if (armed && Date.now() - armed >= 4000) { armed = 0; btn.textContent = label; } }, 4100);
+      if (Date.now() - armed < 4000) { armed = 0; setText(btn, label); act(); return; }
+      armed = Date.now(); setText(btn, this.t.sure);
+      setTimeout(() => { if (armed && Date.now() - armed >= 4000) { armed = 0; setText(btn, label); } }, 4100);
     });
   }
   _updateSettings() {
@@ -1971,28 +1978,28 @@ class ProxonPanel extends HTMLElement {
         if (kind === "num" && st) {  // range and hint follow the entity (the shower supply's range moves with the shower)
           const rng = v.querySelector(`#rng-${CSS.escape(key)}`), hint = v.querySelector(`#hint-${CSS.escape(key)}`), a = st.attributes;
           const fmt = this._unit(key, Number(a.step) < 1 ? 1 : 0);
-          if (rng) rng.textContent = fill(this.t.span, { a: fmt(Number(a.min)), b: fmt(Number(a.max)) });
-          if (hint) hint.textContent = fill(this.t.hint[key], this._shower());
+          if (rng) setText(rng, fill(this.t.span, { a: fmt(Number(a.min)), b: fmt(Number(a.max)) }));
+          if (hint) setText(hint, fill(this.t.hint[key], this._shower()));
         }
-        if (kind === "select") v.querySelectorAll(`#sel-${CSS.escape(key)} button`).forEach(b => b.setAttribute("aria-pressed", !!st && b.dataset.o === st.state));
+        if (kind === "select") v.querySelectorAll(`#sel-${CSS.escape(key)} button`).forEach(b => setAttr(b, "aria-pressed", !!st && b.dataset.o === st.state));
         if (kind === "time") {
           const i = v.querySelector(`#time-${CSS.escape(key)}`);
-          if (i && st && i !== focused) i.value = /^\d\d:\d\d/.test(st.state) ? st.state.slice(0, 5) : "";
+          if (i && st && i !== focused) setVal(i, /^\d\d:\d\d/.test(st.state) ? st.state.slice(0, 5) : "");
         }
         if (kind === "datetime") {
           const i = v.querySelector(`#dt-${CSS.escape(key)}`);
           if (i && st && i !== focused) {
             const d = new Date(st.state);
-            i.value = isNaN(d) ? "" : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            setVal(i, isNaN(d) ? "" : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16));
           }
         }
       }
       const foot = v.querySelector(`#foot-${sec.id}`), st = sec.status && this.st(sec.status);
       const said = st ? (this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state) : "";
-      if (foot && st) foot.textContent = sec.auto && sec.main && !this.swOn(sec.main) ? this.t.no : sec.auto ? said : `${this.t.status}: ${said}`;
-      if (foot && !st && sec.main && this.st(sec.main)) foot.textContent = this.swOn(sec.main) ? (this.t.autoOn[sec.id] || this.t.yes) : this.t.no;
+      if (foot && st) setText(foot, sec.auto && sec.main && !this.swOn(sec.main) ? this.t.no : sec.auto ? said : `${this.t.status}: ${said}`);
+      if (foot && !st && sec.main && this.st(sec.main)) setText(foot, this.swOn(sec.main) ? (this.t.autoOn[sec.id] || this.t.yes) : this.t.no);
       const jump = v.querySelector(`#jump-${sec.id}`);
-      if (jump) jump.textContent = st ? said : this.swOn(sec.main) ? this.t.yes : this.t.no;
+      if (jump) setText(jump, st ? said : this.swOn(sec.main) ? this.t.yes : this.t.no);
     }
     // the value measured now, at the limits it is compared with
     for (const [limit, sensor] of Object.entries(NOW_OF)) {
@@ -2003,17 +2010,17 @@ class ProxonPanel extends HTMLElement {
       val.hidden = !has;
       if (!has) continue;
       const unit = sensor === "CurrentCO2" ? " ppm" : " %";
-      val.textContent = `${this.t.nowLabel} ${this.fmt(cur, 0)}${unit}`;
+      setText(val, `${this.t.nowLabel} ${this.fmt(cur, 0)}${unit}`);
     }
     for (let d = 0; d < 7; d++) {
       const el = v.querySelector(`#day-sum-${d}`);
-      if (el) el.textContent = this._daySummary(d);
+      if (el) setText(el, this._daySummary(d));
     }
     for (const a of this._autoSecs || []) {
       const tag = this.$(`tag-${a.sec.id}`);  // a function without its own switch in the row: "on" while one of its switches is
-      if (tag) { const on = this._autoOn(a); tag.textContent = (on ? this.t.yes : this.t.no).toLowerCase(); tag.classList.toggle("on", on); }
+      if (tag) { const on = this._autoOn(a); setText(tag, (on ? this.t.yes : this.t.no).toLowerCase()); tag.classList.toggle("on", on); }
     }
-    v.querySelectorAll(".sa-item").forEach(b => { const el = this.$(`navsum-${b.dataset.p}`); if (el) el.textContent = this._secSummary(b.dataset.p); });
+    v.querySelectorAll(".sa-item").forEach(b => { const el = this.$(`navsum-${b.dataset.p}`); if (el) setText(el, this._secSummary(b.dataset.p)); });
     (this._settingCtl || []).forEach(c => c.sync());
   }
   _daySummary(d) {
@@ -2044,7 +2051,7 @@ class ProxonPanel extends HTMLElement {
       }
       copy.forEach(k => this._confirmButton(this.$(`cp-${k}`), () => this.call("button", "press", { entity_id: this.id(k) }).catch(() => {})));
     }, () => {
-      this.$("day-sub").textContent = this._daySummary(d);
+      setText(this.$("day-sub"), this._daySummary(d));
       const focused = this.shadowRoot.activeElement;
       for (let p = 0; p < 3; p++) {
         for (const w of ["start", "end"]) {
@@ -2102,8 +2109,8 @@ class ProxonPanel extends HTMLElement {
   _swDraw(id, key) {  // a switch row: its state, and "switching on …" while that is on its way
     const b = this.$(id), pend = this.$(`pend-${id}`); if (!b) return;
     const busy = this.swBusy(key), on = this.swOn(key);
-    b.setAttribute("aria-checked", on); b.setAttribute("aria-busy", busy);
-    if (pend) { pend.hidden = !busy; pend.textContent = on ? this.t.switchingOn : this.t.switchingOff; }
+    setAttr(b, "aria-checked", on); setAttr(b, "aria-busy", busy);
+    if (pend) { if (pend.hidden !== !busy) pend.hidden = !busy; setText(pend, on ? this.t.switchingOn : this.t.switchingOff); }
   }
   // a switch flips at once and shows "switching on …" until the unit reports it (holiday mode writes many values and takes
   // a while); a tap meanwhile is ignored, and the action sent is the state shown (never "toggle")
@@ -2153,7 +2160,7 @@ class ProxonPanel extends HTMLElement {
       }));
       if (hasLevel) this._wireLevel();
     }, () => {
-      this.$("v-sub").textContent = `${t.supply} ${this.$("v-supply").textContent} · ${t.extract} ${this.$("v-extract").textContent} · ${this.$("rpm-s-t").textContent}`;
+      setText(this.$("v-sub"), `${t.supply} ${this.$("v-supply").textContent} · ${t.extract} ${this.$("v-extract").textContent} · ${this.$("rpm-s-t").textContent}`);
       const m = this.st("Betriebsart"); this.shadowRoot.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", !!m && b.dataset.o === m.state));
       this._swDraw("s-boost", "Intensivlueftung");
       const auto = (m && m.state === "eco_comfort") || (this.st("Intensivlueftung") || {}).state === "on";
@@ -2189,7 +2196,7 @@ class ProxonPanel extends HTMLElement {
       ["s-pump", "s-heater"].forEach((id, i) => { const b = this.$(id); if (b) b.addEventListener("click", () => this._toggle(i ? "E-Heizstab" : "T300Betriebsart")); });
       this.$("w-more").addEventListener("click", () => this._sheetAll("water", from));
     }, () => {
-      this.$("w-sub").textContent = `${this.$("w-temp").textContent} · ${t.bottom} ${this.$("w-bottom").textContent}`;
+      setText(this.$("w-sub"), `${this.$("w-temp").textContent} · ${t.bottom} ${this.$("w-bottom").textContent}`);
       (this._sheetCtl || []).forEach(c => c.sync());
       [["s-pump", "T300Betriebsart"], ["s-heater", "E-Heizstab"]].forEach(([id, k]) => this._swDraw(id, k));
     });
@@ -2209,11 +2216,11 @@ class ProxonPanel extends HTMLElement {
       this.$("r-more").addEventListener("click", () => { this._closeSheet(); this.moreInfo(r.entity); });
     }, () => {
       const cur = this._room(n); if (!cur) return;
-      this.$("r-sub").textContent = `${t.now} ${this.fmt(cur.temp)}° · ${t.element[cur.element] || ""}`;
-      this.$("rt-out").textContent = `${this.fmt(cur.target, Number.isInteger(cur.target) ? 0 : d)} °C`;
+      setText(this.$("r-sub"), `${t.now} ${this.fmt(cur.temp)}° · ${t.element[cur.element] || ""}`);
+      setText(this.$("rt-out"), `${this.fmt(cur.target, Number.isInteger(cur.target) ? 0 : d)} °C`);
       this.$("rt-dn").disabled = !cur.available || cur.target <= cur.min; this.$("rt-up").disabled = !cur.available || cur.target >= cur.max;
       this.$("s-elem").setAttribute("aria-checked", cur.mode === "heat");
-      if (this.$("r-lock")) this.$("r-lock").textContent = this.swOn(`NBE${n}Tastensperre`) ? t.yes : t.no;
+      if (this.$("r-lock")) setText(this.$("r-lock"), this.swOn(`NBE${n}Tastensperre`) ? t.yes : t.no);
     });
   }
 
@@ -2248,7 +2255,7 @@ class ProxonPanel extends HTMLElement {
     }, () => {
       this.shadowRoot.querySelectorAll("#sheet-body [data-v]").forEach(el => {
         const st = this._hass.states[el.dataset.v];
-        el.textContent = !st ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state;
+        setText(el, !st ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
       });
     });
   }
@@ -2260,7 +2267,7 @@ class ProxonPanel extends HTMLElement {
     this.$("toast-undo").addEventListener("click", () => { const u = this._undo; this._hideToast(); if (u) u().catch(() => {}); });
   }
   _toast(text, undo) {
-    this.$("toast-text").textContent = text; this._undo = undo; this.$("toast-undo").hidden = !undo; this.$("toast").hidden = false;
+    setText(this.$("toast-text"), text); this._undo = undo; this.$("toast-undo").hidden = !undo; this.$("toast").hidden = false;
     this._toastY.to(0, { damping: 0.85, response: 0.35 });
     clearTimeout(this._toastTimer); this._toastTimer = setTimeout(() => this._hideToast(), clamp(text.length * 60, 5000, 12000));  // long hints stay longer
   }

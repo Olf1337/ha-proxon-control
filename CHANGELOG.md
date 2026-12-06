@@ -5,6 +5,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** on iPhones the settings no longer jump back up when you scroll to their end: live updates only
+write what changed (before, every update rewrote all texts, and iOS reset the scroll position while bouncing at the end).
+
 **New in 1.2.4:** contains everything from 1.2.4b1 to 1.2.4b3 (details in the CHANGELOG below): the unit's diagram redrawn
 as the unit is built and in more detail - tinted boxes for the four airs at the connections, the housing with G4/F7
 filters, fans, a counterflow heat exchanger, condenser, evaporator, compressor and bypass flap, callouts for fan speeds,
@@ -225,6 +228,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **Einstellungen springen auf dem iPhone nicht mehr nach oben:** Scrollte man in einem Bereich ganz nach unten, sprang
+  die Ansicht immer wieder ein Stück zurück. Ursache: Jedes Live-Update schrieb alle Texte der Seite neu, auch wenn sie
+  gleich blieben – iOS setzt dabei die Scrollposition zurück, während die Seite am Ende nachfedert. Jetzt wird nur noch
+  geschrieben, was sich wirklich ändert.
 
 ### Neu in Version 1.2.4
 

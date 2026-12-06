@@ -428,6 +428,16 @@ def check(page, data: dict) -> dict:
       const out = [{root}.getElementById('hint-DuschvorratSoll').textContent, {root}.getElementById('rng-DuschvorratSoll').textContent];
       h.states = {{ ...h.states, [te]: was[0], [so]: was[1] }}; window.panel.hass = {{ ...h }};
       return out; }}""")
+    # an update with the same values changes nothing in the settings (iOS resets the scroll position on every relayout)
+    page.wait_for_timeout(800)  # the section's slide-in has ended
+    r["quiet_update"] = js(f"""() => new Promise(done => {{ const v = {root}.getElementById('v-settings'); let n = 0;
+      const seen = {{}}, name = m => m.target.id || (m.target.parentElement && m.target.parentElement.id) || m.target.nodeName;
+      const mo = new MutationObserver(list => {{ n += list.length;  // which elements change, for the message
+        list.forEach(m => {{ const k = `${{m.type}}:${{m.attributeName || ''}}:${{name(m)}}`; seen[k] = (seen[k] || 0) + 1; }}); window.seenMut = seen; }});
+      mo.observe(v, {{ subtree: true, childList: true, characterData: true, attributes: true }});
+      window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
+      setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
+    r["seen"] = js("() => window.seenMut")
     r["auto_view"] = js(f"""() => {{ const p = window.panel, q = s => {root}.querySelector(s);
       const groups = [...{root}.querySelectorAll('#page-auto .auto-group')].map(h => h.textContent);
       const autos = [...{root}.querySelectorAll('#page-auto .auto-head')].map(h => h.id.slice(3));

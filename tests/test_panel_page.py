@@ -115,6 +115,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "42 °C" in sf[0] and sf[1] == "30 min bis 50 min", sf
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
+        assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
         av = r["auto_view"]
         assert av["groups"] == ["Warmwasser", "Heizen & Kühlen"] and av["showerInWater"] and not av["showerInAuto"], av
         assert av["autos"][:5] == ["boost", "solar", "price", "legsun", "legplan"] and av["autos"].index("legplan") < av["autos"].index("heatlock") and "shower" not in av["autos"], av
