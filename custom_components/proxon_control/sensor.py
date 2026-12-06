@@ -1044,3 +1044,7 @@ class ProxonWaterFullAt(ProxonEntity, SensorEntity):
     @property
     def native_value(self):
         return (self.coordinator.data or {}).get("WarmwasserVollUm")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return dict(self.coordinator.water_info)  # why it is empty, and what was seen (minutes, rise per minute)

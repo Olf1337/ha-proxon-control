@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** "full about …": a short pause of the relay (up to 10 minutes) no longer throws away what was seen;
+the sensor "Hot water full at" says in its attributes why it is empty (`reason`: not_heating, too_short, not_rising,
+reached, …) and what it has seen (`minutes`, `samples`, `rise_per_min`).
+
 **New in 1.2.5b4 (beta):** "full about …" on the hot-water card now appears while the heat pump loads: the estimate takes
 the slow rise of the middle temperature (about 0.03 K a minute on a real unit) over an hour; before, it waited for a
 faster rise and stayed empty.
@@ -243,6 +247,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **„voll ca.“ robuster und nachvollziehbar:** Eine kurze Pause der Wärmepumpe (bis 10 Minuten) verwirft die bisher
+  gesehenen Werte nicht mehr. Der Sensor „Warmwasser voll um“ zeigt in seinen Attributen, warum er leer ist
+  (`reason`: `not_heating` – lädt nicht, `too_short` – noch keine 15 Minuten gesehen, `not_rising` – steigt kaum,
+  `reached` – Soll erreicht) und was er gesehen hat (`minutes`, `samples`, `rise_per_min` in °C pro Minute).
 
 ### Neu in Version 1.2.5b4 (Beta)
 

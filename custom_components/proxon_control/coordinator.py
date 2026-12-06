@@ -78,6 +78,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_success: datetime | None = None
         # the hot water's middle temperature while it is being heated: (time, degrees), for 'full at about'
         self._water_rise: deque[tuple[datetime, float]] = deque(maxlen=720)
+        self.water_info: dict[str, Any] = {}
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
         # which rooms' heating elements heat, by the unit's thresholds (needs the previous state: switch-on/off gap)
@@ -153,16 +154,24 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def water_full(self, data: dict[str, Any], now: datetime) -> dict[str, Any]:
         """When the hot water is probably full, while the heat pump or the immersion heater heats it: the middle
         temperature's rise over the last minutes, carried on to the target. Nothing while it isn't heated, not rising, or
-        too little seen yet."""
+        too little seen yet - `self.water_info` says which (shown by the sensor "Hot water full at"). A short pause of the
+        relay (up to WATER_PAUSE) keeps what was seen; a longer one starts again."""
         heating = bool(data.get("T300RelaisKompressor")) or bool(data.get("T300RelaisHeizstab"))
         mid = data.get("WarmwasserIstTemperatur")
-        if not heating or not isinstance(mid, (int, float)):
-            self._water_rise.clear()
-            return {}
-        self._water_rise.append((now, float(mid)))
         heater_only = bool(data.get("T300RelaisHeizstab")) and not data.get("T300RelaisKompressor")
         target = data.get("Soll-E-Heizstab-Temperatur" if heater_only else "SollWassertemperatur")
-        when = water_full_at(list(self._water_rise), float(target) if isinstance(target, (int, float)) else None, now)
+        target = float(target) if isinstance(target, (int, float)) else None
+        if not isinstance(mid, (int, float)):
+            self.water_info = {"reason": "no_value"}
+            return {}
+        if not heating:
+            if self._water_rise and now - self._water_rise[-1][0] > WATER_PAUSE:
+                self._water_rise.clear()
+            self.water_info = {"reason": "not_heating", "samples": len(self._water_rise)}
+            return {}
+        self._water_rise.append((now, float(mid)))
+        when, info = water_full_estimate(list(self._water_rise), target, now)
+        self.water_info = info
         return {"WarmwasserVollUm": when} if when else {}
 
     def water_power(self, data: dict[str, Any]) -> dict[str, float]:
@@ -252,23 +261,36 @@ WATER_RISE_LOOK = timedelta(minutes=60)  # and at most at this much of the heati
 WATER_RISE_SLOWEST = 0.01 / 60  # K a second: slower than this isn't rising
 
 
+WATER_PAUSE = timedelta(minutes=10)  # the relay off for longer than this: a new heating
+
+
 def water_full_at(samples: list[tuple[datetime, float]], target: float | None, now: datetime) -> datetime | None:
+    """When the middle temperature reaches `target` (see water_full_estimate)."""
+    return water_full_estimate(samples, target, now)[0]
+
+
+def water_full_estimate(samples: list[tuple[datetime, float]], target: float | None, now: datetime) -> tuple[datetime | None, dict]:
     """When the middle temperature reaches `target`, from its rise in `samples` ((time, degrees), oldest first): a straight
-    line through the last WATER_RISE_LOOK of them. None while it isn't rising, it is already there, or too little is seen."""
-    if target is None or not samples:
-        return None
+    line through the last WATER_RISE_LOOK of them. None while it isn't rising, it is already there, or too little is seen;
+    the dict says why and what was seen (reason, minutes, samples, rise in K a minute)."""
     recent = [(t, v) for t, v in samples if now - t <= WATER_RISE_LOOK]
-    if len(recent) < 3 or recent[-1][0] - recent[0][0] < WATER_RISE_MIN or recent[-1][1] >= target:
-        return None
+    info: dict = {"samples": len(recent), "minutes": round((recent[-1][0] - recent[0][0]).total_seconds() / 60) if recent else 0, "target": target}
+    if target is None:
+        return None, {**info, "reason": "no_target"}
+    if len(recent) < 3 or recent[-1][0] - recent[0][0] < WATER_RISE_MIN:
+        return None, {**info, "reason": "too_short"}
+    if recent[-1][1] >= target:
+        return None, {**info, "reason": "reached"}
     t0 = recent[0][0]
     xs = [(t - t0).total_seconds() for t, _ in recent]
     ys = [v for _, v in recent]
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     den = sum((x - mx) ** 2 for x in xs)
     slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / den if den else 0.0  # K per second
+    info["rise_per_min"] = round(slope * 60, 3)
     if slope <= WATER_RISE_SLOWEST:
-        return None
+        return None, {**info, "reason": "not_rising"}
     eta = (target - ys[-1]) / slope
     if eta > 12 * 3600:
-        return None
-    return now + timedelta(seconds=eta)
+        return None, {**info, "reason": "too_far"}
+    return now + timedelta(seconds=eta), {**info, "reason": "ok"}

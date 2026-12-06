@@ -231,3 +231,32 @@ async def test_hot_water_full_at_sensor(hass: HomeAssistant, device) -> None:
     assert "WarmwasserVollUm" in out
     assert coord.water_full({**data, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 42.0}, now) == {}  # stopped: forgotten
     assert hass.states.get(sensor) is not None
+
+
+async def test_hot_water_full_at_says_why_and_bridges_a_pause(hass: HomeAssistant, device) -> None:
+    """The sensor's attributes say why "full at" is empty; a short pause of the relay keeps what was seen."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord._water_rise.clear()
+    now = dt_util.utcnow()
+    on = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0}
+    coord.water_full({**on, "WarmwasserIstTemperatur": 42.0}, now - timedelta(minutes=30))
+    assert coord.water_info["reason"] == "too_short"
+    coord.water_full({**on, "WarmwasserIstTemperatur": 42.3}, now - timedelta(minutes=20))
+    # the relay off for 3 minutes (a pause, or a reading without it): what was seen stays
+    coord.water_full({**on, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 42.4}, now - timedelta(minutes=17))
+    assert coord.water_info["reason"] == "not_heating" and coord.water_info["samples"] == 2
+    coord.water_full({**on, "WarmwasserIstTemperatur": 42.6}, now - timedelta(minutes=10))
+    out = coord.water_full({**on, "WarmwasserIstTemperatur": 42.9}, now)
+    assert "WarmwasserVollUm" in out and coord.water_info["reason"] == "ok" and coord.water_info["rise_per_min"] == 0.03
+    # off for longer than the pause: a new heating starts from nothing
+    coord.water_full({**on, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 43.0}, now + timedelta(minutes=20))
+    assert not coord._water_rise
+    coord.water_full({**on, "WarmwasserIstTemperatur": 47.5}, now + timedelta(minutes=21))
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert "reason" in hass.states.get(eid(hass, "sensor", "WarmwasserVollUm")).attributes
