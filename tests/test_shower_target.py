@@ -205,7 +205,11 @@ def test_hot_water_full_at() -> None:
     rising = [(now - timedelta(minutes=m), 40.0 + (20 - m) * 0.1) for m in range(20, -1, -2)]  # 0.1 K a minute, now 42 °C
     when = water_full_at(rising, 45.0, now)
     assert when is not None and abs((when - now).total_seconds() - 30 * 60) < 60  # 3 K at 0.1 K/min: half an hour
-    assert water_full_at(rising[-3:], 45.0, now) is None  # only 4 minutes seen
+    assert water_full_at(rising[-5:], 45.0, now) is None  # only 8 minutes seen
+    # as a real unit loads with its heat pump: the middle 0.03 K a minute, in steps of 0.1 K, sampled every minute
+    real = [(now - timedelta(minutes=m), round(42.0 + (45 - m) * 0.03, 1)) for m in range(45, -1, -1)]  # now 43.4 °C
+    when = water_full_at(real, 47.0, now)
+    assert when is not None and 100 < (when - now).total_seconds() / 60 < 140  # 3.6 K at 0.03 K/min: about two hours
     assert water_full_at([(t, 42.0) for t, _ in rising], 45.0, now) is None  # not rising
     assert water_full_at(rising, 41.0, now) is None and water_full_at(rising, None, now) is None  # reached / no target
     assert water_full_at([(t, 40.0 + (20 - m) * 0.06 / 60) for (t, _), m in zip(rising, range(20, -1, -2))], 45.0, now) is None  # crawling

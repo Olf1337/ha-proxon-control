@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** "full about …" on the hot-water card now appears while the heat pump loads: the estimate takes
+the slow rise of the middle temperature (about 0.03 K a minute on a real unit) over an hour; before, it waited for a
+faster rise and stayed empty.
+
 **New in 1.2.5b3 (beta):** a sensor "Filters last changed" (seen when the unit's filter hours start again after a change at
 its panel; estimated until then) and a line about it in the ventilation sheet; a sensor "Hot water full at" and "full
 about 14:30" on the hot-water card while the heat pump or the immersion heater heats; a tap on the hot-water
@@ -239,6 +243,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+* **„voll ca.“ erscheint jetzt auch beim Laden mit der Wärmepumpe:** Die Mitte des Speichers steigt dabei nur langsam (an
+  einer echten Anlage etwa 0,03 °C pro Minute, 5 °C in gut 3 Stunden, in Schritten von 0,1 °C). Die Schätzung wartete auf
+  einen schnelleren Anstieg und blieb leer. Jetzt betrachtet sie die letzte Stunde und zählt auch langsames Steigen; nach
+  etwa 15 Minuten Laden steht die Uhrzeit da.
 
 ### Neu in Version 1.2.5b3 (Beta)
 

@@ -77,7 +77,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
         self.last_success: datetime | None = None
         # the hot water's middle temperature while it is being heated: (time, degrees), for 'full at about'
-        self._water_rise: deque[tuple[datetime, float]] = deque(maxlen=120)
+        self._water_rise: deque[tuple[datetime, float]] = deque(maxlen=720)
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
         # which rooms' heating elements heat, by the unit's thresholds (needs the previous state: switch-on/off gap)
@@ -245,8 +245,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._schedule.update({k: v for k, v in values.items() if k in SCHEDULE_KEYS})
 
 
-WATER_RISE_MIN = timedelta(minutes=8)  # look at least this long before saying anything
-WATER_RISE_LOOK = timedelta(minutes=30)  # and at most at this much of the heating
+# The heat pump warms the middle of the tank slowly - on a real unit about 0.03 K a minute (5 K in 3 hours, in steps of
+# 0.1 K) - so the rise is taken over a long stretch, and a slow one still counts.
+WATER_RISE_MIN = timedelta(minutes=15)  # look at least this long before saying anything
+WATER_RISE_LOOK = timedelta(minutes=60)  # and at most at this much of the heating
+WATER_RISE_SLOWEST = 0.01 / 60  # K a second: slower than this isn't rising
 
 
 def water_full_at(samples: list[tuple[datetime, float]], target: float | None, now: datetime) -> datetime | None:
@@ -263,7 +266,7 @@ def water_full_at(samples: list[tuple[datetime, float]], target: float | None, n
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     den = sum((x - mx) ** 2 for x in xs)
     slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / den if den else 0.0  # K per second
-    if slope <= 0.05 / 60:  # under 0.05 K a minute: not really rising
+    if slope <= WATER_RISE_SLOWEST:
         return None
     eta = (target - ys[-1]) / slope
     if eta > 12 * 3600:
