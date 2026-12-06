@@ -109,7 +109,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off
         fl = r["filters"]
         assert fl[0] == [False, False, ""] and fl[1] == [True, False, "Filter bald wechseln"] and fl[2] == fl[3] == [False, True, "Filterwechsel fällig"], fl
-        assert all(h in ("wärmer als Abluft", "kühler als Abluft", "") for h in r["port_hints"]) and any(r["port_hints"]), r["port_hints"]
+        assert r["port_hints"][0] in ("zu", "offen") and r["port_hints"][1].startswith("Wärmepumpe"), r["port_hints"]
         E = data["config"]["entities"]
         wt = r["water_tap"]
         assert wt[0] == [E["WarmwasserIstTemperatur"], E["WarmwasserUntenTemperatur"], E["WarmwasserDuschminuten"], E["WarmwasserLadezustand"]] and not wt[1], wt
@@ -118,7 +118,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert tap[2].startswith("Abluft ") and "Fortluft" in tap[2] and "Bypass" in tap[2] and "Filter" in tap[2], tap
         assert r["hp_names"] == [["Verflüssiger", "Verdampfer"], ["Verdampfer", "Verflüssiger"]], r["hp_names"]
         assert r["filter_line"].startswith("Filter gewechselt am 3. Dez. 2026"), r["filter_line"]
-        assert r["bypass"] == [[True, "Wärmetauscher", True], [False, "Wärmetauscher", False]], r["bypass"]
+        assert r["bypass"] == [[True, "Wärmetauscher", "offen"], [False, "Wärmetauscher", "zu"]], r["bypass"]
         sf = r["shower_follow"]
         assert "42 °C" in sf[0] and sf[1] == "30 min bis 50 min", sf
         assert r["recovery"] == [False, "Ø 82 %", "niedrigster Tag 80 %, höchster 84 %", 2], r["recovery"]

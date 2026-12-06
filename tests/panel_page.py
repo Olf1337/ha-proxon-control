@@ -71,7 +71,7 @@ def check(page, data: dict) -> dict:
     r["sliders"] = js(f"() => {root}.querySelectorAll('.slider, input[type=range]').length")
     # the four air temperatures: in the picture on wide screens, large below it on a phone
     r["unit_temps"] = js(f"""() => [getComputedStyle({root}.querySelector('.unit-temps')).display,
-      [...{root}.querySelectorAll('.unit-temps b')].map(b => b.textContent), getComputedStyle({root}.getElementById('v-fresh').closest('.dg-port')).display]""")
+      [...{root}.querySelectorAll('.unit-temps b')].map(b => b.textContent), getComputedStyle({root}.getElementById('v-fresh').closest('.dg-end')).display]""")
 
     # a sideways swipe over the hot-water card and a room tile changes nothing
     for sel in ("#water", ".room"):
@@ -391,10 +391,10 @@ def check(page, data: dict) -> dict:
         js(put, [ab, was[1]])
         page.wait_for_timeout(100)
     # the ports say how the supply and exhaust air compare with the extract air
-    r["port_hints"] = js(f"() => [{root}.getElementById('x-supply').textContent, {root}.getElementById('x-exhaust').textContent]")
+    r["port_hints"] = js(f"() => [{root}.getElementById('by-v').textContent, {root}.getElementById('hp-label').textContent]")
     # the diagram: a callout opens Home Assistant's details of its value (not the ventilation sheet); said for screen readers
     js("() => { window.moreInfo = []; window.panel.addEventListener('hass-more-info', e => window.moreInfo.push(e.detail.entityId)); }")
-    r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('.dg-cl [data-k="DrehzahlKompressor"]');
+    r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('#hp-comp');
       g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
       return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
     # the hot-water card: its values open Home Assistant's details too (the rest of the card the hot-water sheet)
@@ -428,7 +428,7 @@ def check(page, data: dict) -> dict:
         for v in ("on", "off"):
             js("""([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }""", [bp, v])
             page.wait_for_timeout(100)
-            r["bypass"].append(js(f"() => [{root}.getElementById('bypass').style.display !== 'none', {root}.getElementById('hx-label').textContent, !{root}.getElementById('by-wrap').hidden]"))
+            r["bypass"].append(js(f"() => [{root}.getElementById('bypass').style.display !== 'none', {root}.getElementById('hx-label').textContent, {root}.getElementById('by-v').textContent]"))
     # the diagram's filters: always drawn (G4 extract, F7 fresh air), amber while a change is coming up, red once due
     fw = data["config"]["entities"].get("FilterRestStunden_warning")
     fr = data["config"]["entities"].get("FilterRestStunden")
