@@ -5,7 +5,8 @@
     "frontend",
     "http",
     "lovelace",
-    "panel_custom"
+    "panel_custom",
+    "recorder"
   ],
   "codeowners": [
     "@Olf1337"
