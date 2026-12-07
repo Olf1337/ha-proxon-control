@@ -250,3 +250,64 @@ async def test_hot_water_full_at_says_why_and_bridges_a_pause(hass: HomeAssistan
     await coord.async_refresh()
     await hass.async_block_till_done()
     assert "reason" in hass.states.get(eid(hass, "sensor", "WarmwasserVollUm")).attributes
+
+
+async def test_full_at_after_a_shower_comes_from_how_the_unit_loads(hass: HomeAssistant, device) -> None:
+    """A real unit (7 Dec): hot water drawn at 17:40, the middle falls from 47 to 43.9 °C, the bottom is at 23.4 °C, the heat
+    pump runs. The middle doesn't rise, so the time comes from how fast the tank loads (its average of middle and bottom)."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    now = dt_util.utcnow()
+    on = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0}
+    out = {}
+    for m, mid, bottom in ((50, 47.0, 40.0), (40, 46.0, 30.0), (30, 45.2, 26.0), (20, 44.6, 24.5), (10, 44.2, 23.8), (0, 43.9, 23.4)):
+        out = coord.water_full({**on, "WarmwasserIstTemperatur": mid, "WarmwasserUntenTemperatur": bottom}, now - timedelta(minutes=m))
+    assert coord.water_info["reason"] == "learned" and coord.water_info["estimated"] is True
+    hours = (out["WarmwasserVollUm"] - now).total_seconds() / 3600
+    assert 7 < hours < 8  # (47 - 2 - 33.65) K at 0.025 K a minute: about 7.6 hours
+    # at the start of an ordinary loading (4:00: middle 42.1, bottom 38): about 3.3 hours - the real one was full around 7:30
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    out = coord.water_full({**on, "WarmwasserIstTemperatur": 42.1, "WarmwasserUntenTemperatur": 38.0}, now)
+    assert coord.water_info["reason"] == "learned" and 3.0 < (out["WarmwasserVollUm"] - now).total_seconds() / 3600 < 3.6
+    # without the bottom's temperature nothing is guessed
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    assert coord.water_full({**on, "WarmwasserIstTemperatur": 42.1}, now) == {} and coord.water_info["reason"] == "too_short"
+
+
+async def test_the_unit_s_loading_is_learned_and_kept(hass: HomeAssistant, device) -> None:
+    """While the middle rises as usual, the tank's average rise is learned; at "full" how far the average lags; both are kept
+    with the runtime counters (across a restart)."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.proxon_control.coordinator import WATER_STORE_KEY
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    now = dt_util.utcnow()
+    on = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0}
+    for m in range(40, -1, -5):  # a quicker unit: 0.05 K a minute, middle and bottom alike
+        coord.water_full({**on, "WarmwasserIstTemperatur": 42 + (40 - m) * 0.05, "WarmwasserUntenTemperatur": 38 + (40 - m) * 0.05},
+                         now - timedelta(minutes=m))
+    assert coord.water_info["reason"] == "ok"
+    learned = coord.water_learned["rate"] * 60
+    assert 0.025 < learned < 0.05  # moved towards 0.05 K a minute
+    coord.water_full({**on, "WarmwasserIstTemperatur": 47.2, "WarmwasserUntenTemperatur": 41.0}, now + timedelta(minutes=5))
+    assert coord.water_info["reason"] == "reached" and coord.water_learned["lag"] > 2.0  # this unit's bottom lags more
+    assert coord._runtime_dump()[WATER_STORE_KEY] == coord.water_learned
+    # kept: a coordinator loading the store takes them over; nonsense is ignored
+    await coord._runtime_store.async_save({WATER_STORE_KEY: {"rate": 0.04 / 60, "lag": 99}})
+    coord.water_learned = {"rate": 1.0, "lag": 2.0}
+    await coord.async_load_runtime()
+    assert abs(coord.water_learned["rate"] - 0.04 / 60) < 1e-9 and coord.water_learned["lag"] == 2.0

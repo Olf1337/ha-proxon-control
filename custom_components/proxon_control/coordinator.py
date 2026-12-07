@@ -79,6 +79,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_success: datetime | None = None
         # the hot water's middle temperature while it is being heated: (time, degrees), for 'full at about'
         self._water_rise: deque[tuple[datetime, float]] = deque(maxlen=720)
+        # and the tank's average (middle and bottom), for when the middle doesn't rise yet (cold water came in at the bottom)
+        self._water_avg: deque[tuple[datetime, float]] = deque(maxlen=720)
+        # learned from this unit's heatings (kept across restarts): how fast the tank's average rises, how far below the target
+        # it is when the middle reaches it
+        self.water_learned: dict[str, float] = {"rate": WATER_AVG_RATE, "lag": WATER_AVG_LAG}
         self.water_info: dict[str, Any] = {}
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
@@ -89,7 +94,16 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._runtime_store: Store[dict] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.runtime")
 
     async def async_load_runtime(self) -> None:
-        self.runtime.load(await self._runtime_store.async_load() or {})
+        stored = await self._runtime_store.async_load() or {}
+        self.runtime.load(stored)
+        learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
+        if isinstance(learned, dict):
+            for key, (lo, hi) in WATER_LEARN_LIMITS.items():
+                if isinstance(learned.get(key), (int, float)) and lo <= learned[key] <= hi:
+                    self.water_learned[key] = float(learned[key])
+
+    def _runtime_dump(self) -> dict:
+        return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned)}
 
     def set_shower(self, temp: float | None = None, flow: float | None = None) -> None:
         """Change how this household showers (from its number entities): kept in the options (as the options dialog keeps
@@ -136,7 +150,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["WarmwasserHeissLiter"] = hot_liters(data, self.shower[0])
             interval = self.update_interval.total_seconds() if self.update_interval else 0
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
-            self._runtime_store.async_delay_save(self.runtime.dump, 120)
+            self._runtime_store.async_delay_save(self._runtime_dump, 120)
             if not self._rooms_logged:
                 self._rooms_logged = True
                 # shows which rooms the unit reports (helps when rooms are missing or too many)
@@ -156,22 +170,49 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """When the hot water is probably full, while the heat pump or the immersion heater heats it: the middle
         temperature's rise over the last minutes, carried on to the target. Nothing while it isn't heated, not rising, or
         too little seen yet - `self.water_info` says which (shown by the sensor "Hot water full at"). A short pause of the
-        relay (up to WATER_PAUSE) keeps what was seen; a longer one starts again."""
+        relay (up to WATER_PAUSE) keeps what was seen; a longer one starts again.
+
+        While the heat pump loads but the middle doesn't rise (yet) - after a lot of hot water was drawn, cold water came in
+        at the bottom and the middle still falls while the bottom warms up -, the time comes from how fast this unit's tank
+        has been loading before (the average of middle and bottom; learned from earlier heatings), marked as estimated."""
         heating = bool(data.get("T300RelaisKompressor")) or bool(data.get("T300RelaisHeizstab"))
-        mid = data.get("WarmwasserIstTemperatur")
+        mid, bottom = data.get("WarmwasserIstTemperatur"), data.get("WarmwasserUntenTemperatur")
         heater_only = bool(data.get("T300RelaisHeizstab")) and not data.get("T300RelaisKompressor")
         target = data.get("Soll-E-Heizstab-Temperatur" if heater_only else "SollWassertemperatur")
         target = float(target) if isinstance(target, (int, float)) else None
+        avg = (float(mid) + float(bottom)) / 2 if isinstance(mid, (int, float)) and isinstance(bottom, (int, float)) else None
         if not isinstance(mid, (int, float)):
             self.water_info = {"reason": "no_value"}
             return {}
         if not heating:
             if self._water_rise and now - self._water_rise[-1][0] > WATER_PAUSE:
                 self._water_rise.clear()
+                self._water_avg.clear()
             self.water_info = {"reason": "not_heating", "samples": len(self._water_rise)}
             return {}
         self._water_rise.append((now, float(mid)))
+        if avg is not None:
+            self._water_avg.append((now, avg))
         when, info = water_full_estimate(list(self._water_rise), target, now)
+        if heater_only or avg is None or target is None:
+            self.water_info = info
+            return {"WarmwasserVollUm": when} if when else {}
+        if info["reason"] == "ok":  # loading as usual: how fast the average rises now is what this unit does
+            slope = _slope([(t, v) for t, v in self._water_avg if now - t <= WATER_RISE_LOOK])
+            if slope is not None and WATER_LEARN_LIMITS["rate"][0] <= slope <= WATER_LEARN_LIMITS["rate"][1]:
+                self.water_learned["rate"] = round(0.7 * self.water_learned["rate"] + 0.3 * slope, 7)
+        elif info["reason"] == "reached":  # full: how far the average is below the target then (the bottom lags behind)
+            lag = target - avg
+            if WATER_LEARN_LIMITS["lag"][0] <= lag <= WATER_LEARN_LIMITS["lag"][1]:
+                self.water_learned["lag"] = round(0.7 * self.water_learned["lag"] + 0.3 * lag, 2)
+        elif info["reason"] in ("too_short", "not_rising"):
+            need = target - self.water_learned["lag"] - avg
+            if need > 0:
+                eta = need / self.water_learned["rate"]
+                if eta <= 12 * 3600:
+                    self.water_info = {**info, "reason": "learned", "estimated": True,
+                                       "learned_rise_per_min": round(self.water_learned["rate"] * 60, 3)}
+                    return {"WarmwasserVollUm": now + timedelta(seconds=eta)}
         self.water_info = info
         return {"WarmwasserVollUm": when} if when else {}
 
@@ -263,6 +304,25 @@ WATER_RISE_SLOWEST = 0.01 / 60  # K a second: slower than this isn't rising
 
 
 WATER_PAUSE = timedelta(minutes=10)  # the relay off for longer than this: a new heating
+# the tank's average (middle and bottom) while the heat pump loads: on a real unit 300 l rise about 0.025 K a minute (5 K in
+# 3.5 hours, about 0.5 kW of heat), and when the middle reaches its target the bottom is about 4 K below it (average 2 K)
+WATER_AVG_RATE = 0.025 / 60  # K a second, until this unit's own is learned
+WATER_AVG_LAG = 2.0
+WATER_LEARN_LIMITS = {"rate": (0.005 / 60, 0.3 / 60), "lag": (0.0, 10.0)}
+WATER_STORE_KEY = "_water"  # kept with the runtime counters
+
+
+def _slope(samples: list[tuple[datetime, float]]) -> float | None:
+    """Rise per second of a straight line through the samples ((time, value), oldest first), None with fewer than 3 or
+    no time between them."""
+    if len(samples) < 3:
+        return None
+    t0 = samples[0][0]
+    xs = [(t - t0).total_seconds() for t, _ in samples]
+    ys = [v for _, v in samples]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    den = sum((x - mx) ** 2 for x in xs)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / den if den else None
 
 
 def water_full_at(samples: list[tuple[datetime, float]], target: float | None, now: datetime) -> datetime | None:
