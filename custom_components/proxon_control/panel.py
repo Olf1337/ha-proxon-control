@@ -44,6 +44,14 @@ _OWNER = f"{DOMAIN}_panel_owner"
 _STATIC = f"{DOMAIN}_panel_static"
 
 
+def look_config(entry: ConfigEntry) -> dict[str, Any]:
+    """The page's look: liquid glass, soft or tile wall, and the tile wall's layout, tile size and accent colour."""
+    return {
+        "look": entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK),
+        "tiles": {k.removeprefix("tiles_"): entry.options.get(k, v) for k, v in TILES_DEFAULTS.items()},
+    }
+
+
 def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     coordinator = getattr(entry, "runtime_data", None)
     data: dict = getattr(coordinator, "data", None) or {}
@@ -57,10 +65,8 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
         # a fixed tariff (ct/kWh): the costs of every period are worked out from the consumption (the cost sensors only count
         # from when a price was set)
         "price": entry.options.get(CONF_FIXED_PRICE),
-        "look": entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK),  # liquid glass, soft or tile wall
+        **look_config(entry),
         "static": STATIC_URL,  # the page's own files (the tile wall's font)
-        # the tile wall's layout, tile size and accent colour
-        "tiles": {k.removeprefix("tiles_"): entry.options.get(k, v) for k, v in TILES_DEFAULTS.items()},
         # how a shower is counted (°C, l/min): the page says it next to the shower supply
         "shower": {"temp": entry.options.get(CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP), "flow": entry.options.get(CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)},
     }
@@ -95,6 +101,16 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     await async_retitle(hass, DASHBOARD_URL, TITLE, only_from=OLD_TITLE)
     async_dashboard_notice(hass)
+
+
+def async_update_look(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A new look chosen on the page: the registered page carries it from now on (the next time it is opened). Changed in
+    place - registering the page again would make the open page start over; the open page shows the new look itself."""
+    if hass.data.get(_OWNER) != entry.entry_id:
+        return
+    panel = (hass.data.get("frontend_panels") or {}).get(PANEL_PATH)  # the frontend's registered pages (frontend.DATA_PANELS)
+    if panel is not None and isinstance(getattr(panel, "config", None), dict):
+        panel.config.update(look_config(entry))
 
 
 DEPRECATED_ISSUE = "dashboard_deprecated"

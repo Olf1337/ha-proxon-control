@@ -9,6 +9,9 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
+    lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
+    lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
@@ -57,7 +60,7 @@ const TEXT = {
     copyWeekdays: "Montag → Dienstag bis Freitag", copyAll: "Montag → alle Tage", span: "{a} bis {b}", sure: "Wirklich? Nochmal tippen", empty: "keine Phase",
     failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} – {b}", onUntil: "An · bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
     s: {
-      auto: "Automatiken", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
+      auto: "Automatiken", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
       season: "Sommer/Winter automatisch", night: "Nachtabsenkung", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
@@ -93,6 +96,9 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
+    lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
+    lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
@@ -141,7 +147,7 @@ const TEXT = {
     copyWeekdays: "Monday → Tuesday to Friday", copyAll: "Monday → every day", span: "{a} to {b}", sure: "Sure? Tap again", empty: "no phase",
     failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} – {b}", onUntil: "On · until {d}", nOn: "{a} of {b} on", sections: "Sections",
     s: {
-      auto: "Automations", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
+      auto: "Automations", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
       season: "Summer/winter automatic", night: "Night setback", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", heatlock: "No electric heating", HeizenSperren: "No electric heating",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
@@ -223,7 +229,9 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // the settings tab, like the iPad's settings: a list of sections on the left, the chosen one on the right (on a phone the
 // list, and a section pushed over it). Sections hold rows (shown when their entities exist); the automatic functions are
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
+const LOOKS = ["glass", "soft", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
+  look: "M12 3a9 9 0 1 0 0 18c.9 0 1.5-.6 1.5-1.4 0-.4-.2-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.5-4-8.2-9-8.2zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M16.5 12h.01",
   vent: "M12 12c0-4 1-7 4-7s3 4-4 7zm0 0c4 0 7 1 7 4s-4 3-7-4zm0 0c0 4-1 7-4 7s-3-4 4-7zm0 0c-4 0-7-1-7-4s4-3 7 4z",
   schedule: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3",
   holiday: "M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 7h16v12H4zM9 7v12M15 7v12",
@@ -1918,6 +1926,14 @@ class ProxonPanel extends HTMLElement {
     }
     const auto = pages.find(p => p.id === "auto");
     if (auto) auto.html = `<div class="card">${autos.join("")}</div>`;
+    // the page's look (it applies to everyone, so admins choose it - like the integration's options before)
+    if (this._hass.user && this._hass.user.is_admin) {
+      const seg = (key, opts) => `<div class="row"><span class="row-label">${t.lookL[key]}</span><div class="seg" id="look-${key}">${opts.map(o =>
+        `<button data-o="${o}" aria-pressed="false">${t.lookO[o]}</button>`).join("")}</div></div>`;
+      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}</div>
+        <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
+        <p class="foot">${t.lookHint}</p>` });
+    }
     const ver = (this._config || {}).version;
     this.$("v-settings").innerHTML = `<div class="sa" id="sa">
         <nav class="card sa-list" aria-label="${t.sections}">${pages.map(p => `<button class="sa-item" data-p="${p.id}" aria-current="false">${icon(p.id, p.color)}
@@ -1957,11 +1973,36 @@ class ProxonPanel extends HTMLElement {
       head.addEventListener("keydown", e => { if (e.target === head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
     }
     v.querySelectorAll(".sa-item").forEach(b => b.addEventListener("click", () => this._showSection(b.dataset.p, true)));
+    v.querySelectorAll(".seg[id^=look-] button").forEach(b => b.addEventListener("click", () => this._setLook(b.closest(".seg").id.slice(5), b.dataset.o)));
     this.$("sa-back").addEventListener("click", () => this._closeSection());
     let sec = null; try { sec = sessionStorage.getItem("proxon-sec"); } catch (_) { /* no storage */ }
     this._showSection(sec, false);
   }
   _narrowSettings() { const b = this.$("sa-back"); return !!b && getComputedStyle(b).display !== "none"; }
+  // ---------- the page's look (Settings → Look): saved in the integration, shown at once ----------
+  _lookNow() {
+    const c = this._config || {}, tl = c.tiles || {};
+    return { look: c.look || "glass", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber" };
+  }
+  _drawLook() {
+    const now = this._lookNow();
+    for (const [key, value] of Object.entries(now)) {
+      const seg = this.$(`look-${key}`); if (!seg) continue;
+      seg.querySelectorAll("button").forEach(b => setAttr(b, "aria-pressed", String(b.dataset.o === value)));
+    }
+    const tiles = this.$("look-tiles"), hide = now.look !== "tiles"; if (tiles && tiles.hidden !== hide) tiles.hidden = hide;  // only when it changes (iOS)
+  }
+  _setLook(key, value) {
+    if (this._lookNow()[key] === value || !this._hass.callWS) return;
+    const before = this._config;
+    const tiles = { ...(before.tiles || {}) };
+    const next = { ...before, tiles };
+    if (key === "look") next.look = value; else tiles[key.slice(6)] = value;
+    this._config = next; this._update(); this._drawLook();  // shown at once; the integration keeps it for everyone
+    this._hass.callWS({ type: "proxon_control/look", [key]: value })
+      .then(saved => { this._config = { ...this._config, ...saved }; this._update(); this._drawLook(); })
+      .catch(err => { this._config = before; this._update(); this._drawLook(); this._toast(fill(this.t.failed, { a: (err && err.message) || "?" }), null); });
+  }
   _showSection(id, open) {  // the chosen section on the right; on a phone it is pushed over the list
     const sa = this.$("sa"); if (!sa) return;
     if (!id || !this.$(`page-${id}`)) id = sa.querySelector(".sa-item").dataset.p;
@@ -1990,6 +2031,7 @@ class ProxonPanel extends HTMLElement {
   _secSummary(id) {
     const t = this.t, on = k => this.swOn(k), yn = k => (on(k) ? t.yes : t.no), deg = k => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, 0)}°`; };
     const lang = this._hass.language || undefined;
+    if (id === "look") return t.lookO[this._lookNow().look] || "";
     if (id === "vent") {
       const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel"), parts = [];
       if (co2 !== null && co2 > 0) parts.push(`CO₂ ${this.fmt(co2, 0)} ppm`);
@@ -2086,6 +2128,7 @@ class ProxonPanel extends HTMLElement {
   }
   _updateSettings() {
     const v = this.$("v-settings"); if (!v) return;
+    this._drawLook();
     const focused = this.shadowRoot.activeElement;
     for (const sec of SETTINGS) {
       for (const [kind, key] of sec.rows) {

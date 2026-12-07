@@ -33,7 +33,6 @@ from .const import (
     CONF_HOUSE_PHOTO,
     CONF_LOCAL_HOST,
     CONF_MODE,
-    CONF_PANEL_LOOK,
     CONF_PASSWORD,
     CONF_PORT,
     CONF_PRICE_SENSOR,
@@ -42,9 +41,6 @@ from .const import (
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
     CONF_SURPLUS_SENSOR,
-    CONF_TILES_ACCENT,
-    CONF_TILES_LAYOUT,
-    CONF_TILES_SIZE,
     CONF_TOKEN,
     CONF_UPPER_FLOOR,
     CONF_WATER_HEATER_POWER,
@@ -53,7 +49,6 @@ from .const import (
     CONNECTION_DEMO,
     CONNECTION_DIRECT,
     DEFAULT_MODE,
-    DEFAULT_PANEL_LOOK,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SHOWER_FLOW,
@@ -62,17 +57,13 @@ from .const import (
     DEFAULT_WATER_PUMP_POWER,
     DEMO_NAME,
     DEMO_UNIQUE_ID,
+    DISPLAY_OPTIONS,
     DOMAIN,
     ENTRY_MINOR_VERSION,
     ENTRY_VERSION,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     MODES,
-    PANEL_LOOKS,
-    TILES_ACCENTS,
-    TILES_DEFAULTS,
-    TILES_LAYOUTS,
-    TILES_SIZES,
 )
 from .demo_reset import async_clear_demo, kept_options
 from .entity import guess_floor, house_rooms, room_name
@@ -105,11 +96,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
             for key, default in ((CONF_WATER_PUMP_POWER, DEFAULT_WATER_PUMP_POWER), (CONF_WATER_HEATER_POWER, DEFAULT_WATER_HEATER_POWER)):
                 if user_input.get(key) and int(user_input[key]) != default:  # kept only when it differs from the datasheet
                     data[key] = int(user_input[key])
-            if user_input.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK) != DEFAULT_PANEL_LOOK:
-                data[CONF_PANEL_LOOK] = user_input[CONF_PANEL_LOOK]
-            for key, choice in TILES_DEFAULTS.items():  # kept only when it differs from the tile wall's default
-                if user_input.get(key, choice) != choice:
-                    data[key] = user_input[key]
+            # the page's look is chosen on the page itself (Settings → Look): kept as it is
+            data.update({k: v for k, v in self.config_entry.options.items() if k in DISPLAY_OPTIONS})
             for key, usual in ((CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP), (CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)):
                 if user_input.get(key) is not None and float(user_input[key]) != usual:
                     data[key] = float(user_input[key])
@@ -175,14 +163,6 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 vol.Optional(CONF_WATER_HEATER_POWER, default=DEFAULT_WATER_HEATER_POWER): NumberSelector(
                     NumberSelectorConfig(min=500, max=9000, step=100, unit_of_measurement="W", mode=NumberSelectorMode.BOX)
                 ),
-                # the look of the page "Proxon"
-                vol.Optional(CONF_PANEL_LOOK, default=DEFAULT_PANEL_LOOK): SelectSelector(
-                    SelectSelectorConfig(options=PANEL_LOOKS, mode=SelectSelectorMode.LIST, translation_key=CONF_PANEL_LOOK)
-                ),
-                # the tile wall: rooms as a row or a grid, tile size, accent colour
-                **{vol.Optional(key, default=TILES_DEFAULTS[key]): SelectSelector(
-                    SelectSelectorConfig(options=opts, mode=SelectSelectorMode.DROPDOWN, translation_key=key))
-                   for key, opts in ((CONF_TILES_LAYOUT, TILES_LAYOUTS), (CONF_TILES_SIZE, TILES_SIZES), (CONF_TILES_ACCENT, TILES_ACCENTS))},
                 # the shower supply: how warm and how much water a shower takes here
                 vol.Optional(CONF_SHOWER_TEMP, default=DEFAULT_SHOWER_TEMP): NumberSelector(
                     NumberSelectorConfig(min=37, max=42, step=0.5, unit_of_measurement="°C", mode=NumberSelectorMode.BOX)

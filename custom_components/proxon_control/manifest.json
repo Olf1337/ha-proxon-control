@@ -11,6 +11,9 @@
     "@Olf1337"
   ],
   "config_flow": true,
+  "dependencies": [
+    "websocket_api"
+  ],
   "documentation": "https://github.com/Olf1337/ha-proxon-control",
   "integration_type": "device",
   "iot_class": "local_polling",

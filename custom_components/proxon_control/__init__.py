@@ -41,6 +41,7 @@ from .demo_reset import async_forget_removed_demo
 from .energy_manager import EnergyManager
 from .entity import room_identifier, room_name, unit_name
 from .holiday import HolidayMode
+from .look import async_setup_look
 from .nabto import library_supported
 from .panel import async_register as async_register_panel
 from .panel import async_unregister as async_unregister_panel
@@ -74,6 +75,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Actions for the weekly ventilation schedule (registered once, for all units)."""
     async_setup_services(hass)
+    async_setup_look(hass)  # the page's Settings → Look
     return True
 
 

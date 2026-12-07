@@ -42,7 +42,7 @@ Nabto's library, which only exists for Linux x86-64 (including Home Assistant OS
 needed on a Raspberry Pi; it stays for special cases (e.g. Home Assistant in a different network than the unit, on ARM).
 
 **The page "Proxon"** in the sidebar shows the unit, hot water and every room, with tabs for energy (costs, forecast, CSV
-download) and settings. It comes in three looks, chosen under *Configure*: **Liquid Glass**, **Soft** and **Tile wall**,
+download) and settings. It comes in three looks, chosen on the page itself under *Settings → Look*: **Liquid Glass**, **Soft** and **Tile wall**,
 each light and dark. Password, connection and address can be changed later with *⋮ → Reconfigure*, without removing the
 integration; rooms the unit reports later appear without a restart.
 
@@ -134,7 +134,7 @@ Entitäten, Geräte, deren Verlauf und Langzeitstatistiken und ihre Einstellunge
 Klappt die Anmeldung nicht, bleibt die Demo unverändert. Eigene Automationen oder Dashboard-Karten, die Demo-Entitäten
 verwenden, müssen danach auf die neuen Entitäten umgestellt werden.
 
-**Später ändern:** Strompreis, Abfrageintervall, Design der Seite, IP-Adresse und Ähnliches über das **Zahnrad**
+**Später ändern:** Strompreis, Abfrageintervall, IP-Adresse und Ähnliches über das **Zahnrad**
 (*Konfigurieren*) neben dem Eintrag. Passwort, Verbindungsart oder Adresse der Bridge über *⋮ → Neu konfigurieren* – ohne die
 Integration zu löschen; die Verbindung wird vor dem Speichern getestet, Entitäten und Verlauf bleiben.
 
@@ -187,11 +187,11 @@ In der Seitenleiste erscheint die Seite **„Proxon“** – in einem von drei D
 * **Einstellungen:** links die Bereiche (Lüftung, Wochenprogramm, Urlaub, Warmwasser, Automatiken, Kühlen, Nachtabsenkung) mit Kurzinfo, rechts der
   gewählte Bereich; auf dem Handy erst die Liste, dann der Bereich.
 * **Sollwerte nur mit − und +** (gedrückt halten wiederholt): Wischen beim Scrollen verstellt nichts.
-* **Drei Designs** (unter *Konfigurieren* → „Design der Seite ‚Proxon‘“): **Liquid Glass** – durchscheinende Karten über
+* **Drei Designs** (auf der Seite selbst unter *Einstellungen → Darstellung*, für Administratoren; gilt für alle): **Liquid Glass** – durchscheinende Karten über
   farbigen Flächen –, **Soft** – erhabene Karten und gedrückte Knöpfe auf einer ruhigen Fläche (angelehnt an
   Neumorphismus, aber mit vollem Textkontrast und farbigen Zuständen) – oder **Kachelwand** – oben groß „Alles läuft.“,
   Räume als Reihe von Kacheln in der Farbe ihrer Temperatur, ein Tipp öffnet den Raum mit − und +, auf breiten
-  Bildschirmen die Navigation links. Alle hell und dunkel wie das Gerät. Die Kachelwand lässt sich unter *Konfigurieren*
+  Bildschirmen die Navigation links. Alle hell und dunkel wie das Gerät. Die Kachelwand lässt sich dort ebenfalls
   anpassen: Räume als Reihe oder Raster, Kachelgröße, Akzentfarbe.
 
 Das frühere fertige Dashboard „Proxon Control“ (Aktion *Dashboard erstellen*, nur für Administratoren) ist **abgekündigt**: Es

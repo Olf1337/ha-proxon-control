@@ -139,6 +139,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         dh = r["dg_hover"]
         assert dh[0] is False and dh[1] is True and dh[2] == dh[3] == 48 and dh[4] is False, dh
         assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "28 96 704 248"), r["diagram_box"]
+        lp = r["look_page"]
+        assert lp["page"] and lp["soft"] and lp["tilesHidden"] and lp["tiles"] and lp["pressed"] == "tiles", lp
+        assert lp["sent"] and lp["sent"][0]["look"] == "soft" and lp["reverted"] and lp["back"], lp
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
         assert "Duschen bei 38 °C" in to["shower"], to

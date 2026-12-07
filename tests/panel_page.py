@@ -276,6 +276,30 @@ def check(page, data: dict) -> dict:
     js("""() => { const h = window.hassFake, te = window.panel._config.entities.DuschTemperatur; h.states = { ...h.states, [te]: window.showerWas };
       window.panel._config.tiles = null; window.panel._config.look = 'glass'; window.panel.hass = { ...h }; }""")
     page.wait_for_timeout(200)
+    # Settings → Look: the page's look is chosen here (admins), shown at once and saved through the integration's command;
+    # a refused save puts the old look back
+    r["look_page"] = js(f"""async () => {{
+      const r = {root}, p = window.panel, out = {{ page: !!r.getElementById('page-look') }};
+      window.ws = []; window.wsAnswer = m => ({{ look: m.look || 'glass', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
+      r.querySelector('#look-look button[data-o=soft]').click();
+      out.soft = p.hasAttribute('softui'); out.sent = window.ws.filter(m => m.type === 'proxon_control/look');
+      out.tilesHidden = r.getElementById('look-tiles').hidden;
+      await new Promise(res => setTimeout(res, 50));
+      r.querySelector('#look-look button[data-o=tiles]').click();
+      out.tiles = p.hasAttribute('tiles') && !r.getElementById('look-tiles').hidden;
+      out.pressed = r.querySelector('#look-look button[aria-pressed=true]').dataset.o;
+      await new Promise(res => setTimeout(res, 50));
+      window.wsAnswer = () => {{ throw new Error('refused'); }};
+      r.querySelector('#look-look button[data-o=glass]').click();
+      await new Promise(res => setTimeout(res, 50));
+      out.reverted = p.hasAttribute('tiles') && r.querySelector('#look-look button[aria-pressed=true]').dataset.o === 'tiles';
+      window.wsAnswer = m => ({{ look: m.look || 'glass', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
+      r.querySelector('#look-look button[data-o=glass]').click();
+      await new Promise(res => setTimeout(res, 50));
+      out.back = !p.hasAttribute('tiles') && !p.hasAttribute('softui');
+      window.wsAnswer = null;
+      return out;
+    }}""")
 
     # settings: every section; the list stays in its column, nothing runs out sideways
     js(f"() => {root}.getElementById('tab-settings').click()")

@@ -120,16 +120,6 @@ async def test_hot_water_low_limit_survives_a_restart(hass: HomeAssistant, devic
     assert hass.states.get(eid(hass, "binary_sensor", "WarmwasserKnapp")).state == "off"
 
 
-async def test_tile_wall_options(hass: HomeAssistant, device) -> None:
-    from custom_components.proxon_control import panel as P
-    entry = await setup(hass)
-    assert P.panel_config(hass, entry)["tiles"] == {"layout": "row", "size": "medium", "accent": "amber"}
-    await _configure(hass, entry, tiles_layout="grid", tiles_size="large", tiles_accent="blue")
-    assert P.panel_config(hass, entry)["tiles"] == {"layout": "grid", "size": "large", "accent": "blue"}
-    await _configure(hass, entry, tiles_layout="row", tiles_size="medium", tiles_accent="amber")
-    assert not any(k.startswith("tiles_") for k in entry.options)
-
-
 def test_a_tank_still_charging_has_water_at_the_top() -> None:
     """1.2.1: middle 41.5 °C, bottom 36.7 °C, target 45 °C, showering at 42 °C - the top is warmer than the middle, so there
     is some shower supply (before: 0 minutes next to "250 l warm water")."""
