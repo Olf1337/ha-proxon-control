@@ -453,7 +453,7 @@ def check(page, data: dict) -> dict:
     r["port_hints"] = js(f"() => [{root}.getElementById('by-v').textContent, {root}.getElementById('hp-label').textContent]")
     # the diagram: a callout opens Home Assistant's details of its value (not the ventilation sheet); said for screen readers
     js("() => { window.moreInfo = []; window.panel.addEventListener('hass-more-info', e => window.moreInfo.push(e.detail.entityId)); }")
-    r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('#hp-comp');
+    r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('[data-k=DrehzahlAbluft]');
       g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
       return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
     # with a mouse a ring marks the tappable part under the pointer (a fan here); not with a finger, gone on leaving
@@ -469,6 +469,19 @@ def check(page, data: dict) -> dict:
       return out; }}""")
     js(f"() => {root}.getElementById('{hv_tab}').click()")
     page.wait_for_timeout(200)
+    # the heat pump (compressor, coils, its chip) opens its own sheet: gauges for its values, today's cycles from the history
+    js("() => { window.ws = []; window.wsAnswer = m => m.type === 'history/history_during_period' ? { [m.entity_ids[0]]: [{ s: '0', lu: Date.now() / 1000 - 7200 },"
+       " { s: '4200', lu: Date.now() / 1000 - 3600 }, { s: '0', lu: Date.now() / 1000 - 1500 }] } : {}; }")
+    r["hp_sheet"] = js(f"""async () => {{ const r = {root}, p = window.panel;
+      r.querySelector('#hp-comp').dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
+      await new Promise(res => setTimeout(res, 150));
+      const out = {{ open: !r.getElementById('sheet').hidden, title: r.querySelector('#sheet-body h3').textContent,
+        gauges: [...r.querySelectorAll('.hpg button')].map(b => b.dataset.k), sub: r.getElementById('hps-sub').textContent,
+        hist: window.ws.filter(m => m.type === 'history/history_during_period').length, bars: r.querySelectorAll('#hpd .bar').length,
+        sum: r.getElementById('hps-sum').textContent }};
+      window.moreInfo = []; r.querySelector('.hpg button').click(); out.tap = window.moreInfo.slice();
+      p._closeSheet(); window.wsAnswer = null; return out; }}""")
+    page.wait_for_function(f"() => {root}.getElementById('sheet').hidden", timeout=5000)  # the sheet has slid away
     # the hot-water card: its values open Home Assistant's details too (the rest of the card the hot-water sheet)
     r["water_tap"] = js(f"""() => {{ const r = {root}, out = [];
       for (const sel of ['.tankA', '[data-k=WarmwasserUntenTemperatur]', '#w-shower-wrap', '#w-charge-wrap']) {{

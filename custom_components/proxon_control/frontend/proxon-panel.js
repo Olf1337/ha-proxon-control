@@ -12,6 +12,7 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
     lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
+    hps: { ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "vor dem Kompressor", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich – ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Luft", water: "Warmwasser", rooms: "Räume · Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft · aus den Räumen", supply: "Zuluft · in die Räume", fresh: "Frischluft · von außen", exhaust: "Fortluft · nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
@@ -100,6 +101,7 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
     lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
+    hps: { ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "before the compressor", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Air", water: "Hot water", rooms: "Rooms · actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract · from the rooms", supply: "Supply · into the rooms", fresh: "Fresh · from outside", exhaust: "Exhaust · to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
@@ -705,6 +707,30 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .sheet.scrolls .grabber, .sheet.scrolls h3, .sheet.scrolls .sub { touch-action: none; }
 .grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--fg-3); opacity: .5; margin: 4px auto 14px; }
 .sheet h3 { font: 700 1.4rem/1.15 var(--font-display); letter-spacing: -.02em; margin: 0 0 4px; }
+/* the heat pump sheet: gauges (the unit's range as the scale, the usual range green, the needle on the value now) and today's cycles */
+.hpg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .hpg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hpg button { border: 0; background: color-mix(in srgb, var(--fg) 5%, transparent); border-radius: 16px; padding: 8px 8px 10px; text-align: center; cursor: pointer; color: inherit; min-width: 0; }
+.hpg svg { width: 100%; height: auto; display: block; }
+.hpg .tr { fill: none; stroke: var(--line); stroke-width: 8; stroke-linecap: round; }
+.hpg .ok { fill: none; stroke: color-mix(in srgb, var(--fine) 38%, transparent); stroke-width: 8; }
+.hpg .tk { stroke: var(--fg-3); stroke-width: 1.2; }
+.hpg .nd { stroke: var(--fg); stroke-width: 3; stroke-linecap: round; transition: transform 500ms ease; transform-origin: 80px 80px; }
+.hpg .hub { fill: var(--fg); }
+.hpg .out .nd, .hpg .out .hub { stroke: var(--danger); fill: var(--danger); }
+.hpg .idle .nd, .hpg .idle .hub { stroke: var(--fg-3); fill: var(--fg-3); }
+.hpg .ends { font-size: 10px; fill: var(--fg-3); }
+.hpg .v { display: block; font: 700 1.25rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.hpg .v small { font-size: .75rem; font-weight: 500; color: var(--fg-2); }
+.hpg .n { display: block; font-size: .8125rem; font-weight: 600; margin-top: 4px; }
+.hpg .s { display: block; font-size: .75rem; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hpd { width: 100%; height: auto; display: block; margin-top: 4px; }
+.hpd .bar { fill: var(--water-hot); opacity: .8; }
+.hpd .rpm { fill: none; stroke: var(--water-hot); stroke-width: 1.6; }
+.hpd .ax { stroke: var(--line); } .hpd text { font-size: 11px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
+.hps-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--fg-2); font-size: .875rem; margin-top: 6px; }
+.hps-sum b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 20px 0 6px; }
 .sub { color: var(--fg-2); font-size: .9375rem; margin: 0 0 18px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .row-label { font-weight: 600; flex: 1 1 140px; min-width: 0; }
@@ -1232,6 +1258,8 @@ class ProxonPanel extends HTMLElement {
     this.$("unit").addEventListener("click", e => {
       // a value in the diagram (a callout, a port, the filters …): Home Assistant's own details with its history
       const hit = e.target.closest && e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
+      // the heat pump (compressor, its two coils, its chip): its own sheet with all its values
+      if (e.target.closest && e.target.closest("#hp-comp, #hp-supply, #hp-exhaust, #ch-hp")) { e.stopPropagation(); this._sheetHeatPump(e.currentTarget); return; }
       if (id) { e.stopPropagation(); this.moreInfo(id); return; }
       this._sheetVentilation(e.currentTarget);
     });
@@ -1279,6 +1307,7 @@ class ProxonPanel extends HTMLElement {
       if (e.target.closest("#unit, .dk-step, .dk-ch-step, #dk-levels, #dk-boost")) return;  // their own actions
       const room = e.target.closest(".dk-ch-nm");
       if (room) { this._sheetRoom(+room.dataset.room, room); return; }
+      if (e.target.closest("#dk-over")) { this._sheetHeatPump(e.target.closest("#dk-over")); return; }  // the heat pump's figures
       const hit = e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
       if (id) this.moreInfo(id);
     });
@@ -2650,6 +2679,102 @@ class ProxonPanel extends HTMLElement {
       chosen = null; mark(cur);
     };
     this._levelSync();
+  }
+  // ---------- the heat pump: its values as gauges, and how it ran today ----------
+  // key, label, unit, scale from/to, usual range from/to, decimals; the usual ranges include what real units show while heating
+  // (up to 5.800 rpm, 750 W, hot gas 89 °C, 1.9 bar at the evaporator)
+  _hpGauges() {
+    const h = this.t.hps, t12 = this.num("T12VorKondensator"), t1 = this.num("T1Zuluft"), cooling = (this.st("AktuellerBetrieb") || {}).state === "cooling";
+    const step = t12 !== null && t1 !== null ? t1 - t12 : null, load = this.num("KompressorLeistung"), out = this.num("T4Fortluft");
+    return [
+      { k: "DrehzahlKompressor", n: h.comp, u: "U/min", lo: 0, hi: 6500, a: 2000, b: 6000, d: 0, v: this.num("DrehzahlKompressor"), s: load === null ? "" : fill(h.load, { n: this.fmt(load, 0) }) },
+      { k: "LeistungKompressor", n: h.power, u: "W", lo: 0, hi: 1200, a: 250, b: 900, d: 0, v: this.num("LeistungKompressor"), s: h.powerSub },
+      { k: "T1Zuluft", n: cooling ? h.cooler : h.warmer, u: "K", lo: 0, hi: 35, a: 8, b: 30, d: 1, v: step === null ? null : Math.abs(step),
+        s: step === null ? "" : `${this.fmt(t12)} → ${this.fmt(t1)} °C` },
+      { k: "T13Kompressor", n: h.hot, u: "°C", lo: 20, hi: 110, a: 50, b: 95, d: 1, v: this.num("T13Kompressor"), s: h.hotSub },
+      { k: "T14Sauggas", n: h.suc, u: "°C", lo: -15, hi: 25, a: -10, b: 15, d: 1, v: this.num("T14Sauggas"), s: h.sucSub },
+      { k: "DruckVerdampfer", n: h.p, u: "bar", lo: 0, hi: 8, a: 1.5, b: 5, d: 1, v: this.num("DruckVerdampfer"), s: out === null ? "" : fill(h.pSub, { v: `${this.fmt(out)} °C` }) },
+    ].filter(g => g.v !== null && this.id(g.k));
+  }
+  _sheetHeatPump(from) {
+    const t = this.t, h = t.hps, A0 = -210, A1 = 30;
+    const pt = (a, r) => [80 + r * Math.cos(a * Math.PI / 180), 80 + r * Math.sin(a * Math.PI / 180)];
+    const arc = (f, to, r) => { const [x0, y0] = pt(f, r), [x1, y1] = pt(to, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${to - f > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+    const ang = (g, x) => A0 + (clamp(x, g.lo, g.hi) - g.lo) / (g.hi - g.lo) * (A1 - A0);
+    const ticks = Array.from({ length: 9 }, (_, i) => { const a = A0 + i * 30, [x0, y0] = pt(a, 60), [x1, y1] = pt(a, i % 2 ? 55 : 52);
+      return `<line class="tk" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }).join("");
+    const gauges = this._hpGauges();
+    this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p>
+      <div class="hpg">${gauges.map(g => `<button data-k="${g.k}" id="hpg-${g.k}" aria-label="${esc(g.n)}"><svg viewBox="0 0 160 118" aria-hidden="true">
+        <path class="tr" d="${arc(A0, A1, 66)}"/><path class="ok" d="${arc(ang(g, g.a), ang(g, g.b), 66)}"/>${ticks}
+        <line class="nd" x1="80" y1="80" x2="80" y2="30"/><circle class="hub" cx="80" cy="80" r="6"/>
+        <text class="ends" x="18" y="114">${this.fmt(g.lo, 0)}</text><text class="ends" x="142" y="114" text-anchor="end">${this.fmt(g.hi, 0)}</text></svg>
+        <span class="v num"></span><span class="n">${esc(g.n)}</span><span class="s"></span></button>`).join("")}</div>
+      <div class="hps-h">${h.today}</div>
+      <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
+      <div class="hps-sum" id="hps-sum"></div>
+      <p class="hint" style="margin-top: 14px">${h.note}</p>`, from, () => {
+      this.$("sheet-body").querySelectorAll(".hpg button").forEach(b => b.addEventListener("click", () => { const id = this.id(b.dataset.k); if (id) this.moreInfo(id); }));
+      this._hpDay = null; this._hpFetch();
+    }, () => {
+      const runs = (this.num("DrehzahlKompressor") || 0) > 0, list = this._hpGauges();
+      let off = null;
+      for (const g of list) {
+        const b = this.$(`hpg-${g.k}`); if (!b) continue;
+        const out = runs && (g.v < g.a || g.v > g.b); if (out && !off) off = { g, high: g.v > g.b };
+        setAttr(b, "class", runs ? (out ? "out" : "") : "idle");
+        const nd = b.querySelector(".nd"); setAttr(nd, "style", `transform: rotate(${(ang(g, g.v) + 90).toFixed(1)}deg)`);
+        const v = b.querySelector(".v"); const html = `${this.fmt(g.v, g.d)} <small>${g.u}</small>`; if (v.innerHTML !== html) v.innerHTML = html;
+        setText(b.querySelector(".s"), g.s);
+      }
+      const cooling = (this.st("AktuellerBetrieb") || {}).state === "cooling";
+      setText(this.$("hps-sub"), !runs ? h.idle : `${cooling ? t.hpCools : t.hpHeats} · ${off ? fill(off.high ? h.high : h.low, { n: off.g.n }) : h.ok}`);
+      this._hpDraw();
+    });
+  }
+  // today's history of the compressor's speed (Home Assistant's recorder); read on opening and every few minutes
+  _hpFetch() {
+    const id = this.id("DrehzahlKompressor"); if (!id || !this._hass.callWS) { this._hpDay = { runs: [], none: true }; this._hpDraw(); return; }
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
+      .then(res => {
+        const rows = (res && res[id]) || [], pts = rows.map(r => [((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu), parseFloat(r.s ?? r.state)])
+          .filter(([at, v]) => Number.isFinite(at));
+        this._hpDay = { start: start.getTime(), pts, none: !pts.length }; this._hpDraw();
+      }, () => { this._hpDay = { none: true, pts: [] }; this._hpDraw(); });
+    clearTimeout(this._hpTimer); this._hpTimer = setTimeout(() => { if (this._sheetRefresh && this.$("hpd")) this._hpFetch(); }, 300000);
+  }
+  _hpDraw() {
+    const svg = this.$("hpd"), sum = this.$("hps-sum"); if (!svg || !sum) return;
+    const h = this.t.hps, day = this._hpDay, W = 640, X0 = 20, now = Date.now();
+    const start = day && day.start ? day.start : new Date().setHours(0, 0, 0, 0), x = at => X0 + clamp((at - start) / 864e5, 0, 1) * W;
+    let bars = "", path = "", longest = 0;
+    if (day && day.pts && day.pts.length) {
+      const pts = [...day.pts, [now, (this.num("DrehzahlKompressor") || 0)]];
+      let runFrom = null;
+      pts.forEach(([at, v], i) => {
+        const on = Number.isFinite(v) && v > 0, y = 108 - clamp((v - 2000) / 4500, 0, 1) * 86;
+        if (on && runFrom === null) { runFrom = at; path += `M${x(at).toFixed(1)} 108 L${x(at).toFixed(1)} ${y.toFixed(1)} `; }
+        else if (on) path += `L${x(at).toFixed(1)} ${y.toFixed(1)} `;
+        const next = pts[i + 1];
+        if (runFrom !== null && (!on || !next)) {
+          const end = on ? at : at; longest = Math.max(longest, end - runFrom);
+          bars += `<rect class="bar" x="${x(runFrom).toFixed(1)}" y="112" width="${Math.max(1.5, x(end) - x(runFrom)).toFixed(1)}" height="14" rx="2"/>`;
+          path += `L${x(end).toFixed(1)} 108 `; runFrom = null;
+        }
+        if (on && next) path += `L${x(next[0]).toFixed(1)} ${y.toFixed(1)} `;
+      });
+    }
+    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
+    const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${bars}<path class="rpm" d="${path}"/>
+      <line class="nowl" x1="${x(now).toFixed(1)}" y1="8" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="18">${h.now}</text>
+      ${day && day.none ? `<text x="${X0}" y="70">${h.noHist}</text>` : ""}`;
+    if (svg.innerHTML !== html) svg.innerHTML = html;
+    const dur = hrs => { const m = Math.round(hrs * 60); return m >= 60 ? fill(h.hm, { h: Math.floor(m / 60), m: m % 60 }) : fill(h.m, { m }); };
+    const starts = this.num("KompressorStartsHeute"), run = this.num("KompressorLaufzeitHeute"), kwh = this.num("EnergieKompressorHeute");
+    const parts = [starts === null ? null : `${h.starts} <b>${this.fmt(starts, 0)}</b>`, run === null ? null : `${h.run} <b>${dur(run)}</b>`,
+      kwh === null ? null : `${h.energy} <b>${this.fmt(kwh, kwh >= 10 ? 1 : 2)} kWh</b>`, longest ? `${h.longest} <b>${dur(longest / 36e5)}</b>` : null].filter(Boolean);
+    const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
   }
   _sheetWater(from) {
     const t = this.t, n = this.st("SollWassertemperatur");

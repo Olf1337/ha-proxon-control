@@ -121,7 +121,11 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         wt = r["water_tap"]
         assert wt[0] == [E["WarmwasserIstTemperatur"], E["WarmwasserUntenTemperatur"], E["WarmwasserDuschminuten"], E["WarmwasserLadezustand"]] and not wt[1], wt
         tap = r["dg_tap"]
-        assert tap[0] == [data["config"]["entities"]["DrehzahlKompressor"]] and not tap[1], tap
+        assert tap[0] == [data["config"]["entities"]["DrehzahlAbluft"]] and not tap[1], tap
+        hs = r["hp_sheet"]
+        assert hs["open"] and hs["title"] == "Wärmepumpe" and hs["gauges"][:2] == ["DrehzahlKompressor", "LeistungKompressor"], hs
+        assert hs["hist"] == 1 and hs["bars"] == 2 and "längster Lauf" in hs["sum"], hs
+        assert hs["sub"].startswith("Wärmepumpe kühlt") and hs["tap"] == [data["config"]["entities"]["DrehzahlKompressor"]], hs
         assert tap[2].startswith("Abluft ") and "Fortluft" in tap[2] and "Bypass" in tap[2] and "Filter" in tap[2], tap
         assert r["hp_names"] == [["Verflüssiger", "Verdampfer"], ["Verdampfer", "Verflüssiger"]], r["hp_names"]
         assert r["filter_line"].startswith("Filter gewechselt am 3. Dez. 2026"), r["filter_line"]
