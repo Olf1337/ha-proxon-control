@@ -19,10 +19,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import (
+    CONF_CONNECTION,
     CONF_FIXED_PRICE,
     CONF_PANEL_LOOK,
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
+    CONNECTION_DEMO,
     DEFAULT_PANEL_LOOK,
     DEFAULT_SHOWER_FLOW,
     DEFAULT_SHOWER_TEMP,
@@ -48,6 +50,7 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     rooms = house_rooms(data)
     floors = room_floors(entry.options, data, rooms)
     return {
+        "demo": entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO,  # the simulated unit: the page says so
         "entities": entity_ids(hass, entry),
         "rooms": [{"n": i, "floor": f} for i, f in zip(rooms, floors)],
         "device_id": getattr(coordinator, "device_id", None),  # for "open the device in Home Assistant"

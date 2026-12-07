@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from .api import BridgeApi, HybridApi, connect
 from .comfort_manager import ComfortManager
@@ -25,6 +26,7 @@ from .const import (
     CONF_PORT,
     CONF_TOKEN,
     CONNECTION_BRIDGE,
+    CONNECTION_DEMO,
     DEFAULT_MODE,
     DEFAULT_PORT,
     DOMAIN,
@@ -34,8 +36,10 @@ from .const import (
     MODEL,
 )
 from .coordinator import ProxonCoordinator
+from .demo import DemoApi
+from .demo_reset import async_forget_removed_demo
 from .energy_manager import EnergyManager
-from .entity import room_identifier, room_name
+from .entity import room_identifier, room_name, unit_name
 from .holiday import HolidayMode
 from .nabto import library_supported
 from .panel import async_register as async_register_panel
@@ -73,12 +77,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-def make_api(hass: HomeAssistant, data: dict) -> HybridApi | BridgeApi:
+def make_api(hass: HomeAssistant, data: dict) -> HybridApi | BridgeApi | DemoApi:
     """The way to the unit. `data`: the entry's data and options together.
 
     Logged in with Device ID + password: home network and/or Proxon server, as chosen. Where Nabto's library doesn't exist
     (e.g. Raspberry Pi), only the home network is possible.
     """
+    if data.get(CONF_CONNECTION) == CONNECTION_DEMO:  # the simulated unit: nothing goes over the network
+        return DemoApi(dt_util.now)
     if data.get(CONF_CONNECTION) == CONNECTION_BRIDGE:
         return BridgeApi(data[CONF_HOST], data.get(CONF_PORT, DEFAULT_PORT), data.get(CONF_TOKEN))
     return connect(
@@ -150,7 +156,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     # the appliance first: the room and schedule devices are linked to it
     coordinator.device_id = devices.async_get_or_create(
         config_entry_id=entry.entry_id, identifiers={(DOMAIN, entry.unique_id or entry.entry_id)}, manufacturer=MANUFACTURER, model=MODEL,
-        name="Proxon",
+        name=unit_name(entry),
     ).id
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _put_new_rooms_into_areas(hass, entry, coordinator, known)
@@ -200,6 +206,12 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if (entry.version, entry.minor_version) != (ENTRY_VERSION, ENTRY_MINOR_VERSION):
         hass.config_entries.async_update_entry(entry, version=ENTRY_VERSION, minor_version=ENTRY_MINOR_VERSION)
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A deleted demo leaves nothing behind (its history and statistics, see demo_reset)."""
+    if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO:
+        await async_forget_removed_demo(hass, entry)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:

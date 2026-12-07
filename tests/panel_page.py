@@ -380,6 +380,14 @@ def check(page, data: dict) -> dict:
         put = """([e, v]) => { const h = window.hassFake; h.states = { ...h.states, [e]: { ...h.states[e], state: v } }; window.panel.hass = { ...h }; }"""
         note = f"() => {root}.getElementById('offline').hidden ? null : {root}.getElementById('offline-t').textContent"
         was = js(f"() => [window.hassFake.states['{la}'].state, window.hassFake.states['{ab}'].state]")
+        # the demo: a note above everything, only with the simulated unit
+        demo = f"() => [{root}.getElementById('demo').hidden, {root}.getElementById('demo').textContent.trim()]"
+        r["demo_note"] = [js(demo)]
+        js("() => { window.panel.panel = { config: { ...window.panel._config, demo: true } }; }")
+        page.wait_for_timeout(100)
+        r["demo_note"].append(js(demo))
+        js("() => { window.panel.panel = { config: { ...window.panel._config, demo: false } }; }")
+        page.wait_for_timeout(100)
         r["offline"] = []
         for at, extract in (("now", was[1]), ("20min", was[1]), ("now", "unavailable")):
             when = js("(m) => new Date(Date.now() - (m === '20min' ? 20 * 60000 : 0)).toISOString()", at)

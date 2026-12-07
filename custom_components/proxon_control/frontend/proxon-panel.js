@@ -9,6 +9,7 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
+    demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
     unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} Tage", filterChip: "Filter", power: "Leistung", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
@@ -92,6 +93,7 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
+    demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
     unitSay: "Extract {a}, supply {z}, fresh air {r}, exhaust {o}. {h}. {b}. {f}.", filterOk: "Filters fine", filterSince: "Filters changed on {d}", filterSinceEst: "Filters changed around {d}", filterLeft: "{n} days left", filterChip: "Filters", power: "Power", hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
@@ -536,6 +538,12 @@ svg.diagram { display: block; width: 100%; max-width: 980px; margin: 6px auto 0;
 .offline { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; font-size: .875rem; font-weight: 600;
   color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 .offline[hidden] { display: none; }
+/* the demo: a calm note above everything, with the way to the real unit */
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px;
+  font-size: .875rem; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.demo[hidden] { display: none; }
+.demo span { flex: 1 1 16rem; }
+.demo a { color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .offline svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .filters rect { fill: var(--surface-solid); stroke: var(--fg-3); stroke-width: 1.2; }
 .filters path { stroke: var(--fg-3); stroke-width: 1.2; opacity: .7; fill: none; }
@@ -898,6 +906,7 @@ class ProxonPanel extends HTMLElement {
           <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span></h1>
           <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
         </header>
+        <div class="demo" id="demo" role="note" hidden><span>${t.demo}</span><a href="/config/integrations/integration/proxon_control" id="demo-link">${t.demoLink} →</a></div>
         <div class="offline" id="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/></svg><span id="offline-t"></span></div>
         <div class="view" id="v-home">
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
@@ -1024,6 +1033,12 @@ class ProxonPanel extends HTMLElement {
         <button class="close" id="sheet-close" aria-label="${t.close}">✕</button><div id="sheet-body"></div></div>`;
     this.$("menu").addEventListener("click", () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
     this.$("boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
+    // the demo's note: to the integration's page, where "Reconfigure" connects the real unit (inside Home Assistant, no reload)
+    this.$("demo-link").addEventListener("click", e => {
+      e.preventDefault();
+      history.pushState(null, "", e.currentTarget.getAttribute("href"));
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    });
     this.$("tab-home").addEventListener("click", () => this._tab("home"));
     this.$("tab-energy").addEventListener("click", () => this._tab("energy"));
     this.$("tab-settings").addEventListener("click", () => this._tab("settings"));
@@ -1114,6 +1129,7 @@ class ProxonPanel extends HTMLElement {
 
   // ---------- the unit not answering: say so, with the time of its last answer, instead of showing old values silently ----------
   _updateOffline() {
+    this.$("demo").hidden = !(this._config || {}).demo;  // the simulated unit: said above everything
     const t = this.t, last = this.st("LetzteAbfrage"), at = last ? Date.parse(last.state) : NaN;
     const gone = (this.st("T7Abluft") || {}).state === "unavailable";  // the readings fail: the unit's values are unavailable
     const old = Number.isFinite(at) && Date.now() - at > OFFLINE_AFTER;
@@ -1438,7 +1454,7 @@ class ProxonPanel extends HTMLElement {
     const pend = this._pending.get(n);
     if (pend && (Math.abs(a.temperature - pend.v) < 0.01 || Date.now() - pend.at > 8000)) this._pending.delete(n);
     return {
-      name: (a.friendly_name || `NBE${n}`).replace(/^Proxon\s+/, ""), temp: a.current_temperature, target: this._pending.has(n) ? this._pending.get(n).v : a.temperature,
+      name: (a.friendly_name || `NBE${n}`).replace(/^Proxon\s+(Demo\s+)?/, ""), temp: a.current_temperature, target: this._pending.has(n) ? this._pending.get(n).v : a.temperature,
       min: a.min_temp, max: a.max_temp, step: a.target_temp_step || 0.5, mode: c.state, available: c.state !== "unavailable",
       element: el ? el.state : c.state === "heat" ? "ready" : "off", entity: c.entity_id,
     };
@@ -1858,7 +1874,7 @@ class ProxonPanel extends HTMLElement {
   }
 
   // ---------- settings: grouped like iOS settings, every row an entity of this unit ----------
-  _label(key) { const s = this.st(key); return esc(this.t.s[key] || (s ? (s.attributes.friendly_name || key).replace(/^Proxon\s+/, "") : key)); }
+  _label(key) { const s = this.st(key); return esc(this.t.s[key] || (s ? (s.attributes.friendly_name || key).replace(/^Proxon\s+(Demo\s+)?/, "") : key)); }
   _buildSettings() {
     this._settingsBuilt = true; this._settingCtl = [];
     const t = this.t, has = k => !!this.id(k);
@@ -2344,7 +2360,7 @@ class ProxonPanel extends HTMLElement {
       if (d === "binary_sensor") return "state";
       return ["button", "image"].includes(d) ? null : "set";
     };
-    const name = k => (this._hass.states[ents[k]].attributes.friendly_name || k).replace(/^Proxon\s+/, "");
+    const name = k => (this._hass.states[ents[k]].attributes.friendly_name || k).replace(/^Proxon\s+(Demo\s+)?/, "");
     const groups = ["temp", "meas", "state", "set"].map(g => [g, keys.filter(k => group(k) === g).sort((a, b) => name(a).localeCompare(name(b)))]).filter(([, l]) => l.length);
     const device = (this._config || {}).device_id;
     this._openSheet(`<h3>${kind === "water" ? t.water : t.unit}</h3><p class="sub">${t.more}</p>

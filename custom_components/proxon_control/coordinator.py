@@ -37,6 +37,7 @@ from .schedule import clock_drift
 
 if TYPE_CHECKING:
     from .comfort_manager import ComfortManager
+    from .demo import DemoApi
     from .energy_manager import EnergyManager
     from .holiday import HolidayMode
 
@@ -57,7 +58,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     energy: EnergyManager
     comfort: ComfortManager
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi | DemoApi) -> None:
         seconds = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
         seconds = max(MIN_SCAN_INTERVAL, min(MAX_SCAN_INTERVAL, seconds))
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=timedelta(seconds=seconds))

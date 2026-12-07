@@ -48,6 +48,8 @@ TILES_SIZES = ["small", "medium", "large"]
 CONF_TILES_ACCENT = "tiles_accent"
 TILES_ACCENTS = ["amber", "blue", "green", "rose"]
 TILES_DEFAULTS = {CONF_TILES_LAYOUT: "row", CONF_TILES_SIZE: "medium", CONF_TILES_ACCENT: "amber"}
+# settings of the look only: kept when a demo is switched to a real unit (everything else belonged to the simulated one)
+DISPLAY_OPTIONS = (CONF_PANEL_LOOK, *TILES_DEFAULTS)
 # the shower supply: how warm and how much water a shower takes (an ordinary shower head: 40 °C, 8 l/min)
 CONF_SHOWER_TEMP = "shower_temperature"
 CONF_SHOWER_FLOW = "shower_flow"
@@ -67,6 +69,11 @@ CONF_LOCAL_HOST = "local_host"  # IP address of the unit in the home network (op
 
 CONNECTION_DIRECT = "direct"
 CONNECTION_BRIDGE = "bridge"
+# demo mode: a simulated unit, for trying the integration without one (see demo.py). Its devices are named "Proxon Demo", so
+# its entity ids (…proxon_demo_…) and their history never mix with a real unit's.
+CONNECTION_DEMO = "demo"
+DEMO_UNIQUE_ID = "demo"
+DEMO_NAME = "Proxon Demo"
 
 DEFAULT_PORT = 8765
 # how often the unit is asked for its values (seconds); adjustable under "Configure" of the integration

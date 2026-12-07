@@ -104,6 +104,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         hl = r["hot_liters"]
         assert hl[0][0] == "≈ 75 l" and hl[0][1] == "warm genug zum Duschen" and hl[1][1] == "warmes Wasser im Speicher", hl
         assert r["shower_rows"] == [True, True], r["shower_rows"]
+        dn = r["demo_note"]
+        assert dn[0][0] is True and dn[1][0] is False and dn[1][1].startswith("Demo – alle Werte sind simuliert") and "Echte Anlage verbinden" in dn[1][1], dn
         off = r["offline"]
         assert off[0][0] is None and off[0][1] != "Keine Verbindung", off
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off

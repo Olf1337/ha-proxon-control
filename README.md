@@ -49,6 +49,12 @@ integration; rooms the unit reports later appear without a restart.
 **Set up:** *Settings → Devices & services → Add integration → Proxon Control* → "Log in with Device ID + password" → enter
 the Device ID and password from the Proxon app → OK. Step-by-step pictures are in the German part below (*Einrichtung*).
 
+**Try it without a unit (demo):** choose "Demo" in the same dialog. A simulated unit shows every function with values that move like a real
+installation's and react to what you change; nothing goes over the network. Its entities are called `…proxon_demo_…`. To connect your
+real unit later: *⋮ → Reconfigure* → log in. As soon as the login works, the demo is removed completely (entities, devices, their
+history and statistics, its settings); only the look of the page stays. Own automations or cards that used demo entities have to be
+pointed at the new ones. If the login fails, the demo stays.
+
 **Quality:** new features run as betas on a real Proxon unit (FWT with T300) before they become a full release; every
 change runs 330+ automated tests (including browser tests of the page) with at least 95 % coverage, plus hassfest, HACS,
 mypy, ruff and bandit.
@@ -116,6 +122,17 @@ VLAN). Auf dem Raspberry Pi gibt es nur den Heimnetz-Weg, die Auswahl entfällt 
 angeschlossene Raum als eigenes Gerät; in der Seitenleiste erscheint die Seite **„Proxon“** (Bilder oben).
 
 <img src="docs/setup-4-integration.png" width="640" alt="Die Integration Proxon Control mit dem Gerät Proxon und den Räumen">
+
+**Erst ausprobieren – Demo ohne Anlage:** Im Schritt 2 gibt es auch **„Demo“**. Dann richtet die Integration eine
+simulierte Anlage ein: Alle Funktionen und die Seite „Proxon“ lassen sich ansehen und bedienen; die Werte bewegen sich wie bei
+einer echten Anlage (Tagesverlauf, Wärmepumpe, Warmwasser mit Duschen, Räume) und reagieren auf Änderungen. Es geht nichts
+über das Netzwerk. Die Entitäten heißen `…proxon_demo_…`, die Seite zeigt oben einen Hinweis „Demo“.
+
+Die **echte Anlage verbinden** Sie später unter *⋮ → Neu konfigurieren* (oder über den Link im Demo-Hinweis): Anmeldeart
+wählen, Device ID und Passwort bzw. Bridge eintragen. Sobald die Anmeldung klappt, wird die Demo vollständig entfernt –
+Entitäten, Geräte, deren Verlauf und Langzeitstatistiken und ihre Einstellungen; nur der gewählte Look der Seite bleibt.
+Klappt die Anmeldung nicht, bleibt die Demo unverändert. Eigene Automationen oder Dashboard-Karten, die Demo-Entitäten
+verwenden, müssen danach auf die neuen Entitäten umgestellt werden.
 
 **Später ändern:** Strompreis, Abfrageintervall, Design der Seite, IP-Adresse und Ähnliches über das **Zahnrad**
 (*Konfigurieren*) neben dem Eintrag. Passwort, Verbindungsart oder Adresse der Bridge über *⋮ → Neu konfigurieren* – ohne die

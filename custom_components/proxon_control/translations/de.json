@@ -6,7 +6,8 @@
         "description": "Wie soll Home Assistant Ihre Proxon-Anlage erreichen?",
         "menu_options": {
           "direct": "Mit Device ID + Passwort anmelden (Heimnetz und/oder Proxon-Server)",
-          "bridge": "Über das Proxon-Bridge-Add-on"
+          "bridge": "Über das Proxon-Bridge-Add-on",
+          "demo": "Demo: alles ohne Anlage ansehen (simulierte Werte)"
         }
       },
       "direct": {
@@ -74,6 +75,18 @@
           "port": "Port",
           "token": "Zugangsschlüssel (optional)"
         }
+      },
+      "demo": {
+        "title": "Demo ohne Anlage",
+        "description": "Richtet eine simulierte Proxon-Anlage ein, damit Sie sich zuerst alle Funktionen ansehen können: die Seite „Proxon“ in der Seitenleiste, die Räume, Warmwasser, Energie und die Einstellungen. Die Werte bewegen sich wie bei einer echten Anlage und reagieren auf das, was Sie ändern; nichts geht über das Netzwerk.\n\nIhre Entitäten heißen „Proxon Demo …“. Die echte Anlage verbinden Sie später unter Einstellungen → Geräte & Dienste → Proxon Control → ⋮ → Neu konfigurieren. Dabei wird alles aus der Demo entfernt (Entitäten, ihr Verlauf und ihre Statistiken, ihre Einstellungen); nur der gewählte Look der Seite bleibt."
+      },
+      "reconfigure_demo": {
+        "title": "Echte Anlage verbinden",
+        "description": "Ersetzt die Demo durch Ihre echte Anlage. Sobald die Anmeldung klappt, wird alles aus der Demo entfernt: ihre Entitäten und Geräte, deren Verlauf und Langzeitstatistiken und ihre Einstellungen – nur der Look der Seite „Proxon“ bleibt. Eigene Automationen oder Dashboard-Karten mit „…proxon_demo…“-Entitäten müssen Sie auf die neuen umstellen.\n\nKlappt die Anmeldung nicht, bleibt die Demo unverändert.",
+        "menu_options": {
+          "direct": "Mit Device ID + Passwort anmelden (Heimnetz und/oder Proxon-Server)",
+          "bridge": "Über das Proxon-Bridge-Add-on"
+        }
       }
     },
     "error": {
@@ -86,7 +99,8 @@
     "abort": {
       "already_configured": "Diese Anlage ist bereits eingerichtet.",
       "reauth_successful": "Erneut angemeldet.",
-      "reconfigure_successful": "Die Verbindung ist geändert; die Integration wurde neu geladen."
+      "reconfigure_successful": "Die Verbindung ist geändert; die Integration wurde neu geladen.",
+      "demo_switched": "Ihre Anlage ist verbunden, die Demo wurde entfernt."
     }
   },
   "entity": {
@@ -199,7 +213,8 @@
         "state": {
           "local": "Heimnetz",
           "internet": "Direkt über das Internet",
-          "relay": "Über Vermittlungsserver"
+          "relay": "Über Vermittlungsserver",
+          "demo": "Demo (simuliert)"
         }
       },
       "energy_status": {

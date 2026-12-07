@@ -12,7 +12,19 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_BASEMENT, CONF_DEVICE_ID, CONF_UPPER_FLOOR, DEFAULT_ROOM_NAMES, DOMAIN, MANUFACTURER, MODEL, ROOM_MODEL
+from .const import (
+    CONF_BASEMENT,
+    CONF_CONNECTION,
+    CONF_DEVICE_ID,
+    CONF_UPPER_FLOOR,
+    CONNECTION_DEMO,
+    DEFAULT_ROOM_NAMES,
+    DEMO_NAME,
+    DOMAIN,
+    MANUFACTURER,
+    MODEL,
+    ROOM_MODEL,
+)
 from .coordinator import ProxonCoordinator
 from .registers import ROOM_COUNT, room_connected, room_name_from_unit, room_target
 
@@ -58,6 +70,11 @@ def room_floors(options: Mapping[str, Any], data: dict, rooms: Iterable[int]) ->
     return out
 
 
+def unit_name(entry: ConfigEntry) -> str:
+    """The appliance's device name, the start of every entity id: \"Proxon\", or \"Proxon Demo\" for the simulated unit."""
+    return DEMO_NAME if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO else "Proxon"
+
+
 def base_id(coordinator: ProxonCoordinator) -> str:
     entry = coordinator.entry
     return entry.unique_id or entry.entry_id
@@ -83,7 +100,7 @@ def room_device(coordinator: ProxonCoordinator, room: int) -> DeviceInfo:
         identifiers={room_identifier(coordinator, room)},
         manufacturer=MANUFACTURER,
         model=ROOM_MODEL,
-        name=f"Proxon {room_name(room, coordinator.data)}",
+        name=f"{unit_name(coordinator.entry)} {room_name(room, coordinator.data)}",
         **_via(coordinator),
     )
 
@@ -94,7 +111,7 @@ def schedule_device(coordinator: ProxonCoordinator, day: int, day_name: str, tit
         identifiers={(DOMAIN, f"{base_id(coordinator)}_schedule{day}")},
         manufacturer=MANUFACTURER,
         model=MODEL,
-        name=f"Proxon {title} {day_name}",
+        name=f"{unit_name(coordinator.entry)} {title} {day_name}",
         **_via(coordinator),
     )
 
@@ -122,7 +139,7 @@ class ProxonEntity(CoordinatorEntity[ProxonCoordinator]):
             identifiers={(DOMAIN, base)},
             manufacturer=MANUFACTURER,
             model=MODEL,
-            name="Proxon",
+            name=unit_name(entry),
             serial_number=entry.data.get(CONF_DEVICE_ID),
             sw_version=str(int(version)) if version is not None else None,
         )

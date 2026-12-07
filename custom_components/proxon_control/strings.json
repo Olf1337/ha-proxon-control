@@ -6,7 +6,8 @@
         "description": "How should Home Assistant reach your Proxon unit?",
         "menu_options": {
           "direct": "Log in with Device ID + password (home network and/or Proxon server)",
-          "bridge": "Through the Proxon Bridge add-on"
+          "bridge": "Through the Proxon Bridge add-on",
+          "demo": "Demo: look at everything without a unit (simulated values)"
         }
       },
       "direct": {
@@ -74,6 +75,18 @@
           "port": "Port",
           "token": "Access key (optional)"
         }
+      },
+      "demo": {
+        "title": "Demo without a unit",
+        "description": "Sets up a simulated Proxon unit, so you can look at every function first: the page \"Proxon\" in the sidebar, the rooms, hot water, energy and the settings. Its values move like a real installation's and react to what you change; nothing goes over the network.\n\nIts entities are called \"Proxon Demo …\". To connect your real unit later: Settings → Devices & services → Proxon Control → ⋮ → Reconfigure. Everything of the demo is removed then (entities, their history and statistics, its settings); only the chosen look of the page stays."
+      },
+      "reconfigure_demo": {
+        "title": "Connect your unit",
+        "description": "Replaces the demo with your real unit. As soon as the login works, everything of the demo is removed: its entities and devices, their history and long-term statistics, and its settings – only the look of the page \"Proxon\" stays. Your own automations or dashboard cards that use \"…proxon_demo…\" entities have to be pointed at the new ones.\n\nIf the login fails, the demo stays as it is.",
+        "menu_options": {
+          "direct": "Log in with Device ID + password (home network and/or Proxon server)",
+          "bridge": "Through the Proxon Bridge add-on"
+        }
       }
     },
     "error": {
@@ -86,7 +99,8 @@
     "abort": {
       "already_configured": "This unit is already set up.",
       "reauth_successful": "Logged in again.",
-      "reconfigure_successful": "The connection is changed; the integration has been reloaded."
+      "reconfigure_successful": "The connection is changed; the integration has been reloaded.",
+      "demo_switched": "Your unit is connected; the demo has been removed."
     }
   },
   "entity": {
@@ -199,7 +213,8 @@
         "state": {
           "local": "Home network",
           "internet": "Directly over the internet",
-          "relay": "Through relay server"
+          "relay": "Through relay server",
+          "demo": "Demo (simulated)"
         }
       },
       "energy_status": {

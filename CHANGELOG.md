@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** in the unit's diagram a ring shows, under the mouse, which parts open their details (fans, coils, compressor, each filter, bypass flap, heat exchanger and the four air temperatures).
+**Not released yet:** a demo mode - in the setup dialog "Demo" sets up a simulated unit to try every function without one (values that move like a real installation's and react to changes, entities called …proxon_demo…, a note on the page); "Reconfigure" connects the real unit later and then removes everything of the demo (entities, devices, history, statistics, its settings), keeping only the look of the page. Also: in the unit's diagram a ring shows, under the mouse, which parts open their details (fans, coils, compressor, each filter, bypass flap, heat exchanger and the four air temperatures).
 
 **New in 1.2.5:** contains everything from 1.2.5b1 to 1.2.5b7 (details in the CHANGELOG below): a clearer, larger unit diagram - the four air temperatures right at the air paths, the details as chips below, a tap on a value opens its history, described in words for screen readers, also in the tile wall; hot water: "full about 14:30" while it heats (sensor "Hot water full at" with its reasons as attributes) and a tap on the card's values opens their history; a sensor "Filters last changed"; the filter days left shown right in any unit; "Current operation" says "Off" when the unit is off; heat recovery over time in the energy tab; a blueprint "Report a fault"; on iPhones the settings no longer jump back up; README: a note on the HESP project as another way.
 
@@ -258,6 +258,8 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- **Demo ohne Anlage:** Im Einrichtungsdialog gibt es jetzt „Demo“. Die Integration richtet dann eine simulierte Anlage ein, mit der sich alle Funktionen und die Seite „Proxon“ ausprobieren lassen. Die Werte bewegen sich wie bei einer echten Anlage (Tagesverlauf, Wärmepumpe im Takt, Warmwasser mit Duschen morgens und abends, Räume, Filter) und reagieren auf Änderungen; es geht nichts über das Netzwerk. Die Entitäten heißen `…proxon_demo_…`, die Seite zeigt oben einen Hinweis mit dem Weg zur echten Anlage.
+- **Von der Demo zur echten Anlage:** *⋮ → Neu konfigurieren* → Anmeldeart wählen und anmelden. Sobald die Anmeldung klappt, wird alles aus der Demo entfernt: Entitäten, Geräte, deren Verlauf und Langzeitstatistiken, gespeicherte Zähler und Pläne sowie die Einstellungen; nur der gewählte Look der Seite bleibt. Klappt die Anmeldung nicht, bleibt die Demo unverändert.
 - Im Schaubild zeigt ein Rahmen unter dem Mauszeiger, welche Teile sich antippen lassen: Lüfter, Verflüssiger, Verdampfer, Kompressor, jeder Filter, die Bypass-Klappe, der Wärmetauscher und die vier Lufttemperaturen. Ein Klick öffnet wie bisher den Verlauf.
 
 ### Neu in Version 1.2.5

@@ -884,7 +884,7 @@ class ProxonConnectionPath(ProxonEntity, SensorEntity):
     because the Nabto library doesn't tell it."""
 
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = ["local", "internet", "relay"]
+    _attr_options = ["local", "internet", "relay", "demo"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator) -> None:
@@ -897,6 +897,8 @@ class ProxonConnectionPath(ProxonEntity, SensorEntity):
 
     @property
     def native_value(self) -> str | None:
+        if (self.coordinator.data or {}).get(PATH_KEY) == "demo":  # the simulated unit
+            return "demo"
         if self._direct:
             return "local"
         return None if self.raw_value is None else connection_path(float(self.raw_value))

@@ -5,7 +5,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
+from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -50,6 +50,7 @@ from .const import (
     CONF_WATER_HEATER_POWER,
     CONF_WATER_PUMP_POWER,
     CONNECTION_BRIDGE,
+    CONNECTION_DEMO,
     CONNECTION_DIRECT,
     DEFAULT_MODE,
     DEFAULT_PANEL_LOOK,
@@ -59,6 +60,8 @@ from .const import (
     DEFAULT_SHOWER_TEMP,
     DEFAULT_WATER_HEATER_POWER,
     DEFAULT_WATER_PUMP_POWER,
+    DEMO_NAME,
+    DEMO_UNIQUE_ID,
     DOMAIN,
     ENTRY_MINOR_VERSION,
     ENTRY_VERSION,
@@ -71,6 +74,7 @@ from .const import (
     TILES_LAYOUTS,
     TILES_SIZES,
 )
+from .demo_reset import async_clear_demo, kept_options
 from .entity import guess_floor, house_rooms, room_name
 from .nabto import library_supported
 
@@ -209,8 +213,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
 
     @property
     def _login(self) -> bool:
-        """Logged in with Device ID + password (not through the bridge)."""
-        return self.config_entry.data.get(CONF_CONNECTION) != CONNECTION_BRIDGE
+        """Logged in with Device ID + password (not through the bridge, not the demo)."""
+        return self.config_entry.data.get(CONF_CONNECTION) not in (CONNECTION_BRIDGE, CONNECTION_DEMO)
 
 
 class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -223,7 +227,15 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         return ProxonOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="user", menu_options=[CONNECTION_DIRECT, CONNECTION_BRIDGE])
+        return self.async_show_menu(step_id="user", menu_options=[CONNECTION_DIRECT, CONNECTION_BRIDGE, CONNECTION_DEMO])
+
+    async def async_step_demo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The demo: a simulated unit, to look at everything without one. Switched to a real unit later with "Reconfigure"."""
+        await self.async_set_unique_id(DEMO_UNIQUE_ID)
+        self._abort_if_unique_id_configured()
+        if user_input is not None:
+            return self.async_create_entry(title=DEMO_NAME, data={CONF_CONNECTION: CONNECTION_DEMO})
+        return self.async_show_form(step_id="demo", data_schema=vol.Schema({}))
 
     async def _test(self, api: HybridApi | BridgeApi, local_only: bool = False) -> str | None:
         try:
@@ -253,14 +265,18 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             device = user_input[CONF_DEVICE_ID].strip()
             mode = user_input.get(CONF_MODE, DEFAULT_MODE) if cloud_possible else MODE_LOCAL
             host = (user_input.get(CONF_LOCAL_HOST) or "").strip()
-            await self.async_set_unique_id(device.lower())
-            self._abort_if_unique_id_configured()
+            demo = self._demo_entry()
+            if demo is None:
+                await self.async_set_unique_id(device.lower())
+                self._abort_if_unique_id_configured()
             api = self._login_api(device, user_input[CONF_PASSWORD], mode, host)
             err = await self._test(api, local_only=api.cloud is None)
             if err is None:
                 data = {CONF_CONNECTION: CONNECTION_DIRECT, CONF_DEVICE_ID: device, CONF_PASSWORD: user_input[CONF_PASSWORD], CONF_MODE: mode}
                 if host:
                     data[CONF_LOCAL_HOST] = host
+                if demo is not None:
+                    return await self._async_leave_demo(demo, device.lower(), f"Proxon {device}", data)
                 return self.async_create_entry(title=f"Proxon {device}", data=data)
             errors["base"] = err
         fields: dict[Any, Any] = {vol.Required(CONF_DEVICE_ID): str, vol.Required(CONF_PASSWORD): str}
@@ -282,13 +298,17 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             host, port = user_input[CONF_HOST].strip(), user_input[CONF_PORT]
             token = (user_input.get(CONF_TOKEN) or "").strip()
-            await self.async_set_unique_id(f"bridge-{host}-{port}".lower())
-            self._abort_if_unique_id_configured()
+            demo = self._demo_entry()
+            if demo is None:
+                await self.async_set_unique_id(f"bridge-{host}-{port}".lower())
+                self._abort_if_unique_id_configured()
             err = await self._test(BridgeApi(host, port, token))
             if err is None:
                 data = {CONF_CONNECTION: CONNECTION_BRIDGE, CONF_HOST: host, CONF_PORT: port}
                 if token:
                     data[CONF_TOKEN] = token
+                if demo is not None:
+                    return await self._async_leave_demo(demo, f"bridge-{host}-{port}".lower(), "Proxon (Bridge)", data)
                 return self.async_create_entry(title="Proxon (Bridge)", data=data)
             errors["base"] = err
         schema = vol.Schema(
@@ -304,6 +324,8 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         """Change how the unit is reached without removing it: password, connection and IP address (Device ID + password), or
         address, port and access key (bridge). The Device ID stays, so entities and history stay too. Tested before saving."""
         entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO:
+            return await self.async_step_reconfigure_demo()
         if entry.data.get(CONF_CONNECTION) == CONNECTION_BRIDGE:
             return await self.async_step_reconfigure_bridge(user_input)
         errors: dict[str, str] = {}
@@ -337,6 +359,10 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_reconfigure_demo(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The demo: connect the real unit instead (Device ID + password, or the bridge) - the same dialogs as the setup."""
+        return self.async_show_menu(step_id="reconfigure_demo", menu_options=[CONNECTION_DIRECT, CONNECTION_BRIDGE])
+
     async def async_step_reconfigure_bridge(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
@@ -363,6 +389,21 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         suggested = user_input or {CONF_HOST: entry.data.get(CONF_HOST), CONF_PORT: entry.data.get(CONF_PORT, DEFAULT_PORT),
                                    CONF_TOKEN: entry.data.get(CONF_TOKEN, "")}
         return self.async_show_form(step_id="reconfigure_bridge", data_schema=self.add_suggested_values_to_schema(schema, suggested), errors=errors)
+
+    def _demo_entry(self) -> ConfigEntry | None:
+        """The demo being switched to a real unit (this flow is its "Reconfigure"), else None."""
+        if self.source != SOURCE_RECONFIGURE:
+            return None
+        entry = self._get_reconfigure_entry()
+        return entry if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO else None
+
+    async def _async_leave_demo(self, entry: ConfigEntry, unique_id: str, title: str, data: dict[str, Any]) -> ConfigFlowResult:
+        """The real unit's login worked: clear everything of the demo, then set the entry up again with the real unit.
+        Only the look of the page stays (see demo_reset)."""
+        options = kept_options(entry)
+        await async_clear_demo(self.hass, entry)
+        self.hass.config_entries.async_update_entry(entry, options=options)
+        return self.async_update_reload_and_abort(entry, unique_id=unique_id, title=title, data=data, reason="demo_switched")
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
