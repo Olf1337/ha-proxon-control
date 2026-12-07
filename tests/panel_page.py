@@ -241,6 +241,17 @@ def check(page, data: dict) -> dict:
     js("() => { window.panel._config.look = 'glass'; window.panel.hass = { ...window.hassFake }; }")
     page.wait_for_timeout(200)
     r["glass_again"] = js("() => window.panel.hasAttribute('softui')")
+    # the look "Nebel": a calm wash instead of the glass blobs, plain paper cards, numbered card titles, nothing runs out
+    js("() => { window.panel._config.look = 'mist'; window.panel.hass = { ...window.hassFake }; }")
+    page.wait_for_timeout(200)
+    r["mist"] = js(f"""() => {{ const r = {root}, card = r.querySelector('.top > .card');
+      return {{ on: window.panel.hasAttribute('mist') && !window.panel.hasAttribute('softui') && !window.panel.hasAttribute('tiles'),
+        wash: getComputedStyle(r.querySelector('.backdrop')).backgroundImage.startsWith('linear-gradient'),
+        blob: getComputedStyle(r.querySelector('.backdrop i')).display, filter: getComputedStyle(card).backdropFilter,
+        numbers: [...r.querySelectorAll('.top > .card .card-head .label')].map(l => getComputedStyle(l, '::before').content),
+        overflow: Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth }}; }}""")
+    js("() => { window.panel._config.look = 'glass'; window.panel.hass = { ...window.hassFake }; }")
+    page.wait_for_timeout(200)
 
     # the look "Tile wall": the headline says whether everything runs, the unit as four tiles, a tap on a room opens it (- and +),
     # a second tap its details; the font comes from the integration's own files

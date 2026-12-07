@@ -42,7 +42,7 @@ Nabto's library, which only exists for Linux x86-64 (including Home Assistant OS
 needed on a Raspberry Pi; it stays for special cases (e.g. Home Assistant in a different network than the unit, on ARM).
 
 **The page "Proxon"** in the sidebar shows the unit, hot water and every room, with tabs for energy (costs, forecast, CSV
-download) and settings. It comes in three looks, chosen on the page itself under *Settings → Look*: **Liquid Glass**, **Soft** and **Tile wall**,
+download) and settings. It comes in four looks, chosen on the page itself under *Settings → Look*: **Liquid Glass**, **Soft**, **Mist** and **Tile wall**,
 each light and dark. Password, connection and address can be changed later with *⋮ → Reconfigure*, without removing the
 integration; rooms the unit reports later appear without a restart.
 
@@ -187,9 +187,10 @@ In der Seitenleiste erscheint die Seite **„Proxon“** – in einem von drei D
 * **Einstellungen:** links die Bereiche (Lüftung, Wochenprogramm, Urlaub, Warmwasser, Automatiken, Kühlen, Nachtabsenkung) mit Kurzinfo, rechts der
   gewählte Bereich; auf dem Handy erst die Liste, dann der Bereich.
 * **Sollwerte nur mit − und +** (gedrückt halten wiederholt): Wischen beim Scrollen verstellt nichts.
-* **Drei Designs** (auf der Seite selbst unter *Einstellungen → Darstellung*, für Administratoren; gilt für alle): **Liquid Glass** – durchscheinende Karten über
+* **Vier Designs** (auf der Seite selbst unter *Einstellungen → Darstellung*, für Administratoren; gilt für alle): **Liquid Glass** – durchscheinende Karten über
   farbigen Flächen –, **Soft** – erhabene Karten und gedrückte Knöpfe auf einer ruhigen Fläche (angelehnt an
-  Neumorphismus, aber mit vollem Textkontrast und farbigen Zuständen) – oder **Kachelwand** – oben groß „Alles läuft.“,
+  Neumorphismus, aber mit vollem Textkontrast und farbigen Zuständen) –, **Nebel** – ein ruhiger Verlauf von kühlem Blaugrau zu
+  warmem Greige, schlichte weiße Karten mit großen Radien, leichte große Überschriften, Zustände als Pastell-Pillen – oder **Kachelwand** – oben groß „Alles läuft.“,
   Räume als Reihe von Kacheln in der Farbe ihrer Temperatur, ein Tipp öffnet den Raum mit − und +, auf breiten
   Bildschirmen die Navigation links. Alle hell und dunkel wie das Gerät. Die Kachelwand lässt sich dort ebenfalls
   anpassen: Räume als Reihe oder Raster, Kachelgröße, Akzentfarbe.

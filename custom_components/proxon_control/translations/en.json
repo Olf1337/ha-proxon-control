@@ -1131,6 +1131,7 @@
       "options": {
         "glass": "Liquid glass",
         "soft": "Soft",
+        "mist": "Mist",
         "tiles": "Tile wall"
       }
     },

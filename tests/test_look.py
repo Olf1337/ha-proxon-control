@@ -13,6 +13,8 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     entry = await setup(hass)
     assert P.panel_config(hass, entry)["look"] == "glass"
     client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "mist"})
+    assert (await client.receive_json())["result"]["look"] == "mist" and entry.options["panel_look"] == "mist"
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"] == {"look": "tiles", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}

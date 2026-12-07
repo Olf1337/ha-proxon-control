@@ -38,7 +38,7 @@ CONF_FIXED_PRICE = "fixed_price"  # ct/kWh of a fixed tariff: for the electricit
 # the look of the page "Proxon": liquid glass (translucent over colour), soft (raised and pressed, one surface colour) or the
 # tile wall (rows of tiles, condensed numbers, one amber accent)
 CONF_PANEL_LOOK = "panel_look"
-PANEL_LOOKS = ["glass", "soft", "tiles"]
+PANEL_LOOKS = ["glass", "soft", "mist", "tiles"]
 DEFAULT_PANEL_LOOK = "glass"
 # the tile wall: rooms as a row to swipe or all in a grid, the size of the tiles, the accent colour
 CONF_TILES_LAYOUT = "tiles_layout"

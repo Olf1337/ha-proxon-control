@@ -91,6 +91,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         soft = r["soft"]
         assert soft["on"] and soft["backdrop"] == "none" and soft["card"] in ("none", "") and soft["overflow"] <= 0, f"{width}: soft {soft}"
         assert r["glass_again"] is False
+        mist = r["mist"]
+        assert mist["on"] and mist["wash"] and mist["blob"] == "none" and mist["filter"] in ("none", "") and mist["overflow"] <= 0, f"{width}: mist {mist}"
+        assert mist["numbers"] == ['"01"', '"02"'], f"{width}: mist {mist}"
         csv = r["energy_csv_cmp"]
         assert csv[0].endswith(";Summe (kWh);Vorwoche (kWh)") and csv[1].endswith(";10,000;5,000") and csv[2].endswith(";4,000;5,000"), csv
         assert r["water_gap"] < 40, f"{width}: empty strip below the hot-water target ({r['water_gap']} px)"

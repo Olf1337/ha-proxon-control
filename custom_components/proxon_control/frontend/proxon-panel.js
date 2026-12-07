@@ -10,7 +10,7 @@ const TEXT = {
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", mist: "Nebel", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
@@ -97,7 +97,7 @@ const TEXT = {
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", mist: "Mist", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
@@ -229,7 +229,7 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // the settings tab, like the iPad's settings: a list of sections on the left, the chosen one on the right (on a phone the
 // list, and a section pushed over it). Sections hold rows (shown when their entities exist); the automatic functions are
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
-const LOOKS = ["glass", "soft", "tiles"];  // the page's looks (Settings → Look)
+const LOOKS = ["glass", "soft", "mist", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
   look: "M12 3a9 9 0 1 0 0 18c.9 0 1.5-.6 1.5-1.4 0-.4-.2-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.5-4-8.2-9-8.2zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M16.5 12h.01",
   vent: "M12 12c0-4 1-7 4-7s3 4-4 7zm0 0c4 0 7 1 7 4s-4 3-7-4zm0 0c0 4-1 7-4 7s-3-4 4-7zm0 0c-4 0-7-1-7-4s4-3 7 4z",
@@ -761,6 +761,57 @@ svg.diagram .dg-hover.on { opacity: 1; }
 :host([softui]) .pill-switch { background: var(--bg); box-shadow: var(--raised); border-color: transparent; }
 :host([softui]) .sa-item[aria-current="true"] { background: var(--bg); box-shadow: var(--pressed); }
 @media (max-width: 600px) { :host([softui]) .tabs { box-shadow: var(--shadow); } :host([softui]) .tabs button[aria-selected="true"] { box-shadow: var(--pressed); } }
+/* ---------- fourth look "Nebel" (mist): a quiet wash from cool blue-grey to warm greige, plain white cards with large radii and
+   almost no shadow, light large headings with a running number, values firm and units small, dark ink for what is switched
+   on, states as pastel pills ---------- */
+:host([mist]) {
+  --mist-top: #b8c3cb; --mist-mid: #d3d8da; --mist-bottom: #e8e1d6; --ink: #1c2024; --paper: #ffffff; --paper-2: #f2f3f3;
+  --bg: var(--mist-mid); --surface: var(--paper); --surface-solid: var(--paper); --glass: var(--paper); --glass-strong: var(--paper);
+  --fg: #1c2024; --fg-2: #6a7177; --fg-3: #7d848a; --line: rgba(28,32,36,.07); --accent: #2c6e8f;
+  --shadow: 0 1px 1px rgba(28,32,36,.03), 0 10px 30px rgba(40,52,62,.07);
+}
+:host([mist][dark]) {
+  --mist-top: #2a3238; --mist-mid: #22282c; --mist-bottom: #2a2722; --ink: #eef1f2; --paper: #1b1f22; --paper-2: #262b2f;
+  --fg: #eef1f2; --fg-2: #a2aab0; --fg-3: #8c949a; --line: rgba(255,255,255,.07); --accent: #7cc0dd;
+  --shadow: 0 1px 1px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.25);
+}
+:host([mist]) .backdrop { background: linear-gradient(180deg, var(--mist-top) 0%, var(--mist-mid) 48%, var(--mist-bottom) 100%); }
+:host([mist]) .backdrop i { display: none; }
+:host([mist]) .card, :host([mist]) .toast, :host([mist]) .sheet { background: var(--paper) !important; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: var(--shadow); border-radius: 26px !important; }
+:host([mist]) .card::before, :host([mist]) .card::after, :host([mist]) .chip::before, :host([mist]) .fchip::before, :host([mist]) .toast::before,
+:host([mist]) .sheet::before { display: none; }
+/* chips sit on the wash: half paper, no edge */
+:host([mist]) .chip, :host([mist]) .fchip { background: color-mix(in srgb, var(--paper) 62%, transparent) !important; backdrop-filter: none;
+  -webkit-backdrop-filter: none; box-shadow: none; }
+:host([mist]) .card .chip, :host([mist]) .card .chip.soft { background: var(--paper-2) !important; }
+/* states as pastel pills: the tint light behind, the tint as text */
+:host([mist]) .fchip.run { background: color-mix(in srgb, var(--tint) 18%, var(--paper)) !important; }
+:host([mist]) .working { background: color-mix(in srgb, var(--warm) 14%, var(--paper)); color: color-mix(in srgb, var(--warm) 75%, var(--fg)); }
+/* type: large light headings, section labels in sentence case with a running number */
+:host([mist]) .head h1 { font-weight: 300; font-size: 2rem; letter-spacing: -.03em; }
+:host([mist]) .card-head .label { text-transform: none; letter-spacing: -.01em; font-size: 1.15rem; font-weight: 400; color: var(--fg); }
+/* the running number by position (CSS counters stop at the cards: they are size containers) */
+:host([mist]) .top > .card .card-head .label::before { font-size: .7rem; font-weight: 500; color: var(--fg-3); vertical-align: .55em; margin-right: 6px; }
+:host([mist]) .top > .card:nth-child(1) .card-head .label::before { content: "01"; }
+:host([mist]) .top > .card:nth-child(2) .card-head .label::before { content: "02"; }
+:host([mist]) .group h2 { text-transform: none; letter-spacing: -.01em; font-size: 1.15rem; font-weight: 400; color: var(--fg); }
+:host([mist]) .group h2.sa-h { font-weight: 300; font-size: 1.9rem; }
+:host([mist]) .room-temp, :host([mist]) .huge { font-weight: 500; }
+/* tabs and segments: pills on the wash, the chosen one paper */
+:host([mist]) .tabs, :host([mist]) .seg { background: color-mix(in srgb, var(--paper) 45%, transparent); border-radius: 999px; }
+:host([mist]) .card .seg { background: var(--paper-2); }
+:host([mist]) .tabs button, :host([mist]) .seg button { border-radius: 999px; }
+:host([mist]) .tabs button[aria-selected="true"], :host([mist]) .seg button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 2px rgba(28,32,36,.08); }
+:host([mist]) .card .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+/* switched on: dark ink, a white knob */
+:host([mist]) .switch[aria-checked="true"] { background: var(--ink); }
+:host([mist]) .switch[aria-checked="true"]::after { background: var(--paper); }
+:host([mist]) .pill-switch { background: var(--paper-2); border-color: transparent; }
+:host([mist]) .stepper button { background: var(--paper-2); }
+:host([mist]) .sa-item[aria-current="true"] { background: var(--paper-2); box-shadow: none; }
+:host([mist]) .room { border-radius: 22px !important; }
+:host([mist]:not([dark])) .tank-cap { fill: var(--fg-3); }  /* the tank's empty top is light here */
 @media (prefers-reduced-transparency: reduce) {
   .card, .chip, .fchip, .toast, .sheet { background: var(--surface-solid) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .backdrop { display: none; }
@@ -1015,7 +1066,7 @@ class ProxonPanel extends HTMLElement {
                   <g clip-path="url(#tank-clip)"><path id="w-wave" fill="url(#wg)"/></g>
                   <rect x="6" y="6" width="138" height="318" rx="56" fill="url(#wglass)"/>
                   <rect x="6.5" y="6.5" width="137" height="317" rx="55.5" fill="none" stroke="var(--edge)" stroke-width="1.2"/>
-                  <text x="75" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" opacity=".85">${TANK_L} l</text>
+                  <text class="tank-cap" x="75" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" opacity=".85">${TANK_L} l</text>
                 </svg>
                 <span class="sensor" style="top: 50%">${t.middle} <b class="num" id="w-mid">–</b></span>
                 <span class="sensor" style="top: 84%" data-k="WarmwasserUntenTemperatur">${t.bottom} <b class="num" id="w-bottom">–</b></span>
@@ -1158,6 +1209,7 @@ class ProxonPanel extends HTMLElement {
     const look = (this._config || {}).look;  // the look chosen in the options
     this.toggleAttribute("softui", look === "soft");
     this.toggleAttribute("tiles", look === "tiles");
+    this.toggleAttribute("mist", look === "mist");
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
