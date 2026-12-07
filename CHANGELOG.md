@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** the fourth look is now the "Control desk" instead of "Mist" (which was only a colour scheme): its own home view without cards - one desk of fields divided by fine rules: the air on the left with readouts and the level keys, the unit in the middle, the hot water on the right as a level gauge with its target, the rooms below like the channels of a mixing desk; monospaced figures, states as small lamps; light and dark; on a phone the fields are pages to swipe. A page set to "Mist" shows the control desk. README: the setup picture shows the demo option.
+
 **New in 1.2.6b1 (beta):** a demo mode - in the setup dialog "Demo" sets up a simulated unit to try every function without one (values that move like a real installation's and react to changes, entities called …proxon_demo…, a note on the page); "Reconfigure" connects the real unit later and then removes everything of the demo (entities, devices, history, statistics, its settings), keeping only the look of the page. A fourth look "Mist": a quiet wash from cool blue-grey to warm greige, plain white cards with large radii, light large headings, states as pastel pills. The page's look (Liquid Glass, Soft, Mist, Tile wall and the tile wall's options) is chosen on the page itself under Settings → Look, shown at once (no longer in the integration's options). Also: in the unit's diagram a ring shows, under the mouse, which parts open their details (fans, coils, compressor, each filter, bypass flap, heat exchanger and the four air temperatures).
 
 **New in 1.2.5:** contains everything from 1.2.5b1 to 1.2.5b7 (details in the CHANGELOG below): a clearer, larger unit diagram - the four air temperatures right at the air paths, the details as chips below, a tap on a value opens its history, described in words for screen readers, also in the tile wall; hot water: "full about 14:30" while it heats (sensor "Hot water full at" with its reasons as attributes) and a tap on the card's values opens their history; a sensor "Filters last changed"; the filter days left shown right in any unit; "Current operation" says "Off" when the unit is off; heat recovery over time in the energy tab; a blueprint "Report a fault"; on iPhones the settings no longer jump back up; README: a note on the HESP project as another way.
@@ -255,6 +257,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Leitstand statt Nebel:** Das vierte Design ist jetzt ein ganz anderer Aufbau statt nur einer anderen Farbe. Die Startseite ist ein Pult aus Feldern mit feinen Linien statt gestapelter Karten: links die Luft mit vier Messanzeigen, den Stufen-Tasten und der Intensivlüftung, in der Mitte die Anlage mit Wärmepumpe, Leistung, Druckgas, Sauggas und Bypass, rechts das Warmwasser als Füllstand mit Soll-Strich, „voll um“ und Soll, unten die Räume wie Kanäle eines Mischpults (Ist, Soll, Heizleuchte, − und +). Ziffern in Monospace, Zustände als kleine Leuchten, hell und dunkel. Bei mittlerer Breite rückt die Anlage nach oben, auf dem Handy sind die Felder Wisch-Seiten. Wer „Nebel“ gewählt hatte, sieht den Leitstand.
+- **README:** Das Bild der Einrichtung zeigt die Demo-Auswahl.
 
 ### Neu in Version 1.2.6b1 (Beta)
 

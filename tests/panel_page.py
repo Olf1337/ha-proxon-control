@@ -241,16 +241,32 @@ def check(page, data: dict) -> dict:
     js("() => { window.panel._config.look = 'glass'; window.panel.hass = { ...window.hassFake }; }")
     page.wait_for_timeout(200)
     r["glass_again"] = js("() => window.panel.hasAttribute('softui')")
-    # the look "Nebel": a calm wash instead of the glass blobs, plain paper cards, numbered card titles, nothing runs out
-    js("() => { window.panel._config.look = 'mist'; window.panel.hass = { ...window.hassFake }; }")
-    page.wait_for_timeout(200)
-    r["mist"] = js(f"""() => {{ const r = {root}, card = r.querySelector('.top > .card');
-      return {{ on: window.panel.hasAttribute('mist') && !window.panel.hasAttribute('softui') && !window.panel.hasAttribute('tiles'),
-        wash: getComputedStyle(r.querySelector('.backdrop')).backgroundImage.startsWith('linear-gradient'),
-        blob: getComputedStyle(r.querySelector('.backdrop i')).display, filter: getComputedStyle(card).backdropFilter,
-        numbers: [...r.querySelectorAll('.top > .card .card-head .label')].map(l => getComputedStyle(l, '::before').content),
-        overflow: Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth }}; }}""")
-    js("() => { window.panel._config.look = 'glass'; window.panel.hass = { ...window.hassFake }; }")
+    # the look "Leitstand" (control desk): its own home view - the page's diagram moved into the middle field, the air,
+    # hot water and rooms as fields with their own controls; back in its card in the other looks; an unchanged update changes
+    # nothing in the desk (iOS resets the scroll position on relayouts)
+    js("() => { window.panel._config.look = 'desk'; window.panel.hass = { ...window.hassFake }; }")
+    page.wait_for_timeout(300)
+    r["desk"] = js(f"""() => new Promise(done => {{ const r = {root}, p = window.panel, out = {{}};
+      out.on = p.hasAttribute('desk') && !r.getElementById('desk').hidden && r.getElementById('unit').parentElement.id === 'dk-unit';
+      out.top = getComputedStyle(r.querySelector('.top')).display;
+      out.supply = r.getElementById('dk-v-T1Zuluft').textContent; out.water = r.getElementById('dk-w-mid').textContent;
+      out.channels = r.querySelectorAll('#dk-chan .dk-ch').length; out.rooms = r.querySelectorAll('#floors .room').length;
+      out.overflow = Math.max(document.documentElement.scrollWidth, p.scrollWidth) - innerWidth;
+      window.calls = [];
+      r.querySelector('#dk-levels button[data-n="3"]').click();
+      out.level = window.calls.filter(c => c[0] === 'number').map(c => c[2].value);
+      let n = 0; const seen = {{}};
+      const mo = new MutationObserver(list => list.forEach(m => {{ if (m.target.closest && m.target.closest('#unit')) return;  // the diagram animates
+        n++; const k = `${{m.type}}:${{m.attributeName || ''}}:${{m.target.id || m.target.className || m.target.nodeName}}`; seen[k] = (seen[k] || 0) + 1; }}));
+      setTimeout(() => {{
+        mo.observe(r.getElementById('desk'), {{ subtree: true, childList: true, characterData: true, attributes: true }});
+        p.hass = {{ ...window.hassFake }}; p.hass = {{ ...window.hassFake }};
+        setTimeout(() => {{ mo.disconnect(); out.quiet = n; out.seen = seen;
+          p._config.look = 'glass'; p.hass = {{ ...window.hassFake }};
+          out.back = !p.hasAttribute('desk') && r.getElementById('desk').hidden && !!r.getElementById('unit').closest('.top');
+          done(out); }}, 300);
+      }}, 100);
+    }})""")
     page.wait_for_timeout(200)
 
     # the look "Tile wall": the headline says whether everything runs, the unit as four tiles, a tap on a room opens it (- and +),

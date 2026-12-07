@@ -29,6 +29,7 @@ from .const import (
     DEFAULT_SHOWER_FLOW,
     DEFAULT_SHOWER_TEMP,
     DOMAIN,
+    RETIRED_LOOKS,
     TILES_DEFAULTS,
 )
 from .dashboard import entity_ids
@@ -47,7 +48,7 @@ _STATIC = f"{DOMAIN}_panel_static"
 def look_config(entry: ConfigEntry) -> dict[str, Any]:
     """The page's look: liquid glass, soft or tile wall, and the tile wall's layout, tile size and accent colour."""
     return {
-        "look": entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK),
+        "look": RETIRED_LOOKS.get(look := entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK), look),
         "tiles": {k.removeprefix("tiles_"): entry.options.get(k, v) for k, v in TILES_DEFAULTS.items()},
     }
 

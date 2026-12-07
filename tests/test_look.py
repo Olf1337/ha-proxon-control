@@ -13,8 +13,8 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     entry = await setup(hass)
     assert P.panel_config(hass, entry)["look"] == "glass"
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "proxon_control/look", "look": "mist"})
-    assert (await client.receive_json())["result"]["look"] == "mist" and entry.options["panel_look"] == "mist"
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "desk"})
+    assert (await client.receive_json())["result"]["look"] == "desk" and entry.options["panel_look"] == "desk"
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"] == {"look": "tiles", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}
@@ -76,3 +76,13 @@ async def test_without_a_loaded_unit_the_command_says_so(hass: HomeAssistant, ha
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "soft"})
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "not_loaded"
+
+
+async def test_the_retired_look_mist_becomes_the_desk(hass: HomeAssistant, device, hass_ws_client) -> None:
+    """1.2.6b1's "Nebel" (mist) is gone: a page set to it shows the control desk; the command no longer takes it."""
+    entry = await setup(hass)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "panel_look": "mist"})
+    assert P.panel_config(hass, entry)["look"] == "desk"
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "mist"})
+    assert not (await client.receive_json())["success"]

@@ -10,8 +10,9 @@ const TEXT = {
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} Min.", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", mist: "Nebel", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
+    dk: { air: "Luft", water: "Warmwasser", rooms: "Räume · Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft · aus den Räumen", supply: "Zuluft · in die Räume", fresh: "Frischluft · von außen", exhaust: "Fortluft · nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
@@ -97,8 +98,9 @@ const TEXT = {
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", mist: "Mist", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
+    lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
+    dk: { air: "Air", water: "Hot water", rooms: "Rooms · actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract · from the rooms", supply: "Supply · into the rooms", fresh: "Fresh · from outside", exhaust: "Exhaust · to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
@@ -229,7 +231,7 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // the settings tab, like the iPad's settings: a list of sections on the left, the chosen one on the right (on a phone the
 // list, and a section pushed over it). Sections hold rows (shown when their entities exist); the automatic functions are
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
-const LOOKS = ["glass", "soft", "mist", "tiles"];  // the page's looks (Settings → Look)
+const LOOKS = ["glass", "soft", "desk", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
   look: "M12 3a9 9 0 1 0 0 18c.9 0 1.5-.6 1.5-1.4 0-.4-.2-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.5-4-8.2-9-8.2zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M16.5 12h.01",
   vent: "M12 12c0-4 1-7 4-7s3 4-4 7zm0 0c4 0 7 1 7 4s-4 3-7-4zm0 0c0 4-1 7-4 7s-3-4 4-7zm0 0c-4 0-7-1-7-4s4-3 7 4z",
@@ -761,57 +763,129 @@ svg.diagram .dg-hover.on { opacity: 1; }
 :host([softui]) .pill-switch { background: var(--bg); box-shadow: var(--raised); border-color: transparent; }
 :host([softui]) .sa-item[aria-current="true"] { background: var(--bg); box-shadow: var(--pressed); }
 @media (max-width: 600px) { :host([softui]) .tabs { box-shadow: var(--shadow); } :host([softui]) .tabs button[aria-selected="true"] { box-shadow: var(--pressed); } }
-/* ---------- fourth look "Nebel" (mist): a quiet wash from cool blue-grey to warm greige, plain white cards with large radii and
-   almost no shadow, light large headings with a running number, values firm and units small, dark ink for what is switched
-   on, states as pastel pills ---------- */
-:host([mist]) {
-  --mist-top: #b8c3cb; --mist-mid: #d3d8da; --mist-bottom: #e8e1d6; --ink: #1c2024; --paper: #ffffff; --paper-2: #f2f3f3;
-  --bg: var(--mist-mid); --surface: var(--paper); --surface-solid: var(--paper); --glass: var(--paper); --glass-strong: var(--paper);
-  --fg: #1c2024; --fg-2: #6a7177; --fg-3: #7d848a; --line: rgba(28,32,36,.07); --accent: #2c6e8f;
-  --shadow: 0 1px 1px rgba(28,32,36,.03), 0 10px 30px rgba(40,52,62,.07);
+/* ---------- fourth look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
+   left, the unit in the middle, the hot water on the right as a level gauge, the rooms below like the channels of a mixing
+   desk; figures in monospaced digits, states as small lamps; on a phone the four fields are pages to swipe ---------- */
+.desk { display: none; }
+:host([desk]) {
+  --dk-bg: #0c0f11; --dk-panel: #12161a; --dk-rule: #262d33; --dk-rule-hi: #39424a; --dk-ink: #e8edf0; --dk-ink-2: #a3afb8; --dk-ink-3: #8a96a0;
+  --dk-air: #5cc8e8; --dk-heat: #ffad33; --dk-water: #ff7a3c; --dk-ok: #3ddc84; --dk-off: #3a434b; --dk-cold: #6fa8ff;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --bg: var(--dk-bg); --fg: var(--dk-ink); --fg-2: var(--dk-ink-2); --fg-3: var(--dk-ink-3); --line: var(--dk-rule); --accent: var(--dk-air);
+  --surface: var(--dk-panel); --surface-solid: var(--dk-panel); --glass: var(--dk-panel); --glass-strong: var(--dk-panel); --shadow: none;
+  --edge: var(--dk-rule); --edge-low: var(--dk-rule); color-scheme: dark;
 }
-:host([mist][dark]) {
-  --mist-top: #2a3238; --mist-mid: #22282c; --mist-bottom: #2a2722; --ink: #eef1f2; --paper: #1b1f22; --paper-2: #262b2f;
-  --fg: #eef1f2; --fg-2: #a2aab0; --fg-3: #8c949a; --line: rgba(255,255,255,.07); --accent: #7cc0dd;
-  --shadow: 0 1px 1px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.25);
+:host([desk]:not([dark])) {
+  --dk-bg: #dfe3e6; --dk-panel: #f6f7f8; --dk-rule: #c9d0d5; --dk-rule-hi: #aab3ba; --dk-ink: #111619; --dk-ink-2: #4b555d; --dk-ink-3: #5b666e;
+  --dk-air: #0a7ea3; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #2f66c8; color-scheme: light;
 }
-:host([mist]) .backdrop { background: linear-gradient(180deg, var(--mist-top) 0%, var(--mist-mid) 48%, var(--mist-bottom) 100%); }
-:host([mist]) .backdrop i { display: none; }
-:host([mist]) .card, :host([mist]) .toast, :host([mist]) .sheet { background: var(--paper) !important; backdrop-filter: none; -webkit-backdrop-filter: none;
-  box-shadow: var(--shadow); border-radius: 26px !important; }
-:host([mist]) .card::before, :host([mist]) .card::after, :host([mist]) .chip::before, :host([mist]) .fchip::before, :host([mist]) .toast::before,
-:host([mist]) .sheet::before { display: none; }
-/* chips sit on the wash: half paper, no edge */
-:host([mist]) .chip, :host([mist]) .fchip { background: color-mix(in srgb, var(--paper) 62%, transparent) !important; backdrop-filter: none;
-  -webkit-backdrop-filter: none; box-shadow: none; }
-:host([mist]) .card .chip, :host([mist]) .card .chip.soft { background: var(--paper-2) !important; }
-/* states as pastel pills: the tint light behind, the tint as text */
-:host([mist]) .fchip.run { background: color-mix(in srgb, var(--tint) 18%, var(--paper)) !important; }
-:host([mist]) .working { background: color-mix(in srgb, var(--warm) 14%, var(--paper)); color: color-mix(in srgb, var(--warm) 75%, var(--fg)); }
-/* type: large light headings, section labels in sentence case with a running number */
-:host([mist]) .head h1 { font-weight: 300; font-size: 2rem; letter-spacing: -.03em; }
-:host([mist]) .card-head .label { text-transform: none; letter-spacing: -.01em; font-size: 1.15rem; font-weight: 400; color: var(--fg); }
-/* the running number by position (CSS counters stop at the cards: they are size containers) */
-:host([mist]) .top > .card .card-head .label::before { font-size: .7rem; font-weight: 500; color: var(--fg-3); vertical-align: .55em; margin-right: 6px; }
-:host([mist]) .top > .card:nth-child(1) .card-head .label::before { content: "01"; }
-:host([mist]) .top > .card:nth-child(2) .card-head .label::before { content: "02"; }
-:host([mist]) .group h2 { text-transform: none; letter-spacing: -.01em; font-size: 1.15rem; font-weight: 400; color: var(--fg); }
-:host([mist]) .group h2.sa-h { font-weight: 300; font-size: 1.9rem; }
-:host([mist]) .room-temp, :host([mist]) .huge { font-weight: 500; }
-/* tabs and segments: pills on the wash, the chosen one paper */
-:host([mist]) .tabs, :host([mist]) .seg { background: color-mix(in srgb, var(--paper) 45%, transparent); border-radius: 999px; }
-:host([mist]) .card .seg { background: var(--paper-2); }
-:host([mist]) .tabs button, :host([mist]) .seg button { border-radius: 999px; }
-:host([mist]) .tabs button[aria-selected="true"], :host([mist]) .seg button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 2px rgba(28,32,36,.08); }
-:host([mist]) .card .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
-/* switched on: dark ink, a white knob */
-:host([mist]) .switch[aria-checked="true"] { background: var(--ink); }
-:host([mist]) .switch[aria-checked="true"]::after { background: var(--paper); }
-:host([mist]) .pill-switch { background: var(--paper-2); border-color: transparent; }
-:host([mist]) .stepper button { background: var(--paper-2); }
-:host([mist]) .sa-item[aria-current="true"] { background: var(--paper-2); box-shadow: none; }
-:host([mist]) .room { border-radius: 22px !important; }
-:host([mist]:not([dark])) .tank-cap { fill: var(--fg-3); }  /* the tank's empty top is light here */
+:host([desk]) .backdrop, :host([desk]) .hero, :host([desk]) .top, :host([desk]) #floors, :host([desk]) #status > .chip { display: none !important; }
+:host([desk]) .page { max-width: 1600px; gap: 12px; }
+:host([desk]) .head h1 { font: 700 1rem/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+:host([desk]) .tabs { border: 1px solid var(--dk-rule-hi); border-radius: 4px; background: none; padding: 0; gap: 0; }
+:host([desk]) .tabs button { border-radius: 0; font: 600 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 9px 14px; }
+:host([desk]) .tabs button[aria-selected="true"] { background: var(--dk-ink); color: var(--dk-bg); box-shadow: none; }
+:host([desk]) .card, :host([desk]) .chip, :host([desk]) .fchip, :host([desk]) .toast, :host([desk]) .sheet { background: var(--dk-panel) !important;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: 1px solid var(--dk-rule) !important; border-radius: 6px !important; }
+:host([desk]) .card::before, :host([desk]) .card::after, :host([desk]) .chip::before, :host([desk]) .fchip::before, :host([desk]) .toast::before,
+:host([desk]) .sheet::before { display: none; }
+:host([desk]) .fchip { font: 600 .75rem var(--mono); letter-spacing: .06em; }
+:host([desk]) .switch[aria-checked="true"] { background: var(--dk-air); }
+:host([desk]) .seg, :host([desk]) .stepper button { border-radius: 4px; }
+:host([desk]) .group h2 { font: 600 .75rem var(--mono); letter-spacing: .14em; }
+:host([desk]) .group h2.sa-h { font: 700 1.3rem var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+:host([desk]) .desk { display: grid; gap: 1px; background: var(--dk-rule); border: 1px solid var(--dk-rule); border-radius: 6px; overflow: hidden;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(230px, 280px); grid-template-rows: auto minmax(430px, auto) auto;
+  grid-template-areas: "bar bar bar" "air unit water" "rooms rooms rooms"; color: var(--dk-ink); }
+.dk-pages { display: contents; }
+.desk .dk-f { background: var(--dk-panel); min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.dk-k { font: 600 11px/1.1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dk-ink-3); }
+.dk-n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.dk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.led { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dk-off); box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.led.ok { background: var(--dk-ok); } .led.heat { background: var(--dk-heat); } .led.water { background: var(--dk-water); } .led.bad { background: var(--danger); }
+.led.air { background: var(--dk-air); }
+/* the bar: lamps and figures in a row */
+.desk .dk-bar { grid-area: bar; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 12px 18px; }
+:host([desk]) .dk-unit .unit-chips { display: none; }  /* the figures stand in the row below */
+.dk-stat { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--mono); letter-spacing: .06em; color: var(--dk-ink-2); text-transform: uppercase;
+  border: 0; background: none; padding: 0; cursor: pointer; }
+.dk-stat b { color: var(--dk-ink); font-weight: 600; }
+/* air: four readouts on a scale */
+.dk-air { grid-area: air; }
+.dk-read { display: grid; gap: 4px; border: 0; background: none; padding: 0; text-align: left; color: inherit; cursor: pointer; }
+.dk-read .v { font: 500 30px/1 var(--mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dk-read .v small { font-size: 14px; color: var(--dk-ink-3); }
+.dk-scale { height: 7px; position: relative; border-bottom: 1px solid var(--dk-rule-hi);
+  background: repeating-linear-gradient(90deg, var(--dk-rule-hi) 0 1px, transparent 1px 10%); }
+.dk-scale i { position: absolute; top: -3px; width: 2px; height: 13px; background: var(--dk-ink); transition: left 600ms ease; }
+.dk-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.dk-levels button, .dk-btn, .dk-step button, .dk-ch-step button { border: 1px solid var(--dk-rule-hi); border-radius: 4px; background: none; color: var(--dk-ink-2);
+  font: 600 14px var(--mono); cursor: pointer; min-height: 40px; }
+.dk-levels button[aria-pressed="true"] { border-color: var(--dk-air); color: var(--dk-air); box-shadow: inset 0 0 0 1px var(--dk-air); }
+.dk-levels button:disabled { opacity: .45; cursor: default; }
+.dk-btn { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.dk-btn[aria-pressed="true"] { border-color: var(--dk-air); color: var(--dk-air); }
+.dk-bars { display: grid; gap: 9px; }
+.dk-hbar { display: grid; grid-template-columns: 72px 1fr 70px; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--dk-ink-2); }
+.dk-hbar > span { display: block; height: 6px; background: var(--dk-rule); position: relative; overflow: hidden; }
+.dk-hbar i { position: absolute; inset: 0 auto 0 0; background: var(--dk-air); transition: width 600ms ease; }
+.dk-hbar b { color: var(--dk-ink); text-align: right; font-weight: 500; }
+/* the unit: the page's own diagram, moved here */
+.dk-unit { grid-area: unit; justify-content: space-between; }
+.dk-unit .unit-tap { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.dk-unit svg.diagram { max-width: none; }
+.dk-over { display: flex; flex-wrap: wrap; gap: 10px 26px; font: 11px var(--mono); letter-spacing: .1em; color: var(--dk-ink-3); text-transform: uppercase; }
+.dk-over span { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.dk-over b { display: block; margin-top: 4px; font: 500 20px var(--mono); letter-spacing: 0; color: var(--dk-ink); text-transform: none; }
+/* hot water: a level gauge with the target */
+.dk-water { grid-area: water; }
+.dk-gauge { flex: 1; display: grid; grid-template-columns: 52px 1fr; gap: 14px; min-height: 300px; }
+.dk-tube { position: relative; border: 1px solid var(--dk-rule-hi); border-radius: 4px; overflow: hidden; cursor: pointer; padding: 0; background: none; }
+.dk-tube .fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--dk-water) 70%, #000), var(--dk-water)); transition: height 800ms ease; }
+.dk-tube .tick { position: absolute; left: 0; right: 0; height: 1px; background: color-mix(in srgb, var(--dk-ink) 14%, transparent); }
+.dk-tube .tgt { position: absolute; left: 0; right: 0; height: 2px; background: var(--dk-ink); transition: bottom 400ms ease; }
+.dk-wread { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; }
+.dk-big { font: 500 44px/1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dk-big small { font-size: 18px; color: var(--dk-ink-3); }
+.dk-kv { font: 12px var(--mono); color: var(--dk-ink-2); display: grid; gap: 7px; }
+.dk-kv > * { display: flex; justify-content: space-between; gap: 8px; border: 0; border-bottom: 1px dotted var(--dk-rule-hi); background: none; color: inherit;
+  font: inherit; padding: 0 0 5px; text-align: left; cursor: pointer; text-transform: uppercase; }
+.dk-kv b { color: var(--dk-ink); font-weight: 500; text-transform: none; }
+.dk-step { display: grid; grid-template-columns: 44px 1fr 44px; border: 1px solid var(--dk-rule-hi); border-radius: 4px; }
+.dk-step button { border: 0; border-radius: 0; }
+.dk-step output { display: grid; place-items: center; font: 600 14px var(--mono); border-left: 1px solid var(--dk-rule-hi); border-right: 1px solid var(--dk-rule-hi); }
+/* rooms: channels */
+.dk-rooms { grid-area: rooms; }
+.dk-chan { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--dk-rule); border: 1px solid var(--dk-rule); }
+.dk-ch { background: var(--dk-panel); padding: 10px 12px; display: grid; gap: 8px; }
+.dk-ch-nm { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: none; padding: 0; color: var(--dk-ink-2);
+  font: 600 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; text-align: left; min-width: 0; }
+.dk-ch-nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-ch-t { font: 500 28px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.dk-ch-t small { font-size: 13px; color: var(--dk-ink-3); }
+.dk-sl { height: 4px; background: var(--dk-rule-hi); position: relative; }
+.dk-sl i, .dk-sl u { position: absolute; top: -4px; width: 2px; height: 12px; background: var(--dk-ink); text-decoration: none; transition: left 400ms ease; }
+.dk-sl u { background: var(--dk-heat); }
+.dk-ch-step { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dk-ch-step button { min-height: 34px; }
+.dk-ch-step button:disabled { opacity: .4; cursor: default; }
+.desk button:focus-visible { outline: 2px solid var(--dk-air); outline-offset: 2px; }
+@media (hover: hover) { .dk-read:hover .v, .dk-over span:hover b, .dk-kv > *:hover b, .dk-stat:hover b { color: var(--dk-air); }
+  .dk-levels button:hover:not(:disabled), .dk-btn:hover, .dk-step button:hover, .dk-ch-step button:hover:not(:disabled) { border-color: var(--dk-ink-2); color: var(--dk-ink); } }
+/* medium width: the unit across, air and water side by side under it */
+@media (max-width: 1100px) {
+  :host([desk]) .desk { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "bar bar" "unit unit" "air water" "rooms rooms"; }
+}
+/* phone: the lamps on top, the four fields as pages to swipe */
+@media (max-width: 600px) {
+  :host([desk]) .desk { display: flex; flex-direction: column; }
+  :host([desk]) .dk-pages { display: flex; gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  :host([desk]) .dk-pages::-webkit-scrollbar { display: none; }
+  :host([desk]) .dk-pages > .dk-f { flex: 0 0 92%; scroll-snap-align: start; }
+  :host([desk]) .dk-pages > .dk-unit { order: -1; }  /* the unit first */
+  .dk-big { font-size: 38px; }
+}
 @media (prefers-reduced-transparency: reduce) {
   .card, .chip, .fchip, .toast, .sheet { background: var(--surface-solid) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .backdrop { display: none; }
@@ -973,6 +1047,60 @@ class ProxonPanel extends HTMLElement {
           <span class="chip">${t.outside} <b class="num" id="c-out">–</b></span>
           <span class="chip" id="c-op-wrap">${t.op} <b id="c-op">–</b></span>
           <span class="chip"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></span>
+        </div>
+        <div class="desk" id="desk" hidden>
+          <div class="dk-f dk-bar">
+            <button class="dk-stat" data-k="AktuellerBetrieb"><i class="led" id="dk-op-led"></i>${t.dk.op} <b id="dk-op">–</b></button>
+            <button class="dk-stat" data-k="Stoerung"><i class="led" id="dk-fault-led"></i>${t.dk.fault} <b id="dk-fault">–</b></button>
+            <button class="dk-stat" data-k="FilterRestStunden" id="dk-filter-wrap"><i class="led" id="dk-filter-led"></i>${t.dk.filter} <b class="dk-n" id="dk-filter">–</b></button>
+            <button class="dk-stat" data-k="T3Frischluft">${t.dk.outside} <b class="dk-n" id="dk-out">–</b></button>
+          </div>
+          <div class="dk-pages">
+            <section class="dk-f dk-air" aria-label="${t.dk.air}">
+              <div class="dk-head"><span class="dk-k">${t.dk.air}</span><span class="dk-k dk-n" id="dk-air-sub" style="color: var(--dk-air)"></span></div>
+              ${[["T7Abluft", "extract"], ["T1Zuluft", "supply"], ["T3Frischluft", "fresh"], ["T4Fortluft", "exhaust"]].map(([k, n]) =>
+                `<button class="dk-read" data-k="${k}"><span class="dk-k">${t.dk[n]}</span><span class="v" id="dk-v-${k}">–</span><span class="dk-scale"><i id="dk-s-${k}"></i></span></button>`).join("")}
+              <div><div class="dk-k" style="margin-bottom: 8px">${t.dk.level}</div><div class="dk-levels" id="dk-levels">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div></div>
+              <button class="dk-btn" id="dk-boost" aria-pressed="false">${t.dk.boost}<span><small class="dk-n" id="dk-boost-left"></small> <i class="led" id="dk-boost-led"></i></span></button>
+              <div class="dk-bars">
+                <div class="dk-hbar" id="dk-co2-wrap">CO₂<span><i id="dk-co2-bar"></i></span><b class="dk-n" id="dk-co2">–</b></div>
+                <div class="dk-hbar" id="dk-hum-wrap">${t.dk.hum}<span><i id="dk-hum-bar"></i></span><b class="dk-n" id="dk-hum">–</b></div>
+                <div class="dk-hbar" id="dk-rec-wrap">${t.dk.rec}<span><i id="dk-rec-bar" style="background: var(--dk-ok)"></i></span><b class="dk-n" id="dk-rec">–</b></div>
+              </div>
+            </section>
+            <section class="dk-f dk-unit" id="dk-unit" aria-label="${t.dk.unit}">
+              <div class="dk-over" id="dk-over">
+                <span data-k="DrehzahlKompressor">${t.dk.hp}<b id="dk-hp">–</b></span>
+                <span data-k="LeistungGesamt" id="dk-pw-wrap">${t.dk.power}<b class="dk-n" id="dk-pw">–</b></span>
+                <span data-k="T13Kompressor" id="dk-hot-wrap">${t.dk.hot}<b class="dk-n" id="dk-hot">–</b></span>
+                <span data-k="DruckVerdampfer" id="dk-suc-wrap">${t.dk.suc}<b class="dk-n" id="dk-suc">–</b></span>
+                <span data-k="Bypass">${t.dk.bypass}<b id="dk-by">–</b></span>
+              </div>
+            </section>
+            <section class="dk-f dk-water" id="dk-water" aria-label="${t.dk.water}">
+              <div class="dk-head"><span class="dk-k">${t.dk.water}</span><span class="dk-k" id="dk-w-state" style="display: inline-flex; gap: 6px; align-items: center"><i class="led" id="dk-w-led"></i><span id="dk-w-st"></span></span></div>
+              <div class="dk-gauge">
+                <button class="dk-tube" data-k="WarmwasserIstTemperatur" aria-label="${t.dk.mid}">
+                  ${[20, 40, 60, 80].map(b => `<span class="tick" style="bottom: ${b}%"></span>`).join("")}<span class="fill" id="dk-w-fill" style="height: 0"></span><span class="tgt" id="dk-w-tgt"></span></button>
+                <div class="dk-wread">
+                  <div><div class="dk-k">${t.dk.mid}</div><div class="dk-big" id="dk-w-mid">–</div></div>
+                  <div class="dk-kv">
+                    <button data-k="WarmwasserUntenTemperatur">${t.dk.bottom}<b class="dk-n" id="dk-w-bottom">–</b></button>
+                    <button data-k="WarmwasserLadezustand" id="dk-w-charge-wrap">${t.dk.charge}<b class="dk-n" id="dk-w-charge">–</b></button>
+                    <button data-k="WarmwasserDuschminuten" id="dk-w-shower-wrap">${t.dk.shower}<b class="dk-n" id="dk-w-shower">–</b></button>
+                    <button data-k="WarmwasserDuschminuten" id="dk-w-liters-wrap">${t.dk.warm}<b class="dk-n" id="dk-w-liters">–</b></button>
+                    <button data-k="WarmwasserVollUm" id="dk-w-full-wrap" hidden>${t.dk.full}<b class="dk-n" id="dk-w-full" style="color: var(--dk-water)">–</b></button>
+                  </div>
+                  <div id="dk-w-set-wrap"><div class="dk-k" style="margin-bottom: 6px" id="dk-w-set-t">${t.dk.target}</div>
+                    <div class="dk-step"><button id="dk-w-dn" aria-label="${t.colder}">−</button><output class="dk-n" id="dk-w-out">–</output><button id="dk-w-up" aria-label="${t.warmer}">+</button></div></div>
+                </div>
+              </div>
+            </section>
+            <section class="dk-f dk-rooms" id="dk-rooms" aria-label="${t.rooms}">
+              <div class="dk-head"><span class="dk-k">${t.dk.rooms}</span><span class="dk-k" id="dk-els"></span></div>
+              <div class="dk-chan" id="dk-chan"></div>
+            </section>
+          </div>
         </div>
         <section class="top">
           <section class="card" aria-label="${t.unit}">
@@ -1143,6 +1271,23 @@ class ProxonPanel extends HTMLElement {
       fmt: v => this._showerMode() ? `${this.fmt(v, 0)} ${this.t.min}` : `${this.fmt(v, 0)}°`,
       done: () => { const s = this.$("w-saved"); s.classList.add("show"); setTimeout(() => s.classList.remove("show"), 1400); },
     });
+    // the control desk (look "Leitstand"): its own controls, the same entities
+    this._dkStep = this._stepper(this.$("dk-w-dn"), this.$("dk-w-up"), this.$("dk-w-out"), () => this._showerMode() ? "DuschvorratSoll" : "SollWassertemperatur", {
+      fmt: v => this._showerMode() ? `${this.fmt(v, 0)} ${this.t.min}` : `${this.fmt(v, 0)} °C`,
+    });
+    this.$("desk").addEventListener("click", e => {
+      if (e.target.closest("#unit, .dk-step, .dk-ch-step, #dk-levels, #dk-boost")) return;  // their own actions
+      const room = e.target.closest(".dk-ch-nm");
+      if (room) { this._sheetRoom(+room.dataset.room, room); return; }
+      const hit = e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
+      if (id) this.moreInfo(id);
+    });
+    this.$("dk-boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
+    this.$("dk-levels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
+      this._dkLevel = { n, at: Date.now() }; this._updateDesk();
+      this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => { this._dkLevel = null; this._updateDesk(); });
+    }));
     this._fill = new Spring(0, () => {});  // the level of the tank; its surface is drawn with the air (one loop)
     this._buildSheet();
     this._buildToast();
@@ -1209,7 +1354,8 @@ class ProxonPanel extends HTMLElement {
     const look = (this._config || {}).look;  // the look chosen in the options
     this.toggleAttribute("softui", look === "soft");
     this.toggleAttribute("tiles", look === "tiles");
-    this.toggleAttribute("mist", look === "mist");
+    this.toggleAttribute("desk", look === "desk");
+    this._deskPlace(look === "desk");
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
@@ -1328,9 +1474,111 @@ class ProxonPanel extends HTMLElement {
     }
     this._updateFunctions();
     this._updateRooms();
+    if (this.hasAttribute("desk")) this._updateDesk();
     if (this._sheetRefresh) this._sheetRefresh();
     if (this._settingsBuilt && this._current === "settings") this._updateSettings();
     if (this._energyBuilt && this._current === "energy") this._updateEnergy();
+  }
+
+  // ---------- the control desk (look "Leitstand") ----------
+  // the page's own diagram (with its animation, taps and hover ring) moves into the desk's middle field and back
+  _deskPlace(on) {
+    const unit = this.$("unit"), desk = this.$("desk"); if (!unit || !desk) return;
+    if (desk.hidden === !on && (on ? unit.parentElement.id === "dk-unit" : unit.parentElement.id !== "dk-unit")) return;
+    desk.hidden = !on;
+    if (on) { this._unitHome = this._unitHome || { parent: unit.parentElement, next: unit.nextSibling }; this.$("dk-unit").prepend(unit); }
+    else if (this._unitHome) this._unitHome.parent.insertBefore(unit, this._unitHome.next);
+    if (this._crop) this._crop();
+  }
+  _updateDesk() {
+    const t = this.t, d = t.dk, $ = id => this.$(id), lang = this._hass.language || undefined;
+    const deg = (k, digits = 1) => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, digits)}<small> °C</small>`; };
+    const html = (el, v) => { if (el && el.innerHTML !== v) el.innerHTML = v; };
+    const pos = (v, lo, hi) => `${clamp(((v ?? lo) - lo) / (hi - lo), 0, 1) * 100}%`;
+    const led = (el, cls) => setAttr(el, "class", `led ${cls}`.trim());
+    const hide = (el, v) => { if (el && el.hidden !== !!v) el.hidden = !!v; };  // only when it changes (iOS)
+    // the bar
+    const op = this.st("AktuellerBetrieb"), opv = op ? op.state : "";
+    setText($("dk-op"), op ? (this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state) : "–");
+    led($("dk-op-led"), opv === "heating" ? "heat" : opv === "cooling" ? "air" : opv === "off" ? "" : "ok");
+    const fault = (this.st("Stoerung") || {}).state === "on";
+    setText($("dk-fault"), this._offline ? t.noConn : fault ? d.on : d.none); led($("dk-fault-led"), fault || this._offline ? "bad" : "ok");
+    const fl = this.hours("FilterRestStunden"), fw = (this.st("FilterRestStunden_warning") || {}).state === "on";
+    hide($("dk-filter-wrap"), fl === null); setText($("dk-filter"), fl === null ? "" : fill(d.days, { n: this.fmt(Math.max(0, Math.round(fl / 24)), 0) }));
+    led($("dk-filter-led"), fw ? (fl === 0 ? "bad" : "heat") : "ok");
+    const out = this.num("T3Frischluft"); setText($("dk-out"), out === null ? "–" : `${this.fmt(out)} °C`);
+    // air
+    const lvl = this.num("IstLuefterstufe") ?? this.num("Luefterstufe"), boost = this.swOn("Intensivlueftung");
+    const rpm = this.num("DrehzahlZuluft");
+    setText($("dk-air-sub"), `${d.level} ${lvl === null ? "–" : this.fmt(lvl, 0)}${rpm ? ` · ${this.fmt(rpm, 0)} ${d.rpm}` : ""}`);
+    for (const k of ["T7Abluft", "T1Zuluft", "T3Frischluft", "T4Fortluft"]) {
+      html($(`dk-v-${k}`), deg(k)); setAttr($(`dk-s-${k}`), "style", `left: ${pos(this.num(k), -10, 50)}`);
+    }
+    const sup = this.num("T1Zuluft"), ext = this.num("T7Abluft"), exh = this.num("T4Fortluft");
+    setAttr($("dk-v-T1Zuluft"), "style", sup !== null && ext !== null && sup > ext + 1 ? "color: var(--dk-heat)" : "");
+    setAttr($("dk-v-T4Fortluft"), "style", exh !== null && out !== null && exh < out ? "color: var(--dk-cold)" : "");
+    if (this._dkLevel && (this.num("Luefterstufe") === this._dkLevel.n || Date.now() - this._dkLevel.at > 8000)) this._dkLevel = null;
+    const shown = this._dkLevel ? this._dkLevel.n : this.num("Luefterstufe");
+    const fixed = (this.st("Betriebsart") || {}).state === "eco_comfort" || boost;  // the unit chooses the level itself
+    $("dk-levels").querySelectorAll("button").forEach(b => { setAttr(b, "aria-pressed", String(+b.dataset.n === shown)); if (b.disabled !== fixed) b.disabled = fixed; });
+    setAttr($("dk-boost"), "aria-pressed", String(boost)); led($("dk-boost-led"), boost ? "air" : "");
+    const left = this.num("IntensivlueftungsRestDauer"); setText($("dk-boost-left"), boost && left ? `${this.fmt(left, 0)} ${t.min}` : "");
+    for (const [k, id, max, unit] of [["CurrentCO2", "co2", 2000, " ppm"], ["LuftfeuchteRel", "hum", 100, " %"], ["Waermerueckgewinnung", "rec", 100, " %"]]) {
+      const v = this.num(k); hide($(`dk-${id}-wrap`), v === null || (k === "CurrentCO2" && v <= 0));
+      setText($(`dk-${id}`), v === null ? "–" : `${this.fmt(v, 0)}${unit}`); setAttr($(`dk-${id}-bar`), "style", `width: ${pos(v, 0, max)}${id === "rec" ? "; background: var(--dk-ok)" : ""}`);
+    }
+    // the unit's figures (the same as the cards say)
+    setText($("dk-hp"), `${$("hp-label").textContent.replace(t.heatPump, "")} ${$("hp-step").textContent}`.trim() || "–");
+    const fig = (id, src) => { const wrap = $(`dk-${id}-wrap`), from = $(src); hide(wrap, !from || !from.textContent || from.closest("[hidden]") !== null); setText($(`dk-${id}`), from ? from.textContent : "–"); };
+    fig("pw", "hp-pw"); fig("hot", "hp-hot"); fig("suc", "hp-suc");
+    setText($("dk-by"), $("by-v").textContent);
+    // hot water
+    const hasWater = !!this.st("WarmwasserIstTemperatur"); hide($("dk-water"), !hasWater);
+    if (hasWater) {
+      const mid = this.num("WarmwasserIstTemperatur"), target = this.num(this._showerMode() ? "SollWassertemperatur" : "SollWassertemperatur");
+      html($("dk-w-mid"), deg("WarmwasserIstTemperatur"));
+      setAttr($("dk-w-fill"), "style", `height: ${pos(mid, 10, 60)}`); setAttr($("dk-w-tgt"), "style", `bottom: ${pos(target, 10, 60)}`);
+      setText($("dk-w-bottom"), this.num("WarmwasserUntenTemperatur") === null ? "–" : `${this.fmt(this.num("WarmwasserUntenTemperatur"))} °C`);
+      const ch = this.num("WarmwasserLadezustand"); hide($("dk-w-charge-wrap"), ch === null); setText($("dk-w-charge"), `${this.fmt(ch, 0)} %`);
+      const sh = this.num("WarmwasserDuschminuten"); hide($("dk-w-shower-wrap"), sh === null); setText($("dk-w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
+      setText($("dk-w-liters"), $("w-liters").textContent); hide($("dk-w-liters-wrap"), $("w-liters-wrap").hidden);
+      const relayHp = this.swOn("T300RelaisKompressor"), relayEl = this.swOn("T300RelaisHeizstab");
+      led($("dk-w-led"), relayHp || relayEl ? "water" : ""); setText($("dk-w-st"), relayEl ? d.heater : relayHp ? d.loads : d.idle);
+      const full = this.st("WarmwasserVollUm"), at = full ? Date.parse(full.state) : NaN, showFull = (relayHp || relayEl) && Number.isFinite(at) && at > Date.now();
+      hide($("dk-w-full-wrap"), !showFull);
+      setText($("dk-w-full"), showFull ? new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "");
+      hide($("dk-w-set-wrap"), !this.st("SollWassertemperatur"));
+      setText($("dk-w-set-t"), this._showerMode() ? t.showerTarget : d.target);
+      this._dkStep.sync();
+    }
+    // rooms: one channel each
+    const rooms = ((this._config || {}).rooms || []).filter(r => this.id(`NBE${r.n}Thermostat`));
+    const key = rooms.map(r => r.n).join(",");
+    if (key !== this._dkRoomKey) {
+      this._dkRoomKey = key;
+      $("dk-chan").innerHTML = rooms.map(r => `<div class="dk-ch" id="dk-ch-${r.n}">
+        <button class="dk-ch-nm" data-room="${r.n}"><span></span><i class="led"></i></button>
+        <div class="dk-ch-t"><span class="ist"></span><small class="soll"></small></div>
+        <div class="dk-sl"><i></i><u></u></div>
+        <div class="dk-ch-step"><button data-d="-1" aria-label="${t.colder}">−</button><button data-d="1" aria-label="${t.warmer}">+</button></div></div>`).join("");
+      $("dk-chan").querySelectorAll(".dk-ch").forEach(ch => ch.querySelectorAll(".dk-ch-step button").forEach(b =>
+        b.addEventListener("click", () => this._roomStep(+ch.id.slice(6), +b.dataset.d))));
+    }
+    let heating = 0;
+    for (const { n } of rooms) {
+      const r = this._room(n), ch = $(`dk-ch-${n}`); if (!r || !ch) continue;
+      const digits = r.step < 1 && !Number.isInteger(r.target) ? 1 : 0;
+      setText(ch.querySelector(".dk-ch-nm span"), r.name);
+      led(ch.querySelector(".dk-ch-nm .led"), r.element === "heating" ? "heat" : "");
+      if (r.element === "heating") heating++;
+      setText(ch.querySelector(".ist"), r.temp == null ? "–" : this.fmt(r.temp));
+      setText(ch.querySelector(".soll"), ` / ${this.fmt(r.target, Math.max(digits, 1))}`);
+      setAttr(ch.querySelector(".dk-sl i"), "style", `left: ${pos(r.temp, 15, 27)}`); setAttr(ch.querySelector(".dk-sl u"), "style", `left: ${pos(r.target, 15, 27)}`);
+      const [dn, up] = ch.querySelectorAll(".dk-ch-step button"), dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
+      if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
+    }
+    hide($("dk-rooms"), !rooms.length);
+    setText($("dk-els"), rooms.length ? fill(t.allOn, { a: rooms.filter(({ n }) => (this._room(n) || {}).mode === "heat").length, b: rooms.length }) : "");
   }
 
   // ---------- the air: flowing along the tubes with the level, the fans turning by their speed ----------
