@@ -110,7 +110,7 @@ Die Anmeldung ist dieselbe wie in der App **Proxon Control**: **Device ID und Pa
 
 **2. Anmeldeart wählen:** fast immer **„Mit Device ID + Passwort anmelden“**. Das Bridge-Add-on ist nur für Sonderfälle (siehe unten).
 
-<img src="docs/setup-2-choose.png" width="520" alt="Auswahl: mit Device ID und Passwort oder über das Bridge-Add-on">
+<img src="docs/setup-2-choose.png" width="520" alt="Auswahl: mit Device ID und Passwort, über das Bridge-Add-on oder als Demo ohne Anlage">
 
 **3. Device ID und Passwort eingeben** und **OK**. Die Verbindung „Heimnetz zuerst, Proxon-Server als Ausweichweg“ passt
 für fast alle. Die IP-Adresse der Anlage nur eintragen, wenn sie nicht von selbst gefunden wird (z. B. anderes Subnetz oder
