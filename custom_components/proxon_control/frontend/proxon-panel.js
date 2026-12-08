@@ -544,9 +544,12 @@ button.card:active { transform: scale(.985); }
 .row-label small.pend { color: var(--accent); font-weight: 600; }
 .switch[aria-checked="true"]::after { transform: translateX(20px); }
 .head-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; }
-.pill-btn { gap: 7px; padding: 7px 14px 7px 11px; min-height: 38px; }
+/* the unit's main settings: tinted in the accent so it stands out from the switches and chips */
+.pill-btn { gap: 7px; padding: 7px 14px 7px 11px; min-height: 38px; color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-solid)); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 100ms ease-out, background 160ms ease, color 160ms ease; }
 .pill-btn svg { color: var(--accent); flex: none; }
-@media (hover: hover) { .pill-btn:hover { border-color: var(--accent); } }
+@media (hover: hover) { .pill-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 26%, var(--surface-solid)); border-color: var(--accent); } }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
@@ -794,6 +797,8 @@ svg.diagram .dg-hover.on { opacity: 1; }
 :host([softui]) .switch { background: var(--bg); box-shadow: var(--pressed); }
 :host([softui]) .switch[aria-checked="true"] { background: var(--accent); box-shadow: inset 2px 2px 5px rgba(0,0,0,.25); }
 :host([softui]) .pill-switch { background: var(--bg); box-shadow: var(--raised); border-color: transparent; }
+:host([softui]) .pill-btn { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+@media (hover: hover) { :host([softui]) .pill-btn:hover { background: color-mix(in srgb, var(--accent) 26%, var(--bg)); } }
 :host([softui]) .sa-item[aria-current="true"] { background: var(--bg); box-shadow: var(--pressed); }
 @media (max-width: 600px) { :host([softui]) .tabs { box-shadow: var(--shadow); } :host([softui]) .tabs button[aria-selected="true"] { box-shadow: var(--pressed); } }
 /* ---------- fourth look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
@@ -859,6 +864,8 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .dk-levels button:disabled { opacity: .45; cursor: default; }
 .dk-btn { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .dk-btn[aria-pressed="true"] { border-color: var(--dk-air); color: var(--dk-air); }
+#dk-vent { border-color: color-mix(in srgb, var(--dk-air) 55%, transparent); color: var(--dk-ink); background: color-mix(in srgb, var(--dk-air) 10%, transparent); }
+#dk-vent span { color: var(--dk-air); }
 .dk-bars { display: grid; gap: 9px; }
 .dk-hbar { display: grid; grid-template-columns: 72px 1fr 70px; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--dk-ink-2); }
 .dk-hbar > span { display: block; height: 6px; background: var(--dk-rule); position: relative; overflow: hidden; }
@@ -906,6 +913,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .desk button:focus-visible { outline: 2px solid var(--dk-air); outline-offset: 2px; }
 @media (hover: hover) { .dk-read:hover .v, .dk-over span:hover b, .dk-kv > *:hover b, .dk-stat:hover b { color: var(--dk-air); }
   .dk-levels button:hover:not(:disabled), .dk-btn:hover, .dk-step button:hover, .dk-ch-step button:hover:not(:disabled) { border-color: var(--dk-ink-2); color: var(--dk-ink); } }
+@media (hover: hover) { #dk-vent:hover { border-color: var(--dk-air); color: var(--dk-air); } }
 /* medium width: the unit across, air and water side by side under it */
 @media (max-width: 1100px) {
   :host([desk]) .desk { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; grid-template-areas: "bar bar" "unit unit" "air water" "rooms rooms"; }
