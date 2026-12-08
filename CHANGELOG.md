@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.6b5 (beta):** Values under the diagram as tiles of one size (label above value, up to four a row), on a phone also the four air temperatures. "Ventilation" and "Boost" as larger tiles with an icon, full width on a phone. "Last write error" shows "No error", "Not taken over", "Fault" or "No connection" instead of "Unknown"; the time as attribute `time`.
+
 **New in 1.2.6b4 (beta):** A tap on a value opens its own day curve (min, max, average, value at a time, 7 days back; on/off values as bars). Chips under the diagram tappable. Compressor chip shows its load (e.g. "4,870 rpm (73 %)"). A "Ventilation" button on the unit card (and the control desk) opens level, mode and week program.
 
 **New in 1.2.6b3 (beta):** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
@@ -261,6 +263,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.6b5 (Beta)
+
+- **Schaubild:** Werte darunter als gleich große Kacheln (Bezeichnung oben, Wert darunter, bis zu vier je Reihe), auf dem Handy auch die vier Lufttemperaturen; Wärmerückgewinnung nur noch am Wärmetauscher, Kompressor-Kachel nur wenn er läuft.
+- **Knöpfe „Lüftung“ und „Intensivlüftung“:** größere Kacheln mit Symbol, auf dem Handy untereinander über die volle Breite.
+- **Letzter Schreibfehler:** zeigt „Kein Fehler“, „Nicht übernommen“, „Störung“ oder „Keine Verbindung“ statt „Unbekannt“; Uhrzeit als Attribut `time`.
 
 ### Neu in Version 1.2.6b4 (Beta)
 
