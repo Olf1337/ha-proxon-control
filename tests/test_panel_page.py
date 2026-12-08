@@ -121,6 +121,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         E = data["config"]["entities"]
         wt = r["water_tap"]
         assert wt[0] == [E["WarmwasserIstTemperatur"], E["WarmwasserUntenTemperatur"], E["WarmwasserDuschminuten"], E["WarmwasserLadezustand"]] and not wt[1], wt
+        assert r["vent_key"] == ["Lüftung", "Lüftung"], r["vent_key"]
         ct = r["chip_tap"]
         assert ct[0] == [E.get(k) for k in ("DrehzahlKompressor", "T13Kompressor", "DruckVerdampfer", "LeistungKompressor", "Bypass",
                                             "Waermerueckgewinnung")] and not ct[1], ct

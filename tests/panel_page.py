@@ -488,6 +488,12 @@ def check(page, data: dict) -> dict:
         window.moreInfo = []; r.querySelector('#water ' + sel).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
         out.push(window.moreInfo[0] || null); }}
       return [out, !r.getElementById('sheet').hidden]; }}""")
+    # the ventilation sheet has its own key in the card head (and on the control desk)
+    r["vent_key"] = js(f"""async () => {{ const r = {root}, p = window.panel, out = [];
+      for (const id of ['vent-open', 'dk-vent']) {{ r.getElementById(id).click(); await new Promise(res => setTimeout(res, 50));
+        out.push(!r.getElementById('sheet').hidden && r.querySelector('#sheet-body h3').textContent); p._closeSheet(); }}
+      return out; }}""")
+    page.wait_for_function(f"() => {root}.getElementById('sheet').hidden", timeout=5000)
     # the chips under the diagram open their value's details; the compressor chip says its load
     r["chip_tap"] = js(f"""() => {{ const r = {root}, out = [];
       for (const id of ['ch-comp', 'ch-hot', 'ch-suc', 'ch-pw', 'by-wrap', 'rec-wrap']) {{

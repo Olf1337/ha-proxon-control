@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Chips under the diagram open their history. Compressor chip shows its load (e.g. "4,870 rpm (73 %)").
+**Not released yet:** Chips under the diagram open their history. Compressor chip shows its load (e.g. "4,870 rpm (73 %)"). A "Ventilation" button on the unit card (and the control desk) opens level, mode and week program.
 
 **New in 1.2.6b3 (beta):** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
 
@@ -266,6 +266,7 @@ nobody home).
 
 - **Schaubild:** Werte unter dem Schaubild (Kompressor, Druckgas, Sauggas, Leistung, Bypass, Filter, WRG, Feuchte) öffnen ihren Verlauf.
 - **Kompressor:** Auslastung in Klammern, z. B. „4.870 U/min (73 %)“.
+- **Knopf „Lüftung“:** auf der Anlagen-Karte und im Leitstand, öffnet Stufe, Betriebsart und Wochenprogramm.
 
 ### Neu in Version 1.2.6b3 (Beta)
 
