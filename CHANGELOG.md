@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** a page still open from 1.2.6b1 that offers "Mist" no longer shows an error when it is chosen: the integration takes it as the control desk that replaced it.
+
 **New in 1.2.6b2 (beta):** "full about" also after a shower (the middle still falls while the heat pump loads): estimated from how fast this unit's tank loads, learned from its earlier heatings and kept across restarts. A heat pump sheet (tap the compressor, a coil or the heat pump chip): its values as gauges with their usual range, and today's cycles from the history. The fourth look is now the "Control desk" instead of "Mist" (which was only a colour scheme): its own home view without cards - one desk of fields divided by fine rules: the air on the left with readouts and the level keys, the unit in the middle, the hot water on the right as a level gauge with its target, the rooms below like the channels of a mixing desk; monospaced figures, states as small lamps; light and dark; on a phone the fields are pages to swipe. A page set to "Mist" shows the control desk.
 
 **New in 1.2.6b1 (beta):** a demo mode - in the setup dialog "Demo" sets up a simulated unit to try every function without one (values that move like a real installation's and react to changes, entities called …proxon_demo…, a note on the page); "Reconfigure" connects the real unit later and then removes everything of the demo (entities, devices, history, statistics, its settings), keeping only the look of the page. A fourth look "Mist": a quiet wash from cool blue-grey to warm greige, plain white cards with large radii, light large headings, states as pastel pills. The page's look (Liquid Glass, Soft, Mist, Tile wall and the tile wall's options) is chosen on the page itself under Settings → Look, shown at once (no longer in the integration's options). Also: in the unit's diagram a ring shows, under the mouse, which parts open their details (fans, coils, compressor, each filter, bypass flap, heat exchanger and the four air temperatures).
@@ -257,6 +259,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Eine noch offene Seite aus 1.2.6b1 bietet „Nebel“ an; wählte man es nach dem Update auf b2, kam eine Fehlermeldung. Jetzt nimmt die Integration das als den Leitstand, der Nebel ersetzt hat. (Ein Neuladen der Seite zeigt ohnehin die neue Auswahl.)
 
 ### Neu in Version 1.2.6b2 (Beta)
 

@@ -17,6 +17,7 @@ from .const import (
     DEFAULT_PANEL_LOOK,
     DOMAIN,
     PANEL_LOOKS,
+    RETIRED_LOOKS,
     TILES_ACCENTS,
     TILES_DEFAULTS,
     TILES_LAYOUTS,
@@ -28,7 +29,9 @@ CHOICES = {CONF_PANEL_LOOK: PANEL_LOOKS, CONF_TILES_LAYOUT: TILES_LAYOUTS, CONF_
 # the command's fields: as the page names them ("look"), the tile wall's as stored
 FIELDS = {"look": CONF_PANEL_LOOK, CONF_TILES_LAYOUT: CONF_TILES_LAYOUT, CONF_TILES_SIZE: CONF_TILES_SIZE, CONF_TILES_ACCENT: CONF_TILES_ACCENT}
 DEFAULTS = {CONF_PANEL_LOOK: DEFAULT_PANEL_LOOK, **TILES_DEFAULTS}
-SCHEMA: dict[Any, Any] = {vol.Required("type"): COMMAND, **{vol.Optional(f): vol.In(CHOICES[k]) for f, k in FIELDS.items()}}
+# a page still open from an older version may send a look that was replaced since: it gets the look that replaced it
+SCHEMA: dict[Any, Any] = {vol.Required("type"): COMMAND, **{
+    vol.Optional(f): vol.In([*CHOICES[k], *RETIRED_LOOKS]) if k == CONF_PANEL_LOOK else vol.In(CHOICES[k]) for f, k in FIELDS.items()}}
 
 
 def look_options(options: dict[str, Any], changes: dict[str, str]) -> dict[str, Any]:
@@ -60,7 +63,7 @@ async def ws_set_look(hass: HomeAssistant, connection: websocket_api.ActiveConne
         connection.send_error(msg["id"], "not_loaded", "Proxon Control is not loaded")
         return
     entry = entries[0]
-    changes = {k: msg[f] for f, k in FIELDS.items() if f in msg}
+    changes = {k: RETIRED_LOOKS.get(msg[f], msg[f]) if k == CONF_PANEL_LOOK else msg[f] for f, k in FIELDS.items() if f in msg}
     options = look_options(dict(entry.options), changes)
     if options != dict(entry.options):
         hass.config_entries.async_update_entry(entry, options=options)
