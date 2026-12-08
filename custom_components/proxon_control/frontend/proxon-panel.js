@@ -19,7 +19,7 @@ const TEXT = {
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", tapValues: "Wert antippen: Verlauf", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
-    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} Tage", filterChip: "Filter", power: "Leistung", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus",
+    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} Tage", filterChip: "Filter", power: "Leistung", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus", hpHeatsShort: "heizt", hpCoolsShort: "kühlt",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
@@ -110,7 +110,7 @@ const TEXT = {
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", tapValues: "tap a value: history", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
-    unitSay: "Extract {a}, supply {z}, fresh air {r}, exhaust {o}. {h}. {b}. {f}.", filterOk: "Filters fine", filterSince: "Filters changed on {d}", filterSinceEst: "Filters changed around {d}", filterLeft: "{n} days left", filterChip: "Filters", power: "Power", hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off",
+    unitSay: "Extract {a}, supply {z}, fresh air {r}, exhaust {o}. {h}. {b}. {f}.", filterOk: "Filters fine", filterSince: "Filters changed on {d}", filterSinceEst: "Filters changed around {d}", filterLeft: "{n} days left", filterChip: "Filters", power: "Power", hx: "Heat exchanger", condenser: "Condenser", evaporator: "Evaporator", extractFan: "Extract fan", supplyFan: "Supply fan", extractFilter: "Extract filter", freshFilter: "Fresh-air filter", bypassOff: "closed", heatsSupply: "heats supply air", coolsSupply: "cools supply air", coolsExhaust: "cools exhaust air", warmsExhaust: "warms exhaust air", hpOff: "off", hotGas: "Hot gas", suction: "Suction gas", recBack: "{n} % recovered", relWarmer: "warmer than extract", relCooler: "cooler than extract", stepTo: "{d} to {v}", heatPump: "Heat pump", hpHeats: "Heat pump heating", hpCools: "Heat pump cooling", hpIdle: "Heat pump off", hpHeatsShort: "heating", hpCoolsShort: "cooling",
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
@@ -454,6 +454,11 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .unit-temps div { padding: 10px 12px; border-radius: 14px; background: var(--line); min-width: 0; }
 .unit-temps span { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
 .unit-temps b { display: block; font: 700 1.5rem/1.15 var(--font-display); letter-spacing: -.02em; margin-top: 2px; }
+/* on a phone the same tile as the values below it (the tile wall keeps its own) */
+:host(:not([tiles])) .unit-temps div { padding: 9px 14px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
+:host(:not([tiles])) .unit-temps span { font-size: .78rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+:host(:not([tiles])) .unit-temps b { font: 600 1rem/1.3 var(--font); letter-spacing: 0; color: var(--fg); }
+:host([softui]) .unit-temps div { background: var(--bg); border-color: transparent; box-shadow: var(--raised); }
 .view { display: grid; gap: 20px; }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .group { display: grid; gap: 6px; }
@@ -548,12 +553,20 @@ button.card:active { transform: scale(.985); }
 .row-label small.pend { color: var(--accent); font-weight: 600; }
 .switch[aria-checked="true"]::after { transform: translateX(20px); }
 .head-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; }
-/* the unit's main settings: tinted in the accent so it stands out from the switches and chips */
-.pill-btn { gap: 7px; padding: 7px 14px 7px 11px; min-height: 38px; color: var(--fg);
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface-solid)); border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-  transition: transform 100ms ease-out, background 160ms ease, color 160ms ease; }
+.pill-btn { transition: transform 100ms ease-out, color 160ms ease; }
 .pill-btn svg { color: var(--accent); flex: none; }
-@media (hover: hover) { .pill-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 26%, var(--surface-solid)); border-color: var(--accent); } }
+/* ventilation and boost: the same rounded tile as the values under the diagram */
+/* larger than the values: they are the unit's main controls */
+.head-acts .chip { border-radius: 18px; min-height: 54px; padding: 10px 20px 10px 16px; gap: 10px; color: var(--fg); font-size: 1.05rem; font-weight: 600; }
+.head-acts .chip svg { width: 22px; height: 22px; }
+.head-acts .chip:has(.switch) { padding-right: 10px; gap: 12px; }
+.head-acts .chip .switch { width: 52px; height: 32px; }
+.head-acts .chip .switch::after { width: 26px; height: 26px; }
+.head-acts .chip .switch[aria-checked="true"]::after { transform: translateX(20px); }
+/* on a phone each takes the full width, the boost's switch at the right end */
+@media (max-width: 600px) { .head-acts { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .head-acts .chip { width: 100%; } .head-acts .chip .pill-text { flex: 1; } }
+@media (hover: hover) { .pill-btn:hover { color: var(--accent); } }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
@@ -609,7 +622,13 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #ar-sup, #ar-ext { fill: var(--water-hot); } #ar-exh, #ar-fre { fill: var(--cold); }
 .flow { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 2 14; opacity: .85; }
-.unit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* the values under the diagram: tiles of one size, at most four in a row, label above the value */
+.unit-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(136px, calc(25% - 6px)), 1fr)); gap: 8px; margin-top: 14px; }
+.unit-chips .chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 9px 14px; border-radius: 16px; }
+.unit-chips .cl { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.unit-chips .chip b { font-size: 1rem; max-width: 100%; overflow-wrap: anywhere; }  /* a long value (the compressor's) wraps on a phone */
+/* the drawn diagram shows the recovery at the heat exchanger already */
+:host(:not([tiles])) .unit-chips #rec-wrap { display: none; }
 .chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
@@ -815,8 +834,6 @@ svg.diagram .dg-hover.on { opacity: 1; }
 :host([softui]) .switch { background: var(--bg); box-shadow: var(--pressed); }
 :host([softui]) .switch[aria-checked="true"] { background: var(--accent); box-shadow: inset 2px 2px 5px rgba(0,0,0,.25); }
 :host([softui]) .pill-switch { background: var(--bg); box-shadow: var(--raised); border-color: transparent; }
-:host([softui]) .pill-btn { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
-@media (hover: hover) { :host([softui]) .pill-btn:hover { background: color-mix(in srgb, var(--accent) 26%, var(--bg)); } }
 :host([softui]) .sa-item[aria-current="true"] { background: var(--bg); box-shadow: var(--pressed); }
 @media (max-width: 600px) { :host([softui]) .tabs { box-shadow: var(--shadow); } :host([softui]) .tabs button[aria-selected="true"] { box-shadow: var(--pressed); } }
 /* ---------- fourth look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
@@ -1165,8 +1182,8 @@ class ProxonPanel extends HTMLElement {
         <section class="top">
           <section class="card" aria-label="${t.unit}">
             <div class="card-head"><span class="label">${t.unit}</span>
-              <span class="head-acts"><button class="pill-switch pill-btn" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}</button>
-              <button class="pill-switch" id="boost"><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
+              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}</button>
+              <button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapValues}</div>
               <svg class="diagram" viewBox="28 96 704 248" aria-hidden="true">
@@ -1227,16 +1244,16 @@ class ProxonPanel extends HTMLElement {
                 <div><span>${t.supply}</span><b class="num" id="m-supply">–</b></div><div><span>${t.exhaust}</span><b class="num" id="m-exhaust">–</b></div>
               </div>
               <div class="unit-chips">
-                <span class="chip soft" id="ch-hp"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span> <b class="num" id="hp-step"></b></span>
-                <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor">${t.compressor} <b class="num" id="comp">–</b></span>
-                <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden>${t.hotGas} <b class="num" id="hp-hot"></b></span>
-                <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T14Sauggas" hidden>${t.suction} <b class="num" id="hp-suc"></b></span>
-                <span class="chip soft" id="ch-pw" data-k="LeistungKompressor" hidden>${t.power} <b class="num" id="hp-pw"></b></span>
-                <span class="chip soft" id="by-wrap" data-k="Bypass">${t.bypass} <b id="by-v"></b></span>
-                <span class="chip soft" id="ch-flt" data-k="FilterRestStunden" hidden><i class="cdot" id="f-dot"></i>${t.filterChip} <b class="num" id="f-left"></b></span>
-                <span class="chip soft" id="rec-wrap" data-k="Waermerueckgewinnung">${t.recovery} <b class="num" id="rec">–</b></span>
-                <span class="chip soft" id="co2-wrap" data-k="CurrentCO2">CO₂ <b class="num" id="co2">–</b></span>
-                <span class="chip soft" id="hum-wrap" data-k="LuftfeuchteRel">${t.humidity} <b class="num" id="hum">–</b></span>
+                <span class="chip soft" id="ch-hp"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b></span>
+                <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor"><span class="cl">${t.compressor}</span><b class="num" id="comp">–</b></span>
+                <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden><span class="cl">${t.hotGas}</span><b class="num" id="hp-hot"></b></span>
+                <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T14Sauggas" hidden><span class="cl">${t.suction}</span><b class="num" id="hp-suc"></b></span>
+                <span class="chip soft" id="ch-pw" data-k="LeistungKompressor" hidden><span class="cl">${t.power}</span><b class="num" id="hp-pw"></b></span>
+                <span class="chip soft" id="by-wrap" data-k="Bypass"><span class="cl">${t.bypass}</span><b id="by-v"></b></span>
+                <span class="chip soft" id="ch-flt" data-k="FilterRestStunden" hidden><span class="cl"><i class="cdot" id="f-dot"></i>${t.filterChip}</span><b class="num" id="f-left"></b></span>
+                <span class="chip soft" id="rec-wrap" data-k="Waermerueckgewinnung"><span class="cl">${t.recovery}</span><b class="num" id="rec">–</b></span>
+                <span class="chip soft" id="co2-wrap" data-k="CurrentCO2"><span class="cl">CO₂</span><b class="num" id="co2">–</b></span>
+                <span class="chip soft" id="hum-wrap" data-k="LuftfeuchteRel"><span class="cl">${t.humidity}</span><b class="num" id="hum">–</b></span>
               </div>
             </button>
           </section>
@@ -1477,8 +1494,7 @@ class ProxonPanel extends HTMLElement {
     // the chips: what the heat pump does (the supply air's step at the condenser), hot gas, suction gas, power
     const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${this.fmt(Math.abs(v))}°`;
     const t13 = this.num("T13Kompressor"), t14 = this.num("T14Sauggas"), p14 = this.num("DruckVerdampfer"), pw = this.num("LeistungKompressor");
-    setText(this.$("hp-label"), runs ? (cooling ? t.hpCools : t.hpHeats) : t.hpIdle);
-    setText(this.$("hp-step"), runs && t12 !== null && tZ !== null ? sgn(tZ - t12) : "");
+    setText(this.$("hp-step"), runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}` : t.hpOff);
     this.$("hp-dot").style.background = runs ? (cooling ? "var(--cold)" : "var(--water-hot)") : "var(--fg-3)";
     this.$("ch-hot").hidden = !runs || t13 === null; setText(this.$("hp-hot"), t13 === null ? "" : `${this.fmt(t13)} °C`);
     this.$("ch-suc").hidden = !runs || (t14 === null && p14 === null);
@@ -1490,9 +1506,9 @@ class ProxonPanel extends HTMLElement {
       h: runs ? `${cooling ? t.hpCools : t.hpHeats}, ${t.compressor} ${rpm(comp)} U/min` : t.hpIdle,
       b: `${t.bypass} ${by ? t.bypassOn : t.bypassOff}`, f: fDue }));
     setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min` : "");
-    this.$("ch-comp").hidden = comp === null;
+    this.$("ch-comp").hidden = comp === null || !runs;  // off: the heat pump's tile says so
     const load = this.num("KompressorLeistung");  // its load in % of its power
-    setText(this.$("comp"), runs ? `${rpm(comp)} U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)} %)` : ""}` : t.compOff);
+    setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
     this.$("co2-wrap").hidden = !co2; setText(this.$("co2"), `${this.fmt(co2, 0)} ppm`);
     this.$("hum-wrap").hidden = hum === null; setText(this.$("hum"), `${this.fmt(hum, 0)} %`);
@@ -1595,7 +1611,7 @@ class ProxonPanel extends HTMLElement {
       setText($(`dk-${id}`), v === null ? "–" : `${this.fmt(v, 0)}${unit}`); setAttr($(`dk-${id}-bar`), "style", `width: ${pos(v, 0, max)}${id === "rec" ? "; background: var(--dk-ok)" : ""}`);
     }
     // the unit's figures (the same as the cards say)
-    setText($("dk-hp"), `${$("hp-label").textContent.replace(t.heatPump, "")} ${$("hp-step").textContent}`.trim() || "–");
+    setText($("dk-hp"), $("hp-step").textContent || "–");
     const fig = (id, src) => { const wrap = $(`dk-${id}-wrap`), from = $(src); hide(wrap, !from || !from.textContent || from.closest("[hidden]") !== null); setText($(`dk-${id}`), from ? from.textContent : "–"); };
     fig("pw", "hp-pw"); fig("hot", "hp-hot"); fig("suc", "hp-suc");
     setText($("dk-by"), $("by-v").textContent);

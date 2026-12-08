@@ -125,7 +125,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         ct = r["chip_tap"]
         assert ct[0] == [E.get(k) for k in ("DrehzahlKompressor", "T13Kompressor", "DruckVerdampfer", "LeistungKompressor", "Bypass",
                                             "Waermerueckgewinnung")] and not ct[1], ct
-        assert ct[2] == "aus" or re.fullmatch(r"[\d.]+ U/min( \(\d+ %\))?", ct[2]), ct
+        assert ct[2] == "aus" or re.fullmatch(r"[\d.]+\sU/min( \(\d+\s%\))?", ct[2]), ct
         hi = r["hist"]
         assert hi["day"] == "Heute" and hi["line"] and hi["next"] and "Min 20,0°" in hi["sum"] and "Max 22,0°" in hi["sum"], hi
         assert hi["cur"].endswith("· 20,0°") and hi["back"] == 24 and hi["day2"] == "Gestern" and hi["ha"] == [E["T7Abluft"]], hi
