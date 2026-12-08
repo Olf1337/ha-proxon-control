@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Chips under the diagram open their history. Compressor chip shows its load (e.g. "4,870 rpm (73 %)").
+
 **New in 1.2.6b3 (beta):** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
 
 **New in 1.2.6b2 (beta):** "full about" also after a shower (the middle still falls while the heat pump loads): estimated from how fast this unit's tank loads, learned from its earlier heatings and kept across restarts. A heat pump sheet (tap the compressor, a coil or the heat pump chip): its values as gauges with their usual range, and today's cycles from the history. The fourth look is now the "Control desk" instead of "Mist" (which was only a colour scheme): its own home view without cards - one desk of fields divided by fine rules: the air on the left with readouts and the level keys, the unit in the middle, the hot water on the right as a level gauge with its target, the rooms below like the channels of a mixing desk; monospaced figures, states as small lamps; light and dark; on a phone the fields are pages to swipe. A page set to "Mist" shows the control desk.
@@ -259,6 +261,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Schaubild:** Werte unter dem Schaubild (Kompressor, Druckgas, Sauggas, Leistung, Bypass, Filter, WRG, Feuchte) öffnen ihren Verlauf.
+- **Kompressor:** Auslastung in Klammern, z. B. „4.870 U/min (73 %)“.
 
 ### Neu in Version 1.2.6b3 (Beta)
 

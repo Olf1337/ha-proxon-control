@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -120,6 +121,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         E = data["config"]["entities"]
         wt = r["water_tap"]
         assert wt[0] == [E["WarmwasserIstTemperatur"], E["WarmwasserUntenTemperatur"], E["WarmwasserDuschminuten"], E["WarmwasserLadezustand"]] and not wt[1], wt
+        ct = r["chip_tap"]
+        assert ct[0] == [E.get(k) for k in ("DrehzahlKompressor", "T13Kompressor", "DruckVerdampfer", "LeistungKompressor", "Bypass",
+                                            "Waermerueckgewinnung")] and not ct[1], ct
+        assert ct[2] == "aus" or re.fullmatch(r"[\d.]+ U/min( \(\d+ %\))?", ct[2]), ct
         tap = r["dg_tap"]
         assert tap[0] == [data["config"]["entities"]["DrehzahlAbluft"]] and not tap[1], tap
         hs = r["hp_sheet"]

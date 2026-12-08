@@ -601,6 +601,9 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .unit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
+/* the chips under the diagram open their value's history, the heat pump's chip its sheet */
+.unit-chips .chip[data-k], .unit-chips #ch-hp { cursor: pointer; }
+@media (hover: hover) { .unit-chips .chip[data-k]:hover b, .unit-chips #ch-hp:hover b { color: var(--accent); } }
 .t-name { font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; fill: var(--fg-2); }
 .t-val { font: 700 30px var(--font-display); letter-spacing: -.03em; fill: var(--fg); }
 .t-small { font: 500 12px var(--font); fill: var(--fg-3); }
@@ -1193,15 +1196,15 @@ class ProxonPanel extends HTMLElement {
               </div>
               <div class="unit-chips">
                 <span class="chip soft" id="ch-hp"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span> <b class="num" id="hp-step"></b></span>
-                <span class="chip soft" id="ch-comp">${t.compressor} <b class="num" id="comp">–</b></span>
-                <span class="chip soft" id="ch-hot" hidden>${t.hotGas} <b class="num" id="hp-hot"></b></span>
-                <span class="chip soft" id="ch-suc" hidden>${t.suction} <b class="num" id="hp-suc"></b></span>
-                <span class="chip soft" id="ch-pw" hidden>${t.power} <b class="num" id="hp-pw"></b></span>
-                <span class="chip soft" id="by-wrap">${t.bypass} <b id="by-v"></b></span>
-                <span class="chip soft" id="ch-flt" hidden><i class="cdot" id="f-dot"></i>${t.filterChip} <b class="num" id="f-left"></b></span>
-                <span class="chip soft" id="rec-wrap">${t.recovery} <b class="num" id="rec">–</b></span>
-                <span class="chip soft" id="co2-wrap">CO₂ <b class="num" id="co2">–</b></span>
-                <span class="chip soft" id="hum-wrap">${t.humidity} <b class="num" id="hum">–</b></span>
+                <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor">${t.compressor} <b class="num" id="comp">–</b></span>
+                <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden>${t.hotGas} <b class="num" id="hp-hot"></b></span>
+                <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T14Sauggas" hidden>${t.suction} <b class="num" id="hp-suc"></b></span>
+                <span class="chip soft" id="ch-pw" data-k="LeistungKompressor" hidden>${t.power} <b class="num" id="hp-pw"></b></span>
+                <span class="chip soft" id="by-wrap" data-k="Bypass">${t.bypass} <b id="by-v"></b></span>
+                <span class="chip soft" id="ch-flt" data-k="FilterRestStunden" hidden><i class="cdot" id="f-dot"></i>${t.filterChip} <b class="num" id="f-left"></b></span>
+                <span class="chip soft" id="rec-wrap" data-k="Waermerueckgewinnung">${t.recovery} <b class="num" id="rec">–</b></span>
+                <span class="chip soft" id="co2-wrap" data-k="CurrentCO2">CO₂ <b class="num" id="co2">–</b></span>
+                <span class="chip soft" id="hum-wrap" data-k="LuftfeuchteRel">${t.humidity} <b class="num" id="hum">–</b></span>
               </div>
             </button>
           </section>
@@ -1454,7 +1457,8 @@ class ProxonPanel extends HTMLElement {
       b: `${t.bypass} ${by ? t.bypassOn : t.bypassOff}`, f: fDue }));
     setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min` : "");
     this.$("ch-comp").hidden = comp === null;
-    setText(this.$("comp"), runs ? `${rpm(comp)} U/min` : t.compOff);
+    const load = this.num("KompressorLeistung");  // its load in % of its power
+    setText(this.$("comp"), runs ? `${rpm(comp)} U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)} %)` : ""}` : t.compOff);
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
     this.$("co2-wrap").hidden = !co2; setText(this.$("co2"), `${this.fmt(co2, 0)} ppm`);
     this.$("hum-wrap").hidden = hum === null; setText(this.$("hum"), `${this.fmt(hum, 0)} %`);

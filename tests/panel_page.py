@@ -488,6 +488,12 @@ def check(page, data: dict) -> dict:
         window.moreInfo = []; r.querySelector('#water ' + sel).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
         out.push(window.moreInfo[0] || null); }}
       return [out, !r.getElementById('sheet').hidden]; }}""")
+    # the chips under the diagram open their value's details; the compressor chip says its load
+    r["chip_tap"] = js(f"""() => {{ const r = {root}, out = [];
+      for (const id of ['ch-comp', 'ch-hot', 'ch-suc', 'ch-pw', 'by-wrap', 'rec-wrap']) {{
+        window.moreInfo = []; r.getElementById(id).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
+        out.push(window.moreInfo[0] || null); }}
+      return [out, !r.getElementById('sheet').hidden, r.getElementById('comp').textContent]; }}""")
     # the heat pump's exchangers named, swapped while cooling
     op = data["config"]["entities"].get("AktuellerBetrieb")
     if op:
