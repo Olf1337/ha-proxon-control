@@ -6,6 +6,10 @@
 Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komplett in Home Assistant – mit derselben Anmeldung wie die
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
 
+> **Erst ansehen, dann entscheiden – Demo-Modus:** Installieren, bei der Einrichtung **„Demo“** wählen. Eine simulierte Anlage
+> zeigt alle Funktionen mit lebendigen Werten: Schaubild, Warmwasser, Räume, Energie, Automationen, alle Designs. Keine Anlage,
+> kein Konto, kein Netzwerk nötig. Später mit *⋮ → Neu konfigurieren* die echte Anlage verbinden – die Demo verschwindet spurlos.
+
 <p align="center">
   <img src="docs/panel-tiles.png" width="49%" alt="Seite Proxon, Design Kachelwand">
   <img src="docs/panel-glass.png" width="49%" alt="Seite Proxon, Design Liquid Glass">
@@ -144,7 +148,8 @@ of the Proxon app. Local in the home network, Proxon's server as fallback.
 - **Page "Proxon"** in the sidebar: animated diagram of the unit, hot water, rooms, energy, settings – four looks, light and dark.
 - **Built-in automations, no YAML:** hot water with solar surplus or cheap power, hot-water boost, legionella protection with sun
   or on schedule, cooling with solar surplus, summer night cooling, automatic summer/winter, holiday plan. Plus blueprints.
-- **Demo mode:** try everything without a unit; connect the real one later via *Reconfigure*.
+- **Demo mode – see everything before you decide:** choose "Demo" in the setup dialog. A simulated unit shows every function with
+  live values; no unit, account or network needed. Connect your real unit later via *Reconfigure*; the demo is removed without a trace.
 
 **Install:** HACS (*Settings → Marketplace*) → **Proxon Control** → restart → *Add integration → Proxon Control*.
 Requires Home Assistant 2026.3+. Home network works everywhere (incl. Raspberry Pi); the server fallback needs Linux x86-64 or macOS on Apple silicon.
