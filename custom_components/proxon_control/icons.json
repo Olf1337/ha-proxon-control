@@ -220,7 +220,10 @@
         "default": "mdi:counter"
       },
       "last_write_error": {
-        "default": "mdi:alert-circle-outline"
+        "default": "mdi:alert-circle-outline",
+        "state": {
+          "none": "mdi:check-circle-outline"
+        }
       },
       "legionella_status": {
         "default": "mdi:bacteria-outline"

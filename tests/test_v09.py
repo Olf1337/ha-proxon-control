@@ -190,19 +190,19 @@ async def test_fault_blocks_risky_writes(hass: HomeAssistant, device) -> None:
     assert err.value.translation_key == "write_blocked_fault"
     assert device.writes == []
     last = state(hass, "sensor", "LetzterSchreibfehler")
-    assert last.attributes["value"] == "Betriebsart" and last.attributes["reason"] == "fault" and last.attributes["count"] == 1
+    assert last.state == "fault" and last.attributes["value"] == "Betriebsart" and last.attributes["count"] == 1
     await call(hass, "switch", "turn_off", entity_id=eid(hass, "switch", "GlobalKuehlungFreigabe"))  # switching off: allowed
     assert writes(device)[-1] == (0, 134, 0)
 
 
 async def test_last_write_error_when_the_unit_ignores_a_value(hass: HomeAssistant, device) -> None:
     await setup(hass)
-    assert state(hass, "sensor", "LetzterSchreibfehler").state == "unknown"
+    assert state(hass, "sensor", "LetzterSchreibfehler").state == "none"
     device.ignore_writes = True
     with pytest.raises(HomeAssistantError):
         await call(hass, "number", "set_value", entity_id=eid(hass, "number", "GrenzwertFeuchte"), value=50)
     last = state(hass, "sensor", "LetzterSchreibfehler")
-    assert last.state != "unknown" and last.attributes["reason"] == "not_accepted"
+    assert last.state == "not_accepted" and last.attributes["time"] and last.attributes["value"] == "GrenzwertFeuchte"
 
 
 # ---------------- rooms as devices ----------------

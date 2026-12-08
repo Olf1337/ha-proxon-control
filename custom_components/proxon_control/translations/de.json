@@ -305,7 +305,13 @@
         "name": "Innen (Mittel)"
       },
       "last_write_error": {
-        "name": "Letzter Schreibfehler"
+        "name": "Letzter Schreibfehler",
+        "state": {
+          "none": "Kein Fehler",
+          "not_accepted": "Nicht übernommen",
+          "fault": "Störung",
+          "no_connection": "Keine Verbindung"
+        }
       },
       "operation": {
         "name": "Aktueller Betrieb",

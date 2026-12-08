@@ -305,7 +305,13 @@
         "name": "Indoor (average)"
       },
       "last_write_error": {
-        "name": "Last write error"
+        "name": "Last write error",
+        "state": {
+          "none": "No error",
+          "not_accepted": "Not taken over",
+          "fault": "Fault",
+          "no_connection": "No connection"
+        }
       },
       "operation": {
         "name": "Current operation",

@@ -781,7 +781,8 @@ class ProxonRoomAverage(ProxonEntity, SensorEntity):
 class ProxonLastWriteError(ProxonEntity, SensorEntity):
     """When the unit last refused or didn't take a change, which value, and why (fault, not taken over, no connection)."""
 
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["none", "not_accepted", "fault", "no_connection"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator) -> None:
@@ -792,14 +793,14 @@ class ProxonLastWriteError(ProxonEntity, SensorEntity):
         return True
 
     @property
-    def native_value(self):
+    def native_value(self) -> str:
         err = self.coordinator.last_write_error
-        return None if err is None else err["time"]
+        return "none" if err is None else err["reason"]
 
     @property
     def extra_state_attributes(self) -> dict:
         err = self.coordinator.last_write_error or {}
-        return {"value": err.get("name"), "wanted": err.get("wanted"), "got": err.get("got"), "reason": err.get("reason"),
+        return {"time": err.get("time"), "value": err.get("name"), "wanted": err.get("wanted"), "got": err.get("got"),
                 "count": self.coordinator.write_errors}
 
 
