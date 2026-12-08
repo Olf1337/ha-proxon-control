@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
+**New in 1.2.6b3 (beta):** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
 
 **New in 1.2.6b2 (beta):** "full about" also after a shower (the middle still falls while the heat pump loads): estimated from how fast this unit's tank loads, learned from its earlier heatings and kept across restarts. A heat pump sheet (tap the compressor, a coil or the heat pump chip): its values as gauges with their usual range, and today's cycles from the history. The fourth look is now the "Control desk" instead of "Mist" (which was only a colour scheme): its own home view without cards - one desk of fields divided by fine rules: the air on the left with readouts and the level keys, the unit in the middle, the hot water on the right as a level gauge with its target, the rooms below like the channels of a mixing desk; monospaced figures, states as small lamps; light and dark; on a phone the fields are pages to swipe. A page set to "Mist" shows the control desk.
 
@@ -260,7 +260,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.6b3 (Beta)
 
 - **Warmwasser voll um:** Schätzung auch kurz vor voll (Mitte und Unten fast gleich warm).
 - **Darstellung:** Alte Auswahl „Nebel“ wird zum Leitstand statt einer Fehlermeldung.
