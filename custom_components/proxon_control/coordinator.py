@@ -34,6 +34,7 @@ from .const import (
 from .registers import SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
+from .trace import ChangeTrace
 
 if TYPE_CHECKING:
     from .comfort_manager import ComfortManager
@@ -92,8 +93,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # the last fault words the unit reported, and when (see faults())
         self.last_fault: tuple[Any, dict[str, int]] | None = None
         self._runtime_store: Store[dict] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.runtime")
+        # every change of the switching values, with the temperatures of that moment (for the diagnostics download)
+        self.trace = ChangeTrace()
+        self._trace_store: Store[list] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.trace")
 
     async def async_load_runtime(self) -> None:
+        self.trace.load(await self._trace_store.async_load())
         stored = await self._runtime_store.async_load() or {}
         self.runtime.load(stored)
         learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
@@ -151,6 +156,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             interval = self.update_interval.total_seconds() if self.update_interval else 0
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
             self._runtime_store.async_delay_save(self._runtime_dump, 120)
+            if self.trace.update(data, dt_util.now()):
+                self._trace_store.async_delay_save(self.trace.dump, 300)
             if not self._rooms_logged:
                 self._rooms_logged = True
                 # shows which rooms the unit reports (helps when rooms are missing or too many)

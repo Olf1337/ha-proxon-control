@@ -22,7 +22,7 @@ from .repairs_watch import remove_issues
 _LOGGER = logging.getLogger(__name__)
 
 # what the integration keeps per entry (Store keys f"{DOMAIN}.{entry_id}.{name}")
-ENTRY_STORES = ("runtime", "energy", "comfort", "holiday")
+ENTRY_STORES = ("runtime", "energy", "comfort", "holiday", "trace")
 
 
 def kept_options(entry: ConfigEntry) -> dict[str, Any]:

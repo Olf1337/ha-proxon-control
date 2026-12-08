@@ -46,6 +46,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonC
             "last_exception": repr(coordinator.last_exception) if coordinator.last_exception else None,
         },
         "values": dict(sorted(values.items())),
+        # every change of compressor, valves, status words and hour counters, with the temperatures then (oldest first)
+        "recording": coordinator.trace.dump(),
     }
 
 
