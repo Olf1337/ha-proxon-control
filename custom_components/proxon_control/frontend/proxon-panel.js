@@ -618,7 +618,9 @@ svg.diagram [data-k] { cursor: pointer; }
 #water [data-k] { cursor: pointer; }
 /* hover: the value turns to the accent, like the tiles under the diagram */
 #water .fact .huge, #water .sensor b, #w-charge { transition: color 160ms ease; }
-@media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover .sensor b, #w-charge-wrap:hover b { color: var(--accent); } }
+/* the tank opens the middle, the bottom sensor its own value: only the one a tap opens lights up */
+@media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover:not(:has(.sensor[data-k]:hover)) #w-mid, #water .sensor[data-k]:hover b,
+  #w-charge-wrap:hover b { color: var(--accent); } }
 @media (hover: hover) { svg.diagram .dg-end [data-k]:hover .dg-v { fill: var(--accent); } }
 /* a ring around the part of the diagram under the mouse that opens its details (fans, coils, compressor, filters, …) */
 svg.diagram .dg-hover { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity .15s; }
