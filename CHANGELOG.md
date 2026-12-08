@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "Ventilation" and "Boost" turn accent-coloured on hover again. Hot-water values turn accent-coloured on hover instead of underlined. Room temperatures and the − / + keys too.
+**Not released yet:** "Ventilation" and "Boost" turn accent-coloured on hover again. Hot-water values turn accent-coloured on hover instead of underlined. Room temperatures, the − / + keys and the page tabs too.
 
 **New in 1.2.6b5 (beta):** Values under the diagram as tiles of one size (label above value, up to four a row), on a phone also the four air temperatures. "Ventilation" and "Boost" as larger tiles with an icon, full width on a phone. "Last write error" shows "No error", "Not taken over", "Fault" or "No connection" instead of "Unknown"; the time as attribute `time`.
 
@@ -271,6 +271,7 @@ nobody home).
 - **Knöpfe „Lüftung“ und „Intensivlüftung“:** beim Überfahren mit der Maus wieder in Akzentfarbe.
 - **Warmwasser:** antippbare Werte beim Überfahren in Akzentfarbe statt unterstrichen.
 - **Räume:** Temperatur und Tasten − / + beim Überfahren in Akzentfarbe (auch − / + beim Warmwasser-Soll).
+- **Reiter Zuhause / Energie / Einstellungen:** beim Überfahren in Akzentfarbe.
 
 ### Neu in Version 1.2.6b5 (Beta)
 

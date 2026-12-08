@@ -382,6 +382,9 @@ button { font: inherit; color: inherit; }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--line); }
 .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: .9375rem; font-weight: 600; color: var(--fg-2); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--surface-solid); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+/* hover like the other keys: the other pages' tabs turn to the accent (the open one does nothing on a tap) */
+.tabs button { transition: color 160ms ease, background 160ms ease; }
+@media (hover: hover) { :host .tabs button:not([aria-selected="true"]):hover { color: var(--accent); } }
 /* energy: one colour per part of the consumption */
 :host { --e-comp: #8e6fd6; --e-vent: #3b8fd9; --e-water: #f07a3a; }
 :host([dark]) { --e-comp: #a98cf0; --e-vent: #5aa8ec; --e-water: #f58a4c; }
