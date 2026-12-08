@@ -1,4 +1,5 @@
-"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran.
+"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran,
+and how often and how long the heat pump defrosted.
 
 Counted in Home Assistant from the queried values (the unit itself only keeps lifetime hour counters). Short-cycling
 (the compressor starting very often) is an early sign of trouble. No Home Assistant imports.
@@ -8,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+
+from .registers import defrosting
 
 # a gap between two queries longer than this (Home Assistant stopped, unit not reachable) isn't counted as running time
 MAX_GAP_SECONDS = 15 * 60
@@ -27,6 +30,8 @@ ITEMS: dict[str, Callable[[dict], bool | None]] = {
     "Kompressor": _on("DrehzahlKompressor", positive=True),
     "WarmwasserKompressor": _on("T300RelaisKompressor"),
     "Heizstab": _on("T300RelaisHeizstab"),
+    # the heat pump defrosting its evaporator (in winter, between heating runs)
+    "Abtauen": lambda values: defrosting(values) if isinstance(values.get("DrehzahlKompressor"), (int, float)) else None,
 }
 
 

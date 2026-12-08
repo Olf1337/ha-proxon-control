@@ -206,7 +206,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if WATER_LEARN_LIMITS["lag"][0] <= lag <= WATER_LEARN_LIMITS["lag"][1]:
                 self.water_learned["lag"] = round(0.7 * self.water_learned["lag"] + 0.3 * lag, 2)
         elif info["reason"] in ("too_short", "not_rising"):
-            need = target - self.water_learned["lag"] - avg
+            # the tank's average must come up to where it stands when full, and the middle at least to its target
+            need = max(target - self.water_learned["lag"] - avg, target - float(mid))
             if need > 0:
                 eta = need / self.water_learned["rate"]
                 if eta <= 12 * 3600:

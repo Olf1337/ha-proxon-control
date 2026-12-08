@@ -229,7 +229,10 @@
         "default": "mdi:weather-night"
       },
       "operation": {
-        "default": "mdi:heat-pump-outline"
+        "default": "mdi:heat-pump-outline",
+        "state": {
+          "defrost": "mdi:snowflake-melt"
+        }
       },
       "ptc_off_threshold": {
         "default": "mdi:thermometer-chevron-down"
@@ -320,6 +323,12 @@
       },
       "pv_cooling_status": {
         "default": "mdi:snowflake-thermometer"
+      },
+      "starts_today_defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "runtime_today_defrost": {
+        "default": "mdi:snowflake-melt"
       }
     },
     "switch": {

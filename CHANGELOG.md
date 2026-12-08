@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** a page still open from 1.2.6b1 that offers "Mist" no longer shows an error when it is chosen: the integration takes it as the control desk that replaced it.
+**Not released yet:** defrosting is recognised (the heat pump reversed below 10 °C outdoors): "Current operation" says Defrosting instead of Cooling, the diagram's coils show it in violet, new sensors "Defrosts today" and "Defrost time today", defrosts marked in the heat pump sheet's cycles. "Full about" also shortly before full. A page still open from 1.2.6b1 that offers "Mist" no longer shows an error when it is chosen: the integration takes it as the control desk that replaced it.
 
 **New in 1.2.6b2 (beta):** "full about" also after a shower (the middle still falls while the heat pump loads): estimated from how fast this unit's tank loads, learned from its earlier heatings and kept across restarts. A heat pump sheet (tap the compressor, a coil or the heat pump chip): its values as gauges with their usual range, and today's cycles from the history. The fourth look is now the "Control desk" instead of "Mist" (which was only a colour scheme): its own home view without cards - one desk of fields divided by fine rules: the air on the left with readouts and the level keys, the unit in the middle, the hot water on the right as a level gauge with its target, the rooms below like the channels of a mixing desk; monospaced figures, states as small lamps; light and dark; on a phone the fields are pages to swipe. A page set to "Mist" shows the control desk.
 
@@ -262,6 +262,8 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- **Abtauen erkennen:** Läuft die Wärmepumpe umgekehrt (4-Wege-Ventil), während es draußen unter 10 °C hat, taut sie ihren Verdampfer ab – bisher stand dann „Kühlbetrieb“ und „Wärmepumpe kühlt“. Jetzt sagt „Aktueller Betrieb“ **Abtauen**, beide Register im Schaubild und der Punkt am Chip leuchten in Violett („Wärmepumpe taut ab“), im Leitstand die Betriebsleuchte. Neue Sensoren **Abtauvorgänge heute** und **Abtauzeit heute**; im Wärmepumpen-Blatt sind Abtauvorgänge in den Takten violett markiert, und während des Abtauens wird kein Zeiger rot (die Zuluft wird dabei absichtlich kurz kühler).
+- **„voll ca.“ kurz vor voll:** Waren Mitte und Unten fast gleich warm (Speicher fast voll, Wärmepumpe lädt noch), blieb die Schätzung leer. Jetzt zählt mindestens, was der Mitte noch bis zum Soll fehlt.
 - Eine noch offene Seite aus 1.2.6b1 bietet „Nebel“ an; wählte man es nach dem Update auf b2, kam eine Fehlermeldung. Jetzt nimmt die Integration das als den Leitstand, der Nebel ersetzt hat. (Ein Neuladen der Seite zeigt ohnehin die neue Auswahl.)
 
 ### Neu in Version 1.2.6b2 (Beta)

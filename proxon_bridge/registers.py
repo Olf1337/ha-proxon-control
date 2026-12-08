@@ -29,7 +29,7 @@ MODE_KEYS = {
 MODE_CHOICES = [MODE_COMFORT, MODE_WINTER, MODE_SUMMER, MODE_STOVE, MODE_OFF]
 
 # what the unit is doing right now: worked out from the compressor and the 4-way valve (see operation())
-OPERATION_KEYS = {0: "ventilation", 1: "heating", 2: "cooling", 3: "off"}
+OPERATION_KEYS = {0: "ventilation", 1: "heating", 2: "cooling", 3: "off", 4: "defrost"}
 
 # Data points named in Proxon's Modbus register list (FWT 2.0) whose meaning over the network isn't confirmed yet: read only
 # into the diagnostics download, so a real unit's values can show what they hold (air volume, fault flag). (Confirmed on a
@@ -438,10 +438,21 @@ def read_all(client, names: bool = True) -> dict[str, float | str]:
     return out
 
 
+DEFROST_BELOW = 10.0  # °C outdoors: below this a reversed heat pump defrosts its evaporator (nobody cools then)
+
+
+def defrosting(values: dict) -> bool:
+    """The heat pump defrosts: it runs reversed (4-way valve in its cooling position) while it is cold outside - below
+    DEFROST_BELOW nobody cools, and only then the evaporator ices up. The unit has no data point for it (only a counter of
+    defrost hours). Unknown outdoor temperature: not said."""
+    rpm, valve, outdoor = values.get("DrehzahlKompressor"), values.get("Kuehlbetrieb4Wegeventil"), values.get("T3Frischluft")
+    return isinstance(rpm, (int, float)) and rpm > 0 and bool(valve) and isinstance(outdoor, (int, float)) and outdoor < DEFROST_BELOW
+
+
 def operation(values: dict) -> float | None:
-    """0 ventilating, 1 heating, 2 cooling, 3 off (the unit switched off) - from the compressor and the 4-way valve, like the
-    status line of the original app. (The data point ha-lan-proxon documents for this turned out to stay 0 on a real unit
-    while the compressor ran.)"""
+    """0 ventilating, 1 heating, 2 cooling, 3 off (the unit switched off), 4 defrosting - from the compressor and the 4-way
+    valve, like the status line of the original app (which says "cooling" while defrosting). (The data point ha-lan-proxon
+    documents for this turned out to stay 0 on a real unit while the compressor ran.)"""
     rpm = values.get("DrehzahlKompressor")
     mode = values.get("Betriebsart")
     if isinstance(mode, (int, float)) and int(mode) == MODE_OFF:
@@ -449,6 +460,8 @@ def operation(values: dict) -> float | None:
     if not isinstance(rpm, (int, float)):
         return None
     if rpm > 0:
+        if defrosting(values):
+            return 4.0
         return 2.0 if values.get("Kuehlbetrieb4Wegeventil") else 1.0
     return 0.0
 

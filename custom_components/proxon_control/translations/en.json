@@ -313,7 +313,8 @@
           "ventilation": "Ventilation mode",
           "heating": "Heating mode",
           "cooling": "Cooling mode",
-          "off": "Off"
+          "off": "Off",
+          "defrost": "Defrosting"
         }
       },
       "power_total": {
@@ -536,6 +537,12 @@
           "no_sensor": "No surplus sensor",
           "blocked": "Paused (holiday / values missing)"
         }
+      },
+      "starts_today_defrost": {
+        "name": "Defrosts today"
+      },
+      "runtime_today_defrost": {
+        "name": "Defrost time today"
       }
     },
     "select": {

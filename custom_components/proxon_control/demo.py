@@ -206,10 +206,12 @@ class DemoUnit:
         cycle = day_minute % (HP_ON_MINUTES + HP_OFF_MINUTES)
         hp = level > 0 and heat_on and outdoor < 14 and cycle < HP_ON_MINUTES
         rpm = 3300 + 450 * level + 120 * math.sin(day_minute / 3) if hp else 0.0
+        # below 4 °C outdoors the evaporator ices up: the last 5 minutes of a run defrost it (the heat pump runs reversed)
+        defrost = hp and outdoor < 4 and cycle >= HP_ON_MINUTES - 5
         recovery = RECOVERY if level else 0.0
         after_hx = outdoor + recovery * (extract - outdoor)
-        supply = after_hx + (19.0 + level if hp else 0.0)
-        exhaust = extract - recovery * (extract - outdoor) - (8.0 if hp else 0.0)
+        supply = after_hx + (-4.0 if defrost else 19.0 + level if hp else 0.0)
+        exhaust = extract - recovery * (extract - outdoor) - (-3.0 if defrost else 8.0 if hp else 0.0)
         wobble = 15 * math.sin(day_minute / 2)
         self.put("DrehzahlZuluft", round(FAN_RPM[level] + wobble) if level else 0)
         self.put("DrehzahlAbluft", round(FAN_RPM[level] + 8 - wobble) if level else 0)
@@ -221,7 +223,7 @@ class DemoUnit:
         self.put("T14Sauggas", round(outdoor - 6, 2) if hp else round(outdoor + 1, 2))
         self.put("DruckVerdampfer", round(2.6 + 0.05 * outdoor, 3) if hp else 4.8)
         self.put("KompressorLeistung", 52.0 + 6 * level if hp else 0.0)
-        self.put("Kuehlbetrieb4Wegeventil", 0)
+        self.put("Kuehlbetrieb4Wegeventil", int(defrost))
         self.put("Bypass", 0)
         self.put("StatusKompressor", int(hp))
         self.put("StatusVentilatoren", 3 if level else 0)
