@@ -729,6 +729,12 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .room-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-temp { font: 700 2.25rem/1.05 var(--font-display); letter-spacing: -.03em; margin-top: 8px; }
 .room-temp small { font-size: 1.1rem; color: var(--fg-2); font-weight: 600; }
+/* hover like everywhere else: the room's temperature (a tap opens the room) and the − / + keys turn to the accent */
+.room-temp, .rs-btn, .stepper button { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease, box-shadow 120ms ease; }
+@media (hover: hover) {
+  .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp, .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp small { color: var(--accent); }
+  :host .rs-btn:not(:disabled):hover, :host .stepper button:not(:disabled):hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); }
+}
 .room-target { position: relative; margin-top: 4px; font-size: .875rem; color: var(--fg-2); min-height: 1.3em; white-space: nowrap; }
 .room-target b { color: var(--fg); font-weight: 600; }
 .saved { position: absolute; right: 0; top: 0; color: var(--fine); font-weight: 600; opacity: 0; transition: opacity 200ms ease; }
