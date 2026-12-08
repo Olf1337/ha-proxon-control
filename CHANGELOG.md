@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** "Ventilation" and "Boost" turn accent-coloured on hover again.
+
 **New in 1.2.6b5 (beta):** Values under the diagram as tiles of one size (label above value, up to four a row), on a phone also the four air temperatures. "Ventilation" and "Boost" as larger tiles with an icon, full width on a phone. "Last write error" shows "No error", "Not taken over", "Fault" or "No connection" instead of "Unknown"; the time as attribute `time`.
 
 **New in 1.2.6b4 (beta):** A tap on a value opens its own day curve (min, max, average, value at a time, 7 days back; on/off values as bars). Chips under the diagram tappable. Compressor chip shows its load (e.g. "4,870 rpm (73 %)"). A "Ventilation" button on the unit card (and the control desk) opens level, mode and week program.
@@ -263,6 +265,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Knöpfe „Lüftung“ und „Intensivlüftung“:** beim Überfahren mit der Maus wieder in Akzentfarbe.
 
 ### Neu in Version 1.2.6b5 (Beta)
 

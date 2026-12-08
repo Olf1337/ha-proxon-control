@@ -557,7 +557,10 @@ button.card:active { transform: scale(.985); }
 .pill-btn svg { color: var(--accent); flex: none; }
 /* ventilation and boost: the same rounded tile as the values under the diagram */
 /* larger than the values: they are the unit's main controls */
-.head-acts .chip { border-radius: 18px; min-height: 54px; padding: 10px 20px 10px 16px; gap: 10px; color: var(--fg); font-size: 1.05rem; font-weight: 600; }
+.head-acts .chip.soft { border-radius: 18px; min-height: 54px; padding: 10px 20px 10px 16px; gap: 10px; color: var(--fg); font-size: 1.05rem; font-weight: 600;
+  transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
+/* hover: text and a tint in the accent (over the tile's own surface in every look) */
+@media (hover: hover) { :host .head-acts .chip.soft:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
 .head-acts .chip svg { width: 22px; height: 22px; }
 .head-acts .chip:has(.switch) { padding-right: 10px; gap: 12px; }
 .head-acts .chip .switch { width: 52px; height: 32px; }
