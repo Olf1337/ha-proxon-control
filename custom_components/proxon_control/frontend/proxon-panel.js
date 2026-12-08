@@ -12,6 +12,8 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
     lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
+    hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
+      none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
     hps: { ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "vor dem Kompressor", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich – ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Luft", water: "Warmwasser", rooms: "Räume · Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft · aus den Räumen", supply: "Zuluft · in die Räume", fresh: "Frischluft · von außen", exhaust: "Fortluft · nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
@@ -101,6 +103,8 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
     lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
+    hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
+      none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
     hps: { ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "before the compressor", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Air", water: "Hot water", rooms: "Rooms · actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract · from the rooms", supply: "Supply · into the rooms", fresh: "Fresh · from outside", exhaust: "Exhaust · to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
@@ -740,6 +744,20 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hpd .ax { stroke: var(--line); } .hpd text { font-size: 11px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
 .hps-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--fg-2); font-size: .875rem; margin-top: 6px; }
 .hps-sum b { color: var(--fg); font-variant-numeric: tabular-nums; }
+/* the history sheet: one value over a day, drawn like the heat pump's cycles */
+.hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 2px; }
+.hs-nav b { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); }
+.hs-nav span { display: inline-flex; gap: 2px; }
+.hs-nav button { width: 34px; height: 32px; border: 0; border-radius: 9px; background: var(--line); font-size: 1.15rem; cursor: pointer; color: var(--fg); }
+.hs-nav button:disabled { opacity: .3; cursor: default; }
+.hpd .val { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
+.hpd .area { fill: var(--accent); opacity: .12; }
+.hpd .onbar { fill: var(--accent); opacity: .75; }
+.hpd .grid { stroke: var(--line); stroke-dasharray: 2 4; }
+.hpd .lim { font-size: 11px; fill: var(--fg-2); font-variant-numeric: tabular-nums; }
+.hpd .cur { stroke: var(--fg-2); } .hpd .curdot { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2; }
+.hpd .curtx { font-size: 12px; fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hpd.hs { touch-action: pan-y; cursor: crosshair; }
 .hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 20px 0 6px; }
 .sub { color: var(--fg-2); font-size: .9375rem; margin: 0 0 18px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
@@ -1279,7 +1297,7 @@ class ProxonPanel extends HTMLElement {
       const hit = e.target.closest && e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
       // the heat pump (compressor, its two coils, its chip): its own sheet with all its values
       if (e.target.closest && e.target.closest("#hp-comp, #hp-supply, #hp-exhaust, #ch-hp")) { e.stopPropagation(); this._sheetHeatPump(e.currentTarget); return; }
-      if (id) { e.stopPropagation(); this.moreInfo(id); return; }
+      if (id) { e.stopPropagation(); this._history(id, e.currentTarget); return; }
       this._sheetVentilation(e.currentTarget);
     });
     // with a mouse: a ring around the tappable part under the pointer, so it is clear the fans, coils … open their details
@@ -1310,7 +1328,7 @@ class ProxonPanel extends HTMLElement {
       }
       // a value (the tank, its temperatures, litres, minutes, charge): Home Assistant's details with its history
       const hit = e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
-      if (id) { e.stopPropagation(); this.moreInfo(id); return; }
+      if (id) { e.stopPropagation(); this._history(id, water); return; }
       if (!e.target.closest(".stepper")) this._sheetWater(water);
     });
     water.addEventListener("keydown", e => { if (e.target === water && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this._sheetWater(water); } });
@@ -1328,7 +1346,7 @@ class ProxonPanel extends HTMLElement {
       if (room) { this._sheetRoom(+room.dataset.room, room); return; }
       if (e.target.closest("#dk-over")) { this._sheetHeatPump(e.target.closest("#dk-over")); return; }  // the heat pump's figures
       const hit = e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
-      if (id) this.moreInfo(id);
+      if (id) this._history(id, hit);
     });
     this.$("dk-boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
     this.$("dk-levels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
@@ -2734,7 +2752,7 @@ class ProxonPanel extends HTMLElement {
       <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
       <div class="hps-sum" id="hps-sum"></div>
       <p class="hint" style="margin-top: 14px">${h.note}</p>`, from, () => {
-      this.$("sheet-body").querySelectorAll(".hpg button").forEach(b => b.addEventListener("click", () => { const id = this.id(b.dataset.k); if (id) this.moreInfo(id); }));
+      this.$("sheet-body").querySelectorAll(".hpg button").forEach(b => b.addEventListener("click", () => { const id = this.id(b.dataset.k); if (id) this._history(id, from); }));
       this._hpDay = null; this._hpFetch();
     }, () => {
       const runs = (this.num("DrehzahlKompressor") || 0) > 0, list = this._hpGauges();
@@ -2791,9 +2809,119 @@ class ProxonPanel extends HTMLElement {
       ${day && day.none ? `<text x="${X0}" y="70">${h.noHist}</text>` : ""}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
     const dur = hrs => { const m = Math.round(hrs * 60); return m >= 60 ? fill(h.hm, { h: Math.floor(m / 60), m: m % 60 }) : fill(h.m, { m }); };
-    const starts = this.num("KompressorStartsHeute"), run = this.num("KompressorLaufzeitHeute"), kwh = this.num("EnergieKompressorHeute");
+    const starts = this.num("KompressorStartsHeute"), run = this.hours("KompressorLaufzeitHeute"), kwh = this.num("EnergieKompressorHeute");
     const parts = [starts === null ? null : `${h.starts} <b>${this.fmt(starts, 0)}</b>`, run === null ? null : `${h.run} <b>${dur(run)}</b>`,
       kwh === null ? null : `${h.energy} <b>${this.fmt(kwh, kwh >= 10 ? 1 : 2)} kWh</b>`, longest ? `${h.longest} <b>${dur(longest / 36e5)}</b>` : null].filter(Boolean);
+    const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
+  }
+  // the history of one value (a tap on a temperature, fan, chip …): its day as a curve (on/off values as bars), min, max and
+  // average, a day back and forth; Home Assistant's own dialog one tap further. Text values go straight to Home Assistant.
+  _history(id, from) {
+    const st = this._hass.states[id];
+    if (!st) return;
+    const binary = id.startsWith("binary_sensor.") || id.startsWith("switch.");
+    if (!binary && !Number.isFinite(parseFloat(st.state)) && !["unavailable", "unknown"].includes(st.state)) { this.moreInfo(id); return; }
+    const h = this.t.hist, name = String(st.attributes.friendly_name || id).replace(/^Proxon( Demo)?\s+/i, "");
+    this._hs = { id, binary, day: 0, data: null };
+    this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hs-sub"></p>
+      <div class="hs-nav"><b id="hs-day"></b><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
+      <svg class="hpd hs" viewBox="0 0 680 150" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
+      <div class="hps-sum" id="hs-sum"></div>
+      <button class="link" id="hs-ha">${h.ha}</button>`, from, () => {
+      const go = d => { this._hs.day = clamp(this._hs.day + d, 0, 6); this._hs.data = null; this._hsFetch(); };
+      this.$("hs-prev").addEventListener("click", () => go(1));
+      this.$("hs-next").addEventListener("click", () => go(-1));
+      this.$("hs-ha").addEventListener("click", () => this.moreInfo(id));
+      const svg = this.$("hsd");
+      svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); this._hsAt = (e.clientX - r.left) / r.width * 680; this._hsDraw(); });
+      svg.addEventListener("pointerleave", () => { this._hsAt = null; this._hsDraw(); });
+      this._hsAt = null; this._hsFetch();
+    }, () => {
+      const s = this._hass.states[id];
+      setText(this.$("hs-sub"), s ? (this._hass.formatEntityState ? this._hass.formatEntityState(s) : `${s.state} ${s.attributes.unit_of_measurement || ""}`) : "");
+      if (this._hs && this._hs.day === 0) this._hsDraw();
+    });
+  }
+  _hsFetch() {
+    const hs = this._hs; if (!hs) return;
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - hs.day);
+    const end = new Date(start); end.setDate(end.getDate() + 1);
+    hs.start = start.getTime(); hs.end = end.getTime(); this._hsDraw();
+    if (!this._hass.callWS) { hs.data = []; this._hsDraw(); return; }
+    const want = `${hs.id}|${hs.day}`; hs.want = want;
+    this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: [hs.id],
+      minimal_response: true, no_attributes: true, significant_changes_only: false })
+      .then(res => {
+        if (this._hs !== hs || hs.want !== want) return;
+        hs.data = ((res && res[hs.id]) || []).map(r => [((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu), r.s ?? r.state])
+          .filter(([at]) => Number.isFinite(at));
+        this._hsDraw();
+      }, () => { if (this._hs === hs) { hs.data = []; this._hsDraw(); } });
+    clearTimeout(this._hsTimer); this._hsTimer = setTimeout(() => { if (this._hs === hs && this.$("hsd") && hs.day === 0) this._hsFetch(); }, 300000);
+  }
+  _hsDraw() {
+    const hs = this._hs, svg = this.$("hsd"), sum = this.$("hs-sum"); if (!hs || !svg || !sum) return;
+    const t = this.t, h = t.hist, W = 640, X0 = 20, now = Date.now(), today = hs.day === 0, endAt = today ? now : hs.end;
+    const x = at => X0 + clamp((at - hs.start) / 864e5, 0, 1) * W;
+    const ent = (this._hass.entities || {})[hs.id] || {}, st = this._hass.states[hs.id] || { attributes: {} };
+    const unit = st.attributes.unit_of_measurement || "", u = unit ? (unit === "°C" ? "°" : ` ${unit}`) : "";
+    const day = new Date(hs.start);
+    setText(this.$("hs-day"), hs.day === 0 ? h.today : hs.day === 1 ? h.yesterday : day.toLocaleDateString(this._hass.language || undefined, { weekday: "short", day: "numeric", month: "short" }));
+    const prev = this.$("hs-prev"), next = this.$("hs-next"); if (prev.disabled !== (hs.day >= 6)) prev.disabled = hs.day >= 6; if (next.disabled !== (hs.day === 0)) next.disabled = hs.day === 0;
+    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
+    let body = "", parts = [];
+    // the day as segments [from, to, value]: each state holds until the next one (the last one until now or midnight)
+    const rows = (hs.data || []).map(([at, v]) => [Math.max(at, hs.start), v]).filter(([at]) => at < endAt);
+    if (today && rows.length && st.state !== undefined) rows.push([now, st.state]);
+    const segs = rows.slice(0, -1).map(([at, v], i) => [at, rows[i + 1][0], v]).concat(rows.length && !today ? [[rows[rows.length - 1][0], endAt, rows[rows.length - 1][1]]] : []);
+    const dur = ms => { const m = Math.round(ms / 6e4); return m >= 60 ? fill(t.hps.hm, { h: Math.floor(m / 60), m: m % 60 }) : fill(t.hps.m, { m }); };
+    let at = null;  // the point under the pointer: time, its value
+    if (this._hsAt !== null && this._hsAt !== undefined) {
+      const time = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5, seg = segs.find(([a, b]) => time >= a && time < b);
+      if (seg && time <= endAt) at = { time, v: seg[2] };
+    }
+    const clock = ms => new Date(ms).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" });
+    if (hs.binary) {
+      const on = segs.filter(([, , v]) => v === "on");
+      body = on.map(([a, b]) => `<rect class="onbar" x="${x(a).toFixed(1)}" y="70" width="${Math.max(1.5, x(b) - x(a)).toFixed(1)}" height="40" rx="3"/>`).join("");
+      const total = on.reduce((n, [a, b]) => n + b - a, 0), starts = on.filter(([a], i) => a > hs.start || i > 0).length;
+      const onName = this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: "on" }) : h.on;  // "open" for the bypass
+      if (segs.length) parts = [`${esc(onName)} <b>${dur(total)}</b>`, `<b>${fill(h.times, { n: starts })}</b>`];
+      if (at) body += `<line class="cur" x1="${x(at.time).toFixed(1)}" y1="22" x2="${x(at.time).toFixed(1)}" y2="128"/><text class="curtx" x="${clamp(x(at.time) + 6, X0, X0 + W - 110).toFixed(1)}" y="16">${clock(at.time)} · ${esc(this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: at.v }) : at.v)}</text>`;
+    } else {
+      const num = segs.map(([a, b, v]) => [a, b, parseFloat(v)]).filter(([, , v]) => Number.isFinite(v));
+      if (num.length) {
+        const vs = num.map(s => s[2]), lo0 = Math.min(...vs), hi0 = Math.max(...vs);
+        // a least height of the scale, so that a tenth of a degree doesn't look like a jump
+        const least = { "°C": 2, K: 2, "%": 10, bar: .5, "U/min": 300, rpm: 300, W: 50, ppm: 100 }[unit] ?? Math.max(Math.abs(hi0) * .1, 1);
+        const mid = (lo0 + hi0) / 2, half = Math.max((hi0 - lo0) * 1.08, least) / 2, lo = mid - half, hi = mid + half, y = v => 108 - (v - lo) / (hi - lo) * 80;
+        const prec = Number.isInteger(ent.display_precision) ? ent.display_precision : (Math.abs(hi0) >= 100 || unit === "%" ? 0 : 1);
+        const f = v => `${this.fmt(v, prec)}${u}`;
+        // each value holds until the next change (as Home Assistant records it): a step line; a gap (unavailable) breaks it
+        let d = "", area = "", run = [];
+        const flush = () => { if (!run.length) return;
+          const pts = run.flatMap(([a, b, v]) => [`${x(a).toFixed(1)} ${y(v).toFixed(1)}`, `${x(b).toFixed(1)} ${y(v).toFixed(1)}`]);
+          d += `M${pts.join(" L")} `; area += `M${x(run[0][0]).toFixed(1)} 112 L${pts.join(" L")} L${x(run[run.length - 1][1]).toFixed(1)} 112 Z `; run = []; };
+        segs.forEach(([a, b, v]) => { const n = parseFloat(v); if (!Number.isFinite(n)) { flush(); return; } run.push([a, b, n]); });
+        flush();
+        const yl = y(hi0), yo = y(lo0);
+        body = `<line class="grid" x1="${X0}" y1="${yl.toFixed(1)}" x2="${X0 + W}" y2="${yl.toFixed(1)}"/><line class="grid" x1="${X0}" y1="${yo.toFixed(1)}" x2="${X0 + W}" y2="${yo.toFixed(1)}"/>
+          <path class="area" d="${area}"/><path class="val" d="${d}"/>
+          <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 13).toFixed(1)}" text-anchor="end">${f(lo0)}</text>`;
+        const span = num.reduce((n, [a, b]) => n + b - a, 0), avg = span ? num.reduce((n, [a, b, v]) => n + (b - a) * v, 0) / span : null;
+        parts = [`${h.min} <b>${f(lo0)}</b>`, `${h.max} <b>${f(hi0)}</b>`, avg === null ? null : `${h.avg} <b>${f(avg)}</b>`].filter(Boolean);
+        if (at && Number.isFinite(parseFloat(at.v))) {
+          const cx = x(at.time), cy = y(parseFloat(at.v));
+          body += `<line class="cur" x1="${cx.toFixed(1)}" y1="22" x2="${cx.toFixed(1)}" y2="128"/><circle class="curdot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4"/>
+            <text class="curtx" x="${clamp(cx + 6, X0, X0 + W - 110).toFixed(1)}" y="16">${clock(at.time)} · ${f(parseFloat(at.v))}</text>`;
+        }
+      }
+    }
+    const none = hs.data && !segs.length, loading = !hs.data;
+    const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}
+      ${today && !at ? `<line class="nowl" x1="${x(now).toFixed(1)}" y1="22" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="32">${t.hps.now}</text>` : ""}
+      ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
+    if (svg.innerHTML !== html) svg.innerHTML = html;
     const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
   }
   _sheetWater(from) {

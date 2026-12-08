@@ -453,9 +453,12 @@ def check(page, data: dict) -> dict:
     r["port_hints"] = js(f"() => [{root}.getElementById('by-v').textContent, {root}.getElementById('hp-label').textContent]")
     # the diagram: a callout opens Home Assistant's details of its value (not the ventilation sheet); said for screen readers
     js("() => { window.moreInfo = []; window.panel.addEventListener('hass-more-info', e => window.moreInfo.push(e.detail.entityId)); }")
+    # a value opens the page's own history sheet (text values Home Assistant's dialog): which entity it shows; then cleared
+    js(f"""() => {{ window.opened = () => {{ const r = {root}, s = r.getElementById('hsd'), v = s ? s.dataset.entity : (window.moreInfo[0] || null);
+      r.getElementById('sheet-body').innerHTML = ''; window.moreInfo = []; return v; }}; }}""")
     r["dg_tap"] = js(f"""() => {{ const r = {root}, g = r.querySelector('[data-k=DrehzahlAbluft]');
       g.dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
-      return [window.moreInfo.slice(), !r.getElementById('sheet').hidden, r.getElementById('unit-sr').textContent]; }}""")
+      return [[window.opened()], false, r.getElementById('unit-sr').textContent]; }}""")
     # with a mouse a ring marks the tappable part under the pointer (a fan here); not with a finger, gone on leaving
     hv_tab = js(f"() => {root}.querySelector('[role=tab][aria-selected=true]').id")
     js(f"() => {root}.getElementById('tab-home').click()")
@@ -479,15 +482,15 @@ def check(page, data: dict) -> dict:
         gauges: [...r.querySelectorAll('.hpg button')].map(b => b.dataset.k), sub: r.getElementById('hps-sub').textContent,
         hist: window.ws.filter(m => m.type === 'history/history_during_period').length, bars: r.querySelectorAll('#hpd .bar').length,
         sum: r.getElementById('hps-sum').textContent }};
-      window.moreInfo = []; r.querySelector('.hpg button').click(); out.tap = window.moreInfo.slice();
+      window.moreInfo = []; r.querySelector('.hpg button').click(); out.tap = [window.opened()];
       p._closeSheet(); window.wsAnswer = null; return out; }}""")
     page.wait_for_function(f"() => {root}.getElementById('sheet').hidden", timeout=5000)  # the sheet has slid away
     # the hot-water card: its values open Home Assistant's details too (the rest of the card the hot-water sheet)
     r["water_tap"] = js(f"""() => {{ const r = {root}, out = [];
       for (const sel of ['.tankA', '[data-k=WarmwasserUntenTemperatur]', '#w-shower-wrap', '#w-charge-wrap']) {{
         window.moreInfo = []; r.querySelector('#water ' + sel).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
-        out.push(window.moreInfo[0] || null); }}
-      return [out, !r.getElementById('sheet').hidden]; }}""")
+        out.push(window.opened()); }}
+      return [out, false]; }}""")
     # the ventilation sheet has its own key in the card head (and on the control desk)
     r["vent_key"] = js(f"""async () => {{ const r = {root}, p = window.panel, out = [];
       for (const id of ['vent-open', 'dk-vent']) {{ r.getElementById(id).click(); await new Promise(res => setTimeout(res, 50));
@@ -498,8 +501,24 @@ def check(page, data: dict) -> dict:
     r["chip_tap"] = js(f"""() => {{ const r = {root}, out = [];
       for (const id of ['ch-comp', 'ch-hot', 'ch-suc', 'ch-pw', 'by-wrap', 'rec-wrap']) {{
         window.moreInfo = []; r.getElementById(id).dispatchEvent(new MouseEvent('click', {{ bubbles: true, composed: true }}));
-        out.push(window.moreInfo[0] || null); }}
-      return [out, !r.getElementById('sheet').hidden, r.getElementById('comp').textContent]; }}""")
+        out.push(window.opened()); }}
+      return [out, false, r.getElementById('comp').textContent]; }}""")
+    # the history sheet: the day as a step line, min / max / average, a day back asks for the day before, a binary value as bars
+    js("() => { const d0 = new Date().setHours(0, 0, 0, 0) / 1000; window.ws = []; window.wsAnswer = m => m.type === 'history/history_during_period'"
+       " ? { [m.entity_ids[0]]: [{ s: '20', lu: d0 }, { s: '22', lu: d0 + 600 }, { s: 'unavailable', lu: d0 + 1200 }, { s: 'on', lu: d0 + 1800 }] } : {}; }")
+    r["hist"] = js(f"""async () => {{ const r = {root}, p = window.panel, E = p._config.entities, out = {{}};
+      p._history(E.T7Abluft, r.getElementById('unit')); await new Promise(res => setTimeout(res, 100));
+      out.title = r.querySelector('#sheet-body h3').textContent; out.day = r.getElementById('hs-day').textContent;
+      out.sum = r.getElementById('hs-sum').textContent; out.line = !!r.querySelector('#hsd .val[d^=M]'); out.next = r.getElementById('hs-next').disabled;
+      p._hsAt = 21; p._hsDraw(); out.cur = (r.querySelector('#hsd .curtx') || {{}}).textContent || ''; p._hsAt = null;
+      const before = window.ws.length; r.getElementById('hs-prev').click(); await new Promise(res => setTimeout(res, 100));
+      const q = window.ws.slice(before).find(m => m.type === 'history/history_during_period');
+      out.back = q ? Math.round((Date.parse(q.end_time) - Date.parse(q.start_time)) / 36e5) : null; out.day2 = r.getElementById('hs-day').textContent;
+      window.moreInfo = []; r.getElementById('hs-ha').click(); out.ha = window.moreInfo.slice();
+      p._history(E.Bypass, r.getElementById('unit')); await new Promise(res => setTimeout(res, 100));
+      out.bars = r.querySelectorAll('#hsd .onbar').length; out.bsum = r.getElementById('hs-sum').textContent;
+      p._closeSheet(); window.wsAnswer = null; return out; }}""")
+    page.wait_for_function(f"() => {root}.getElementById('sheet').hidden", timeout=5000)
     # the heat pump's exchangers named, swapped while cooling
     op = data["config"]["entities"].get("AktuellerBetrieb")
     if op:
