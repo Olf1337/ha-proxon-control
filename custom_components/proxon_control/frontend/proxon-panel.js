@@ -616,7 +616,9 @@ svg.diagram.by .dg-flap line { transform: rotate(-60deg); }
 .dg-v { font: 750 24px var(--font-display); letter-spacing: -.02em; fill: var(--fg); }
 svg.diagram [data-k] { cursor: pointer; }
 #water [data-k] { cursor: pointer; }
-@media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover .sensor b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+/* hover: the value turns to the accent, like the tiles under the diagram */
+#water .fact .huge, #water .sensor b, #w-charge { transition: color 160ms ease; }
+@media (hover: hover) { #water .fact[data-k]:hover .huge, #water .tankA:hover .sensor b, #w-charge-wrap:hover b { color: var(--accent); } }
 @media (hover: hover) { svg.diagram .dg-end [data-k]:hover .dg-v { fill: var(--accent); } }
 /* a ring around the part of the diagram under the mouse that opens its details (fans, coils, compressor, filters, …) */
 svg.diagram .dg-hover { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0; pointer-events: none; transition: opacity .15s; }
