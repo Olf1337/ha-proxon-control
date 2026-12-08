@@ -341,23 +341,3 @@ async def test_power_and_energy(hass: HomeAssistant, device) -> None:
         assert float(hass.states.get(energy).state) == 0.1
     s = hass.states.get(energy)
     assert s.attributes["state_class"] == "total_increasing" and s.attributes["unit_of_measurement"] == "kWh"
-
-
-def test_defrosting_is_told_apart_from_cooling() -> None:
-    """The heat pump reversed (4-way valve) while it is cold outside is defrosting, on a warm day it is cooling. The runtime
-    counts the defrosts of the day."""
-    from datetime import datetime
-
-    from custom_components.proxon_control import registers as R
-    from custom_components.proxon_control.runtime import RuntimeTracker
-
-    base = {"DrehzahlKompressor": 4000.0, "Betriebsart": 3.0, "Kuehlbetrieb4Wegeventil": 1.0}
-    assert R.operation({**base, "T3Frischluft": 2.0}) == 4.0  # reversed in the cold: defrosting
-    assert R.operation({**base, "T3Frischluft": 26.0}) == 2.0  # reversed on a warm day: cooling
-    assert R.operation(base) == 2.0  # no outdoor temperature: not said
-    assert R.operation({**base, "Kuehlbetrieb4Wegeventil": 0.0}) == 1.0
-    assert R.OPERATION_KEYS[4] == "defrost"
-    rt = RuntimeTracker()
-    for minute, valve in ((0, 0.0), (1, 1.0), (2, 1.0), (3, 0.0), (4, 1.0), (5, 0.0)):
-        out = rt.update({**base, "Kuehlbetrieb4Wegeventil": valve, "T3Frischluft": 1.0}, datetime(2026, 12, 8, 6, minute))
-    assert out["AbtauenStartsHeute"] == 2 and out["AbtauenLaufzeitHeute"] == round(3 * 60 / 3600, 2)

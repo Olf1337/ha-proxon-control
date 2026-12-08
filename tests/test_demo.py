@@ -99,7 +99,7 @@ def test_the_installation_lives() -> None:
         seen["relay"].add(v["T300RelaisKompressor"])
         seen["mid"].append(v["WarmwasserIstTemperatur"])
         seen["op"].add(v["AktuellerBetrieb"])
-    assert seen["hp"] == {True, False} and seen["relay"] == {0.0, 1.0} and seen["op"] == {0.0, 1.0, 4.0}  # 4: defrosting at night
+    assert seen["hp"] == {True, False} and seen["relay"] == {0.0, 1.0} and seen["op"] == {0.0, 1.0}
     assert 30 < min(seen["mid"]) < max(seen["mid"]) <= 47.5
     assert v["FilterRestStunden"] < start["FilterRestStunden"] - 20
     # with heating off (summer mode) the heat pump stays off
@@ -276,11 +276,3 @@ async def test_deleting_a_real_unit_keeps_its_history(hass: HomeAssistant, devic
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     purge.assert_not_called()
-
-
-def test_the_demo_defrosts_when_it_is_cold() -> None:
-    """Below 4 °C outdoors the last minutes of each heat pump run are a defrost (reversed): "Current operation" says so."""
-    clock = Clock(datetime(2026, 12, 7, 4, 0, tzinfo=TZ))  # night: about 0 °C outside
-    api = DemoApi(clock)
-    ops = {clock.run(api, 1)["AktuellerBetrieb"] for _ in range(120)}
-    assert {1.0, 4.0} <= ops

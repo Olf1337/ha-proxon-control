@@ -313,8 +313,7 @@
           "ventilation": "Lüftungsbetrieb",
           "heating": "Heizbetrieb",
           "cooling": "Kühlbetrieb",
-          "off": "Aus",
-          "defrost": "Abtauen"
+          "off": "Aus"
         }
       },
       "power_total": {
@@ -537,12 +536,6 @@
           "no_sensor": "Kein Überschuss-Sensor",
           "blocked": "Pausiert (Urlaub / Werte fehlen)"
         }
-      },
-      "starts_today_defrost": {
-        "name": "Abtauvorgänge heute"
-      },
-      "runtime_today_defrost": {
-        "name": "Abtauzeit heute"
       }
     },
     "select": {

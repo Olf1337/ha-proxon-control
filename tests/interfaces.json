@@ -70,8 +70,6 @@
   "select.ZP6_0_stufe",
   "select.ZP6_1_stufe",
   "select.ZP6_2_stufe",
-  "sensor.AbtauenLaufzeitHeute",
-  "sensor.AbtauenStartsHeute",
   "sensor.AktuellerBetrieb",
   "sensor.Antwortzeit",
   "sensor.Antwortzeit_path",

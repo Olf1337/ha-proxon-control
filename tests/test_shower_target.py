@@ -311,3 +311,19 @@ async def test_the_unit_s_loading_is_learned_and_kept(hass: HomeAssistant, devic
     coord.water_learned = {"rate": 1.0, "lag": 2.0}
     await coord.async_load_runtime()
     assert abs(coord.water_learned["rate"] - 0.04 / 60) < 1e-9 and coord.water_learned["lag"] == 2.0
+
+
+async def test_full_at_shortly_before_full(hass: HomeAssistant, device) -> None:
+    """A real unit (8 Dec): loading, middle 45.7 °C, bottom 45.4 °C, target 47 °C - the average is already where a full tank
+    stands, but the middle still has 1.3 K to go: about 52 minutes."""
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    now = dt_util.utcnow()
+    out = coord.water_full({"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0, "WarmwasserIstTemperatur": 45.7,
+                            "WarmwasserUntenTemperatur": 45.4}, now)
+    assert coord.water_info["reason"] == "learned" and 45 < (out["WarmwasserVollUm"] - now).total_seconds() / 60 < 60
