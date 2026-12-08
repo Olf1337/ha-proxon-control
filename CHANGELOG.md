@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** A tap on a value opens its own day curve (min, max, average, value at a time, 7 days back; on/off values as bars). Chips under the diagram tappable. Compressor chip shows its load (e.g. "4,870 rpm (73 %)"). A "Ventilation" button on the unit card (and the control desk) opens level, mode and week program.
+**New in 1.2.6b4 (beta):** A tap on a value opens its own day curve (min, max, average, value at a time, 7 days back; on/off values as bars). Chips under the diagram tappable. Compressor chip shows its load (e.g. "4,870 rpm (73 %)"). A "Ventilation" button on the unit card (and the control desk) opens level, mode and week program.
 
 **New in 1.2.6b3 (beta):** Diagnostics record every change of compressor, valves, status words and hour counters. "Full at" also shortly before full. Old pages choosing "Mist" get the control desk. Shorter README.
 
@@ -262,7 +262,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.6b4 (Beta)
 
 - **Verlauf:** Ein Tipp auf einen Wert (Schaubild, Werte darunter, Warmwasser, Leitstand, Wärmepumpen-Anzeigen) öffnet eine eigene Tageskurve: Min, Max, Ø, Wert zur Uhrzeit, 7 Tage zurück; Ein/Aus-Werte als Balken.
 - **Schaubild:** Werte unter dem Schaubild (Kompressor, Druckgas, Sauggas, Leistung, Bypass, Filter, WRG, Feuchte) antippbar.
