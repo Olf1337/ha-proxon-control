@@ -1,5 +1,6 @@
 {
  "entities": [
+  "binary_sensor.Abtauen",
   "binary_sensor.BedienpanelGesperrt",
   "binary_sensor.Bypass",
   "binary_sensor.DrehzahlKompressor_running",
@@ -70,6 +71,8 @@
   "select.ZP6_0_stufe",
   "select.ZP6_1_stufe",
   "select.ZP6_2_stufe",
+  "sensor.AbtauenLaufzeitHeute",
+  "sensor.AbtauenStartsHeute",
   "sensor.AktuellerBetrieb",
   "sensor.Antwortzeit",
   "sensor.Antwortzeit_path",

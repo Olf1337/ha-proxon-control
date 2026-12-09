@@ -168,8 +168,14 @@ SENSORS: list[ProxonSensorDescription] = [
         ProxonSensorDescription(
             key=f"{name}StartsHeute", translation_key=f"starts_today_{tk}", state_class=SensorStateClass.TOTAL_INCREASING,
         )
-        for name, tk in (("Kompressor", "compressor"), ("WarmwasserKompressor", "hot_water_compressor"), ("Heizstab", "heater"))
+        for name, tk in (("Kompressor", "compressor"), ("WarmwasserKompressor", "hot_water_compressor"), ("Heizstab", "heater"),
+                         ("Abtauen", "defrost"))
     ],
+    ProxonSensorDescription(  # a defrost takes minutes, not hours
+        key="AbtauenLaufzeitHeute", translation_key="runtime_today_defrost", native_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES, device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=0,
+    ),
     *[
         ProxonSensorDescription(
             key=f"{name}LaufzeitHeute", translation_key=f"runtime_today_{tk}", native_unit_of_measurement=UnitOfTime.HOURS,

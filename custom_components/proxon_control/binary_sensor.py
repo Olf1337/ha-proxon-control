@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import ProxonConfigEntry
 from .entity import ProxonEntity, has_shower_target, room_device, watch_new_rooms
 from .registers import FAULT_POINTS, ROOM_COUNT, fault_key, heating_channels, room_connected, t300_fault_texts, unit_filter_due
+from .runtime import defrosting
 
 # warn when 30 days or less are left (estimated; the original's exact threshold wasn't found)
 FILTER_WARN_HOURS = 30 * 24
@@ -41,6 +42,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonFilterWarning(coordinator))
     if "DrehzahlKompressor" in data:
         entities.append(ProxonCompressor(coordinator))
+    if "StatusKompressor" in data:
+        entities.append(ProxonDefrost(coordinator))
     if any(fault_key(p) in data for p in FAULT_POINTS):
         entities.append(ProxonFault(coordinator))
     if "HeizmodulRelais" in data:
@@ -121,6 +124,21 @@ class ProxonCompressor(ProxonEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return None if self.raw_value is None else self.raw_value > 0
+
+
+class ProxonDefrost(ProxonEntity, BinarySensorEntity):
+    """On while the unit defrosts its evaporator (compressor status 4; hot gas through the solenoid valve)."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Abtauen", "defrost")
+
+    @property
+    def raw_value(self) -> float | None:
+        return (self.coordinator.data or {}).get("StatusKompressor")
+
+    @property
+    def is_on(self) -> bool | None:
+        return defrosting(self.coordinator.data or {})
 
 
 class ProxonFault(ProxonEntity, BinarySensorEntity):

@@ -51,6 +51,12 @@
         "state": {
           "on": "mdi:lock"
         }
+      },
+      "defrost": {
+        "default": "mdi:snowflake-off",
+        "state": {
+          "on": "mdi:snowflake-melt"
+        }
       }
     },
     "button": {
@@ -323,6 +329,12 @@
       },
       "pv_cooling_status": {
         "default": "mdi:snowflake-thermometer"
+      },
+      "starts_today_defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "runtime_today_defrost": {
+        "default": "mdi:timer-outline"
       }
     },
     "switch": {

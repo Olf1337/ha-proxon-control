@@ -1,4 +1,5 @@
-"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran.
+"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran,
+and how often and how long the unit defrosted.
 
 Counted in Home Assistant from the queried values (the unit itself only keeps lifetime hour counters). Short-cycling
 (the compressor starting very often) is an early sign of trouble. No Home Assistant imports.
@@ -22,11 +23,22 @@ def _on(key: str, positive: bool = False) -> Callable[[dict], bool | None]:
     return check
 
 
+# the compressor's status while the unit defrosts its evaporator (hot gas through the solenoid valve, the compressor keeps
+# running): seen on a real FWT, about 7 minutes every hour on a cold night
+DEFROST_STATUS = 4
+
+
+def defrosting(values: dict) -> bool | None:
+    v = values.get("StatusKompressor")
+    return v == DEFROST_STATUS if isinstance(v, (int, float)) else None
+
+
 # name -> how to tell it is running
 ITEMS: dict[str, Callable[[dict], bool | None]] = {
     "Kompressor": _on("DrehzahlKompressor", positive=True),
     "WarmwasserKompressor": _on("T300RelaisKompressor"),
     "Heizstab": _on("T300RelaisHeizstab"),
+    "Abtauen": defrosting,
 }
 
 

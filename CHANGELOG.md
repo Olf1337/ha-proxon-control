@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Binary sensor "Defrosting" (compressor status 4, hot gas through the solenoid valve). Sensors "Defrosts today" and "Defrost time today" (minutes; yesterday as attribute). Heat pump tile shows "defrosting", the heat pump sheet today's defrosts. Demo defrosts below 5 °C outside.
+
 **New in 1.2.6b6 (beta):** "Ventilation" and "Boost" turn accent-coloured on hover again. Hot-water values turn accent-coloured on hover instead of underlined. Room temperatures, the − / + keys and the page tabs too.
 
 **New in 1.2.6b5 (beta):** Values under the diagram as tiles of one size (label above value, up to four a row), on a phone also the four air temperatures. "Ventilation" and "Boost" as larger tiles with an icon, full width on a phone. "Last write error" shows "No error", "Not taken over", "Fault" or "No connection" instead of "Unknown"; the time as attribute `time`.
@@ -265,6 +267,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Abtauen:** neuer Binärsensor „Abtauen“ (Kompressor-Status 4, Heißgas über das Magnetventil).
+- **Abtauvorgänge heute / Abtaudauer heute:** neue Sensoren (Dauer in Minuten, gestern als Attribut).
+- **Panel:** Kachel „Wärmepumpe“ zeigt „taut ab“, das Wärmepumpen-Blatt die Abtauvorgänge von heute.
+- **Demo:** taut unter 5 °C Außentemperatur ab.
 
 ### Neu in Version 1.2.6b6 (Beta)
 

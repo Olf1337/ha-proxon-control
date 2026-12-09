@@ -542,6 +542,12 @@
           "no_sensor": "Kein Überschuss-Sensor",
           "blocked": "Pausiert (Urlaub / Werte fehlen)"
         }
+      },
+      "starts_today_defrost": {
+        "name": "Abtauvorgänge heute"
+      },
+      "runtime_today_defrost": {
+        "name": "Abtaudauer heute"
       }
     },
     "select": {
@@ -846,6 +852,9 @@
       },
       "key_lock": {
         "name": "Tastensperre"
+      },
+      "defrost": {
+        "name": "Abtauen"
       }
     },
     "climate": {

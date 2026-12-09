@@ -34,6 +34,7 @@ DEMO_ROOMS: dict[int, tuple[str, float, int, bool]] = {
 FAN_RPM = {0: 0.0, 1: 1150.0, 2: 1600.0, 3: 2020.0, 4: 2650.0}  # by the level the unit runs at
 RECOVERY = 0.8  # share of the heat the exchanger takes from the extract air
 HP_ON_MINUTES, HP_OFF_MINUTES = 35, 15  # the heat pump's cycle while it heats
+DEFROST_MINUTES, DEFROST_BELOW = 7, 5.0  # the last minutes of a run defrost the evaporator when it is this cold outside
 WATER_RISE = 0.06  # K a minute while the hot-water heat pump runs (a real one: about 0.03; quicker, so a visit sees it)
 HEATER_RISE = 0.15  # K a minute with the immersion heater
 WATER_LOSS = 0.004  # K a minute standing loss
@@ -205,11 +206,12 @@ class DemoUnit:
         # the heat pump heats the supply air in cycles while heating is wanted and it is cold enough outside
         cycle = day_minute % (HP_ON_MINUTES + HP_OFF_MINUTES)
         hp = level > 0 and heat_on and outdoor < 14 and cycle < HP_ON_MINUTES
+        defrost = hp and outdoor < DEFROST_BELOW and cycle >= HP_ON_MINUTES - DEFROST_MINUTES
         rpm = 3300 + 450 * level + 120 * math.sin(day_minute / 3) if hp else 0.0
         recovery = RECOVERY if level else 0.0
         after_hx = outdoor + recovery * (extract - outdoor)
         supply = after_hx + (19.0 + level if hp else 0.0)
-        exhaust = extract - recovery * (extract - outdoor) - (8.0 if hp else 0.0)
+        exhaust = extract - recovery * (extract - outdoor) + (12.0 if defrost else -8.0 if hp else 0.0)
         wobble = 15 * math.sin(day_minute / 2)
         self.put("DrehzahlZuluft", round(FAN_RPM[level] + wobble) if level else 0)
         self.put("DrehzahlAbluft", round(FAN_RPM[level] + 8 - wobble) if level else 0)
@@ -223,7 +225,8 @@ class DemoUnit:
         self.put("KompressorLeistung", 52.0 + 6 * level if hp else 0.0)
         self.put("Kuehlbetrieb4Wegeventil", 0)
         self.put("Bypass", 0)
-        self.put("StatusKompressor", int(hp))
+        self.put("StatusKompressor", 4 if defrost else int(hp))
+        self.put("Magnetventil", int(defrost))
         self.put("StatusVentilatoren", 3 if level else 0)
         fans_w = 14 + 9 * level ** 1.5 if level else 0.0
         comp_w = 380 + 70 * level if hp else 0.0

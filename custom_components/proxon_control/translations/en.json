@@ -542,6 +542,12 @@
           "no_sensor": "No surplus sensor",
           "blocked": "Paused (holiday / values missing)"
         }
+      },
+      "starts_today_defrost": {
+        "name": "Defrosts today"
+      },
+      "runtime_today_defrost": {
+        "name": "Defrost time today"
       }
     },
     "select": {
@@ -846,6 +852,9 @@
       },
       "key_lock": {
         "name": "Key lock"
+      },
+      "defrost": {
+        "name": "Defrosting"
       }
     },
     "climate": {
