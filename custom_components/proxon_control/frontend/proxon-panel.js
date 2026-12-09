@@ -775,6 +775,8 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hpg .s { display: block; font-size: .75rem; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hpd { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hpd .bar { fill: var(--water-hot); opacity: .8; }
+.hpd .thaw { fill: var(--cold); }
+.hps-sum .thaw-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--cold); margin-right: 6px; vertical-align: 1px; }
 .hpd .rpm { fill: none; stroke: var(--water-hot); stroke-width: 1.6; }
 .hpd .ax { stroke: var(--line); } .hpd text { font-size: 11px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
 .hps-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--fg-2); font-size: .875rem; margin-top: 6px; }
@@ -2807,11 +2809,13 @@ class ProxonPanel extends HTMLElement {
   _hpFetch() {
     const id = this.id("DrehzahlKompressor"); if (!id || !this._hass.callWS) { this._hpDay = { runs: [], none: true }; this._hpDraw(); return; }
     const start = new Date(); start.setHours(0, 0, 0, 0);
-    this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
+    const thawId = this.id("Abtauen");  // the defrosts, drawn over the runs
+    this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), entity_ids: thawId ? [id, thawId] : [id], minimal_response: true, no_attributes: true, significant_changes_only: false })
       .then(res => {
-        const rows = (res && res[id]) || [], pts = rows.map(r => [((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu), parseFloat(r.s ?? r.state)])
-          .filter(([at, v]) => Number.isFinite(at));
-        this._hpDay = { start: start.getTime(), pts, none: !pts.length }; this._hpDraw();
+        const at = r => ((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu);
+        const rows = (res && res[id]) || [], pts = rows.map(r => [at(r), parseFloat(r.s ?? r.state)]).filter(([t]) => Number.isFinite(t));
+        const thaw = ((thawId && res && res[thawId]) || []).map(r => [at(r), (r.s ?? r.state) === "on"]).filter(([t]) => Number.isFinite(t));
+        this._hpDay = { start: start.getTime(), pts, thaw, none: !pts.length }; this._hpDraw();
       }, () => { this._hpDay = { none: true, pts: [] }; this._hpDraw(); });
     clearTimeout(this._hpTimer); this._hpTimer = setTimeout(() => { if (this._sheetRefresh && this.$("hpd")) this._hpFetch(); }, 300000);
   }
@@ -2836,6 +2840,14 @@ class ProxonPanel extends HTMLElement {
         if (on && next) path += `L${x(next[0]).toFixed(1)} ${y.toFixed(1)} `;
       });
     }
+    // defrosting: a cold mark over the run (from on to the next off, or to now)
+    const thaw = (day && day.thaw) || [];
+    thaw.forEach(([at, on], i) => {
+      if (!on) return;
+      const end = i + 1 < thaw.length ? thaw[i + 1][0] : now;
+      bars += `<rect class="thaw" x="${x(at).toFixed(1)}" y="112" width="${Math.max(2, x(end) - x(at)).toFixed(1)}" height="14" rx="1"/>`
+        + `<circle class="thaw" cx="${((x(at) + x(end)) / 2).toFixed(1)}" cy="134" r="2.5"/>`;  // a dot below: a few minutes are only a sliver
+    });
     const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
     const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${bars}<path class="rpm" d="${path}"/>
       <line class="nowl" x1="${x(now).toFixed(1)}" y1="8" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="18">${h.now}</text>
@@ -2845,7 +2857,7 @@ class ProxonPanel extends HTMLElement {
     const starts = this.num("KompressorStartsHeute"), run = this.hours("KompressorLaufzeitHeute"), kwh = this.num("EnergieKompressorHeute"), thaws = this.num("AbtauenStartsHeute");
     const parts = [starts === null ? null : `${h.starts} <b>${this.fmt(starts, 0)}</b>`, run === null ? null : `${h.run} <b>${dur(run)}</b>`,
       kwh === null ? null : `${h.energy} <b>${this.fmt(kwh, kwh >= 10 ? 1 : 2)} kWh</b>`, longest ? `${h.longest} <b>${dur(longest / 36e5)}</b>` : null,
-      thaws ? `${h.defrost} <b>${this.fmt(thaws, 0)}× · ${dur(this.hours("AbtauenLaufzeitHeute") || 0)}</b>` : null].filter(Boolean);
+      thaws ? `<span class="thaw-k">${h.defrost}</span> <b>${this.fmt(thaws, 0)}× · ${dur(this.hours("AbtauenLaufzeitHeute") || 0)}</b>` : null].filter(Boolean);
     const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
   }
   // the history of one value (a tap on a temperature, fan, chip …): its day as a curve (on/off values as bars), min, max and

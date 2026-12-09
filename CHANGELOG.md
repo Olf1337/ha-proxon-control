@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below).
+
 **New in 1.2.6b7 (beta):** Binary sensor "Defrosting" (compressor status 4, hot gas through the solenoid valve). Sensors "Defrosts today" and "Defrost time today" (minutes; yesterday as attribute). Heat pump tile shows "defrosting", the heat pump sheet today's defrosts. Demo defrosts below 5 °C outside.
 
 **New in 1.2.6b6 (beta):** "Ventilation" and "Boost" turn accent-coloured on hover again. Hot-water values turn accent-coloured on hover instead of underlined. Room temperatures, the − / + keys and the page tabs too.
@@ -267,6 +269,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Wärmepumpen-Blatt:** Abtauvorgänge im Tagesbalken blau markiert, mit Punkt darunter.
 
 ### Neu in Version 1.2.6b7 (Beta)
 
