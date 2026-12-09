@@ -1,5 +1,5 @@
 """Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran,
-and how often and how long the unit defrosted.
+and how often and how long the unit defrosted (and the compressor's energy meanwhile).
 
 Counted in Home Assistant from the queried values (the unit itself only keeps lifetime hour counters). Short-cycling
 (the compressor starting very often) is an early sign of trouble. No Home Assistant imports.
@@ -40,6 +40,8 @@ ITEMS: dict[str, Callable[[dict], bool | None]] = {
     "Heizstab": _on("T300RelaisHeizstab"),
     "Abtauen": defrosting,
 }
+# name -> power reading (W) whose energy is counted while it runs (the compressor keeps running while the unit defrosts)
+POWER = {"Abtauen": "LeistungKompressor"}
 
 
 @dataclass
@@ -51,6 +53,8 @@ class Counter:
     seen: str | None = None  # time of the last query (ISO)
     starts_yesterday: int | None = None
     hours_yesterday: float | None = None
+    wh: float = 0.0  # energy while running (only for the names in POWER)
+    kwh_yesterday: float | None = None
 
 
 class RuntimeTracker:
@@ -78,14 +82,18 @@ class RuntimeTracker:
             last = datetime.fromisoformat(c.seen) if c.seen else None
             counted = bool(c.on) and last is not None and 0 < (now - last).total_seconds() <= max_gap
             since = last
+            power = values.get(POWER.get(name, ""))
+            watts = float(power) if isinstance(power, (int, float)) and power > 0 else 0.0
             if c.day != day:
                 midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
                 if counted and last is not None and last < midnight:  # running time before midnight still belongs to the old day
                     c.seconds += (midnight - last).total_seconds()
+                    c.wh += watts * (midnight - last).total_seconds() / 3600
                     since = midnight
                 self._new_day(c, day)
             if counted and since is not None:
                 c.seconds += max(0.0, (now - since).total_seconds())
+                c.wh += watts * max(0.0, (now - since).total_seconds()) / 3600
             if running and c.on is False:
                 c.starts += 1
             c.on, c.seen = running, now.isoformat()
@@ -94,10 +102,15 @@ class RuntimeTracker:
             if c.starts_yesterday is not None:
                 out[f"{name}StartsGestern"] = float(c.starts_yesterday)
                 out[f"{name}LaufzeitGestern"] = float(c.hours_yesterday or 0.0)
+            if name in POWER:
+                out[f"{name}EnergieHeute"] = round(c.wh / 1000, 3)
+                if c.kwh_yesterday is not None:
+                    out[f"{name}EnergieGestern"] = c.kwh_yesterday
         return out
 
     @staticmethod
     def _new_day(c: Counter, day: str) -> None:
         if c.day and c.day != day:
             c.starts_yesterday, c.hours_yesterday = c.starts, round(c.seconds / 3600, 2)
-        c.day, c.starts, c.seconds = day, 0, 0.0
+            c.kwh_yesterday = round(c.wh / 1000, 3)
+        c.day, c.starts, c.seconds, c.wh = day, 0, 0.0, 0.0

@@ -548,6 +548,9 @@
       },
       "runtime_today_defrost": {
         "name": "Abtaudauer heute"
+      },
+      "energy_today_defrost": {
+        "name": "Abtau-Energie heute"
       }
     },
     "select": {

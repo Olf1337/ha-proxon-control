@@ -183,6 +183,10 @@ SENSORS: list[ProxonSensorDescription] = [
         )
         for name, tk in (("Kompressor", "compressor"), ("WarmwasserKompressor", "hot_water_compressor"), ("Heizstab", "heater"))
     ],
+    ProxonSensorDescription(  # the compressor's energy while the unit defrosts
+        key="AbtauenEnergieHeute", translation_key="energy_today_defrost", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY, state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=2,
+    ),
     *[
         ProxonSensorDescription(
             key=key, translation_key=tk, native_unit_of_measurement="K", suggested_display_precision=1,

@@ -548,6 +548,9 @@
       },
       "runtime_today_defrost": {
         "name": "Defrost time today"
+      },
+      "energy_today_defrost": {
+        "name": "Defrost energy today"
       }
     },
     "select": {

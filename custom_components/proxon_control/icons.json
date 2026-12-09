@@ -335,6 +335,9 @@
       },
       "runtime_today_defrost": {
         "default": "mdi:timer-outline"
+      },
+      "energy_today_defrost": {
+        "default": "mdi:lightning-bolt"
       }
     },
     "switch": {

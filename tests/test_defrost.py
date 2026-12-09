@@ -21,12 +21,20 @@ def test_defrosting_from_the_compressor_status() -> None:
 
 def test_defrosts_counted_today() -> None:
     tr = RuntimeTracker()
-    heat, thaw = {"StatusKompressor": 3.0, "DrehzahlKompressor": 5800.0}, {"StatusKompressor": 4.0, "DrehzahlKompressor": 5400.0}
+    heat = {"StatusKompressor": 3.0, "DrehzahlKompressor": 5800.0, "LeistungKompressor": 700.0}
+    thaw = {"StatusKompressor": 4.0, "DrehzahlKompressor": 5400.0, "LeistungKompressor": 600.0}
     tr.update(heat, T0 + timedelta(hours=1))
     tr.update(thaw, T0 + timedelta(hours=1, minutes=1))
     out = tr.update(heat, T0 + timedelta(hours=1, minutes=8))
     assert out["AbtauenStartsHeute"] == 1 and out["AbtauenLaufzeitHeute"] == round(7 / 60, 2)
     assert out["KompressorStartsHeute"] == 0  # the compressor keeps running while it defrosts
+    assert out["AbtauenEnergieHeute"] == round(0.7 * 7 / 60, 3)  # its power while defrosting
+    assert "KompressorEnergieHeute" not in out
+    # across midnight: the defrost before midnight belongs to yesterday
+    tr.update(thaw, T0 + timedelta(hours=23, minutes=58))
+    out = tr.update(thaw, T0 + timedelta(days=1, minutes=2))
+    assert out["AbtauenEnergieHeute"] == round(0.6 * 2 / 60, 3)
+    assert out["AbtauenEnergieGestern"] == round(0.7 * 7 / 60 + 0.6 * 2 / 60, 3)
 
 
 async def test_defrost_sensor(hass: HomeAssistant, device) -> None:

@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below).
+**Not released yet:** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below). Sensor "Defrost energy today" (compressor energy while defrosting; yesterday as attribute). Heat pump sheet: defrost energy and share of running time.
 
 **New in 1.2.6b7 (beta):** Binary sensor "Defrosting" (compressor status 4, hot gas through the solenoid valve). Sensors "Defrosts today" and "Defrost time today" (minutes; yesterday as attribute). Heat pump tile shows "defrosting", the heat pump sheet today's defrosts. Demo defrosts below 5 °C outside.
 
@@ -273,6 +273,8 @@ nobody home).
 ### Noch nicht veröffentlicht
 
 - **Wärmepumpen-Blatt:** Abtauvorgänge im Tagesbalken blau markiert, mit Punkt darunter.
+- **Abtau-Energie heute:** neuer Sensor (Energie des Kompressors beim Abtauen, gestern als Attribut).
+- **Wärmepumpen-Blatt:** zeigt Abtau-Energie und Anteil an der Laufzeit.
 
 ### Neu in Version 1.2.6b7 (Beta)
 
