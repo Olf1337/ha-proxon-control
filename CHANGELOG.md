@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "Defrost time today" has the average minutes per defrost as attributes `average_minutes` / `average_minutes_yesterday`; the heat pump sheet shows it (e.g. "avg. 8.5 min"). Heat values: sensors "Air volume", "Heat from heat pump" / "Heat from heat exchanger" (W), "Heat exchanger share" (%), "COP heat pump", "COP whole unit", today's heat (kWh) and "COP heat pump today". Numbers "Air volume level 1-4" (m³/h, from the commissioning report; estimated until entered). Air volume shown under the supply air in the diagram, heat values in the heat pump sheet. Humidity in the diagnostics recording. A "Heat pump" button next to "Ventilation" opens the heat pump sheet; the heat pump tile has an arrow and shows the COP. On a phone the air volume shows in the supply air tile.
+**New in 1.2.6b9 (beta):** "Defrost time today" has the average minutes per defrost as attributes `average_minutes` / `average_minutes_yesterday`; the heat pump sheet shows it (e.g. "avg. 8.5 min"). Heat values: sensors "Air volume", "Heat from heat pump" / "Heat from heat exchanger" (W), "Heat exchanger share" (%), "COP heat pump", "COP whole unit", today's heat (kWh) and "COP heat pump today". Numbers "Air volume level 1-4" (m³/h, from the commissioning report; estimated until entered). Air volume shown under the supply air in the diagram, heat values in the heat pump sheet. Humidity in the diagnostics recording. A "Heat pump" button next to "Ventilation" opens the heat pump sheet; the heat pump tile has an arrow and shows the COP. On a phone the air volume shows in the supply air tile.
 
 **New in 1.2.6b8 (beta):** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below). Sensor "Defrost energy today" (compressor energy while defrosting; yesterday as attribute). Heat pump sheet: defrost energy and share of running time.
 
@@ -272,7 +272,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.6b9 (Beta)
 
 - **Abtaudauer heute:** Durchschnitt pro Abtauvorgang als Attribute `average_minutes` / `average_minutes_yesterday`.
 - **Wärmepumpen-Blatt:** zeigt den Durchschnitt (z. B. „Ø 8,5 min“).
