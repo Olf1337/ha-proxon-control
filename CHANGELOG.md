@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.6:** contains everything from 1.2.6b1 to 1.2.6b10: demo mode without a unit; look chosen on the page, fourth look "Control desk"; heat pump sheet with its own button (gauges, today's cycles, defrosts, heat, COP, COP curve against the datasheet, heat price); defrost sensors (defrosting, count, time with average, energy); heat values (air volume per level, heat of exchanger and heat pump, COP, heat today, heat price and a price to compare); a tap on a value opens its day curve; values under the diagram as tiles, air volume at the supply air, accent colour on hover wherever a tap does something; "full about" also after a shower; "Last write error" says "No error"; diagnostics record switching changes with temperatures and humidity.
+
 **New in 1.2.6b10 (beta):** COP curve in the heat pump sheet: the COP of the whole unit per day over the outdoor temperature, with the FWT 2 datasheet's curves (320 m³/h, by compressor speed). Sensor "Heat price today" (ct per kWh of the heat pump's heat, with an electricity price) and number "Heat price to compare" (e.g. gas); both in the heat pump sheet.
 
 **New in 1.2.6b9 (beta):** "Defrost time today" has the average minutes per defrost as attributes `average_minutes` / `average_minutes_yesterday`; the heat pump sheet shows it (e.g. "avg. 8.5 min"). Heat values: sensors "Air volume", "Heat from heat pump" / "Heat from heat exchanger" (W), "Heat exchanger share" (%), "COP heat pump", "COP whole unit", today's heat (kWh) and "COP heat pump today". Numbers "Air volume level 1-4" (m³/h, from the commissioning report; estimated until entered). Air volume shown under the supply air in the diagram, heat values in the heat pump sheet. Humidity in the diagnostics recording. A "Heat pump" button next to "Ventilation" opens the heat pump sheet; the heat pump tile has an arrow and shows the COP. On a phone the air volume shows in the supply air tile.
@@ -273,6 +275,21 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.6
+
+Die volle Version mit allem aus 1.2.6b1 bis 1.2.6b10 (Abschnitte darunter):
+
+* **Demo ohne Anlage:** im Einrichtungsdialog „Demo“; später mit „Neu konfigurieren“ zur echten Anlage, die Demo wird dabei vollständig entfernt.
+* **Design auf der Seite wählen:** unter *Einstellungen → Darstellung*; viertes Design „Leitstand“.
+* **Wärmepumpen-Blatt:** Knopf „Wärmepumpe“ neben „Lüftung“; Zeigerinstrumente, Takte von heute, Abtauvorgänge, Wärme, COP, COP-Kennlinie gegen das Datenblatt, Wärmepreis.
+* **Abtauen:** Binärsensor „Abtauen“, Abtauvorgänge, Abtaudauer (mit Durchschnitt) und Abtau-Energie heute; „taut ab“ in der Kachel „Wärmepumpe“.
+* **Wärme:** Luftmenge pro Stufe (Einstellung, aus dem Einregulierungsprotokoll), Wärmeleistung von Wärmetauscher und Wärmepumpe, COP, Wärme heute, Wärmepreis und Vergleichspreis.
+* **Verlauf:** Ein Tipp auf einen Wert öffnet seine Tageskurve (7 Tage zurück).
+* **Startseite:** Werte unter dem Schaubild als gleich große Kacheln; Luftmenge an der Zuluft; Akzentfarbe beim Überfahren überall, wo ein Tipp etwas tut.
+* **Warmwasser:** „voll ca.“ auch nach dem Duschen und kurz vor voll.
+* **Letzter Schreibfehler:** zeigt „Kein Fehler“ statt „Unbekannt“.
+* **Diagnose:** Aufzeichnung der Schaltwechsel mit Temperaturen und Luftfeuchte.
 
 ### Neu in Version 1.2.6b10 (Beta)
 
