@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** "Defrost time today" has the average minutes per defrost as attributes `average_minutes` / `average_minutes_yesterday`; the heat pump sheet shows it (e.g. "avg. 8.5 min").
+
 **New in 1.2.6b8 (beta):** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below). Sensor "Defrost energy today" (compressor energy while defrosting; yesterday as attribute). Heat pump sheet: defrost energy and share of running time.
 
 **New in 1.2.6b7 (beta):** Binary sensor "Defrosting" (compressor status 4, hot gas through the solenoid valve). Sensors "Defrosts today" and "Defrost time today" (minutes; yesterday as attribute). Heat pump tile shows "defrosting", the heat pump sheet today's defrosts. Demo defrosts below 5 °C outside.
@@ -269,6 +271,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Abtaudauer heute:** Durchschnitt pro Abtauvorgang als Attribute `average_minutes` / `average_minutes_yesterday`.
+- **Wärmepumpen-Blatt:** zeigt den Durchschnitt (z. B. „Ø 8,5 min“).
 
 ### Neu in Version 1.2.6b8 (Beta)
 

@@ -48,3 +48,9 @@ async def test_defrost_sensor(hass: HomeAssistant, device) -> None:
     assert hass.states.get(eid(hass, "sensor", "AbtauenStartsHeute")) is not None
     minutes = hass.states.get(eid(hass, "sensor", "AbtauenLaufzeitHeute"))
     assert minutes.attributes["unit_of_measurement"] == "min"
+    coordinator = entry.runtime_data
+    coordinator.async_set_updated_data({**coordinator.data, "AbtauenStartsHeute": 5.0, "AbtauenLaufzeitHeute": 0.71,
+                                        "AbtauenStartsGestern": 0.0, "AbtauenLaufzeitGestern": 0.0})
+    await hass.async_block_till_done()
+    attrs = hass.states.get(minutes.entity_id).attributes
+    assert attrs["average_minutes"] == 8.5 and attrs["average_minutes_yesterday"] is None

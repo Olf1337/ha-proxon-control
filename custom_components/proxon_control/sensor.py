@@ -365,6 +365,10 @@ class ProxonSensor(ProxonEntity, SensorEntity):
             return {"filter_lifetime_months": filter_months(data)}
         if self._key == "WarmwasserDuschminuten":  # the litres warmer than the shower (an estimate)
             return {"hot_liters": data.get("WarmwasserHeissLiter")}
+        if self._key == "AbtauenLaufzeitHeute":  # how long one defrost takes on average (minutes), today and yesterday
+            return {"yesterday": data.get("AbtauenLaufzeitGestern"),
+                    "average_minutes": _average_minutes(data.get("AbtauenLaufzeitHeute"), data.get("AbtauenStartsHeute")),
+                    "average_minutes_yesterday": _average_minutes(data.get("AbtauenLaufzeitGestern"), data.get("AbtauenStartsGestern"))}
         if self._key.endswith("Heute"):
             return {"yesterday": data.get(self._key.removesuffix("Heute") + "Gestern")}
         return None
@@ -448,6 +452,13 @@ class ProxonEnergy(ProxonEntity, RestoreSensor):
 
 # energy per period: (key suffix, period)
 PERIODS = (("Heute", "day"), ("Woche", "week"), ("Monat", "month"), ("Jahr", "year"))
+
+
+def _average_minutes(hours, count) -> float | None:
+    """Minutes per run: the running time (hours) shared out over the runs."""
+    if not isinstance(hours, (int, float)) or not isinstance(count, (int, float)) or count <= 0:
+        return None
+    return round(hours * 60 / count, 1)
 
 
 def _periods(coordinator, total: ProxonEnergy, tk: str) -> dict[str, ProxonEnergyPeriod]:
