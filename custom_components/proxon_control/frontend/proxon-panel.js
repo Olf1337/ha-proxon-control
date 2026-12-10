@@ -466,6 +466,8 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .unit-temps div { padding: 10px 12px; border-radius: 14px; background: var(--line); min-width: 0; }
 .unit-temps span { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
 .unit-temps b { display: block; font: 700 1.5rem/1.15 var(--font-display); letter-spacing: -.02em; margin-top: 2px; }
+.unit-temps small { display: block; font-size: .75rem; color: var(--fg-3); margin-top: 1px; }
+.unit-temps small:empty { display: none; }
 /* on a phone the same tile as the values below it (the tile wall keeps its own) */
 :host(:not([tiles])) .unit-temps div { padding: 9px 14px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
 :host(:not([tiles])) .unit-temps span { font-size: .78rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
@@ -653,6 +655,9 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
 .unit-chips .chip[data-k], .unit-chips #ch-hp { cursor: pointer; }
+.unit-chips #ch-hp { position: relative; padding-right: 32px; }
+#ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
+@media (hover: hover) { .unit-chips #ch-hp:hover .chev { color: var(--accent); } }
 @media (hover: hover) { .unit-chips .chip[data-k]:hover b, .unit-chips #ch-hp:hover b { color: var(--accent); } }
 .t-name { font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; fill: var(--fg-2); }
 .t-val { font: 700 30px var(--font-display); letter-spacing: -.03em; fill: var(--fg); }
@@ -1212,6 +1217,7 @@ class ProxonPanel extends HTMLElement {
           <section class="card" aria-label="${t.unit}">
             <div class="card-head"><span class="label">${t.unit}</span>
               <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}</button>
+              <button class="pill-switch pill-btn chip soft" id="hp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M9 8.5v1.5M9 14v1.5M5.5 12H7M11 12h1.5M15.5 9h2.5M15.5 12h2.5M15.5 15h2.5"/></svg>${t.heatPump}</button>
               <button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapValues}</div>
@@ -1270,10 +1276,10 @@ class ProxonPanel extends HTMLElement {
               </svg>
               <div class="unit-temps">
                 <div><span>${t.extract}</span><b class="num" id="m-extract">–</b></div><div><span>${t.fresh}</span><b class="num" id="m-fresh">–</b></div>
-                <div><span>${t.supply}</span><b class="num" id="m-supply">–</b></div><div><span>${t.exhaust}</span><b class="num" id="m-exhaust">–</b></div>
+                <div><span>${t.supply}</span><b class="num" id="m-supply">–</b><small class="num" id="m-airflow"></small></div><div><span>${t.exhaust}</span><b class="num" id="m-exhaust">–</b></div>
               </div>
               <div class="unit-chips">
-                <span class="chip soft" id="ch-hp"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b></span>
+                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor"><span class="cl">${t.compressor}</span><b class="num" id="comp">–</b></span>
                 <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden><span class="cl">${t.hotGas}</span><b class="num" id="hp-hot"></b></span>
                 <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T14Sauggas" hidden><span class="cl">${t.suction}</span><b class="num" id="hp-suc"></b></span>
@@ -1338,6 +1344,9 @@ class ProxonPanel extends HTMLElement {
     this.$("tab-settings").addEventListener("click", () => this._tab("settings"));
     // the ventilation sheet (level, mode, week program …) has its own key, besides a tap on the diagram's free area
     for (const k of ["vent-open", "dk-vent"]) this.$(k).addEventListener("click", () => this._sheetVentilation(this.$(k)));
+    // the heat pump's sheet (heat, COP, cycles, defrosts) has its own key too: a tap on its tile or coils isn't obvious
+    this.$("hp-open").addEventListener("click", () => this._sheetHeatPump(this.$("hp-open")));
+    this.$("ch-hp").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this._sheetHeatPump(this.$("ch-hp")); } });
     this.$("unit").addEventListener("click", e => {
       // a value in the diagram (a callout, a port, the filters …): Home Assistant's own details with its history
       const hit = e.target.closest && e.target.closest("[data-k]"), id = hit && hit.dataset.k.split(" ").map(k => this.id(k)).find(Boolean);
@@ -1499,7 +1508,8 @@ class ProxonPanel extends HTMLElement {
     [["be0", tA], ["be1", mid(tA, tO)], ["be2", tO], ["bf0", tF], ["bf1", mid(tF, tZ)], ["bf2", tZ]].forEach(([id, v]) => this.$(id).setAttribute("stop-color", tc(v)));
     // the air volume of the running level (entered from the commissioning report, else estimated: "≈")
     const flow = this.num("LuftmengeAktuell"), flowEst = !!((this.st("LuftmengeAktuell") || {}).attributes || {}).estimated;
-    setText(this.$("v-airflow"), flow === null ? "" : `${flowEst ? "≈ " : ""}${this.fmt(flow, 0)} m³/h`);
+    const flowTx = flow === null ? "" : `${flowEst ? "≈ " : ""}${this.fmt(flow, 0)} m³/h`;
+    setText(this.$("v-airflow"), flowTx); setText(this.$("m-airflow"), flowTx);  // diagram, and the phone's air tiles
     const rs = this.num("DrehzahlZuluft"), re = this.num("DrehzahlAbluft");
     const rpm = v => v === null ? "–" : Math.round(v).toLocaleString(this._hass.language || undefined);
     setText(this.$("rpm-s-t"), rs === null ? "–" : `${rpm(rs)} U/min`); setText(this.$("rpm-e-t"), re === null ? "–" : `${rpm(re)} U/min`);
@@ -1527,7 +1537,9 @@ class ProxonPanel extends HTMLElement {
     const sgn = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${this.fmt(Math.abs(v))}°`;
     const t13 = this.num("T13Kompressor"), t14 = this.num("T14Sauggas"), p14 = this.num("DruckVerdampfer"), pw = this.num("LeistungKompressor");
     const thaw = runs && this.swOn("Abtauen");  // defrosting the evaporator: the supply air cools down for a few minutes
-    setText(this.$("hp-step"), thaw ? t.hpDefrost : runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}` : t.hpOff);
+    const copNow = this.num("COPWaermepumpe");  // a value from its sheet, so the tile says there is more behind it
+    setText(this.$("hp-step"), thaw ? t.hpDefrost : runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}${!cooling && copNow !== null ? ` · COP ${this.fmt(copNow, 1)}` : ""}` : t.hpOff);
+    this.$("hp-open").hidden = comp === null;
     this.$("hp-dot").style.background = thaw || (runs && cooling) ? "var(--cold)" : runs ? "var(--water-hot)" : "var(--fg-3)";
     this.$("ch-hot").hidden = !runs || t13 === null; setText(this.$("hp-hot"), t13 === null ? "" : `${this.fmt(t13)} °C`);
     this.$("ch-suc").hidden = !runs || (t14 === null && p14 === null);
