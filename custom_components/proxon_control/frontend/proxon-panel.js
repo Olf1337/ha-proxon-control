@@ -552,7 +552,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   font-size: .875rem; color: var(--fg-2); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
 .chip b { color: var(--fg); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fine); }
-.top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; }
+.top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; align-items: start; }  /* each card its own height: no empty space around the diagram */
 @media (max-width: 820px) { .top { grid-template-columns: minmax(0,1fr); } }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
   backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); padding: 18px 18px 16px; text-align: left;
