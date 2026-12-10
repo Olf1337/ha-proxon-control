@@ -829,6 +829,19 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .floor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .floor-head .rooms-hist { margin-top: 6px; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
 /* hover like "Ventilation" and "Heat pump": text and a tint in the accent */
+/* the hot water card: its own controls in the head, the T300's values as tiles under the target, its fan in the tank */
+.w-acts { flex: 1 1 100%; }
+.w-chips { margin-top: 14px; }
+.w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
+.w-hp-today { font-size: .75rem; color: var(--fg-2); }
+.w-hp-today:empty { display: none; }
+#w-ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
+.w-fan .wf-ring { fill: rgba(0,0,0,.18); stroke: #fff; stroke-opacity: .7; stroke-width: 1.5; }
+.w-fan .wf-blades path { fill: #fff; opacity: .85; }
+.w-fan .wf-hub { fill: #fff; }
+.w-fan.on .wf-blades { animation: t3spin 1.1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .w-fan.on .wf-blades { animation: none; } }
+@media (hover: hover) { .w-chips #w-ch-hp:hover b, .w-chips #w-ch-hp:hover .chev { color: var(--accent); } }
 /* the T300 sheet: an own drawing of the hot water module with its values in place */
 .card-head .w-hp { padding: 5px 12px; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; cursor: pointer; }
 .t3d { width: 100%; max-width: 460px; display: block; margin: 8px auto 0; overflow: visible; }
@@ -1237,6 +1250,7 @@ const EYE_OFF = ICON('<path d="M3 3l18 18"/><path d="M10.6 5.1Q11.3 5 12 5c6.5 0
 const ARROW_UP = ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'), ARROW_DOWN = ICON('<path d="M12 5v14M6 13l6 6 6-6"/>');
 const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICON('<path d="M5 12h14M13 6l6 6-6 6"/>');
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
+const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const E_BLOCKS = ["chart", "cost", "now", "run", "rec"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
@@ -1372,10 +1386,13 @@ class ProxonPanel extends HTMLElement {
                     <button data-k="WarmwasserLadezustand" id="dk-w-charge-wrap">${t.dk.charge}<b class="dk-n" id="dk-w-charge">–</b></button>
                     <button data-k="WarmwasserDuschminuten" id="dk-w-shower-wrap">${t.dk.shower}<b class="dk-n" id="dk-w-shower">–</b></button>
                     <button data-k="WarmwasserDuschminuten" id="dk-w-liters-wrap">${t.dk.warm}<b class="dk-n" id="dk-w-liters">–</b></button>
+                    <button data-k="T300Kompressor" id="dk-w-comp-wrap" hidden>${t.t3.comp}<b class="dk-n" id="dk-w-comp">–</b></button>
+                    <button data-k="T300LuefterDrehzahl" id="dk-w-fan-wrap" hidden>${t.t3.fan}<b class="dk-n" id="dk-w-fan">–</b></button>
                     <button data-k="WarmwasserVollUm" id="dk-w-full-wrap" hidden>${t.dk.full}<b class="dk-n" id="dk-w-full" style="color: var(--dk-water)">–</b></button>
                   </div>
                   <div id="dk-w-set-wrap"><div class="dk-k" style="margin-bottom: 6px" id="dk-w-set-t">${t.dk.target}</div>
                     <div class="dk-step"><button id="dk-w-dn" aria-label="${t.colder}">−</button><output class="dk-n" id="dk-w-out">–</output><button id="dk-w-up" aria-label="${t.warmer}">+</button></div></div>
+                  <button class="dk-btn" id="dk-rod" aria-pressed="false" hidden>${t.heater}<span><small class="dk-n" id="dk-rod-left"></small> <i class="led" id="dk-rod-led"></i></span></button>
                 </div>
               </div>
             </section>
@@ -1466,7 +1483,8 @@ class ProxonPanel extends HTMLElement {
           </section>
           <div class="card tap" id="water" role="button" tabindex="0" aria-label="${t.water}">
             <div class="card-head"><span class="label">${t.water}</span>
-              <button class="chip soft pill-btn w-hp" id="t3-open" aria-haspopup="dialog" hidden>${T300_ICON}${t.t3.open}</button>
+              <span class="head-acts w-acts"><button class="pill-switch pill-btn chip soft" id="t3-open" aria-haspopup="dialog" hidden>${T300_ICON}${t.t3.open}</button>
+              <button class="pill-switch pill-btn chip soft" id="rod" hidden>${ROD_ICON}<span class="pill-text">${t.heater}<small id="rod-left" hidden></small></span><span class="switch" id="rod-sw" aria-hidden="true" aria-checked="false"></span></button></span>
               <span class="working" id="w-working" hidden><svg width="14" height="14" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg><span id="w-who"></span></span>
               <span class="hint" id="w-hint">${t.tapUnit}</span></div>
             <div class="a-body">
@@ -1481,7 +1499,9 @@ class ProxonPanel extends HTMLElement {
                   <rect x="6" y="6" width="138" height="318" rx="56" fill="url(#wglass)"/>
                   <rect x="6.5" y="6.5" width="137" height="317" rx="55.5" fill="none" stroke="var(--edge)" stroke-width="1.2"/>
                   <text class="tank-cap" x="75" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" opacity=".85">${TANK_L} l</text>
+                  <g class="w-fan" id="w-fan-g" transform="translate(75 74)" style="display: none"><circle r="17" class="wf-ring"/><g class="wf-blades">${[0, 120, 240].map(r => `<path d="M0 -2.5 C 5 -9, 14 -8, 15 -2 L 2.5 1.5 Z" transform="rotate(${r})"/>`).join("")}</g><circle r="2.5" class="wf-hub"/></g>
                 </svg>
+                <span class="sensor" id="w-fan-lbl" style="top: 35%" data-k="T300LuefterDrehzahl" hidden>${t.t3.fan} <b class="num" id="w-fan-rpm">–</b></span>
                 <span class="sensor" style="top: 50%">${t.middle} <b class="num" id="w-mid">–</b></span>
                 <span class="sensor" style="top: 84%" data-k="WarmwasserUntenTemperatur">${t.bottom} <b class="num" id="w-bottom">–</b></span>
               </div>
@@ -1493,6 +1513,12 @@ class ProxonPanel extends HTMLElement {
             </div>
             <div class="water-set" id="w-set-wrap"><span class="w-set-l"><span id="w-set-t">${t.target}</span><span class="saved" id="w-saved">${t.sent}</span></span>
               <div class="stepper"><button id="w-dn" aria-label="${t.colder}">−</button><output class="num" id="w-target">–</output><button id="w-up" aria-label="${t.warmer}">+</button></div></div>
+            <div class="unit-chips w-chips" id="w-chips" hidden>
+              <span class="chip soft" id="w-ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="w-hp-dot"></i>${t.t3.hp}</span><b class="num" id="w-hp-st"></b><small class="num w-hp-today" id="w-hp-today"></small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+              <span class="chip soft" id="w-ch-comp" data-k="T300Kompressor"><span class="cl">${t.t3.comp}</span><b class="num" id="w-comp">–</b></span>
+              <span class="chip soft" id="w-ch-fan" data-k="T300LuefterDrehzahl"><span class="cl">${t.t3.fan}</span><b class="num" id="w-fan">–</b></span>
+              <span class="chip soft" id="w-ch-evap" data-k="T300Verdampfer"><span class="cl">${t.t3.evap}</span><b class="num" id="w-evap">–</b></span>
+            </div>
           </div>
         </section>
         <div id="floors"></div>
@@ -1521,6 +1547,7 @@ class ProxonPanel extends HTMLElement {
     this.$("hp-open").addEventListener("click", () => this._sheetHeatPump(this.$("hp-open")));
     // the hot water module's own heat pump: its sheet with a drawing of the T300 and its values
     this.$("t3-open").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("t3-open")); });
+    this.$("rod").addEventListener("click", e => { e.stopPropagation(); this._toggle("E-Heizstab"); });  // the heating rod, like boost ventilation
     this.$("dk-t3").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("dk-t3")); });
     this.$("dk-rooms-hist").addEventListener("click", () => this._sheetRooms(this.$("dk-rooms-hist")));
     this.$("ch-hp").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this._sheetHeatPump(this.$("ch-hp")); } });
@@ -1553,6 +1580,7 @@ class ProxonPanel extends HTMLElement {
     // the card opens the sheet; the target changes only with − and + (a swipe over the card while scrolling changed it)
     const water = this.$("water");
     water.addEventListener("click", e => {
+      if (e.target.closest("#w-ch-hp")) { e.stopPropagation(); this._sheetT300(water); return; }  // the T300's heat pump: its sheet
       if (e.target.closest("#w-working") && this._wRelay) {  // the running chip: today's running time instead of the sheet
         this._wDetail = this._wDetail > Date.now() ? 0 : Date.now() + 5000; this._updateFunctions();
         clearTimeout(this._wDetailT); this._wDetailT = setTimeout(() => this._updateFunctions(), 5100);
@@ -1573,7 +1601,7 @@ class ProxonPanel extends HTMLElement {
       fmt: v => this._showerMode() ? `${this.fmt(v, 0)} ${this.t.min}` : `${this.fmt(v, 0)} °C`,
     });
     this.$("desk").addEventListener("click", e => {
-      if (e.target.closest("#unit, .dk-step, .dk-ch-step, #dk-levels, #dk-boost")) return;  // their own actions
+      if (e.target.closest("#unit, .dk-step, .dk-ch-step, #dk-levels, #dk-boost, #dk-rod")) return;  // their own actions
       const room = e.target.closest(".dk-ch-nm");
       if (room) { this._sheetRoom(+room.dataset.room, room); return; }
       if (e.target.closest("#dk-over")) { this._sheetHeatPump(e.target.closest("#dk-over")); return; }  // the heat pump's figures
@@ -1581,6 +1609,7 @@ class ProxonPanel extends HTMLElement {
       if (id) this._history(id, hit);
     });
     this.$("dk-boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
+    this.$("dk-rod").addEventListener("click", () => this._toggle("E-Heizstab"));
     this.$("dk-levels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
       this._dkLevel = { n, at: Date.now() }; this._updateDesk();
@@ -1946,6 +1975,7 @@ class ProxonPanel extends HTMLElement {
     const hasWater = !!this.st("WarmwasserIstTemperatur");
     this.$("water").hidden = !hasWater;
     this.$("t3-open").hidden = this.$("dk-t3").hidden = !this.st("T300Verdampfer");
+    this._updateT300Card();
     if (hasWater) {
       const w = this.num("WarmwasserIstTemperatur");
       setText(this.$("w-temp"), w === null ? "–" : `${this.fmt(w)}°`);
@@ -3540,6 +3570,39 @@ class ProxonPanel extends HTMLElement {
   }
   // ---------- the T300's own heat pump: a drawing after the manual's layout (module with fan, evaporator and compressor on top,
   // the tank below with the condenser coil round its lower part, the heating rod on the side) and its values in place ----------
+  // the hot water card: the heating rod's switch, the T300's values as tiles and its fan in the tank picture
+  _updateT300Card() {
+    const hide = (el, v) => { if (el.hidden !== !!v) el.hidden = !!v; };  // only when it changes (iOS)
+    const t = this.t, T = t.t3, rodSt = this.st("E-Heizstab"), relayRod = this.swOn("T300RelaisHeizstab"), hp = this.swOn("T300RelaisKompressor");
+    const rod = this.$("rod"); hide(rod, !rodSt);
+    if (rodSt) {
+      setAttr(rod, "aria-pressed", String(this.swOn("E-Heizstab"))); setAttr(this.$("rod-sw"), "aria-checked", String(this.swOn("E-Heizstab")));
+      setAttr(this.$("rod-sw"), "aria-busy", String(this.swBusy("E-Heizstab")));
+      if (this.$("rod-left").hidden !== !relayRod) hide(this.$("rod-left"), !relayRod); setText(this.$("rod-left"), T.on);
+    }
+    const has = !!this.st("T300Verdampfer"); hide(this.$("w-chips"), !has);
+    const deg = k => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, 1)} °C`; };
+    const rpm = this.num("T300LuefterDrehzahl"), rpmTx = rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} U/min`;
+    if (has) {
+      setText(this.$("w-hp-st"), hp ? T.on : T.idle);
+      const dot = hp ? "var(--water-hot)" : "var(--fg-3)"; if (this.$("w-hp-dot").style.background !== dot) this.$("w-hp-dot").style.background = dot;
+      hide(this.$("w-ch-comp"), !this.st("T300Kompressor")); setText(this.$("w-comp"), deg("T300Kompressor"));
+      hide(this.$("w-ch-fan"), rpm === null); setText(this.$("w-fan"), rpmTx);
+      setText(this.$("w-evap"), deg("T300Verdampfer"));
+      const h = this.hours("WarmwasserKompressorLaufzeitHeute"), n = this.num("WarmwasserKompressorStartsHeute");  // today, small below
+      setText(this.$("w-hp-today"), h === null ? "" : `${T.today} ${h < 1 ? `${Math.round(h * 60)} min` : `${this.fmt(h, 1)} h`}${n === null ? "" : ` · ${n === 1 ? t.e.start : fill(t.e.starts, { n: this.fmt(n, 0) })}`}`);
+    }
+    // the control desk: the same key and figures
+    const dkRod = this.$("dk-rod"); if (dkRod.hidden !== !rodSt) dkRod.hidden = !rodSt;
+    if (rodSt) { setAttr(dkRod, "aria-pressed", String(this.swOn("E-Heizstab"))); setText(this.$("dk-rod-left"), relayRod ? T.on : "");
+      setAttr(this.$("dk-rod-led"), "class", `led${relayRod ? " heat" : this.swOn("E-Heizstab") ? " ok" : ""}`); }
+    hide(this.$("dk-w-comp-wrap"), !this.st("T300Kompressor")); setText(this.$("dk-w-comp"), deg("T300Kompressor"));
+    hide(this.$("dk-w-fan-wrap"), rpm === null); setText(this.$("dk-w-fan"), rpmTx);
+    // the fan of the module on top of the tank: turning while it runs, with its speed
+    const fan = this.$("w-fan-g"), fanDisp = rpm === null ? "none" : ""; if (fan.style.display !== fanDisp) fan.style.display = fanDisp;
+    fan.classList.toggle("on", (rpm || 0) > 0);
+    hide(this.$("w-fan-lbl"), rpm === null); setText(this.$("w-fan-rpm"), rpmTx);
+  }
   _t3State() {
     const T = this.t.t3, hp = this.swOn("T300RelaisKompressor"), rod = this.swOn("T300RelaisHeizstab");
     return hp && rod ? T.both : hp ? T.hpRuns : rod ? T.rodRuns : T.idle;

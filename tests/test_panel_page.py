@@ -191,6 +191,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert m["banner"] == "v-energy" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
         assert ed["reset"] == [True, True, True], f"{width}: reset shows everything again {ed}"
         t3 = r["t3"]
+        assert t3["rodShown"] and t3["rodCalls"] and t3["rodCalls"][0][0] == "switch" and t3["rodCalls"][0][2] and not t3["rodSheet"], f"{width}: heating rod switch {t3}"
+        assert len(t3["tiles"]) >= 3 and all(v and v != "–" for v in t3["tiles"]) and "U/min" in t3["fan"], f"{width}: T300 tiles and fan {t3}"
         assert t3["shown"] and t3["title"] == "Warmwasser-Wärmepumpe" and t3["sub"], f"{width}: T300 sheet {t3}"
         assert len(t3["vals"]) >= 6 and all(v != "–" for v in t3["vals"]), f"{width}: the T300's values in the drawing {t3}"
         assert t3["conn"] and t3["conn"][0][0] == "Verbindungsweg" and all(v for _, v in t3["conn"]), f"{width}: connection section {t3}"

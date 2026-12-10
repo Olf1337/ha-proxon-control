@@ -351,7 +351,7 @@ def check(page, data: dict) -> dict:
           }};
         }}""")
     # next to the taller ventilation card the hot-water card has no empty strip below its target (wide screens)
-    r["water_gap"] = js(f"""() => {{ const w = {root}.getElementById('water'), set = {root}.getElementById('w-set-wrap');
+    r["water_gap"] = js(f"""() => {{ const w = {root}.getElementById('water'), tiles = {root}.getElementById('w-chips'), set = tiles.hidden ? {root}.getElementById('w-set-wrap') : tiles;
       return Math.round(w.getBoundingClientRect().bottom - set.getBoundingClientRect().bottom); }}""")
     # cooling: a section with the release switch and its function chip while it is released; cooling with solar in the automations
     cool = data["config"]["entities"].get("GlobalKuehlungFreigabe")
@@ -656,9 +656,13 @@ def check(page, data: dict) -> dict:
     # the T300's own heat pump: its sheet from the hot water card, a drawing with the values in place; the connection section
     r["t3"] = js(f"""async () => {{
       const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
+      window.calls = []; const rod = s.getElementById('rod'), rodShown = !rod.hidden; rod.click(); await new Promise(r => setTimeout(r, 200));
+      const rodCalls = window.calls.map(c => [c[0], c[1], c[2].entity_id === p.id('E-Heizstab')]), rodSheet = !s.getElementById('sheet').hidden;
+      const tiles = [...s.querySelectorAll('#w-chips .chip:not([hidden])')].map(c => c.querySelector('b').textContent), fan = s.getElementById('w-fan-rpm').textContent;
       const btn = s.getElementById('t3-open'), shown = !btn.hidden; btn.click(); await new Promise(r => setTimeout(r, 300));
       const vals = [...s.querySelectorAll('.t3v')].filter(g => g.style.display !== 'none').map(g => s.getElementById('t3-' + g.dataset.k).textContent);
-      const out = {{ shown, title: s.querySelector('#sheet-body h3').textContent, sub: s.getElementById('t3-sub').textContent, vals, today: s.getElementById('t3-today-hp').textContent }};
+      const out = {{ rodShown, rodCalls, rodSheet, tiles, fan,
+        shown, title: s.querySelector('#sheet-body h3').textContent, sub: s.getElementById('t3-sub').textContent, vals, today: s.getElementById('t3-today-hp').textContent }};
       p._closeSheet(); p._tab('settings'); p._showSection('conn', true); await new Promise(r => setTimeout(r, 300));
       out.conn = [...s.querySelectorAll('.val-row')].map(b => [b.querySelector('.row-label').textContent, b.querySelector('.row-val').textContent]);
       p._tab('home'); await new Promise(r => setTimeout(r, 600)); return out;
