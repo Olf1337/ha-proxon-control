@@ -816,6 +816,11 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hs-nav span { display: inline-flex; gap: 2px; }
 .hs-nav button { width: 34px; height: 32px; border: 0; border-radius: 9px; background: var(--line); font-size: 1.15rem; cursor: pointer; color: var(--fg); }
 .hs-nav button:disabled { opacity: .3; cursor: default; }
+@media (hover: hover) { :host .hs-nav button:not(:disabled):hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); } }
+.hpd .tgt { fill: none; stroke: var(--fg-2); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.hpd .heat { fill: var(--warm); opacity: .85; }
+.hps-sum .tgt-k::before { content: ""; display: inline-block; width: 14px; border-top: 1.5px dashed var(--fg-2); margin-right: 6px; vertical-align: 3px; }
+.hps-sum .heat-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--warm); margin-right: 6px; vertical-align: 1px; }
 .hpd .val { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
 .hpd .area { fill: var(--accent); opacity: .12; }
 .hpd .onbar { fill: var(--accent); opacity: .75; }
@@ -2959,24 +2964,31 @@ class ProxonPanel extends HTMLElement {
     if (!binary && !Number.isFinite(parseFloat(st.state)) && !["unavailable", "unknown"].includes(st.state)) { this.moreInfo(id); return; }
     const h = this.t.hist, name = String(st.attributes.friendly_name || id).replace(/^Proxon( Demo)?\s+/i, "");
     this._hs = { id, binary, day: 0, data: null };
-    this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hs-sub"></p>
-      <div class="hs-nav"><b id="hs-day"></b><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
-      <svg class="hpd hs" viewBox="0 0 680 150" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
-      <div class="hps-sum" id="hs-sum"></div>
+    this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hs-sub"></p>${this._hsHtml(id, name)}
       <button class="link" id="hs-ha">${h.ha}</button>`, from, () => {
-      const go = d => { this._hs.day = clamp(this._hs.day + d, 0, 6); this._hs.data = null; this._hsFetch(); };
-      this.$("hs-prev").addEventListener("click", () => go(1));
-      this.$("hs-next").addEventListener("click", () => go(-1));
       this.$("hs-ha").addEventListener("click", () => this.moreInfo(id));
-      const svg = this.$("hsd");
-      svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); this._hsAt = (e.clientX - r.left) / r.width * 680; this._hsDraw(); });
-      svg.addEventListener("pointerleave", () => { this._hsAt = null; this._hsDraw(); });
-      this._hsAt = null; this._hsFetch();
+      this._hsWire();
     }, () => {
       const s = this._hass.states[id];
       setText(this.$("hs-sub"), s ? (this._hass.formatEntityState ? this._hass.formatEntityState(s) : `${s.state} ${s.attributes.unit_of_measurement || ""}`) : "");
       if (this._hs && this._hs.day === 0) this._hsDraw();
     });
+  }
+  // the day chart with its day keys and summary: in the history sheet and under a room's settings
+  _hsHtml(id, name) {
+    const h = this.t.hist;
+    return `<div class="hs-nav"><b id="hs-day"></b><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
+      <svg class="hpd hs" viewBox="0 0 680 150" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
+      <div class="hps-sum" id="hs-sum"></div>`;
+  }
+  _hsWire() {
+    const go = d => { this._hs.day = clamp(this._hs.day + d, 0, 6); this._hs.data = null; this._hsFetch(); };
+    this.$("hs-prev").addEventListener("click", () => go(1));
+    this.$("hs-next").addEventListener("click", () => go(-1));
+    const svg = this.$("hsd");
+    svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); this._hsAt = (e.clientX - r.left) / r.width * 680; this._hsDraw(); });
+    svg.addEventListener("pointerleave", () => { this._hsAt = null; this._hsDraw(); });
+    this._hsAt = null; this._hsFetch();
   }
   _hsFetch() {
     const hs = this._hs; if (!hs) return;
@@ -2985,12 +2997,22 @@ class ProxonPanel extends HTMLElement {
     hs.start = start.getTime(); hs.end = end.getTime(); this._hsDraw();
     if (!this._hass.callWS) { hs.data = []; this._hsDraw(); return; }
     const want = `${hs.id}|${hs.day}`; hs.want = want;
-    this._hass.callWS({ type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: [hs.id],
-      minimal_response: true, no_attributes: true, significant_changes_only: false })
-      .then(res => {
+    const at = r => ((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu);
+    const span = { type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(), significant_changes_only: false };
+    const room = hs.room, ids = [hs.id, room && room.elem].filter(Boolean);
+    const main = this._hass.callWS({ ...span, entity_ids: ids, minimal_response: true, no_attributes: true });
+    // the target lives in the thermostat's attributes: read with them (only for a room)
+    const tgt = room ? this._hass.callWS({ ...span, entity_ids: [room.climate], minimal_response: false, no_attributes: false }).catch(() => null) : Promise.resolve(null);
+    Promise.all([main, tgt])
+      .then(([res, tres]) => {
         if (this._hs !== hs || hs.want !== want) return;
-        hs.data = ((res && res[hs.id]) || []).map(r => [((r.lu ?? r.last_updated_ts ?? 0) * 1000) || Date.parse(r.last_updated || r.lu), r.s ?? r.state])
-          .filter(([at]) => Number.isFinite(at));
+        const rows = k => ((res && res[k]) || []).map(r => [at(r), r.s ?? r.state]).filter(([t]) => Number.isFinite(t));
+        hs.data = rows(hs.id);
+        if (room) {
+          hs.heat = room.elem ? rows(room.elem) : [];
+          hs.target = ((tres && tres[room.climate]) || []).map(r => [at(r), parseFloat((r.a || r.attributes || {}).temperature)])
+            .filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v));
+        }
         this._hsDraw();
       }, () => { if (this._hs === hs) { hs.data = []; this._hsDraw(); } });
     clearTimeout(this._hsTimer); this._hsTimer = setTimeout(() => { if (this._hs === hs && this.$("hsd") && hs.day === 0) this._hsFetch(); }, 300000);
@@ -3009,7 +3031,15 @@ class ProxonPanel extends HTMLElement {
     // the day as segments [from, to, value]: each state holds until the next one (the last one until now or midnight)
     const rows = (hs.data || []).map(([at, v]) => [Math.max(at, hs.start), v]).filter(([at]) => at < endAt);
     if (today && rows.length && st.state !== undefined) rows.push([now, st.state]);
-    const segs = rows.slice(0, -1).map(([at, v], i) => [at, rows[i + 1][0], v]).concat(rows.length && !today ? [[rows[rows.length - 1][0], endAt, rows[rows.length - 1][1]]] : []);
+    const toSegs = rows => rows.slice(0, -1).map(([at, v], i) => [at, rows[i + 1][0], v]).concat(rows.length && !today ? [[rows[rows.length - 1][0], endAt, rows[rows.length - 1][1]]] : []);
+    const segs = toSegs(rows);
+    // a room: its target and its heating panel over the same day (each holds until its next change, like the temperature)
+    const room = hs.room && hs.data ? this._room(hs.room.n) : null, along = (list, cur) => {
+      const r = (list || []).map(([at, v]) => [Math.max(at, hs.start), v]).filter(([at]) => at < endAt);
+      if (today && r.length && cur !== undefined && cur !== null) r.push([now, cur]);
+      return toSegs(r);
+    };
+    const tSegs = room ? along(hs.target, room.target) : [], heatSegs = room ? along(hs.heat, room.element).filter(([, , v]) => v === "heating") : [];
     const dur = ms => { const m = Math.round(ms / 6e4); return m >= 60 ? fill(t.hps.hm, { h: Math.floor(m / 60), m: m % 60 }) : fill(t.hps.m, { m }); };
     let at = null;  // the point under the pointer: time, its value
     if (this._hsAt !== null && this._hsAt !== undefined) {
@@ -3027,10 +3057,11 @@ class ProxonPanel extends HTMLElement {
     } else {
       const num = segs.map(([a, b, v]) => [a, b, parseFloat(v)]).filter(([, , v]) => Number.isFinite(v));
       if (num.length) {
-        const vs = num.map(s => s[2]), lo0 = Math.min(...vs), hi0 = Math.max(...vs);
+        const vs = num.map(s => s[2]), lo0 = Math.min(...vs), hi0 = Math.max(...vs), tv = tSegs.map(s => s[2]);
+        const lo1 = Math.min(lo0, ...tv), hi1 = Math.max(hi0, ...tv);  // the scale also holds the target
         // a least height of the scale, so that a tenth of a degree doesn't look like a jump
         const least = { "°C": 2, K: 2, "%": 10, bar: .5, "U/min": 300, rpm: 300, W: 50, ppm: 100 }[unit] ?? Math.max(Math.abs(hi0) * .1, 1);
-        const mid = (lo0 + hi0) / 2, half = Math.max((hi0 - lo0) * 1.08, least) / 2, lo = mid - half, hi = mid + half, y = v => 108 - (v - lo) / (hi - lo) * 80;
+        const mid = (lo1 + hi1) / 2, half = Math.max((hi1 - lo1) * 1.08, least) / 2, lo = mid - half, hi = mid + half, y = v => 108 - (v - lo) / (hi - lo) * 80;
         const prec = Number.isInteger(ent.display_precision) ? ent.display_precision : (Math.abs(hi0) >= 100 || unit === "%" ? 0 : 1);
         const f = v => `${this.fmt(v, prec)}${u}`;
         // each value holds until the next change (as Home Assistant records it): a step line; a gap (unavailable) breaks it
@@ -3044,12 +3075,21 @@ class ProxonPanel extends HTMLElement {
         body = `<line class="grid" x1="${X0}" y1="${yl.toFixed(1)}" x2="${X0 + W}" y2="${yl.toFixed(1)}"/><line class="grid" x1="${X0}" y1="${yo.toFixed(1)}" x2="${X0 + W}" y2="${yo.toFixed(1)}"/>
           <path class="area" d="${area}"/><path class="val" d="${d}"/>
           <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 13).toFixed(1)}" text-anchor="end">${f(lo0)}</text>`;
+        if (tSegs.length) {  // the target: dashed, as steps
+          const td = tSegs.map(([a, b, v]) => `M${x(a).toFixed(1)} ${y(v).toFixed(1)} L${x(b).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")
+            + tSegs.slice(1).map(([a, , v], i) => ` M${x(a).toFixed(1)} ${y(tSegs[i][2]).toFixed(1)} L${x(a).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+          body = `<path class="tgt" d="${td}"/>` + body;
+        }
+        body += heatSegs.map(([a, b]) => `<rect class="heat" x="${x(a).toFixed(1)}" y="114" width="${Math.max(1.5, x(b) - x(a)).toFixed(1)}" height="12" rx="2"/>`).join("");
         const span = num.reduce((n, [a, b]) => n + b - a, 0), avg = span ? num.reduce((n, [a, b, v]) => n + (b - a) * v, 0) / span : null;
         parts = [`${h.min} <b>${f(lo0)}</b>`, `${h.max} <b>${f(hi0)}</b>`, avg === null ? null : `${h.avg} <b>${f(avg)}</b>`].filter(Boolean);
+        if (tSegs.length) parts.push(`<span class="tgt-k">${t.target}</span>`);
+        if (heatSegs.length) parts.push(`<span class="heat-k">${t.element.heating}</span> <b>${dur(heatSegs.reduce((n, [a, b]) => n + b - a, 0))}</b>`);
         if (at && Number.isFinite(parseFloat(at.v))) {
           const cx = x(at.time), cy = y(parseFloat(at.v));
           body += `<line class="cur" x1="${cx.toFixed(1)}" y1="22" x2="${cx.toFixed(1)}" y2="128"/><circle class="curdot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4"/>
-            <text class="curtx" x="${clamp(cx + 6, X0, X0 + W - 110).toFixed(1)}" y="16">${clock(at.time)} · ${f(parseFloat(at.v))}</text>`;
+            <text class="curtx" x="${clamp(cx + 6, X0, X0 + W - 190).toFixed(1)}" y="16">${clock(at.time)} · ${f(parseFloat(at.v))}${(() => {
+              const ts = tSegs.find(([a, b]) => at.time >= a && at.time < b); return ts ? ` · ${t.target} ${f(ts[2])}` : ""; })()}</text>`;
         }
       }
     }
@@ -3076,11 +3116,14 @@ class ProxonPanel extends HTMLElement {
     });
   }
   _sheetRoom(n, from) {
-    const t = this.t, r = this._room(n), d = r.step < 1 ? 1 : 0;
+    const t = this.t, r = this._room(n), d = r.step < 1 ? 1 : 0, tempId = this.id(`NBE${n}Temperatur`);
+    // the room's day: its temperature, target and heating panel (from Home Assistant's recorder)
+    this._hs = tempId ? { id: tempId, binary: false, day: 0, data: null, room: { n, climate: r.entity, elem: this.id(`NBE${n}Waermeelement`) } } : null;
     this._openSheet(`<h3>${esc(r.name)}</h3><p class="sub" id="r-sub"></p>
       <div class="row"><span class="row-label">${t.target}<small>${fill(t.range, { a: this.fmt(r.min, 0), b: this.fmt(r.max, 0), s: this.fmt(r.step, d) })}</small></span>
         <div class="stepper"><button id="rt-dn" aria-label="${t.colder}">−</button><output class="num" id="rt-out"></output><button id="rt-up" aria-label="${t.warmer}">+</button></div></div>
-      ${this._sw("s-elem", t.released, t.releasedSub)}${this.st(`NBE${n}Tastensperre`) ? `<div class="row"><span class="row-label">${t.keyLock}<small>${t.keyLockSub}</small></span><b id="r-lock"></b></div>` : ""}<button class="link" id="r-more">${t.more}</button>`, from, () => {
+      ${this._sw("s-elem", t.released, t.releasedSub)}${this.st(`NBE${n}Tastensperre`) ? `<div class="row"><span class="row-label">${t.keyLock}<small>${t.keyLockSub}</small></span><b id="r-lock"></b></div>` : ""}
+      ${tempId ? this._hsHtml(tempId, r.name) : ""}<button class="link" id="r-more">${t.more}</button>`, from, () => {
       this.$("rt-dn").addEventListener("click", () => this._roomStep(n, -1));
       this.$("rt-up").addEventListener("click", () => this._roomStep(n, 1));
       this.$("s-elem").addEventListener("click", () => {
@@ -3088,6 +3131,7 @@ class ProxonPanel extends HTMLElement {
         this.call("climate", "set_hvac_mode", { entity_id: cur.entity, hvac_mode: cur.mode === "heat" ? "auto" : "heat" }).catch(() => {});
       });
       this.$("r-more").addEventListener("click", () => { this._closeSheet(); this.moreInfo(r.entity); });
+      if (tempId) this._hsWire();
     }, () => {
       const cur = this._room(n); if (!cur) return;
       setText(this.$("r-sub"), `${t.now} ${this.fmt(cur.temp)}° · ${t.element[cur.element] || ""}`);
@@ -3095,6 +3139,7 @@ class ProxonPanel extends HTMLElement {
       this.$("rt-dn").disabled = !cur.available || cur.target <= cur.min; this.$("rt-up").disabled = !cur.available || cur.target >= cur.max;
       this.$("s-elem").setAttribute("aria-checked", cur.mode === "heat");
       if (this.$("r-lock")) setText(this.$("r-lock"), this.swOn(`NBE${n}Tastensperre`) ? t.yes : t.no);
+      if (this._hs && this._hs.room && this._hs.day === 0) this._hsDraw();
     });
   }
 

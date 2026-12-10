@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover.
+
 **New in 1.2.6:** contains everything from 1.2.6b1 to 1.2.6b10: demo mode without a unit; look chosen on the page, fourth look "Control desk"; heat pump sheet with its own button (gauges, today's cycles, defrosts, heat, COP, COP curve against the datasheet, heat price); defrost sensors (defrosting, count, time with average, energy); heat values (air volume per level, heat of exchanger and heat pump, COP, heat today, heat price and a price to compare); a tap on a value opens its day curve; values under the diagram as tiles, air volume at the supply air, accent colour on hover wherever a tap does something; "full about" also after a shower; "Last write error" says "No error"; diagnostics record switching changes with temperatures and humidity.
 
 **New in 1.2.6b10 (beta):** COP curve in the heat pump sheet: the COP of the whole unit per day over the outdoor temperature, with the FWT 2 datasheet's curves (320 m³/h, by compressor speed). Sensor "Heat price today" (ct per kWh of the heat pump's heat, with an electricity price) and number "Heat price to compare" (e.g. gas); both in the heat pump sheet.
@@ -275,6 +277,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Raum-Blatt zeigt den Tagesverlauf des Raums: Temperatur, Soll (gestrichelt) und Heizpanel-Zeiten; 7 Tage zurück
+- Tages-Tasten im Verlauf beim Hovern in Akzentfarbe
 
 ### Neu in Version 1.2.6
 
