@@ -824,7 +824,9 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hps-sum .rleg i { width: 12px; height: 3px; border-radius: 2px; flex: none; }
 @media (hover: hover) { .hps-sum .rleg:hover, .hps-sum .rleg:hover b { color: var(--accent); } }
 .floor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.floor-head .rooms-hist { margin-top: 6px; }
+.floor-head .rooms-hist { margin-top: 6px; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
+/* hover like "Ventilation" and "Heat pump": text and a tint in the accent */
+@media (hover: hover) { :host .floor-head .chip.soft.rooms-hist:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
 :host .dk-head .dk-hist { margin-left: auto; height: 28px; min-height: 0; padding: 0 10px; align-self: center; }
 .hps-sum .tgt-k::before { content: ""; display: inline-block; width: 14px; border-top: 1.5px dashed var(--fg-2); margin-right: 6px; vertical-align: 3px; }
 .hps-sum .heat-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--warm); margin-right: 6px; vertical-align: 1px; }
