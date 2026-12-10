@@ -1,5 +1,5 @@
-"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor and the immersion heater ran,
-and how often and how long the unit defrosted (and the compressor's energy meanwhile).
+"""Runtime statistics of today: how often and how long the compressor, the hot-water compressor, the immersion heater and each
+room's heating panel ran, and how often and how long the unit defrosted (and the compressor's energy meanwhile).
 
 Counted in Home Assistant from the queried values (the unit itself only keeps lifetime hour counters). Short-cycling
 (the compressor starting very often) is an early sign of trouble. No Home Assistant imports.
@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+
+from .registers import ROOM_COUNT, element_state
 
 # a gap between two queries longer than this (Home Assistant stopped, unit not reachable) isn't counted as running time
 MAX_GAP_SECONDS = 15 * 60
@@ -28,6 +30,14 @@ def _on(key: str, positive: bool = False) -> Callable[[dict], bool | None]:
 DEFROST_STATUS = 4
 
 
+def _panel(room: int) -> Callable[[dict], bool | None]:
+    """A room's heating panel heats (released and the room too cold, as the panel's "heating" state shows it)."""
+    def check(values: dict) -> bool | None:
+        state = element_state(values, room)
+        return None if state is None else state == "heating"
+    return check
+
+
 def defrosting(values: dict) -> bool | None:
     v = values.get("StatusKompressor")
     return v == DEFROST_STATUS if isinstance(v, (int, float)) else None
@@ -39,6 +49,8 @@ ITEMS: dict[str, Callable[[dict], bool | None]] = {
     "WarmwasserKompressor": _on("T300RelaisKompressor"),
     "Heizstab": _on("T300RelaisHeizstab"),
     "Abtauen": defrosting,
+    # every room's heating panel: NBE{n}HeizpanelLaufzeitHeute ...
+    **{f"NBE{i}Heizpanel": _panel(i) for i in range(ROOM_COUNT)},
 }
 # name -> power reading (W) whose energy is counted while it runs (the compressor keeps running while the unit defrosts)
 POWER = {"Abtauen": "LeistungKompressor"}
@@ -75,10 +87,11 @@ class RuntimeTracker:
         day = now.date().isoformat()
         for name, check in ITEMS.items():
             running = check(values)
-            c = self.counters.setdefault(name, Counter(day=day))
-            if running is None:
-                c.on, c.seen = None, None
+            if running is None:  # not reported (no such room, no hot-water module): nothing to count, nothing to keep
+                if (gone := self.counters.get(name)) is not None:
+                    gone.on, gone.seen = None, None
                 continue
+            c = self.counters.setdefault(name, Counter(day=day))
             last = datetime.fromisoformat(c.seen) if c.seen else None
             counted = bool(c.on) and last is not None and 0 < (now - last).total_seconds() <= max_gap
             since = last

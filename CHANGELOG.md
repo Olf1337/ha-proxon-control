@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone, COP curve included.
+**Not released yet:** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone, COP curve included. "History" next to the rooms: all room temperatures over the day in one chart. Sensors "Heating panel today" (minutes, per room) and "Heating panel energy today" (kWh, with an entered power); number "Heating panel power" per room, also in the room sheet.
 
 **New in 1.2.6:** contains everything from 1.2.6b1 to 1.2.6b10: demo mode without a unit; look chosen on the page, fourth look "Control desk"; heat pump sheet with its own button (gauges, today's cycles, defrosts, heat, COP, COP curve against the datasheet, heat price); defrost sensors (defrosting, count, time with average, energy); heat values (air volume per level, heat of exchanger and heat pump, COP, heat today, heat price and a price to compare); a tap on a value opens its day curve; values under the diagram as tiles, air volume at the supply air, accent colour on hover wherever a tap does something; "full about" also after a shower; "Last write error" says "No error"; diagnostics record switching changes with temperatures and humidity.
 
@@ -283,6 +283,10 @@ nobody home).
 - Raum-Blatt zeigt den Tagesverlauf des Raums: Temperatur, Soll (gestrichelt) und Heizpanel-Zeiten; 7 Tage zurück
 - Tages-Tasten im Verlauf beim Hovern in Akzentfarbe
 - Größere Schrift in den Tagesverläufen und der COP-Kennlinie auf dem Handy
+- „Verlauf“ neben den Räumen: alle Raumtemperaturen eines Tages in einem Diagramm; ein Name öffnet den Raum
+- Sensor „Heizpanel heute“ pro Raum (Minuten, gestern als Attribut)
+- Sensor „Heizpanel-Energie heute“ pro Raum (kWh), sobald die Leistung eingetragen ist
+- Zahl „Heizpanel-Leistung“ pro Raum, auch im Raum-Blatt; der Verlauf zeigt dann die kWh
 
 ### Neu in Version 1.2.6
 

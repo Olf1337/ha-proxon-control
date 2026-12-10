@@ -56,7 +56,9 @@ DISPLAY_OPTIONS = (CONF_PANEL_LOOK, *TILES_DEFAULTS)
 CONF_AIRFLOW = "airflow_level_{}"
 # a price per kWh of heat to compare with (ct/kWh, e.g. gas), set by its number entity
 CONF_HEAT_COMPARE_PRICE = "heat_compare_price"
-AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE)
+# a room's heating panel power (W), entered by the user: its energy is its running time x this
+CONF_PANEL_POWER = "panel_power_{}"
+AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE, *(CONF_PANEL_POWER.format(i) for i in range(21)))  # 21 = ROOM_COUNT
 CONF_SHOWER_TEMP = "shower_temperature"
 CONF_SHOWER_FLOW = "shower_flow"
 DEFAULT_SHOWER_TEMP = 40.0

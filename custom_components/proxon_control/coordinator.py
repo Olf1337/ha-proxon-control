@@ -18,6 +18,7 @@ from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteN
 from .const import (
     CONF_AIRFLOW,
     CONF_HEAT_COMPARE_PRICE,
+    CONF_PANEL_POWER,
     CONF_READ_ONLY,
     CONF_SCAN_INTERVAL,
     CONF_SHOWER_FLOW,
@@ -34,7 +35,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
-from .registers import SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
+from .registers import ROOM_COUNT, SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
 from .trace import ChangeTrace
@@ -79,6 +80,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.shower = (float(entry.options.get(CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP)), float(entry.options.get(CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)))
         # the air volume of each fan level (m3/h): entered from the commissioning report, else estimated
         self.airflow = {n: float(entry.options.get(CONF_AIRFLOW.format(n), DEFAULT_AIRFLOW[n])) for n in LEVELS}
+        # each room's heating panel power (W), as entered: its energy today is its running time x this
+        self.panel_power = {i: float(w) for i in range(ROOM_COUNT)
+                            if isinstance(w := entry.options.get(CONF_PANEL_POWER.format(i)), (int, float)) and w > 0}
         # today's heat of heat exchanger and heat pump (kept across restarts with the runtime counters)
         self.heat = HeatTracker()
         # below how many minutes of shower supply "hot water low" comes on (set by its number entity, restored at start)
@@ -150,6 +154,38 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.data = data
         self.async_update_listeners()
 
+    def panel_energy(self, data: dict) -> dict[str, float]:
+        """Each heating panel's energy today and yesterday (kWh): its running time x its entered power."""
+        out: dict[str, float] = {}
+        for i, watts in self.panel_power.items():
+            for day in ("Heute", "Gestern"):
+                hours = data.get(f"NBE{i}HeizpanelLaufzeit{day}")
+                if isinstance(hours, (int, float)):
+                    out[f"NBE{i}HeizpanelEnergie{day}"] = round(hours * watts / 1000, 3)
+        return out
+
+    def set_panel_power(self, room: int, value: float) -> None:
+        """A room's heating panel power (from its number entity; 0 = not known): kept in the options. Its energy sensor comes
+        or goes with it, so the entry reloads when it changes between set and not set."""
+        had = room in self.panel_power
+        if value > 0:
+            self.panel_power[room] = float(value)
+        else:
+            self.panel_power.pop(room, None)
+        entry = self.config_entry
+        if entry:
+            options = {k: v for k, v in entry.options.items() if k != CONF_PANEL_POWER.format(room)}
+            if value > 0:
+                options[CONF_PANEL_POWER.format(room)] = float(value)
+            self.hass.config_entries.async_update_entry(entry, options=options)
+        if self.data is not None:
+            data = {k: v for k, v in self.data.items() if not k.startswith(f"NBE{room}HeizpanelEnergie")}
+            data.update(self.panel_energy(data))
+            self.data = data
+        self.async_update_listeners()
+        if entry and had != (room in self.panel_power):
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+
     def set_shower(self, temp: float | None = None, flow: float | None = None) -> None:
         """Change how this household showers (from its number entities): kept in the options (as the options dialog keeps
         it, only when it differs from the usual), and the shower supply recomputed at once - no reload needed."""
@@ -195,6 +231,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["WarmwasserHeissLiter"] = hot_liters(data, self.shower[0])
             interval = self.update_interval.total_seconds() if self.update_interval else 0
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
+            data.update(self.panel_energy(data))
             now_heat = heat_now(data, self.airflow)
             data.update(now_heat)
             energy = getattr(self, "energy", None)  # the electricity price, for what the heat costs

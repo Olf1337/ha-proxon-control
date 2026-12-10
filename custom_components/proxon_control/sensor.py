@@ -215,6 +215,23 @@ SENSORS: list[ProxonSensorDescription] = [
         key="WaermepreisHeute", translation_key="heat_price_today", native_unit_of_measurement="ct/kWh",
         state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=1,
     ),
+    # each room's heating panel today: its running time, and its energy when its power was entered (room devices)
+    *[
+        ProxonSensorDescription(
+            key=f"NBE{i}HeizpanelLaufzeitHeute", translation_key="heating_panel_today", native_unit_of_measurement=UnitOfTime.HOURS,
+            suggested_unit_of_measurement=UnitOfTime.MINUTES, device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=0, room=i,
+        )
+        for i in range(ROOM_COUNT)
+    ],
+    *[
+        ProxonSensorDescription(
+            key=f"NBE{i}HeizpanelEnergieHeute", translation_key="heating_panel_energy_today",
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR, device_class=SensorDeviceClass.ENERGY,
+            state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=2, room=i,
+        )
+        for i in range(ROOM_COUNT)
+    ],
     ProxonSensorDescription(  # the compressor's energy while the unit defrosts
         key="AbtauenEnergieHeute", translation_key="energy_today_defrost", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY, state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=2,

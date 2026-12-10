@@ -11,9 +11,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ProxonConfigEntry
 from .const import DOMAIN, PPM
-from .entity import ProxonEnergyEntity, ProxonEntity, has_shower_target
+from .entity import ProxonEnergyEntity, ProxonEntity, has_shower_target, room_device
 from .heat import LEVELS
-from .registers import MODE_COMFORT, shower_minutes_at, shower_target_range, target_for_shower_minutes
+from .registers import MODE_COMFORT, ROOM_COUNT, element_state, room_connected, shower_minutes_at, shower_target_range, target_for_shower_minutes
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,6 +81,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if "IstLuefterstufe" in data:  # the air volume of each fan level, for the heat values
         entities += [ProxonAirflow(coordinator, n) for n in LEVELS]
         entities.append(ProxonHeatComparePrice(coordinator))
+    # each room's heating panel power, for its energy (rooms with a heating panel)
+    entities += [ProxonPanelPower(coordinator, i) for i in range(ROOM_COUNT) if room_connected(data, i) and element_state(data, i) is not None]
     entities.append(ProxonHolidayLeadNumber(coordinator))
     async_add_entities(entities)
 
@@ -350,6 +352,32 @@ class ProxonAirflow(ProxonEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.coordinator.set_airflow(self._level, value)
+
+
+class ProxonPanelPower(ProxonEntity, NumberEntity):
+    """A room's heating panel power (W), from its type plate or the installer; the unit doesn't report it. Its energy today
+    is its running time x this; 0 = not known (no energy sensor)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min_value, _attr_native_max_value, _attr_native_step = 0, 3000, 10
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_device_class = NumberDeviceClass.POWER
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}HeizpanelLeistung", "heating_panel_power", device=room_device(coordinator, room))
+        self._room = room
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return self.coordinator.panel_power.get(self._room, 0.0)
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.coordinator.set_panel_power(self._room, value)
 
 
 class ProxonHeatComparePrice(ProxonEntity, NumberEntity):

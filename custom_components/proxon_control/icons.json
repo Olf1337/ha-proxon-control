@@ -141,6 +141,9 @@
       },
       "heat_compare_price": {
         "default": "mdi:scale-balance"
+      },
+      "heating_panel_power": {
+        "default": "mdi:radiator"
       }
     },
     "select": {
@@ -374,6 +377,12 @@
       },
       "heat_price_today": {
         "default": "mdi:currency-eur"
+      },
+      "heating_panel_today": {
+        "default": "mdi:timer-outline"
+      },
+      "heating_panel_energy_today": {
+        "default": "mdi:lightning-bolt"
       }
     },
     "switch": {
