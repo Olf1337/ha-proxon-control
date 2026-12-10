@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteNotAccepted
 from .const import (
     CONF_AIRFLOW,
+    CONF_HEAT_COMPARE_PRICE,
     CONF_READ_ONLY,
     CONF_SCAN_INTERVAL,
     CONF_SHOWER_FLOW,
@@ -117,6 +118,21 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _runtime_dump(self) -> dict:
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump()}
 
+    @property
+    def heat_compare_price(self) -> float | None:
+        """A price per kWh of heat to compare with (ct/kWh, e.g. gas), or None when not set."""
+        value = (self.config_entry.options if self.config_entry else {}).get(CONF_HEAT_COMPARE_PRICE)
+        return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+    def set_heat_compare_price(self, value: float) -> None:
+        entry = self.config_entry
+        if entry:
+            options = {k: v for k, v in entry.options.items() if k != CONF_HEAT_COMPARE_PRICE}
+            if value > 0:
+                options[CONF_HEAT_COMPARE_PRICE] = float(value)
+            self.hass.config_entries.async_update_entry(entry, options=options)
+        self.async_update_listeners()
+
     def airflow_entered(self, level: int) -> bool:
         """Whether the air volume of this level was entered (else it is the estimate)."""
         return CONF_AIRFLOW.format(level) in (self.config_entry.options if self.config_entry else {})
@@ -181,7 +197,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
             now_heat = heat_now(data, self.airflow)
             data.update(now_heat)
-            data.update(self.heat.update(now_heat, data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
+            energy = getattr(self, "energy", None)  # the electricity price, for what the heat costs
+            price = energy.price_ct() if energy is not None else None
+            data.update(self.heat.update(now_heat, data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval), price))
             self._runtime_store.async_delay_save(self._runtime_dump, 120)
             if self.trace.update(data, dt_util.now()):
                 self._trace_store.async_delay_save(self.trace.dump, 300)

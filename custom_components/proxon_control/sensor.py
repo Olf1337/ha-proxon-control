@@ -211,6 +211,10 @@ SENSORS: list[ProxonSensorDescription] = [
         )
         for key, tk in (("WaermeWaermepumpeHeute", "heat_today_heat_pump"), ("WaermeWaermetauscherHeute", "heat_today_exchanger"))
     ],
+    ProxonSensorDescription(  # what a kWh of the heat pump's heat cost today (only with an electricity price)
+        key="WaermepreisHeute", translation_key="heat_price_today", native_unit_of_measurement="ct/kWh",
+        state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=1,
+    ),
     ProxonSensorDescription(  # the compressor's energy while the unit defrosts
         key="AbtauenEnergieHeute", translation_key="energy_today_defrost", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         device_class=SensorDeviceClass.ENERGY, state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=2,
@@ -282,6 +286,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
             continue
         # like the original app: a CO₂ reading of exactly 0 ppm means the unit has no CO₂ sensor
         if d.key == "CurrentCO2" and not data.get("CurrentCO2"):
+            continue
+        if d.key == "WaermepreisHeute" and not (entry.options.get(CONF_PRICE_SENSOR) or entry.options.get(CONF_FIXED_PRICE)):
             continue
         if d.room is not None and not room_connected(data, d.room):
             continue
@@ -364,6 +370,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
 
 class ProxonSensor(ProxonEntity, SensorEntity):
     entity_description: ProxonSensorDescription
+    # the COP curve's days: shown by the page, not kept in the recorder's history with every change
+    _unrecorded_attributes = frozenset({"days", "today"})
 
     def __init__(self, coordinator, description: ProxonSensorDescription) -> None:
         device = room_device(coordinator, description.room) if description.room is not None else None
@@ -393,6 +401,11 @@ class ProxonSensor(ProxonEntity, SensorEntity):
             return {"filter_lifetime_months": filter_months(data)}
         if self._key == "WarmwasserDuschminuten":  # the litres warmer than the shower (an estimate)
             return {"hot_liters": data.get("WarmwasserHeissLiter")}
+        if self._key == "COPWaermepumpeHeute":  # the COP curve: one point per day (outdoor average, COP), and today so far
+            heat = self.coordinator.heat
+            return {"yesterday": data.get("COPWaermepumpeGestern"), "days": heat.days, "today": heat.day_point()}
+        if self._key == "WaermepreisHeute":
+            return {"yesterday": data.get("WaermepreisGestern"), "compare": self.coordinator.heat_compare_price}
         if self._key == "LuftmengeAktuell":  # entered from the commissioning report, or the estimate
             level = data.get("IstLuefterstufe")
             return {"level": int(level) if isinstance(level, (int, float)) else None,

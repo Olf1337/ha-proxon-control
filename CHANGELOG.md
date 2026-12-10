@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** COP curve in the heat pump sheet: the COP of the whole unit per day over the outdoor temperature, with the FWT 2 datasheet's curves (320 m³/h, by compressor speed). Sensor "Heat price today" (ct per kWh of the heat pump's heat, with an electricity price) and number "Heat price to compare" (e.g. gas); both in the heat pump sheet.
+
 **New in 1.2.6b9 (beta):** "Defrost time today" has the average minutes per defrost as attributes `average_minutes` / `average_minutes_yesterday`; the heat pump sheet shows it (e.g. "avg. 8.5 min"). Heat values: sensors "Air volume", "Heat from heat pump" / "Heat from heat exchanger" (W), "Heat exchanger share" (%), "COP heat pump", "COP whole unit", today's heat (kWh) and "COP heat pump today". Numbers "Air volume level 1-4" (m³/h, from the commissioning report; estimated until entered). Air volume shown under the supply air in the diagram, heat values in the heat pump sheet. Humidity in the diagnostics recording. A "Heat pump" button next to "Ventilation" opens the heat pump sheet; the heat pump tile has an arrow and shows the COP. On a phone the air volume shows in the supply air tile.
 
 **New in 1.2.6b8 (beta):** Defrosts marked in the heat pump sheet's day chart (blue, with a dot below). Sensor "Defrost energy today" (compressor energy while defrosting; yesterday as attribute). Heat pump sheet: defrost energy and share of running time.
@@ -271,6 +273,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **COP-Kennlinie:** im Wärmepumpen-Blatt, COP Gesamtgerät je Tag über der Außentemperatur, dazu die Kurven aus dem Datenblatt (320 m³/h, je Kompressordrehzahl).
+- **Wärmepreis heute:** neuer Sensor (ct je kWh Wärme der Wärmepumpe, mit Strompreis).
+- **Vergleichspreis Wärme:** neue Einstellung (z. B. Gas); steht im Wärmepumpen-Blatt neben dem Wärmepreis.
 
 ### Neu in Version 1.2.6b9 (Beta)
 

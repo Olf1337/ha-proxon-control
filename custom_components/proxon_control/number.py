@@ -80,6 +80,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                      ProxonShowerHabit(coordinator, 0), ProxonShowerHabit(coordinator, 1)]
     if "IstLuefterstufe" in data:  # the air volume of each fan level, for the heat values
         entities += [ProxonAirflow(coordinator, n) for n in LEVELS]
+        entities.append(ProxonHeatComparePrice(coordinator))
     entities.append(ProxonHolidayLeadNumber(coordinator))
     async_add_entities(entities)
 
@@ -349,3 +350,26 @@ class ProxonAirflow(ProxonEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.coordinator.set_airflow(self._level, value)
+
+
+class ProxonHeatComparePrice(ProxonEntity, NumberEntity):
+    """A price per kWh of heat to compare the heat pump's with (ct/kWh, e.g. gas or district heating); 0 = no comparison."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min_value, _attr_native_max_value, _attr_native_step = 0, 100, 0.1
+    _attr_native_unit_of_measurement = "ct/kWh"
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "VergleichspreisWaerme", "heat_compare_price")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return self.coordinator.heat_compare_price or 0.0
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.coordinator.set_heat_compare_price(value)

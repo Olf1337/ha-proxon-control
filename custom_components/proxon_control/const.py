@@ -54,7 +54,9 @@ DISPLAY_OPTIONS = (CONF_PANEL_LOOK, *TILES_DEFAULTS)
 # the shower supply: how warm and how much water a shower takes (an ordinary shower head: 40 °C, 8 l/min)
 # the air volume of each fan level (m3/h), from the commissioning report: option key per level
 CONF_AIRFLOW = "airflow_level_{}"
-AIRFLOW_OPTIONS = tuple(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4))
+# a price per kWh of heat to compare with (ct/kWh, e.g. gas), set by its number entity
+CONF_HEAT_COMPARE_PRICE = "heat_compare_price"
+AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE)
 CONF_SHOWER_TEMP = "shower_temperature"
 CONF_SHOWER_FLOW = "shower_flow"
 DEFAULT_SHOWER_TEMP = 40.0

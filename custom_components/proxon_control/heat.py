@@ -18,6 +18,7 @@ LEVELS = (1, 2, 3, 4)
 DEFAULT_AIRFLOW = {1: 150.0, 2: 200.0, 3: 250.0, 4: 300.0}
 MIN_COMPRESSOR_W = 50.0  # below: the compressor doesn't really run, no COP
 MAX_GAP_SECONDS = 15 * 60
+MAX_DAYS = 400  # the days kept for the COP curve (a heating season and more)
 
 
 def _num(values: dict, key: str) -> float | None:
@@ -55,7 +56,12 @@ class HeatDay:
     hp_wh: float = 0.0
     hx_wh: float = 0.0
     comp_wh: float = 0.0
+    fan_wh: float = 0.0
+    cost_ct: float = 0.0  # what the compressor's electricity cost today (with a price)
+    t_sum: float = 0.0  # outdoor temperature (fresh air) added up, for the day's average
+    t_n: int = 0
     yesterday: dict | None = None
+    days: list | None = None  # one entry per finished day: date, outdoor average, COP whole unit and heat pump, heat
 
 
 class HeatTracker:
@@ -71,20 +77,28 @@ class HeatTracker:
     def dump(self) -> dict:
         return vars(self.d)
 
-    def update(self, now_values: dict, values: dict, now: datetime, max_gap: float = MAX_GAP_SECONDS) -> dict[str, float | None]:
+    def update(self, now_values: dict, values: dict, now: datetime, max_gap: float = MAX_GAP_SECONDS,
+               price_ct: float | None = None) -> dict[str, float | None]:
         d, day = self.d, now.date().isoformat()
         last = datetime.fromisoformat(d.seen) if d.seen else None
         if d.day != day:
             if d.day:
                 d.yesterday = self._totals()
-            d.day, d.hp_wh, d.hx_wh, d.comp_wh = day, 0.0, 0.0, 0.0
+                self._close_day()
+            d.day, d.hp_wh, d.hx_wh, d.comp_wh, d.fan_wh, d.cost_ct, d.t_sum, d.t_n = day, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
             last = None  # the part before midnight is left out (a reading or two)
         if now_values:
             if last is not None and 0 < (now - last).total_seconds() <= max_gap:
                 hours = (now - last).total_seconds() / 3600
                 d.hp_wh += (now_values.get("WaermeleistungWaermepumpe") or 0.0) * hours
                 d.hx_wh += (now_values.get("WaermeleistungWaermetauscher") or 0.0) * hours
-                d.comp_wh += max(0.0, _num(values, "LeistungKompressor") or 0.0) * hours
+                comp_wh = max(0.0, _num(values, "LeistungKompressor") or 0.0) * hours
+                d.comp_wh += comp_wh
+                d.fan_wh += max(0.0, _num(values, "LeistungLueftung") or 0.0) * hours
+                if price_ct is not None:
+                    d.cost_ct += comp_wh / 1000 * price_ct
+            if (outdoor := _num(values, "T3Frischluft")) is not None:
+                d.t_sum, d.t_n = d.t_sum + outdoor, d.t_n + 1
             d.seen = now.isoformat()
         else:
             d.seen = None
@@ -96,4 +110,24 @@ class HeatTracker:
     def _totals(self) -> dict[str, float | None]:
         d = self.d
         return {"WaermeWaermepumpe": round(d.hp_wh / 1000, 2), "WaermeWaermetauscher": round(d.hx_wh / 1000, 2),
-                "COPWaermepumpe": round(d.hp_wh / d.comp_wh, 2) if d.comp_wh >= 100 else None}  # after some running
+                "COPWaermepumpe": round(d.hp_wh / d.comp_wh, 2) if d.comp_wh >= 100 else None,  # after some running
+                # what a kWh of the heat pump's heat cost today (its electricity / its heat), with a price
+                "Waermepreis": round(d.cost_ct / (d.hp_wh / 1000), 1) if d.cost_ct > 0 and d.hp_wh >= 500 else None}
+
+    def day_point(self) -> dict | None:
+        """Today so far as a point of the COP curve (None until the compressor has run a while)."""
+        d = self.d
+        if d.comp_wh < 100 or not d.t_n:
+            return None
+        return {"d": d.day, "t": round(d.t_sum / d.t_n, 1), "cop": round((d.hp_wh + d.hx_wh) / (d.comp_wh + d.fan_wh), 2),
+                "cop_hp": round(d.hp_wh / d.comp_wh, 2), "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1)}
+
+    def _close_day(self) -> None:
+        if (point := self.day_point()) is None:
+            return
+        days = [p for p in (self.d.days or []) if isinstance(p, dict) and p.get("d") != point["d"]]
+        self.d.days = [*days, point][-MAX_DAYS:]
+
+    @property
+    def days(self) -> list[dict]:
+        return list(self.d.days or [])

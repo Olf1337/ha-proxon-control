@@ -578,6 +578,9 @@
       },
       "heat_today_exchanger": {
         "name": "Heat from heat exchanger today"
+      },
+      "heat_price_today": {
+        "name": "Heat price today"
       }
     },
     "select": {
@@ -684,6 +687,9 @@
       },
       "airflow_level": {
         "name": "Air volume level {level}"
+      },
+      "heat_compare_price": {
+        "name": "Heat price to compare"
       }
     },
     "switch": {

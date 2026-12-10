@@ -138,6 +138,9 @@
       },
       "airflow_level": {
         "default": "mdi:weather-windy"
+      },
+      "heat_compare_price": {
+        "default": "mdi:scale-balance"
       }
     },
     "select": {
@@ -368,6 +371,9 @@
       },
       "heat_today_exchanger": {
         "default": "mdi:swap-horizontal"
+      },
+      "heat_price_today": {
+        "default": "mdi:currency-eur"
       }
     },
     "switch": {

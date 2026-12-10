@@ -60,3 +60,32 @@ async def test_airflow_numbers(hass: HomeAssistant, device) -> None:
     assert entry.options["airflow_level_3"] == 280.0
     assert hass.states.get(level3).attributes["estimated"] is False
     assert entry.runtime_data.airflow[3] == 280.0
+
+
+def test_heat_price_and_cop_curve() -> None:
+    tr, t0 = HeatTracker(), datetime(2026, 12, 10, 1, 0)
+    now = heat_now(NIGHT, {3: 250.0})
+    for minutes in range(0, 121, 10):  # two hours at 30 ct/kWh
+        out = tr.update(now, NIGHT, t0 + timedelta(minutes=minutes), price_ct=30.0)
+    cop_hp = now["WaermeleistungWaermepumpe"] / 510.9
+    assert abs(out["WaermepreisHeute"] - 30.0 / cop_hp) < 0.2  # the price shared out over the heat
+    point = tr.day_point()
+    assert point["t"] == 6.9 and point["cop_hp"] == round(cop_hp, 2)
+    assert point["cop"] == round((now["WaermeleistungWaermepumpe"] + now["WaermeleistungWaermetauscher"]) / (510.9 + 58.1), 2)
+    assert tr.days == []
+    tr.update(now, NIGHT, t0 + timedelta(days=1))  # the next day: yesterday becomes a point of the curve
+    assert [p["d"] for p in tr.days] == ["2026-12-10"]
+    no_price = HeatTracker()
+    for minutes in range(0, 61, 10):
+        out = no_price.update(now, NIGHT, t0 + timedelta(minutes=minutes))
+    assert out["WaermepreisHeute"] is None
+
+
+async def test_heat_compare_price(hass: HomeAssistant, device) -> None:
+    entry = await setup(hass)
+    number = eid(hass, "number", "VergleichspreisWaerme")
+    assert hass.states.get(number).state == "0.0"
+    await call(hass, "number", "set_value", entity_id=number, value=12)
+    assert entry.options["heat_compare_price"] == 12.0 and entry.runtime_data.heat_compare_price == 12.0
+    await call(hass, "number", "set_value", entity_id=number, value=0)
+    assert "heat_compare_price" not in entry.options

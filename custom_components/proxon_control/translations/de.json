@@ -578,6 +578,9 @@
       },
       "heat_today_exchanger": {
         "name": "Wärme Wärmetauscher heute"
+      },
+      "heat_price_today": {
+        "name": "Wärmepreis heute"
       }
     },
     "select": {
@@ -684,6 +687,9 @@
       },
       "airflow_level": {
         "name": "Luftmenge Stufe {level}"
+      },
+      "heat_compare_price": {
+        "name": "Vergleichspreis Wärme"
       }
     },
     "switch": {
