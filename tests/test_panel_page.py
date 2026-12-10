@@ -190,6 +190,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert m["lastOff"] and m["moved"] and m["movedLastOff"], f"{width}: a room one place on {m}"
         assert m["banner"] == "v-energy" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
         assert ed["reset"] == [True, True, True], f"{width}: reset shows everything again {ed}"
+        t3 = r["t3"]
+        assert t3["shown"] and t3["title"] == "Warmwasser-Wärmepumpe" and t3["sub"], f"{width}: T300 sheet {t3}"
+        assert len(t3["vals"]) >= 6 and all(v != "–" for v in t3["vals"]), f"{width}: the T300's values in the drawing {t3}"
+        assert t3["conn"] and t3["conn"][0][0] == "Verbindungsweg" and all(v for _, v in t3["conn"]), f"{width}: connection section {t3}"
         for sec, s in r["settings"].items():
             assert s["shown"] and s["rows"], f"{width}/{sec}: the section is empty"
             assert s["overflow"] <= 0 and s["rows_out"] == 0, f"{width}/{sec}: runs out sideways: {s}"

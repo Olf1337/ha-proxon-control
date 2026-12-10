@@ -653,6 +653,16 @@ def check(page, data: dict) -> dict:
     }}""")
     page.wait_for_timeout(300)
     r["escaped"]["xss"] = js("() => window.__xss || 0")
+    # the T300's own heat pump: its sheet from the hot water card, a drawing with the values in place; the connection section
+    r["t3"] = js(f"""async () => {{
+      const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
+      const btn = s.getElementById('t3-open'), shown = !btn.hidden; btn.click(); await new Promise(r => setTimeout(r, 300));
+      const vals = [...s.querySelectorAll('.t3v')].filter(g => g.style.display !== 'none').map(g => s.getElementById('t3-' + g.dataset.k).textContent);
+      const out = {{ shown, title: s.querySelector('#sheet-body h3').textContent, sub: s.getElementById('t3-sub').textContent, vals, today: s.getElementById('t3-today-hp').textContent }};
+      p._closeSheet(); p._tab('settings'); p._showSection('conn', true); await new Promise(r => setTimeout(r, 300));
+      out.conn = [...s.querySelectorAll('.val-row')].map(b => [b.querySelector('.row-label').textContent, b.querySelector('.row-val').textContent]);
+      p._tab('home'); await new Promise(r => setTimeout(r, 600)); return out;
+    }}""")
     # the edit mode: hide the hot water, move the rooms to the top, hide a room; saved for the user, back to all with "Reset"
     r["edit"] = js(f"""async () => {{
       const s = {root}, p = window.panel, top = id => s.getElementById(id).getBoundingClientRect().top, shown = el => getComputedStyle(el).display !== 'none';

@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Hot water heat pump sheet (button "Heat pump" on the hot water card, also in the control desk and the hot water sheet): an own drawing of the T300 after the manual's layout diagram with its values in place (fan, before evaporator, evaporator, suction line, compressor, charge, middle, bottom, heating rod); today's running time and starts; a note when the evaporator is below 0 °C while running. Settings section "Connection": connection path, response time, last reading, unit clock and its deviation.
+
 **New in 1.2.7b2 (beta):** "Customise" on the start page: show or hide status row, unit, hot water, rooms, single rooms (also left out of the rooms chart) and "all heating elements"; move sections with ↑ ↓; saved per Home Assistant user; "Reset" shows everything again. Works in all four looks. Favourite values: pin values (temperatures, CO₂, shower minutes, electricity today …) as tiles at the top; a tap opens the history. Rooms ordered with ← → (also in the control desk and the rooms chart). "Customise" in the energy tab: show or hide its sections.
 
 **New in 1.2.7b1 (beta):** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone, COP curve included. "History" next to the rooms: all room temperatures over the day in one chart. Sensors "Heating panel today" (minutes, per room) and "Heating panel energy today" (kWh, with an entered power); number "Heating panel power" per room, also in the room sheet.
@@ -279,6 +281,14 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Blatt „Warmwasser-Wärmepumpe“: Button „Wärmepumpe“ in der Warmwasser-Karte, auch im Steuerpult und im Warmwasser-Blatt
+- Eigene Zeichnung des T300 nach dem Aufbauschema der Anleitung, die Werte an ihrer Stelle: Lüfter, vor Verdampfer, Verdampfer, Saugleitung, Kompressor, Ladung, Mitte, unten, Heizstab
+- Laufzeit und Starts von Wärmepumpe und Heizstab heute
+- Hinweis, wenn der Verdampfer im Betrieb unter 0 °C ist
+- Einstellungen → „Verbindung“: Verbindungsweg, Antwortzeit, letzte Abfrage, Uhr der Anlage und ihre Abweichung
 
 ### Neu in Version 1.2.7b2 (Beta)
 
