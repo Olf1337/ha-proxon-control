@@ -659,7 +659,7 @@ def check(page, data: dict) -> dict:
       p._config.look = 'glass'; p._update(); window.ws = [];
       const before = [shown(s.getElementById('edit-btn')), shown(s.getElementById('ed-banner')), shown(s.querySelector('.ed-bar'))];
       s.getElementById('edit-btn').click();
-      const editing = [p.hasAttribute('editing'), shown(s.getElementById('ed-banner')), s.querySelectorAll('.ed-bar').length];
+      const editing = [p.hasAttribute('editing'), shown(s.getElementById('ed-banner')), s.querySelectorAll('#v-home .ed-bar').length];
       s.querySelector('#water > .ed-bar .ed-vis').click();
       const bar = s.querySelector('#floors > .ed-bar [data-d="-1"]'); bar.click(); bar.click();
       const room = s.querySelector('.room'); room.querySelector('.ed-eye').click();
@@ -669,6 +669,19 @@ def check(page, data: dict) -> dict:
       const after = {{ water: shown(s.getElementById('water')), room: shown(room), roomsFirst: top('floors') < top('unit-card'),
         saved: window.ws.filter(m => m.type === 'frontend/set_user_data').map(m => m.value).pop() }};
       p._sheetRooms(null); after.chart = p._hs.rooms.map(r => r.n); p._closeSheet();
+      // a favourite value, a room one place on, a hidden section of the energy tab
+      s.getElementById('edit-btn').click(); s.querySelector('#favs .ed-pick').click();
+      const pick = s.querySelector('.fav-pick'); pick.click(); p._closeSheet();
+      const floorRooms = [...s.querySelector('.floor').querySelectorAll('.room')], ra = floorRooms[floorRooms.length - 2], rb = floorRooms[floorRooms.length - 1];
+      const lastOff = rb.querySelector('[data-mv="1"]').disabled;
+      ra.querySelector('[data-mv="1"]').click();
+      s.getElementById('ed-done').click();
+      const more = {{ fav: [...s.querySelectorAll('.fav')].map(f => f.dataset.k), favKey: pick.dataset.k, favsShown: shown(s.getElementById('favs')),
+        lastOff, moved: +getComputedStyle(ra).order > +getComputedStyle(rb).order, movedLastOff: ra.querySelector('[data-mv="1"]').disabled }};
+      p._tab('energy'); s.getElementById('edit-btn').click(); more.banner = s.getElementById('ed-banner').parentElement.id;
+      s.querySelector('#e-cost > .ed-bar .ed-vis').click(); s.getElementById('ed-done').click();
+      more.cost = shown(s.getElementById('e-cost')); more.energy = p._layout.energy; p._tab('home');
+      after.more = more; p._setLayout(null);
       s.getElementById('edit-btn').click(); s.getElementById('ed-reset').click(); s.getElementById('ed-done').click();
       const reset = [shown(s.getElementById('water')), shown(room), top('floors') > top('unit-card')];
       return {{ before, editing, sheet, collapsed, after, reset }};

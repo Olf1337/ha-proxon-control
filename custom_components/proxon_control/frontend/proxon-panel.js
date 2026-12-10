@@ -23,7 +23,7 @@ const TEXT = {
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", favPick: "Werte wählen", favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
     element: { off: "Heizpanel aus", ready: "Heizpanel bereit", heating: "Heizpanel heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
@@ -119,7 +119,7 @@ const TEXT = {
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
-    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
+    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", favPick: "Choose values", favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
     allOff: "Heating elements of all rooms off", allOnDone: "Heating elements of all rooms on",
     element: { off: "Heating panel off", ready: "Heating panel ready", heating: "Heating panel heating" },
     ventilation: "Ventilation", mode: "Operating mode", boostSub: "runs {m} minutes, then back", waterTarget: "Target temperature",
@@ -758,7 +758,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 /* hover like everywhere else: the room's temperature (a tap opens the room) and the − / + keys turn to the accent */
 .room-temp, .rs-btn, .stepper button { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease, box-shadow 120ms ease; }
 @media (hover: hover) {
-  .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp, .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp small { color: var(--accent); }
+  :host(:not([editing])) .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp, :host(:not([editing])) .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp small { color: var(--accent); }
   :host .rs-btn:not(:disabled):hover, :host .stepper button:not(:disabled):hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); }
 }
 .room-target { position: relative; margin-top: 4px; font-size: .875rem; color: var(--fg-2); min-height: 1.3em; white-space: nowrap; }
@@ -859,8 +859,31 @@ svg.diagram .dg-hover.on { opacity: 1; }
 :host([editing]) [data-edb].lay-off > .ed-bar { margin: 0; }
 :host([editing]) .card[data-edb].lay-off { padding: 8px; }
 :host([editing]) .ed-eye { display: grid; position: absolute; top: 8px; right: 8px; z-index: 2; pointer-events: auto; }
-:host([editing]) .room .icons, :host([editing]) .allel .switch { visibility: hidden; }
-:host([editing]) :is(.room, .dk-ch, .allel).lay-off > :not(.ed-eye) { opacity: .4; }
+/* a room in the edit mode: ← eye → instead of − and + */
+.ed-tools { display: none; }
+:host([editing]) .ed-tools { display: flex; justify-content: space-between; gap: 4px; position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; pointer-events: auto; }
+:host([editing]) .ed-tools > .ed-btn { display: grid; position: static; }
+:host([editing]) .room .icons, :host([editing]) .allel .switch, :host([editing]) .room-step, :host([editing]) .dk-ch-step { visibility: hidden; }
+:host([editing]) :is(.room, .dk-ch, .allel).lay-off > :not(.ed-eye):not(.ed-tools) { opacity: .4; }
+.e-grid.solo { grid-template-columns: minmax(0,1fr); }
+/* favourite values: small tiles under the status row; a tap opens the value's history */
+.favs { display: grid; gap: 10px; }
+.fav-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.fav-list:empty { display: none; }
+.card.fav { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.fav-k { font-size: .8125rem; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-v { font: 600 1.35rem/1.15 var(--font-display); color: var(--fg); transition: color 160ms ease; }
+:host([desk]) .fav-v { font-family: var(--mono); font-weight: 500; }
+:host(:not([editing])) .fav-none { display: none; }
+.fav-none { margin: 0; }
+.fav-picks { display: grid; margin-top: 8px; }
+.fav-pick { display: grid; grid-template-columns: minmax(0,1fr) auto 28px; align-items: center; gap: 12px; border: 0; border-top: 1px solid var(--line);
+  background: none; padding: 12px 0; font: inherit; color: var(--fg); text-align: left; cursor: pointer; }
+.fav-pick .fav-v { font: 500 .9rem var(--font); color: var(--fg-2); }
+.fav-mark { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--fg-2); font-weight: 700;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease; }
+.fav-pick[aria-pressed="true"] .fav-mark { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ed-pick { padding: 6px 12px; cursor: pointer; }
 .dk-ch { position: relative; }
 :host([desk]) #status > .ed-bar { display: none !important; }  /* the desk's own row of lamps has the bar */
 :host([desk][editing]) #status { outline: none; }
@@ -868,6 +891,9 @@ svg.diagram .dg-hover.on { opacity: 1; }
   :host .head .chip.soft.edit-btn:hover, :host .ed-banner .chip.soft:hover {  /* like "History": text and a tint in the accent */
     color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; }
   .ed-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+  .fav:hover .fav-v, .fav-pick:hover .fav-n { color: var(--accent); }
+  .fav-pick:hover .fav-mark { border-color: var(--accent); }
+  :host .ed-bar .chip.soft.ed-pick:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; }
 }
 .hps-sum .tgt-k::before { content: ""; display: inline-block; width: 14px; border-top: 1.5px dashed var(--fg-2); margin-right: 6px; vertical-align: 3px; }
 .hps-sum .heat-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--warm); margin-right: 6px; vertical-align: 1px; }
@@ -1168,6 +1194,9 @@ const PENCIL = ICON('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M1
 const EYE = ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
 const EYE_OFF = ICON('<path d="M3 3l18 18"/><path d="M10.6 5.1Q11.3 5 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
 const ARROW_UP = ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'), ARROW_DOWN = ICON('<path d="M12 5v14M6 13l6 6 6-6"/>');
+const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICON('<path d="M5 12h14M13 6l6 6-6 6"/>');
+const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
+const E_BLOCKS = ["chart", "cost", "now", "run", "rec"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const normLayout = v => {
@@ -1176,6 +1205,9 @@ const normLayout = v => {
     order: [...new Set([...list(o.order).filter(b => BLOCKS.includes(b)), ...BLOCKS])],
     hide: list(o.hide).filter(b => ["status", "allel", ...BLOCKS].includes(b)),
     rooms: list(o.rooms).filter(Number.isInteger),
+    roomOrder: [...new Set(list(o.roomOrder).filter(Number.isInteger))],
+    favs: [...new Set(list(o.favs).filter(k => typeof k === "string"))],
+    energy: list(o.energy).filter(b => E_BLOCKS.includes(b)),
   };
 };
 // the rooms' lines in the room chart: told apart by colour (and named in the legend below it)
@@ -1246,7 +1278,7 @@ class ProxonPanel extends HTMLElement {
         <div class="demo" id="demo" role="note" hidden><span>${t.demo}</span><a href="/config/integrations/integration/proxon_control" id="demo-link">${t.demoLink} →</a></div>
         <div class="offline" id="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/></svg><span id="offline-t"></span></div>
         <div class="view" id="v-home">
-        <div class="ed-banner" id="ed-banner" role="region" aria-label="${t.edit}"><span>${t.editHint}</span>
+        <div class="ed-banner" id="ed-banner" role="region" aria-label="${t.edit}"><span id="ed-hint">${t.editHint}</span>
           <span class="ed-banner-acts"><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
         <div class="card ed-empty" id="ed-empty" hidden><span>${t.editEmpty}</span><button class="link" id="ed-empty-btn">${PENCIL}${t.edit}</button></div>
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
@@ -1255,6 +1287,7 @@ class ProxonPanel extends HTMLElement {
           <span class="chip" id="c-op-wrap">${t.op} <b id="c-op">–</b></span>
           <span class="chip"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></span>
         </div>
+        <section class="favs" id="favs" aria-label="${t.blocks.favs}"><div class="fav-list" id="fav-list"></div><p class="hint fav-none" id="fav-none">${t.favNone}</p></section>
         <div class="desk" id="desk" hidden>
           <div class="dk-f dk-bar" id="dk-bar">
             <button class="dk-stat" data-k="AktuellerBetrieb"><i class="led" id="dk-op-led"></i>${t.dk.op} <b id="dk-op">–</b></button>
@@ -1536,7 +1569,7 @@ class ProxonPanel extends HTMLElement {
     try { sessionStorage.setItem("proxon-tab", name); } catch (_) { /* no storage */ }
     for (const n of order) { this.$(`tab-${n}`).setAttribute("aria-selected", n === name); this.$(`v-${n}`).hidden = n !== name; }
     setText(this.$("h-title"), this.t[name]);
-    this.$("edit-btn").hidden = name !== "home";  // the edit mode is the start page's
+    this.$("edit-btn").hidden = name === "settings";  // the start page and the energy tab can be customised
     if (name !== "home" && this.hasAttribute("editing")) this._edit(false);
     if (name === "settings" && !this._settingsBuilt) this._buildSettings();
     if (name === "energy" && !this._energyBuilt) this._buildEnergy();
@@ -1573,32 +1606,88 @@ class ProxonPanel extends HTMLElement {
     this._layout = normLayout(null);
     this._edBars = [];
     // each section gets a bar in each look: its name, ↑ ↓ (not the status row) and an eye; shown only while editing
-    for (const [b, id] of [["status", "status"], ["status", "dk-bar"], ["unit", "unit-card"], ["unit", "dk-unit"], ["water", "water"], ["water", "dk-water"], ["rooms", "floors"], ["rooms", "dk-rooms"]]) {
-      const bar = document.createElement("div"), host = this.$(id);
-      bar.className = "ed-bar"; bar.dataset.b = b;
-      bar.innerHTML = `<span class="ed-name">${t.blocks[b]}</span><span class="ed-tag">${t.editOff}</span><span class="ed-acts">${BLOCKS.includes(b)
-        ? `<button class="ed-btn" data-d="-1" aria-label="${t.blocks[b]}: ${t.editUp}" title="${t.editUp}">${ARROW_UP}</button><button class="ed-btn" data-d="1" aria-label="${t.blocks[b]}: ${t.editDown}" title="${t.editDown}">${ARROW_DOWN}</button>` : ""}<button class="ed-btn ed-vis"></button></span>`;
-      bar.addEventListener("click", e => {
-        e.stopPropagation();  // not the section's own tap (the hot water card, the diagram …)
-        const btn = e.target.closest("button"); if (!btn) return;
-        if (btn.dataset.d) this._moveBlock(b, +btn.dataset.d); else this._toggleLayout("hide", b);
-      });
-      host.dataset.edb = b; host.prepend(bar); this._edBars.push(bar);
-    }
+    for (const [b, id] of [["status", "status"], ["status", "dk-bar"], ["unit", "unit-card"], ["unit", "dk-unit"], ["water", "water"], ["water", "dk-water"], ["rooms", "floors"], ["rooms", "dk-rooms"]])
+      this._edBar(this.$(id), b, t.blocks[b], { moves: BLOCKS.includes(b), off: () => this._layout.hide.includes(b), toggle: () => this._toggleLayout("hide", b) });
+    this._edBar(this.$("favs"), "favs", t.blocks.favs, { pick: () => this._sheetFavs(this.$("favs")) });
+    this.$("fav-list").addEventListener("click", e => { const b = e.target.closest(".fav"); if (b && this.id(b.dataset.k)) this._history(this.id(b.dataset.k), b); });
     this.$("edit-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-empty-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-done").addEventListener("click", () => this._edit(false));
-    this.$("ed-reset").addEventListener("click", () => {
-      const before = this._layout; this._setLayout(normLayout(null));
+    this.$("ed-reset").addEventListener("click", () => {  // this tab's sections; the favourite values stay
+      const before = this._layout, D = normLayout(null);
+      this._setLayout(this._current === "energy" ? { ...before, energy: [] } : { ...D, favs: before.favs, energy: before.energy });
       this._toast(t.editResetDone, () => this._setLayout(before));
     });
-    // the eye of a room (tile, desk channel) and of "all heating elements": before the tile's own tap
+    // a room's ← eye → (tile, desk channel) and the eye of "all heating elements": before the tile's own tap
     this.$("v-home").addEventListener("click", e => {
-      const eye = this.hasAttribute("editing") && e.target.closest && e.target.closest(".ed-eye"); if (!eye) return;
+      const btn = this.hasAttribute("editing") && e.target.closest && e.target.closest(".ed-eye, [data-mv]"); if (!btn) return;
       e.stopPropagation(); e.preventDefault();
-      if (eye.dataset.room) this._toggleLayout("rooms", +eye.dataset.room); else this._toggleLayout("hide", "allel");
+      if (btn.dataset.mv) this._moveRoom(+btn.dataset.room, +btn.dataset.mv);
+      else if (btn.dataset.room) this._toggleLayout("rooms", +btn.dataset.room); else this._toggleLayout("hide", "allel");
     }, true);
     this.addEventListener("keydown", e => { if (e.key === "Escape" && this.hasAttribute("editing") && this.$("sheet").hidden) this._edit(false); });
+  }
+  _edBar(host, b, name, { moves, off, toggle, pick } = {}) {
+    const t = this.t, bar = document.createElement("div");
+    bar.className = "ed-bar"; bar.dataset.b = b; bar._off = off || (() => false); bar._name = name;
+    bar.innerHTML = `<span class="ed-name">${name}</span><span class="ed-tag">${t.editOff}</span><span class="ed-acts">${moves
+      ? `<button class="ed-btn" data-d="-1" aria-label="${name}: ${t.editUp}" title="${t.editUp}">${ARROW_UP}</button><button class="ed-btn" data-d="1" aria-label="${name}: ${t.editDown}" title="${t.editDown}">${ARROW_DOWN}</button>` : ""}${pick
+      ? `<button class="chip soft pill-btn ed-pick" aria-haspopup="dialog">${PIN}${t.favPick}</button>` : '<button class="ed-btn ed-vis"></button>'}</span>`;
+    bar.addEventListener("click", e => {
+      e.stopPropagation();  // not the section's own tap (the hot water card, the diagram …)
+      const btn = e.target.closest("button"); if (!btn) return;
+      if (btn.dataset.d) this._moveBlock(b, +btn.dataset.d); else if (pick) pick(); else toggle();
+    });
+    host.dataset.edb = b; host.prepend(bar); this._edBars.push(bar);
+    return bar;
+  }
+  // the rooms in the user's order (new rooms at the end); ← → move a room within its floor
+  _roomOrder() {
+    const all = ((this._config || {}).rooms || []).map(r => r.n);
+    return [...new Set([...((this._layout || {}).roomOrder || []).filter(n => all.includes(n)), ...all])];
+  }
+  _roomPeers(n, ord = this._roomOrder()) {
+    const rooms = (this._config || {}).rooms || [], floor = m => (rooms.find(r => r.n === m) || {}).floor;
+    return ord.filter(m => floor(m) === floor(n) && this._rooms.has(m));
+  }
+  _moveRoom(n, d) {
+    const ord = this._roomOrder(), peers = this._roomPeers(n, ord), other = peers[peers.indexOf(n) + d];
+    if (other === undefined) return;
+    const i = ord.indexOf(n), j = ord.indexOf(other); [ord[i], ord[j]] = [ord[j], ord[i]];
+    this._setLayout({ ...this._layout, roomOrder: ord });
+  }
+  // favourite values: pinned at the top of the start page, chosen in a sheet
+  _favKeys() { return Object.keys(this.t.favK).filter(k => this.st(k)); }
+  _favText(k) {
+    const st = this.st(k); if (!st) return "–";
+    return this._hass.formatEntityState ? this._hass.formatEntityState(st) : `${st.state} ${st.attributes.unit_of_measurement || ""}`.trim();
+  }
+  _updateFavs() {
+    const keys = this._layout.favs.filter(k => Object.hasOwn(this.t.favK, k) && this.st(k)), list = this.$("fav-list"), sig = keys.join(",");
+    if (list._sig !== sig) {
+      list._sig = sig;
+      list.innerHTML = keys.map(k => `<button class="card fav" data-k="${k}"><span class="fav-k">${this.t.favK[k]}</span><span class="fav-v num"></span></button>`).join("");
+    }
+    list.querySelectorAll(".fav").forEach(b => setText(b.querySelector(".fav-v"), this._favText(b.dataset.k)));
+    this.$("fav-none").hidden = keys.length > 0;
+    const gone = !keys.length && !this.hasAttribute("editing");
+    if (this.$("favs").classList.contains("lay-gone") !== gone) this.$("favs").classList.toggle("lay-gone", gone);
+    return keys.length;
+  }
+  _sheetFavs(from) {
+    const t = this.t;
+    const draw = () => {
+      const box = this.$("fav-picks"); if (!box) return;
+      box.querySelectorAll(".fav-pick").forEach(b => {
+        const on = this._layout.favs.includes(b.dataset.k);
+        b.setAttribute("aria-pressed", on); setText(b.querySelector(".fav-v"), this._favText(b.dataset.k)); setText(b.querySelector(".fav-mark"), on ? "✓" : "+");
+      });
+    };
+    this._openSheet(`<h3>${t.blocks.favs}</h3><p class="sub">${t.favSub}</p><div class="fav-picks" id="fav-picks">${this._favKeys().map(k =>
+      `<button class="fav-pick" data-k="${k}" aria-pressed="false"><span class="fav-n">${t.favK[k]}</span><span class="fav-v num"></span><span class="fav-mark" aria-hidden="true"></span></button>`).join("")}</div>`, from, () => {
+      draw();
+      this.$("fav-picks").addEventListener("click", e => { const b = e.target.closest(".fav-pick"); if (b) { this._toggleLayout("favs", b.dataset.k); draw(); } });
+    }, draw);
   }
   _layoutCache() { return `proxon-layout-${(this._hass.user && this._hass.user.id) || "default"}`; }
   async _loadLayout() {
@@ -1628,6 +1717,10 @@ class ProxonPanel extends HTMLElement {
   }
   _edit(on) {
     this.toggleAttribute("editing", on);
+    if (on) {  // the banner goes with the tab being edited
+      const energy = this._current === "energy";
+      this.$(energy ? "v-energy" : "v-home").prepend(this.$("ed-banner")); setText(this.$("ed-hint"), energy ? this.t.editHintE : this.t.editHint);
+    }
     this.$("edit-btn").setAttribute("aria-pressed", on);
     this._applyLayout();
     if (on) this.$("ed-done").focus({ preventScroll: true }); else this.$("edit-btn").focus({ preventScroll: true });
@@ -1643,12 +1736,19 @@ class ProxonPanel extends HTMLElement {
     }
     const ord = L.order.filter(b => this._hasBlock(b)), live = ord.filter(b => !off(b));
     for (const bar of this._edBars) {
-      const b = bar.dataset.b, vis = bar.querySelector(".ed-vis"), i = ord.indexOf(b);
-      tog(bar, "off", off(b)); icon(vis, off(b) ? EYE_OFF : EYE);
-      const say = `${t.blocks[b]}: ${off(b) ? t.editShow : t.editHide}`;
-      if (vis.getAttribute("aria-label") !== say) { vis.setAttribute("aria-label", say); vis.title = off(b) ? t.editShow : t.editHide; }
+      const b = bar.dataset.b, vis = bar.querySelector(".ed-vis"), i = ord.indexOf(b), isOff = bar._off();
+      tog(bar, "off", isOff);
+      if (vis) {
+        icon(vis, isOff ? EYE_OFF : EYE);
+        const say = `${bar._name}: ${isOff ? t.editShow : t.editHide}`;
+        if (vis.getAttribute("aria-label") !== say) { vis.setAttribute("aria-label", say); vis.title = isOff ? t.editShow : t.editHide; }
+      }
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
+    // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
+    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
+    const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
     const iu = live.indexOf("unit"), iw = live.indexOf("water"), pair = iu >= 0 && iw >= 0 && Math.abs(iu - iw) === 1;
     const pos = b => String(10 + 10 * ord.indexOf(b)), top = this.shadowRoot.querySelector(".top");
@@ -1670,8 +1770,13 @@ class ProxonPanel extends HTMLElement {
     set("--dk-aw", W.join(" ")); set("--dk-rw", hw.join(" ")); set("--dk-am", M.join(" ")); set("--dk-rm", hm.join(" "));
     $("dk-unit").style.order = pos("unit"); $("dk-air").style.order = String(+pos("unit") + 1); $("dk-water").style.order = pos("water"); $("dk-rooms").style.order = pos("rooms");
     // single rooms and "all heating elements": dimmed while editing, with an eye to bring them back
-    for (const [n, tile] of this._rooms) tog(tile.el, "lay-off", L.rooms.includes(n));
-    this.shadowRoot.querySelectorAll(".dk-ch").forEach(ch => tog(ch, "lay-off", L.rooms.includes(+ch.id.slice(6))));
+    const rOrd = this._roomOrder(), setOrder = (el, n) => { const v = String(rOrd.indexOf(n)); if (el.style.order !== v) el.style.order = v; };
+    for (const [n, tile] of this._rooms) { tog(tile.el, "lay-off", L.rooms.includes(n)); setOrder(tile.el, n); }
+    this.shadowRoot.querySelectorAll(".dk-ch").forEach(ch => { const n = +ch.id.slice(6); tog(ch, "lay-off", L.rooms.includes(n)); setOrder(ch, n); });
+    this.shadowRoot.querySelectorAll("[data-mv]").forEach(btn => {
+      const n = +btn.dataset.room, peers = this._roomPeers(n, rOrd), j = peers.indexOf(n) + +btn.dataset.mv, no = j < 0 || j >= peers.length;
+      if (btn.disabled !== no) btn.disabled = no;
+    });
     tog(this.shadowRoot.querySelector(".allel"), "lay-off", off("allel"));
     this.shadowRoot.querySelectorAll("#floors .floor").forEach(f => tog(f, "lay-off", !f.querySelector(".room:not(.lay-off)")));
     this.shadowRoot.querySelectorAll(".ed-eye").forEach(eye => {
@@ -1680,7 +1785,7 @@ class ProxonPanel extends HTMLElement {
       const say = `${n === null ? t.allEl : (this._room(n) || {}).name || ""}: ${hidden ? t.editShow : t.editHide}`;
       if (eye.getAttribute("aria-label") !== say) { eye.setAttribute("aria-label", say); eye.title = hidden ? t.editShow : t.editHide; }
     });
-    $("ed-empty").hidden = ed || !(off("status") && ord.every(off));
+    $("ed-empty").hidden = ed || favs > 0 || !(off("status") && ord.every(off));
   }
 
   // ---------- live values ----------
@@ -1902,7 +2007,7 @@ class ProxonPanel extends HTMLElement {
     const key = rooms.map(r => r.n).join(",");
     if (key !== this._dkRoomKey) {
       this._dkRoomKey = key;
-      $("dk-chan").innerHTML = rooms.map(r => `<div class="dk-ch" id="dk-ch-${r.n}"><button class="ed-btn ed-eye" data-room="${r.n}"></button>
+      $("dk-chan").innerHTML = rooms.map(r => `<div class="dk-ch" id="dk-ch-${r.n}"><span class="ed-tools"><button class="ed-btn" data-room="${r.n}" data-mv="-1" aria-label="${t.editLeft}" title="${t.editLeft}">${ARROW_LEFT}</button><button class="ed-btn ed-eye" data-room="${r.n}"></button><button class="ed-btn" data-room="${r.n}" data-mv="1" aria-label="${t.editRight}" title="${t.editRight}">${ARROW_RIGHT}</button></span>
         <button class="dk-ch-nm" data-room="${r.n}"><span></span><i class="led"></i></button>
         <div class="dk-ch-t"><span class="ist"></span><small class="soll"></small></div>
         <div class="dk-sl"><i></i><u></u></div>
@@ -2117,7 +2222,7 @@ class ProxonPanel extends HTMLElement {
   _roomTile(n) {  // the tile opens the room's sheet; its target changes only with − and + (a swipe just scrolls)
     const t = this.t, el = document.createElement("div");
     el.className = "card room tap"; el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.innerHTML = `<span class="state"></span><button class="ed-btn ed-eye" data-room="${n}"></button><div class="room-name"><span class="nm"></span><span class="icons"><span class="lock" hidden><svg class="elem" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></span><span class="icon"></span></span></div>
+    el.innerHTML = `<span class="state"></span><span class="ed-tools"><button class="ed-btn" data-room="${n}" data-mv="-1" aria-label="${t.editLeft}" title="${t.editLeft}">${ARROW_LEFT}</button><button class="ed-btn ed-eye" data-room="${n}"></button><button class="ed-btn" data-room="${n}" data-mv="1" aria-label="${t.editRight}" title="${t.editRight}">${ARROW_RIGHT}</button></span><div class="room-name"><span class="nm"></span><span class="icons"><span class="lock" hidden><svg class="elem" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></span><span class="icon"></span></span></div>
       <div class="room-temp num"></div>
       <div class="room-step"><button class="rs-btn" data-d="-1" aria-label="${t.colder}">−</button>
         <span class="rs-v"><small>${t.target}</small><b class="num tv"></b></span><button class="rs-btn" data-d="1" aria-label="${t.warmer}">+</button></div>`;
@@ -2186,7 +2291,7 @@ class ProxonPanel extends HTMLElement {
     this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
-    this.$("v-energy").innerHTML = `<section class="card e-card">
+    this.$("v-energy").innerHTML = `<section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
             <div class="e-nav"><button id="e-cmp" aria-pressed="false" aria-label="${e.cmp}" title="${e.cmp}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-8M12 20V9M18 20v-5"/><path d="M3 6h18" stroke-dasharray="2 3"/></svg></button><button id="e-csv" aria-label="${e.csv}" title="${e.csv}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button id="e-prev" aria-label="${e.earlier}">‹</button><button id="e-next" aria-label="${e.later}">›</button></div></div></div>
@@ -2199,7 +2304,7 @@ class ProxonPanel extends HTMLElement {
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
         <p class="hint" id="e-cost-none" hidden>${e.noPrice}</p></section>
-      <div class="e-grid"><section class="card e-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
+      <div class="e-grid" id="e-grid"><section class="card e-card" id="e-now-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
         <section class="card e-card" id="e-run-card"><span class="label">${e.runtime}</span><div id="e-run"></div></section></div>
       <section class="card e-card" id="e-rec-card" hidden><span class="label">${e.recovery}</span>
         <div class="e-rec-head"><span class="e-mid num" id="e-rec-avg"></span><span class="sub num" id="e-rec-sub"></span></div>
@@ -2217,6 +2322,11 @@ class ProxonPanel extends HTMLElement {
     });
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
+    // the edit mode: each section an eye
+    const names = { chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery };
+    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"]])
+      this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
+    this._applyLayout();
   }
   _eParts() { return ENERGY_PARTS.filter(p => this.id(p.keys[0])); }
   _eSum(keys, suffix = "") { const v = keys.map(k => this.num(k + suffix)).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; }
@@ -3311,7 +3421,8 @@ class ProxonPanel extends HTMLElement {
   _sheetRooms(from) {
     const t = this.t, rooms = ((this._config || {}).rooms || []).map(r => ({ n: r.n, id: this.id(`NBE${r.n}Temperatur`), name: (this._room(r.n) || {}).name }))
       .filter(r => r.id && r.name).map((r, c) => ({ ...r, c }))  // a room keeps its colour when others are hidden
-      .filter(r => !((this._layout || {}).rooms || []).includes(r.n));  // rooms hidden on the start page: not in the chart either
+      .filter(r => !((this._layout || {}).rooms || []).includes(r.n))  // rooms hidden on the start page: not in the chart either
+      .sort((a, b) => this._roomOrder().indexOf(a.n) - this._roomOrder().indexOf(b.n));  // and in the user's order
     this._hs = { id: "rooms", rooms, binary: false, day: 0, data: null };
     this._openSheet(`<h3>${t.roomsHistTitle}</h3><p class="sub">${t.roomsHistSub}</p>${this._hsHtml("rooms", t.roomsHistTitle)}`, from, () => {
       this._hsWire();
