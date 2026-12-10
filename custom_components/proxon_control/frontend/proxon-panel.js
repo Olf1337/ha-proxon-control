@@ -829,6 +829,10 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hpd .cur { stroke: var(--fg-2); } .hpd .curdot { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2; }
 .hpd .curtx { font-size: 12px; fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hpd.hs { touch-action: pan-y; cursor: crosshair; }
+@media (max-width: 600px) {
+  .hpd:not(.cop) text, .hpd:not(.cop) .lim { font-size: 21px; }
+  .hpd:not(.cop) .curtx { font-size: 22px; }
+}
 .hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 20px 0 6px; }
 .sub { color: var(--fg-2); font-size: .9375rem; margin: 0 0 18px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
@@ -3046,6 +3050,7 @@ class ProxonPanel extends HTMLElement {
       const time = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5, seg = segs.find(([a, b]) => time >= a && time < b);
       if (seg && time <= endAt) at = { time, v: seg[2] };
     }
+    const side = cx => (cx > X0 + W / 2 ? `x="${(cx - 6).toFixed(1)}" text-anchor="end"` : `x="${(cx + 6).toFixed(1)}"`);
     const clock = ms => new Date(ms).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" });
     if (hs.binary) {
       const on = segs.filter(([, , v]) => v === "on");
@@ -3053,7 +3058,7 @@ class ProxonPanel extends HTMLElement {
       const total = on.reduce((n, [a, b]) => n + b - a, 0), starts = on.filter(([a], i) => a > hs.start || i > 0).length;
       const onName = this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: "on" }) : h.on;  // "open" for the bypass
       if (segs.length) parts = [`${esc(onName)} <b>${dur(total)}</b>`, `<b>${fill(h.times, { n: starts })}</b>`];
-      if (at) body += `<line class="cur" x1="${x(at.time).toFixed(1)}" y1="22" x2="${x(at.time).toFixed(1)}" y2="128"/><text class="curtx" x="${clamp(x(at.time) + 6, X0, X0 + W - 110).toFixed(1)}" y="16">${clock(at.time)} · ${esc(this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: at.v }) : at.v)}</text>`;
+      if (at) body += `<line class="cur" x1="${x(at.time).toFixed(1)}" y1="22" x2="${x(at.time).toFixed(1)}" y2="128"/><text class="curtx" ${side(x(at.time))} y="16">${clock(at.time)} · ${esc(this._hass.formatEntityState ? this._hass.formatEntityState({ ...st, state: at.v }) : at.v)}</text>`;
     } else {
       const num = segs.map(([a, b, v]) => [a, b, parseFloat(v)]).filter(([, , v]) => Number.isFinite(v));
       if (num.length) {
@@ -3074,7 +3079,7 @@ class ProxonPanel extends HTMLElement {
         const yl = y(hi0), yo = y(lo0);
         body = `<line class="grid" x1="${X0}" y1="${yl.toFixed(1)}" x2="${X0 + W}" y2="${yl.toFixed(1)}"/><line class="grid" x1="${X0}" y1="${yo.toFixed(1)}" x2="${X0 + W}" y2="${yo.toFixed(1)}"/>
           <path class="area" d="${area}"/><path class="val" d="${d}"/>
-          <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 13).toFixed(1)}" text-anchor="end">${f(lo0)}</text>`;
+          <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 4).toFixed(1)}" text-anchor="end" dominant-baseline="hanging">${f(lo0)}</text>`;
         if (tSegs.length) {  // the target: dashed, as steps
           const td = tSegs.map(([a, b, v]) => `M${x(a).toFixed(1)} ${y(v).toFixed(1)} L${x(b).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")
             + tSegs.slice(1).map(([a, , v], i) => ` M${x(a).toFixed(1)} ${y(tSegs[i][2]).toFixed(1)} L${x(a).toFixed(1)} ${y(v).toFixed(1)}`).join("");
@@ -3088,7 +3093,7 @@ class ProxonPanel extends HTMLElement {
         if (at && Number.isFinite(parseFloat(at.v))) {
           const cx = x(at.time), cy = y(parseFloat(at.v));
           body += `<line class="cur" x1="${cx.toFixed(1)}" y1="22" x2="${cx.toFixed(1)}" y2="128"/><circle class="curdot" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4"/>
-            <text class="curtx" x="${clamp(cx + 6, X0, X0 + W - 190).toFixed(1)}" y="16">${clock(at.time)} · ${f(parseFloat(at.v))}${(() => {
+            <text class="curtx" ${side(cx)} y="16">${clock(at.time)} · ${f(parseFloat(at.v))}${(() => {
               const ts = tSegs.find(([a, b]) => at.time >= a && at.time < b); return ts ? ` · ${t.target} ${f(ts[2])}` : ""; })()}</text>`;
         }
       }
