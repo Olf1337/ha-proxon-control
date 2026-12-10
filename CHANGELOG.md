@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone.
+**Not released yet:** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone, COP curve included.
 
 **New in 1.2.6:** contains everything from 1.2.6b1 to 1.2.6b10: demo mode without a unit; look chosen on the page, fourth look "Control desk"; heat pump sheet with its own button (gauges, today's cycles, defrosts, heat, COP, COP curve against the datasheet, heat price); defrost sensors (defrosting, count, time with average, energy); heat values (air volume per level, heat of exchanger and heat pump, COP, heat today, heat price and a price to compare); a tap on a value opens its day curve; values under the diagram as tiles, air volume at the supply air, accent colour on hover wherever a tap does something; "full about" also after a shower; "Last write error" says "No error"; diagnostics record switching changes with temperatures and humidity.
 
@@ -282,7 +282,7 @@ nobody home).
 
 - Raum-Blatt zeigt den Tagesverlauf des Raums: Temperatur, Soll (gestrichelt) und Heizpanel-Zeiten; 7 Tage zurück
 - Tages-Tasten im Verlauf beim Hovern in Akzentfarbe
-- Größere Schrift in den Tagesverläufen auf dem Handy
+- Größere Schrift in den Tagesverläufen und der COP-Kennlinie auf dem Handy
 
 ### Neu in Version 1.2.6
 

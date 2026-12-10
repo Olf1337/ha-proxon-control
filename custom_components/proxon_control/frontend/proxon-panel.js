@@ -832,6 +832,8 @@ svg.diagram .dg-hover.on { opacity: 1; }
 @media (max-width: 600px) {
   .hpd:not(.cop) text, .hpd:not(.cop) .lim { font-size: 21px; }
   .hpd:not(.cop) .curtx { font-size: 22px; }
+  .hpd.cop text, .hpd.cop .ds-l { font-size: 20px; }
+  .hpd.cop .pt { r: 7px; } .hpd.cop .pt.now { r: 8px; }
 }
 .hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 20px 0 6px; }
 .sub { color: var(--fg-2); font-size: .9375rem; margin: 0 0 18px; }
@@ -2888,8 +2890,8 @@ class ProxonPanel extends HTMLElement {
     const days = Array.isArray(attrs.days) ? attrs.days : [], today = attrs.today || null;
     const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, 10) / 10 * (Y1 - Y0);
     let g = "";
-    for (let c = 0; c <= 10; c += 2) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c) + 4}" text-anchor="end">${c}</text>`;
-    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 18}" text-anchor="middle">${t}°</text>`;
+    for (let c = 0; c <= 10; c += 2) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
     const line = pts => pts.map(([t, c], i) => `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(c).toFixed(1)}`).join(" ");
     const sheet = DATASHEET_COP.map(([rpm, pts]) => { const [lt, lc] = pts[pts.length - 1];
       return `<path class="ds" d="${line(pts)}"/><text class="ds-l" x="${x(lt) - 2}" y="${y(lc) - 7}" text-anchor="end">${this.fmt(rpm, 0)}</text>`; }).join("");
