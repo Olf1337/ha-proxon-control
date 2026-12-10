@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteNotAccepted
 from .const import (
+    CONF_AIRFLOW,
     CONF_READ_ONLY,
     CONF_SCAN_INTERVAL,
     CONF_SHOWER_FLOW,
@@ -31,6 +32,7 @@ from .const import (
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
+from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
 from .registers import SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
@@ -74,6 +76,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.device_id: str | None = None  # the appliance's device (rooms and schedule days are linked to it)
         # how this household showers (°C, l/min): for the shower supply and its target
         self.shower = (float(entry.options.get(CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP)), float(entry.options.get(CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)))
+        # the air volume of each fan level (m3/h): entered from the commissioning report, else estimated
+        self.airflow = {n: float(entry.options.get(CONF_AIRFLOW.format(n), DEFAULT_AIRFLOW[n])) for n in LEVELS}
+        # today's heat of heat exchanger and heat pump (kept across restarts with the runtime counters)
+        self.heat = HeatTracker()
         # below how many minutes of shower supply "hot water low" comes on (set by its number entity, restored at start)
         self.shower_low_limit = 10.0
         # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
@@ -101,6 +107,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.trace.load(await self._trace_store.async_load())
         stored = await self._runtime_store.async_load() or {}
         self.runtime.load(stored)
+        self.heat.load(stored.get(HEAT_STORE_KEY) if isinstance(stored, dict) else None)
         learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
         if isinstance(learned, dict):
             for key, (lo, hi) in WATER_LEARN_LIMITS.items():
@@ -108,7 +115,24 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.water_learned[key] = float(learned[key])
 
     def _runtime_dump(self) -> dict:
-        return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned)}
+        return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump()}
+
+    def airflow_entered(self, level: int) -> bool:
+        """Whether the air volume of this level was entered (else it is the estimate)."""
+        return CONF_AIRFLOW.format(level) in (self.config_entry.options if self.config_entry else {})
+
+    def set_airflow(self, level: int, value: float) -> None:
+        """The air volume of a fan level (from its number entity): kept in the options, the heat values follow at the next
+        reading - no reload needed."""
+        self.airflow[level] = float(value)
+        entry = self.config_entry
+        if entry:
+            self.hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_AIRFLOW.format(level): float(value)})
+        if self.data is not None:
+            data = dict(self.data)
+            data.update(heat_now(data, self.airflow))
+            self.data = data
+        self.async_update_listeners()
 
     def set_shower(self, temp: float | None = None, flow: float | None = None) -> None:
         """Change how this household showers (from its number entities): kept in the options (as the options dialog keeps
@@ -155,6 +179,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["WarmwasserHeissLiter"] = hot_liters(data, self.shower[0])
             interval = self.update_interval.total_seconds() if self.update_interval else 0
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
+            now_heat = heat_now(data, self.airflow)
+            data.update(now_heat)
+            data.update(self.heat.update(now_heat, data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
             self._runtime_store.async_delay_save(self._runtime_dump, 120)
             if self.trace.update(data, dt_util.now()):
                 self._trace_store.async_delay_save(self.trace.dump, 300)
@@ -318,6 +345,7 @@ WATER_AVG_RATE = 0.025 / 60  # K a second, until this unit's own is learned
 WATER_AVG_LAG = 2.0
 WATER_LEARN_LIMITS = {"rate": (0.005 / 60, 0.3 / 60), "lag": (0.0, 10.0)}
 WATER_STORE_KEY = "_water"  # kept with the runtime counters
+HEAT_STORE_KEY = "_heat"  # today's heat, kept with the runtime counters
 
 
 def _slope(samples: list[tuple[datetime, float]]) -> float | None:

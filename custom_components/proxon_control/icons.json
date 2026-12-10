@@ -135,6 +135,9 @@
       },
       "pv_cooling_wish": {
         "default": "mdi:thermometer-chevron-down"
+      },
+      "airflow_level": {
+        "default": "mdi:weather-windy"
       }
     },
     "select": {
@@ -338,6 +341,33 @@
       },
       "energy_today_defrost": {
         "default": "mdi:lightning-bolt"
+      },
+      "airflow_now": {
+        "default": "mdi:weather-windy"
+      },
+      "heat_power_heat_pump": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "heat_power_exchanger": {
+        "default": "mdi:swap-horizontal"
+      },
+      "exchanger_share": {
+        "default": "mdi:chart-pie"
+      },
+      "cop_heat_pump": {
+        "default": "mdi:gauge"
+      },
+      "cop_total": {
+        "default": "mdi:gauge"
+      },
+      "cop_heat_pump_today": {
+        "default": "mdi:gauge"
+      },
+      "heat_today_heat_pump": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "heat_today_exchanger": {
+        "default": "mdi:swap-horizontal"
       }
     },
     "switch": {

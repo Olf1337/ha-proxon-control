@@ -551,6 +551,33 @@
       },
       "energy_today_defrost": {
         "name": "Abtau-Energie heute"
+      },
+      "airflow_now": {
+        "name": "Luftmenge"
+      },
+      "heat_power_heat_pump": {
+        "name": "Wärmeleistung Wärmepumpe"
+      },
+      "heat_power_exchanger": {
+        "name": "Wärmeleistung Wärmetauscher"
+      },
+      "exchanger_share": {
+        "name": "Anteil Wärmetauscher"
+      },
+      "cop_heat_pump": {
+        "name": "COP Wärmepumpe"
+      },
+      "cop_total": {
+        "name": "COP Gesamtgerät"
+      },
+      "cop_heat_pump_today": {
+        "name": "COP Wärmepumpe heute"
+      },
+      "heat_today_heat_pump": {
+        "name": "Wärme Wärmepumpe heute"
+      },
+      "heat_today_exchanger": {
+        "name": "Wärme Wärmetauscher heute"
       }
     },
     "select": {
@@ -654,6 +681,9 @@
       },
       "pv_cooling_wish": {
         "name": "Kühlen mit PV: Wunschtemperatur innen"
+      },
+      "airflow_level": {
+        "name": "Luftmenge Stufe {level}"
       }
     },
     "switch": {

@@ -551,6 +551,33 @@
       },
       "energy_today_defrost": {
         "name": "Defrost energy today"
+      },
+      "airflow_now": {
+        "name": "Air volume"
+      },
+      "heat_power_heat_pump": {
+        "name": "Heat from heat pump"
+      },
+      "heat_power_exchanger": {
+        "name": "Heat from heat exchanger"
+      },
+      "exchanger_share": {
+        "name": "Heat exchanger share"
+      },
+      "cop_heat_pump": {
+        "name": "COP heat pump"
+      },
+      "cop_total": {
+        "name": "COP whole unit"
+      },
+      "cop_heat_pump_today": {
+        "name": "COP heat pump today"
+      },
+      "heat_today_heat_pump": {
+        "name": "Heat from heat pump today"
+      },
+      "heat_today_exchanger": {
+        "name": "Heat from heat exchanger today"
       }
     },
     "select": {
@@ -654,6 +681,9 @@
       },
       "pv_cooling_wish": {
         "name": "Cooling with solar: wish temperature inside"
+      },
+      "airflow_level": {
+        "name": "Air volume level {level}"
       }
     },
     "switch": {

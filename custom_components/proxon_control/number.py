@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import ProxonConfigEntry
 from .const import DOMAIN, PPM
 from .entity import ProxonEnergyEntity, ProxonEntity, has_shower_target
+from .heat import LEVELS
 from .registers import MODE_COMFORT, shower_minutes_at, shower_target_range, target_for_shower_minutes
 
 
@@ -77,6 +78,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if has_shower_target(data):
         entities += [ProxonShowerTargetNumber(coordinator), ProxonShowerLowLimit(coordinator),
                      ProxonShowerHabit(coordinator, 0), ProxonShowerHabit(coordinator, 1)]
+    if "IstLuefterstufe" in data:  # the air volume of each fan level, for the heat values
+        entities += [ProxonAirflow(coordinator, n) for n in LEVELS]
     entities.append(ProxonHolidayLeadNumber(coordinator))
     async_add_entities(entities)
 
@@ -316,3 +319,33 @@ class ProxonShowerHabit(ProxonEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.coordinator.set_shower(**{("temp", "flow")[self._which]: value})
+
+
+class ProxonAirflow(ProxonEntity, NumberEntity):
+    """The air volume of a fan level (m³/h) as the installer set it (commissioning report). The unit doesn't report it; the
+    heat values (heat exchanger, heat pump, COP) count with it. Until entered, an estimate (attribute `estimated`)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min_value, _attr_native_max_value, _attr_native_step = 50, 500, 5
+    _attr_native_unit_of_measurement = UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR
+    _attr_device_class = NumberDeviceClass.VOLUME_FLOW_RATE
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator, level: int) -> None:
+        super().__init__(coordinator, f"LuftmengeStufe{level}", "airflow_level", {"level": str(level)})
+        self._level = level
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return self.coordinator.airflow[self._level]
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"estimated": not self.coordinator.airflow_entered(self._level)}
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.coordinator.set_airflow(self._level, value)

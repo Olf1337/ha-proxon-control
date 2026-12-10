@@ -21,6 +21,7 @@ from homeassistant.const import (
     UnitOfPressure,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -182,6 +183,33 @@ SENSORS: list[ProxonSensorDescription] = [
             device_class=SensorDeviceClass.DURATION, state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=1,
         )
         for name, tk in (("Kompressor", "compressor"), ("WarmwasserKompressor", "hot_water_compressor"), ("Heizstab", "heater"))
+    ],
+    # where the supply air's heat comes from (heat.py): air volume, heat of exchanger and heat pump, COP, today's heat
+    ProxonSensorDescription(
+        key="LuftmengeAktuell", translation_key="airflow_now", native_unit_of_measurement=UnitOfVolumeFlowRate.CUBIC_METERS_PER_HOUR,
+        device_class=SensorDeviceClass.VOLUME_FLOW_RATE, state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=0,
+    ),
+    *[
+        ProxonSensorDescription(
+            key=key, translation_key=tk, native_unit_of_measurement=UnitOfPower.WATT, device_class=SensorDeviceClass.POWER,
+            state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=0,
+        )
+        for key, tk in (("WaermeleistungWaermepumpe", "heat_power_heat_pump"), ("WaermeleistungWaermetauscher", "heat_power_exchanger"))
+    ],
+    ProxonSensorDescription(
+        key="AnteilWaermetauscher", translation_key="exchanger_share", native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=0,
+    ),
+    *[
+        ProxonSensorDescription(key=key, translation_key=tk, state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=1)
+        for key, tk in (("COPWaermepumpe", "cop_heat_pump"), ("COPGesamt", "cop_total"), ("COPWaermepumpeHeute", "cop_heat_pump_today"))
+    ],
+    *[
+        ProxonSensorDescription(
+            key=key, translation_key=tk, native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR, device_class=SensorDeviceClass.ENERGY,
+            state_class=SensorStateClass.TOTAL_INCREASING, suggested_display_precision=1,
+        )
+        for key, tk in (("WaermeWaermepumpeHeute", "heat_today_heat_pump"), ("WaermeWaermetauscherHeute", "heat_today_exchanger"))
     ],
     ProxonSensorDescription(  # the compressor's energy while the unit defrosts
         key="AbtauenEnergieHeute", translation_key="energy_today_defrost", native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
@@ -365,6 +393,10 @@ class ProxonSensor(ProxonEntity, SensorEntity):
             return {"filter_lifetime_months": filter_months(data)}
         if self._key == "WarmwasserDuschminuten":  # the litres warmer than the shower (an estimate)
             return {"hot_liters": data.get("WarmwasserHeissLiter")}
+        if self._key == "LuftmengeAktuell":  # entered from the commissioning report, or the estimate
+            level = data.get("IstLuefterstufe")
+            return {"level": int(level) if isinstance(level, (int, float)) else None,
+                    "estimated": not (isinstance(level, (int, float)) and self.coordinator.airflow_entered(int(level)))}
         if self._key == "AbtauenLaufzeitHeute":  # how long one defrost takes on average (minutes), today and yesterday
             return {"yesterday": data.get("AbtauenLaufzeitGestern"),
                     "average_minutes": _average_minutes(data.get("AbtauenLaufzeitHeute"), data.get("AbtauenStartsHeute")),

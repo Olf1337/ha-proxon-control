@@ -24,6 +24,7 @@ import voluptuous as vol
 
 from .api import MODE_LOCAL, AuthError, BridgeApi, HybridApi, ProxonError, TokenError, connect
 from .const import (
+    AIRFLOW_OPTIONS,
     CONF_BASEMENT,
     CONF_CONNECTION,
     CONF_DEVICE_ID,
@@ -98,6 +99,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                     data[key] = int(user_input[key])
             # the page's look is chosen on the page itself (Settings → Look): kept as it is
             data.update({k: v for k, v in self.config_entry.options.items() if k in DISPLAY_OPTIONS})
+            # the air volumes of the fan levels are set by their number entities: kept as they are
+            data.update({k: v for k, v in self.config_entry.options.items() if k in AIRFLOW_OPTIONS})
             for key, usual in ((CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP), (CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)):
                 if user_input.get(key) is not None and float(user_input[key]) != usual:
                     data[key] = float(user_input[key])

@@ -1,0 +1,99 @@
+"""Where the supply air's heat comes from: the heat exchanger (free, from the extract air) and the heat pump, as power,
+efficiency (COP) and today's energy. No Home Assistant imports.
+
+The unit doesn't report its air volume. The share of exchanger and heat pump needs none (supply and extract carry the same
+air, so the temperature steps T3 -> T12 -> T1 say it); the power needs the air volume of the running level, which the
+installer set when commissioning (see the commissioning report). Until it is entered, an estimate is used and marked so.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+# heat a cubic metre of air carries per kelvin: density 1.2 kg/m3 x 1005 J/(kg K), as W per (m3/h) and K
+AIR_W_PER_M3H_K = 1.2 * 1005 / 3600
+LEVELS = (1, 2, 3, 4)
+# estimated air volume per level (m3/h) until the real one is entered: the datasheet only gives the range (150 minimum,
+# 180-360 in use), not the levels, which the installer sets
+DEFAULT_AIRFLOW = {1: 150.0, 2: 200.0, 3: 250.0, 4: 300.0}
+MIN_COMPRESSOR_W = 50.0  # below: the compressor doesn't really run, no COP
+MAX_GAP_SECONDS = 15 * 60
+
+
+def _num(values: dict, key: str) -> float | None:
+    v = values.get(key)
+    return float(v) if isinstance(v, (int, float)) else None
+
+
+def heat_now(values: dict, airflow: dict[int, float]) -> dict[str, float | None]:
+    """The heat in the supply air right now. Empty while the unit doesn't ventilate or temperatures are missing."""
+    t3, t12, t1 = _num(values, "T3Frischluft"), _num(values, "T12VorKondensator"), _num(values, "T1Zuluft")
+    level = _num(values, "IstLuefterstufe")
+    if t3 is None or t12 is None or t1 is None or level is None or int(level) not in LEVELS:
+        return {}
+    volume = float(airflow.get(int(level), DEFAULT_AIRFLOW[int(level)]))
+    per_k = volume * AIR_W_PER_M3H_K
+    hx_k, hp_k = max(0.0, t12 - t3), max(0.0, t1 - t12)  # cooling or bypass: nothing counted as heat
+    out: dict[str, float | None] = {
+        "LuftmengeAktuell": volume, "WaermeleistungWaermetauscher": float(round(per_k * hx_k)),
+        "WaermeleistungWaermepumpe": float(round(per_k * hp_k)),
+        "AnteilWaermetauscher": round(100 * hx_k / (hx_k + hp_k), 1) if hx_k + hp_k > 0.5 else None,
+        "COPWaermepumpe": None, "COPGesamt": None,  # always there (the sensors exist from the start), empty while off
+    }
+    comp, fans = _num(values, "LeistungKompressor"), _num(values, "LeistungLueftung")
+    if comp is not None and comp >= MIN_COMPRESSOR_W:
+        out["COPWaermepumpe"] = round(per_k * hp_k / comp, 2)
+        if fans is not None:  # like the datasheet's "COP Gesamt-Unit": all the supply air's heat for compressor and fans
+            out["COPGesamt"] = round(per_k * (hx_k + hp_k) / (comp + fans), 2)
+    return out
+
+
+@dataclass
+class HeatDay:
+    day: str = ""
+    seen: str | None = None
+    hp_wh: float = 0.0
+    hx_wh: float = 0.0
+    comp_wh: float = 0.0
+    yesterday: dict | None = None
+
+
+class HeatTracker:
+    """Today's heat of exchanger and heat pump and the compressor's electricity (kWh), and the day's COP of the heat pump."""
+
+    def __init__(self) -> None:
+        self.d = HeatDay()
+
+    def load(self, data) -> None:
+        if isinstance(data, dict):
+            self.d = HeatDay(**{k: v for k, v in data.items() if k in HeatDay.__dataclass_fields__})
+
+    def dump(self) -> dict:
+        return vars(self.d)
+
+    def update(self, now_values: dict, values: dict, now: datetime, max_gap: float = MAX_GAP_SECONDS) -> dict[str, float | None]:
+        d, day = self.d, now.date().isoformat()
+        last = datetime.fromisoformat(d.seen) if d.seen else None
+        if d.day != day:
+            if d.day:
+                d.yesterday = self._totals()
+            d.day, d.hp_wh, d.hx_wh, d.comp_wh = day, 0.0, 0.0, 0.0
+            last = None  # the part before midnight is left out (a reading or two)
+        if now_values:
+            if last is not None and 0 < (now - last).total_seconds() <= max_gap:
+                hours = (now - last).total_seconds() / 3600
+                d.hp_wh += (now_values.get("WaermeleistungWaermepumpe") or 0.0) * hours
+                d.hx_wh += (now_values.get("WaermeleistungWaermetauscher") or 0.0) * hours
+                d.comp_wh += max(0.0, _num(values, "LeistungKompressor") or 0.0) * hours
+            d.seen = now.isoformat()
+        else:
+            d.seen = None
+        out = {f"{k}Heute": v for k, v in self._totals().items()}
+        if d.yesterday:
+            out.update({f"{k}Gestern": v for k, v in d.yesterday.items()})
+        return out
+
+    def _totals(self) -> dict[str, float | None]:
+        d = self.d
+        return {"WaermeWaermepumpe": round(d.hp_wh / 1000, 2), "WaermeWaermetauscher": round(d.hx_wh / 1000, 2),
+                "COPWaermepumpe": round(d.hp_wh / d.comp_wh, 2) if d.comp_wh >= 100 else None}  # after some running

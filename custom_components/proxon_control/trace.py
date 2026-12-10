@@ -22,7 +22,7 @@ ON_OFF = {"DrehzahlKompressor"}
 # what each row says about the moment besides
 CONTEXT = (
     "T3Frischluft", "T7Abluft", "T1Zuluft", "T12VorKondensator", "T4Fortluft", "T13Kompressor", "T14Sauggas",
-    "DruckVerdampfer", "DrehzahlZuluft", "DrehzahlAbluft", "LeistungKompressor", "KompressorLeistung",
+    "DruckVerdampfer", "DrehzahlZuluft", "DrehzahlAbluft", "LeistungKompressor", "KompressorLeistung", "LuftfeuchteRel",
 )
 MAX_ROWS = 4000  # several cold days with frequent switching
 

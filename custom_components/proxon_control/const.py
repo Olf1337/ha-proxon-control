@@ -52,6 +52,9 @@ TILES_DEFAULTS = {CONF_TILES_LAYOUT: "row", CONF_TILES_SIZE: "medium", CONF_TILE
 # settings of the look only: kept when a demo is switched to a real unit (everything else belonged to the simulated one)
 DISPLAY_OPTIONS = (CONF_PANEL_LOOK, *TILES_DEFAULTS)
 # the shower supply: how warm and how much water a shower takes (an ordinary shower head: 40 °C, 8 l/min)
+# the air volume of each fan level (m3/h), from the commissioning report: option key per level
+CONF_AIRFLOW = "airflow_level_{}"
+AIRFLOW_OPTIONS = tuple(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4))
 CONF_SHOWER_TEMP = "shower_temperature"
 CONF_SHOWER_FLOW = "shower_flow"
 DEFAULT_SHOWER_TEMP = 40.0

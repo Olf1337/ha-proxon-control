@@ -14,7 +14,7 @@ const TEXT = {
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
-    hps: { ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "vor dem Kompressor", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", defrost: "Abtauen", share: "{n} % der Laufzeit", avg: "Ø {n} min", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich – ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
+    hps: { ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "vor dem Kompressor", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", heat: "Wärme", hx: "Wärmetauscher", hpHeat: "Wärmepumpe", fromHx: "aus dem Wärmetauscher", cop: "COP Wärmepumpe", copAll: "COP Gesamtgerät", todayHeat: "Wärme heute", copDay: "COP heute", flow: "gerechnet mit {v} m³/h", flowEst: "gerechnet mit geschätzten {v} m³/h – echte Luftmenge in den Einstellungen unter Lüftung eintragen", defrost: "Abtauen", share: "{n} % der Laufzeit", avg: "Ø {n} min", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich – ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Luft", water: "Warmwasser", rooms: "Räume · Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft · aus den Räumen", supply: "Zuluft · in die Räume", fresh: "Frischluft · von außen", exhaust: "Fortluft · nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", tapValues: "Wert antippen: Verlauf", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t} – die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage – die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
@@ -49,6 +49,10 @@ const TEXT = {
     daysShort: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     hint: {
       GrenzwertCO2: "Darüber lüftet die Anlage im ECO-Komfortbetrieb stärker (nur mit CO₂-Fühler).",
+      LuftmengeStufe1: "Steht im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
+      LuftmengeStufe2: "Steht im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
+      LuftmengeStufe3: "Steht im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
+      LuftmengeStufe4: "Steht im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
       GrenzwertFeuchte: "Darunter lüftet die Anlage im ECO-Komfortbetrieb schwächer, damit die Luft nicht zu trocken wird.",
       LegionellenGeplant: "Heizt jede Woche am gewählten Tag zur gewählten Uhrzeit auf 60 °C, mit oder ohne Sonne.",
       LegionellenSonne: "Heizt einmal pro Woche auf 60 °C, bevorzugt mit Solarüberschuss.",
@@ -69,7 +73,7 @@ const TEXT = {
       season: "Sommer/Winter automatisch", night: "Nachtabsenkung", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
-      IntensivlueftungsDauer: "Dauer der Intensivlüftung", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
+      IntensivlueftungsDauer: "Dauer der Intensivlüftung", LuftmengeStufe1: "Luftmenge Stufe 1", LuftmengeStufe2: "Luftmenge Stufe 2", LuftmengeStufe3: "Luftmenge Stufe 3", LuftmengeStufe4: "Luftmenge Stufe 4", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
       ZeitprogrammAktiv: "Wochenprogramm an", Urlaubsmodus: "Urlaubsmodus", UrlaubAb: "Abreise", UrlaubBis: "Rückkehr",
       UrlaubVorlauf: "Vor der Rückkehr aufwärmen", UrlaubsplanLoeschen: "Urlaubsplan löschen", SollWassertemperatur: "Solltemperatur",
       T300Betriebsart: "Wärmepumpe", "E-Heizstab": "Heizstab freigegeben", "Soll-E-Heizstab-Temperatur": "Heizstab bis",
@@ -105,7 +109,7 @@ const TEXT = {
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
-    hps: { ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "before the compressor", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", defrost: "Defrosts", share: "{n} % of running time", avg: "avg. {n} min", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
+    hps: { ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "before the compressor", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", heat: "Heat", hx: "Heat exchanger", hpHeat: "Heat pump", fromHx: "from the heat exchanger", cop: "COP heat pump", copAll: "COP whole unit", todayHeat: "Heat today", copDay: "COP today", flow: "counted with {v} m³/h", flowEst: "counted with an estimated {v} m³/h – enter the real air volume in Settings under Ventilation", defrost: "Defrosts", share: "{n} % of running time", avg: "avg. {n} min", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Air", water: "Hot water", rooms: "Rooms · actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract · from the rooms", supply: "Supply · into the rooms", fresh: "Fresh · from outside", exhaust: "Exhaust · to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", tapValues: "tap a value: history", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t} – the values are not current.", offlineNow: "No connection to the unit – the values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
@@ -140,6 +144,10 @@ const TEXT = {
     daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     hint: {
       GrenzwertCO2: "Above it the unit ventilates more in ECO comfort mode (only with a CO₂ sensor).",
+      LuftmengeStufe1: "From the commissioning report. Estimated until entered; heat output and COP count with it.",
+      LuftmengeStufe2: "From the commissioning report. Estimated until entered; heat output and COP count with it.",
+      LuftmengeStufe3: "From the commissioning report. Estimated until entered; heat output and COP count with it.",
+      LuftmengeStufe4: "From the commissioning report. Estimated until entered; heat output and COP count with it.",
       GrenzwertFeuchte: "Below it the unit ventilates less in ECO comfort mode, so the air doesn't get too dry.",
       LegionellenGeplant: "Heats to 60 °C every week on the chosen day at the chosen time, sun or not.",
       LegionellenSonne: "Heats to 60 °C once a week, preferably with solar surplus.",
@@ -160,7 +168,7 @@ const TEXT = {
       season: "Summer/winter automatic", night: "Night setback", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", heatlock: "No electric heating", HeizenSperren: "No electric heating",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
-      IntensivlueftungsDauer: "Boost duration", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
+      IntensivlueftungsDauer: "Boost duration", LuftmengeStufe1: "Air volume level 1", LuftmengeStufe2: "Air volume level 2", LuftmengeStufe3: "Air volume level 3", LuftmengeStufe4: "Air volume level 4", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
       ZeitprogrammAktiv: "Weekly schedule on", Urlaubsmodus: "Holiday mode", UrlaubAb: "Departure", UrlaubBis: "Return",
       UrlaubVorlauf: "Warm up before the return", UrlaubsplanLoeschen: "Clear holiday plan", SollWassertemperatur: "Target temperature",
       T300Betriebsart: "Heat pump", "E-Heizstab": "Immersion heater enabled", "Soll-E-Heizstab-Temperatur": "Heater up to",
@@ -259,7 +267,8 @@ const ICONS = {
   night: "M3 17h18M7 13a5 5 0 0 1 10 0M12 4v2",
 };
 const SETTINGS = [
-  { id: "vent", color: "#3b8fd9", rows: [["num", "IntensivlueftungsDauer"], ["num", "GrenzwertCO2"], ["num", "GrenzwertFeuchte"]] },
+  { id: "vent", color: "#3b8fd9", rows: [["num", "IntensivlueftungsDauer"], ["num", "GrenzwertCO2"], ["num", "GrenzwertFeuchte"],
+    ["num", "LuftmengeStufe1"], ["num", "LuftmengeStufe2"], ["num", "LuftmengeStufe3"], ["num", "LuftmengeStufe4"]] },
   { id: "schedule", color: "#5856d6", rows: [["switch", "ZeitprogrammAktiv"], ["days"]] },
   { id: "holiday", color: "#ff9f0a", rows: [["switch", "Urlaubsmodus"], ["datetime", "UrlaubAb"], ["datetime", "UrlaubBis"], ["num", "UrlaubVorlauf"], ["button", "UrlaubsplanLoeschen"]] },
   { id: "water", color: "#f07a3a", rows: [["num", "SollWassertemperatur"], ["switch", "T300Betriebsart"], ["switch", "E-Heizstab"], ["num", "Soll-E-Heizstab-Temperatur"], ["switch", "Legionellenfunktion"], ["switch", "DuschvorratModus"], ["num", "DuschvorratSoll"], ["num", "DuschvorratGrenze"], ["num", "DuschTemperatur"], ["num", "DuschDurchfluss"]] },
@@ -614,6 +623,7 @@ svg.diagram.by #hx-box { opacity: .35; }
 svg.diagram.by .dg-flap line { transform: rotate(-60deg); }
 .dg-meas rect { fill: var(--surface-solid); stroke: color-mix(in srgb, var(--fg) 16%, transparent); } .dg-meas text { font: 700 11px var(--font); fill: var(--fg); }
 .dg-k { font: 600 11px var(--font); fill: var(--fg-2); letter-spacing: .05em; text-transform: uppercase; }
+.dg-flow { font: 500 12px var(--font); fill: var(--fg-2); }
 .dg-rpm { font-weight: 600; fill: var(--fg-2); }
 .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 2px; vertical-align: 1px; }
 .dg-v { font: 750 24px var(--font-display); letter-spacing: -.02em; fill: var(--fg); }
@@ -781,6 +791,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hpd .ax { stroke: var(--line); } .hpd text { font-size: 11px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
 .hps-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--fg-2); font-size: .875rem; margin-top: 6px; }
 .hps-sum b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.hps-note { flex-basis: 100%; color: var(--fg-3); font-size: .8125rem; }
 /* the history sheet: one value over a day, drawn like the heat pump's cycles */
 .hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 2px; }
 .hs-nav b { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); }
@@ -1252,7 +1263,7 @@ class ProxonPanel extends HTMLElement {
                 <g class="dg-end">
                   <g data-k="T7Abluft"><text class="dg-k" x="40" y="114">${t.extract} →</text><text class="dg-v num" id="v-extract" x="40" y="140">–</text></g>
                   <g data-k="T3Frischluft"><text class="dg-k" x="720" y="114" text-anchor="end">← ${t.fresh}</text><text class="dg-v num" id="v-fresh" x="720" y="140" text-anchor="end">–</text></g>
-                  <g data-k="T1Zuluft"><text class="dg-k" x="40" y="290">← ${t.supply}</text><text class="dg-v num" id="v-supply" x="40" y="316">–</text></g>
+                  <g data-k="T1Zuluft"><text class="dg-k" x="40" y="290">← ${t.supply}</text><text class="dg-v num" id="v-supply" x="40" y="316">–</text><text class="dg-flow num" id="v-airflow" x="40" y="336"></text></g>
                   <g data-k="T4Fortluft"><text class="dg-k" x="720" y="290" text-anchor="end">${t.exhaust} →</text><text class="dg-v num" id="v-exhaust" x="720" y="316" text-anchor="end">–</text></g>
                 </g>
                 <rect id="dg-hover" class="dg-hover" rx="9" width="0" height="0"/>
@@ -1486,6 +1497,9 @@ class ProxonPanel extends HTMLElement {
     });
     const mid = (a, b) => (a !== null && b !== null ? (a + b) / 2 : a ?? b);
     [["be0", tA], ["be1", mid(tA, tO)], ["be2", tO], ["bf0", tF], ["bf1", mid(tF, tZ)], ["bf2", tZ]].forEach(([id, v]) => this.$(id).setAttribute("stop-color", tc(v)));
+    // the air volume of the running level (entered from the commissioning report, else estimated: "≈")
+    const flow = this.num("LuftmengeAktuell"), flowEst = !!((this.st("LuftmengeAktuell") || {}).attributes || {}).estimated;
+    setText(this.$("v-airflow"), flow === null ? "" : `${flowEst ? "≈ " : ""}${this.fmt(flow, 0)} m³/h`);
     const rs = this.num("DrehzahlZuluft"), re = this.num("DrehzahlAbluft");
     const rpm = v => v === null ? "–" : Math.round(v).toLocaleString(this._hass.language || undefined);
     setText(this.$("rpm-s-t"), rs === null ? "–" : `${rpm(rs)} U/min`); setText(this.$("rpm-e-t"), re === null ? "–" : `${rpm(re)} U/min`);
@@ -2783,6 +2797,8 @@ class ProxonPanel extends HTMLElement {
         <line class="nd" x1="80" y1="80" x2="80" y2="30"/><circle class="hub" cx="80" cy="80" r="6"/>
         <text class="ends" x="18" y="114">${this.fmt(g.lo, 0)}</text><text class="ends" x="142" y="114" text-anchor="end">${this.fmt(g.hi, 0)}</text></svg>
         <span class="v num"></span><span class="n">${esc(g.n)}</span><span class="s"></span></button>`).join("")}</div>
+      <div class="hps-h">${h.heat}</div>
+      <div class="hps-sum" id="hps-heat"></div>
       <div class="hps-h">${h.today}</div>
       <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
       <div class="hps-sum" id="hps-sum"></div>
@@ -2802,8 +2818,27 @@ class ProxonPanel extends HTMLElement {
       }
       const cooling = (this.st("AktuellerBetrieb") || {}).state === "cooling";
       setText(this.$("hps-sub"), !runs ? h.idle : `${cooling ? t.hpCools : t.hpHeats} · ${off ? fill(off.high ? h.high : h.low, { n: off.g.n }) : h.ok}`);
+      this._hpHeat();
       this._hpDraw();
     });
+  }
+  // where the supply air's heat comes from: heat exchanger and heat pump now and today, COP (heat.py)
+  _hpHeat() {
+    const el = this.$("hps-heat"); if (!el) return;
+    const h = this.t.hps, kw = w => `${this.fmt(w / 1000, 1)} kW`, kwh = v => `${this.fmt(v, v >= 10 ? 0 : 1)} kWh`;
+    const hx = this.num("WaermeleistungWaermetauscher"), hp = this.num("WaermeleistungWaermepumpe"), share = this.num("AnteilWaermetauscher");
+    const cop = this.num("COPWaermepumpe"), copAll = this.num("COPGesamt"), flow = this.num("LuftmengeAktuell");
+    const dHp = this.num("WaermeWaermepumpeHeute"), dHx = this.num("WaermeWaermetauscherHeute"), dCop = this.num("COPWaermepumpeHeute");
+    const est = !!((this.st("LuftmengeAktuell") || {}).attributes || {}).estimated;
+    const parts = [
+      hx === null ? null : `${h.hx} <b>${kw(hx)}</b>`, hp === null ? null : `${h.hpHeat} <b>${kw(hp)}</b>`,
+      share === null ? null : `${h.fromHx} <b>${this.fmt(share, 0)} %</b>`,
+      cop === null ? null : `${h.cop} <b>${this.fmt(cop, 1)}</b>`, copAll === null ? null : `${h.copAll} <b>${this.fmt(copAll, 1)}</b>`,
+      dHp === null ? null : `${h.todayHeat} <b>${kwh(dHp + (dHx || 0))}</b>`, dCop === null ? null : `${h.copDay} <b>${this.fmt(dCop, 1)}</b>`,
+    ].filter(Boolean);
+    const note = flow !== null ? `<span class="hps-note">${fill(est ? h.flowEst : h.flow, { v: this.fmt(flow, 0) })}</span>` : "";
+    const html = parts.map(p => `<span>${p}</span>`).join("") + note;
+    if (el.innerHTML !== html) el.innerHTML = html;
   }
   // today's history of the compressor's speed (Home Assistant's recorder); read on opening and every few minutes
   _hpFetch() {
