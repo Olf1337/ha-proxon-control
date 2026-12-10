@@ -395,7 +395,7 @@ button { font: inherit; color: inherit; }
 .card::after { content: ""; position: absolute; inset: 0 0 60% 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.14), transparent); }
 .card { border-radius: 28px !important; }
-.page { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; display: grid; gap: 20px;
+.page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .head h1 { font: 700 1.6rem/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; }
@@ -552,7 +552,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   font-size: .875rem; color: var(--fg-2); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
 .chip b { color: var(--fg); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fine); }
-.top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; align-items: start; }  /* each card its own height: no empty space around the diagram */
+.top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; }
 @media (max-width: 820px) { .top { grid-template-columns: minmax(0,1fr); } }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
   backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); padding: 18px 18px 16px; text-align: left;
@@ -703,7 +703,19 @@ svg.diagram .dg-hover.on { opacity: 1; }
   .sensor b { color: #fff; }
   .fact .huge { font-size: 2rem; }
 }
-@container (max-width: 300px) { .a-body { grid-template-columns: 1fr; justify-items: center; } .a-facts { justify-items: center; text-align: center; } }
+@container (max-width: 260px) { .a-body { grid-template-columns: 1fr; justify-items: center; } .a-facts { justify-items: center; text-align: center; } }
+/* next to the unit (wide screens) the hot water card stays compact, so both end on one line without empty space around the diagram:
+   a smaller tank, the middle temperature only in the tank (its charge stays as a line), closer tiles */
+@media (min-width: 821px) {  /* not the tile wall: its unit card is taller anyway */
+  :host(:not([tiles])) #water .tankA { width: 104px; height: 228px; }
+  :host(:not([tiles])) #water .a-facts { gap: 10px; }
+  :host(:not([tiles])) #water .fact .huge { font-size: 2.1rem; }
+  :host(:not([tiles])) #water #w-temp, :host(:not([tiles])) #water .w-mid-l, :host(:not([tiles])) #water .w-dot { display: none; }
+  :host(:not([tiles])) #water .w-chips { gap: 6px; margin-top: 10px; }
+  :host(:not([tiles])) #water .w-chips .chip { padding: 7px 12px; }
+}
+/* the tile wall: its unit card is tall (the four air tiles), so the tank grows instead */
+@media (min-width: 1600px) { :host([tiles]) #water .tankA { width: 128px; height: 350px; } }
 .card-head .working { margin-top: 0; }
 .working.tap { cursor: pointer; }
 .working.heater { background: color-mix(in srgb, var(--danger) 22%, transparent); }
@@ -1508,7 +1520,7 @@ class ProxonPanel extends HTMLElement {
               <div class="a-facts">
                 <div class="fact" id="w-liters-wrap" data-k="WarmwasserDuschminuten"><span class="huge num" id="w-liters">–</span><span id="w-liters-sub">${t.litersSub}</span></div>
                 <div class="fact" id="w-shower-wrap" data-k="WarmwasserDuschminuten"><span class="huge num" id="w-shower">–</span><span id="w-shower-sub">${fill(t.showerSub, this._shower())}</span></div>
-                <div class="fact" data-k="WarmwasserIstTemperatur"><span class="huge num" id="w-temp">–</span><span>${t.middle}<span id="w-charge-wrap" data-k="WarmwasserLadezustand"> · ${t.charge} <b class="num" id="w-charge">–</b></span></span></div>
+                <div class="fact" data-k="WarmwasserIstTemperatur"><span class="huge num" id="w-temp">–</span><span><span class="w-mid-l">${t.middle}</span><span id="w-charge-wrap" data-k="WarmwasserLadezustand"><span class="w-dot"> · </span>${t.charge} <b class="num" id="w-charge">–</b></span></span></div>
               </div>
             </div>
             <div class="water-set" id="w-set-wrap"><span class="w-set-l"><span id="w-set-t">${t.target}</span><span class="saved" id="w-saved">${t.sent}</span></span>
