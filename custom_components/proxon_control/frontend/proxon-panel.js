@@ -3310,7 +3310,8 @@ class ProxonPanel extends HTMLElement {
   // every room's temperature over one day, one line each (a name in the legend opens the room)
   _sheetRooms(from) {
     const t = this.t, rooms = ((this._config || {}).rooms || []).map(r => ({ n: r.n, id: this.id(`NBE${r.n}Temperatur`), name: (this._room(r.n) || {}).name }))
-      .filter(r => r.id && r.name);
+      .filter(r => r.id && r.name).map((r, c) => ({ ...r, c }))  // a room keeps its colour when others are hidden
+      .filter(r => !((this._layout || {}).rooms || []).includes(r.n));  // rooms hidden on the start page: not in the chart either
     this._hs = { id: "rooms", rooms, binary: false, day: 0, data: null };
     this._openSheet(`<h3>${t.roomsHistTitle}</h3><p class="sub">${t.roomsHistSub}</p>${this._hsHtml("rooms", t.roomsHistTitle)}`, from, () => {
       this._hsWire();
@@ -3322,7 +3323,7 @@ class ProxonPanel extends HTMLElement {
     const lines = hs.rooms.map((r, i) => {
       const st = this._hass.states[r.id], rows = (((hs.multi || {})[r.id]) || []).map(([a, v]) => [Math.max(a, hs.start), v]).filter(([a]) => a < endAt);
       if (today && rows.length && st) rows.push([now, st.state]);
-      return { ...r, color: ROOM_COLORS[i % ROOM_COLORS.length], segs: toSegs(rows).map(([a, b, v]) => [a, b, parseFloat(v)]).filter(sg => Number.isFinite(sg[2])) };
+      return { ...r, color: ROOM_COLORS[(r.c ?? i) % ROOM_COLORS.length], segs: toSegs(rows).map(([a, b, v]) => [a, b, parseFloat(v)]).filter(sg => Number.isFinite(sg[2])) };
     });
     let time = null;
     if (this._hsAt !== null && this._hsAt !== undefined) { const tm = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5; if (tm <= endAt) time = tm; }

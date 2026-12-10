@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "Customise" on the start page: show or hide status row, unit, hot water, rooms, single rooms and "all heating elements"; move sections with ↑ ↓; saved per Home Assistant user; "Reset" shows everything again. Works in all four looks.
+**Not released yet:** "Customise" on the start page: show or hide status row, unit, hot water, rooms, single rooms (also left out of the rooms chart) and "all heating elements"; move sections with ↑ ↓; saved per Home Assistant user; "Reset" shows everything again. Works in all four looks.
 
 **New in 1.2.7b1 (beta):** Room sheet shows the room's day: temperature, target (dashed) and heating panel times; 7 days back. Day keys in the history turn accent-coloured on hover. Larger chart labels on a phone, COP curve included. "History" next to the rooms: all room temperatures over the day in one chart. Sensors "Heating panel today" (minutes, per room) and "Heating panel energy today" (kWh, with an entered power); number "Heating panel power" per room, also in the room sheet.
 
@@ -284,6 +284,7 @@ nobody home).
 
 - „Anpassen“ auf der Startseite: Statuszeile, Gerät, Warmwasser, Räume, einzelne Räume und „Wärmeelemente aller Räume“ ein- und ausblenden
 - Bereiche mit ↑ ↓ verschieben
+- Ausgeblendete Räume fehlen auch im Diagramm „Raumtemperaturen“
 - Gespeichert pro Home-Assistant-Benutzer; „Zurücksetzen“ zeigt wieder alles
 - In allen vier Looks
 

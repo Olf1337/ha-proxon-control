@@ -668,6 +668,7 @@ def check(page, data: dict) -> dict:
       s.getElementById('ed-done').click();
       const after = {{ water: shown(s.getElementById('water')), room: shown(room), roomsFirst: top('floors') < top('unit-card'),
         saved: window.ws.filter(m => m.type === 'frontend/set_user_data').map(m => m.value).pop() }};
+      p._sheetRooms(null); after.chart = p._hs.rooms.map(r => r.n); p._closeSheet();
       s.getElementById('edit-btn').click(); s.getElementById('ed-reset').click(); s.getElementById('ed-done').click();
       const reset = [shown(s.getElementById('water')), shown(room), top('floors') > top('unit-card')];
       return {{ before, editing, sheet, collapsed, after, reset }};

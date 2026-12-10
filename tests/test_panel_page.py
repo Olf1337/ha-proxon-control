@@ -183,6 +183,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert ed["collapsed"] == [True, False], f"{width}: a hidden section shrinks to its bar while editing {ed}"
         a = ed["after"]
         assert not a["water"] and not a["room"] and a["roomsFirst"], f"{width}: edit mode {ed}"
+        assert a["chart"] and a["saved"]["rooms"][0] not in a["chart"], f"{width}: a hidden room is in the rooms chart {a}"
         assert a["saved"]["order"] == ["rooms", "unit", "water"] and a["saved"]["hide"] == ["water"] and len(a["saved"]["rooms"]) == 1, a
         assert ed["reset"] == [True, True, True], f"{width}: reset shows everything again {ed}"
         for sec, s in r["settings"].items():
