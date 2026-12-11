@@ -23,7 +23,7 @@ const TEXT = {
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe", open: "Wärmepumpe", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage – Details", filter: "Filter wechseln – fällig", clock: "Uhr der Anlage weicht um {n} min ab – am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C – kann vereisen", rod: "Heizstab heizt – braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben – heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T14Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
     element: { off: "Heizpanel aus", ready: "Heizpanel bereit", heating: "Heizpanel heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
@@ -40,7 +40,7 @@ const TEXT = {
       earlier: "Früher", later: "Später", cmp: "Mit dem Zeitraum davor vergleichen", vs: "{v} gegenüber {p}", prevName: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" },
       table: "Werte als Tabelle", tSum: "Summe", tAvgDay: "Ø Tag", tAvgMonth: "Ø Monat", tMin: "Min.", tMax: "Max.", tTotal: "Gesamt", csv: "Als CSV herunterladen", csvDate: "Datum", csvMonth: "Monat", csvTotal: "Summe", csvPrev: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" }, failed: "Die Statistik von Home Assistant ist gerade nicht erreichbar. Gleich noch einmal versuchen.", cost: "Kosten", running: "Bisher", expected: "Voraussichtlich", fc: "{p} (Hochrechnung)",
       avgMonth: "Im Schnitt pro Monat", ofWater: "davon Warmwasser {v}",
-      noPrice: "Für die Kosten unter Einstellungen → Geräte & Dienste → Proxon Control → Konfigurieren einen Strompreis eintragen (fest oder als Sensor).", none: "Für diesen Zeitraum gibt es noch keine Werte. Home Assistant speichert sie erst, seit es die Energie-Zähler gibt.", yesterday: "gestern {v}", forecast: "Hochrechnung {v}",
+      noPriceLine: "Kosten: dafür einen Strompreis eintragen (fest oder als Sensor).", setUp: "Einrichten", noPrice: "Für die Kosten unter Einstellungen → Geräte & Dienste → Proxon Control → Konfigurieren einen Strompreis eintragen (fest oder als Sensor).", none: "Für diesen Zeitraum gibt es noch keine Werte. Home Assistant speichert sie erst, seit es die Energie-Zähler gibt.", yesterday: "gestern {v}", forecast: "Hochrechnung {v}",
       comp: "Kompressor", vent: "Lüftung & Elektronik", water: "Warmwasser (geschätzt)", pump: "Warmwasser-Wärmepumpe", heater: "Heizstab",
       start: "1 Start", starts: "{n} Starts", prev: "Jahr davor", next: "Jahr danach", sofar: "bisher",
       empty: "Für {y} gibt es noch keine Werte. Home Assistant speichert sie erst, seit es die Energie-Zähler gibt.",
@@ -119,7 +119,7 @@ const TEXT = {
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
-    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", favPick: "Choose values", t3: { title: "Hot water heat pump", open: "Heat pump", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
+    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", al: { t300: "Hot water module fault: {t}", unit: "Unit fault – details", filter: "Change the filters – due", clock: "The unit's clock is {n} min off – set it at its control panel", ice: "T300 evaporator below 0 °C for {n} min – it can ice up", rod: "Immersion heater heating – uses more power", cycling: "Compressor starts often: {n} starts today", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed – heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T14Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
     allOff: "Heating elements of all rooms off", allOnDone: "Heating elements of all rooms on",
     element: { off: "Heating panel off", ready: "Heating panel ready", heating: "Heating panel heating" },
     ventilation: "Ventilation", mode: "Operating mode", boostSub: "runs {m} minutes, then back", waterTarget: "Target temperature",
@@ -136,7 +136,7 @@ const TEXT = {
       earlier: "Earlier", later: "Later", cmp: "Compare with the period before", vs: "{v} compared with {p}", prevName: { week: "the week before", month: "the month before", year: "the year before" },
       table: "Values as a table", tSum: "Total", tAvgDay: "Ø day", tAvgMonth: "Ø month", tMin: "Min", tMax: "Max", tTotal: "Total", csv: "Download as CSV", csvDate: "Date", csvMonth: "Month", csvTotal: "Total", csvPrev: { week: "Week before", month: "Month before", year: "Year before" }, failed: "Home Assistant's statistics can't be reached right now. Try again in a moment.", cost: "Cost", running: "So far", expected: "Expected", fc: "{p} (forecast)",
       avgMonth: "On average per month", ofWater: "of which hot water {v}",
-      noPrice: "For the cost, enter an electricity price under Settings → Devices & services → Proxon Control → Configure (fixed or as a sensor).", none: "There are no values for this period yet. Home Assistant keeps them only since the energy counters exist.", yesterday: "yesterday {v}", forecast: "Forecast {v}",
+      noPriceLine: "Cost: enter an electricity price for it (fixed or as a sensor).", setUp: "Set up", noPrice: "For the cost, enter an electricity price under Settings → Devices & services → Proxon Control → Configure (fixed or as a sensor).", none: "There are no values for this period yet. Home Assistant keeps them only since the energy counters exist.", yesterday: "yesterday {v}", forecast: "Forecast {v}",
       comp: "Compressor", vent: "Ventilation & electronics", water: "Hot water (estimated)", pump: "Hot-water heat pump", heater: "Immersion heater",
       start: "1 start", starts: "{n} starts", prev: "Year before", next: "Year after", sofar: "so far",
       empty: "There are no values for {y} yet. Home Assistant keeps them only since the energy counters exist.",
@@ -846,6 +846,25 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .w-chips { margin-top: 14px; }
 .w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
 .w-hp-today { font-size: .75rem; color: var(--fg-2); }
+.room .tv { white-space: nowrap; }  /* "21,5 °C" in one line between − and + */
+.w-chips-h { grid-column: 1 / -1; font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-3); margin-bottom: -2px; }
+/* a phone: the T300 in one line (opens its sheet) instead of four tiles */
+.w-t3-line { display: none; }
+@media (max-width: 600px) {
+  #water #w-chips { display: none !important; }
+  #water .w-t3-line:not([hidden]) { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px 36px 12px 14px; position: relative;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--glass-strong); font: inherit; font-size: .875rem; color: var(--fg-2); text-align: left; cursor: pointer; }
+  .w-t3-line b { color: var(--fg); font-weight: 600; white-space: nowrap; }
+  .w-t3-line .num { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-t3-line .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); }
+}
+@media (hover: hover) { .w-t3-line:hover b, .w-t3-line:hover .chev { color: var(--accent); } }
+/* buttons that open a sheet: a small arrow (a switch keeps its switch) */
+.pill-btn svg.chev-s, .head-acts .chip svg.chev-s { width: 16px; height: 16px; color: var(--fg-3); margin-left: -4px; transition: color 160ms ease; }
+@media (hover: hover) { .pill-btn:hover svg.chev-s { color: var(--accent); } }
+/* the diagnostic values: in the heat pump's sheet (and as favourites), not as tiles; the compressor's speed and load stand in the picture */
+#ch-hot, #ch-suc, #ch-pw { display: none !important; }
+@media (min-width: 601px) { :host(:not([tiles])) #ch-comp { display: none !important; } }
 .w-hp-today:empty { display: none; }
 #w-ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
 .w-fan .wf-ring { fill: rgba(0,0,0,.18); stroke: #fff; stroke-opacity: .7; stroke-width: 1.5; }
@@ -854,6 +873,17 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .w-fan.on .wf-blades { animation: t3spin 1.1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .w-fan.on .wf-blades { animation: none; } }
 @media (hover: hover) { .w-chips #w-ch-hp:hover b, .w-chips #w-ch-hp:hover .chev { color: var(--accent); } }
+.e-cost-line { margin: -4px 2px 0; } .e-cost-line a { color: var(--accent); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .e-cost-line a:hover { text-decoration: underline; } }
+/* notices at the top: one line each, coloured by kind, the whole line opens what to do */
+.alerts { display: grid; gap: 8px; }
+.alert { display: flex; align-items: center; gap: 12px; padding: 12px 40px 12px 14px; border-radius: 16px; font: inherit; font-size: .9375rem; font-weight: 600;
+  color: var(--fg); text-align: left; cursor: pointer; position: relative; border-left: 4px solid var(--al, var(--warm)) !important; }
+.alert > i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--al, var(--warm)); }
+.alert.bad { --al: var(--danger); } .alert.warn { --al: var(--warm); } .alert.cold { --al: var(--cold); } .alert.info { --al: var(--fg-3); }
+.alert .chev { position: absolute; right: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color 160ms ease; }
+.alert span { transition: color 160ms ease; }
+@media (hover: hover) { .alert:hover span, .alert:hover .chev { color: var(--accent); } }
 /* the T300 sheet: an own drawing of the hot water module with its values in place */
 .card-head .w-hp { padding: 5px 12px; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; cursor: pointer; }
 .t3d { width: 100%; max-width: 460px; display: block; margin: 8px auto 0; overflow: visible; }
@@ -1267,10 +1297,14 @@ const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const E_BLOCKS = ["chart", "cost", "now", "run", "rec"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
+const PHONE = matchMedia("(max-width: 600px)");
+const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
 const normLayout = v => {
   const o = v && typeof v === "object" ? v : {}, list = x => (Array.isArray(x) ? x : []);
+  const order = [...new Set([...list(o.order).filter(b => BLOCKS.includes(b)), ...BLOCKS])];
   return {
-    order: [...new Set([...list(o.order).filter(b => BLOCKS.includes(b)), ...BLOCKS])],
+    order,
+    moved: !!o.moved || (list(o.order).length > 0 && order.join() !== BLOCKS.join()),  // an order saved before the flag counts
     hide: list(o.hide).filter(b => ["status", "allel", ...BLOCKS].includes(b)),
     rooms: list(o.rooms).filter(Number.isInteger),
     roomOrder: [...new Set(list(o.roomOrder).filter(Number.isInteger))],
@@ -1348,10 +1382,11 @@ class ProxonPanel extends HTMLElement {
         <div class="view" id="v-home">
         <div class="ed-banner" id="ed-banner" role="region" aria-label="${t.edit}"><span id="ed-hint">${t.editHint}</span>
           <span class="ed-banner-acts"><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
+        <div class="alerts" id="alerts" role="region" aria-label="${t.al.label}" hidden></div>
         <div class="card ed-empty" id="ed-empty" hidden><span>${t.editEmpty}</span><button class="link" id="ed-empty-btn">${PENCIL}${t.edit}</button></div>
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
         <div class="status" id="status">
-          <span class="chip">${t.outside} <b class="num" id="c-out">–</b></span>
+          <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
           <span class="chip" id="c-op-wrap">${t.op} <b id="c-op">–</b></span>
           <span class="chip"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></span>
         </div>
@@ -1417,8 +1452,8 @@ class ProxonPanel extends HTMLElement {
         <section class="top">
           <section class="card" id="unit-card" aria-label="${t.unit}">
             <div class="card-head"><span class="label">${t.unit}</span>
-              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}</button>
-              <button class="pill-switch pill-btn chip soft" id="hp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M9 8.5v1.5M9 14v1.5M5.5 12H7M11 12h1.5M15.5 9h2.5M15.5 12h2.5M15.5 15h2.5"/></svg>${t.heatPump}</button>
+              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="pill-switch pill-btn chip soft" id="hp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M9 8.5v1.5M9 14v1.5M5.5 12H7M11 12h1.5M15.5 9h2.5M15.5 12h2.5M15.5 15h2.5"/></svg>${t.heatPump}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
               <button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapValues}</div>
@@ -1495,7 +1530,7 @@ class ProxonPanel extends HTMLElement {
           </section>
           <div class="card tap" id="water" role="button" tabindex="0" aria-label="${t.water}">
             <div class="card-head"><span class="label">${t.water}</span>
-              <span class="head-acts w-acts"><button class="pill-switch pill-btn chip soft" id="t3-open" aria-haspopup="dialog" hidden>${T300_ICON}${t.t3.open}</button>
+              <span class="head-acts w-acts"><button class="pill-switch pill-btn chip soft" id="t3-open" aria-haspopup="dialog" hidden>${T300_ICON}${t.t3.open}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
               <button class="pill-switch pill-btn chip soft" id="rod" hidden>${ROD_ICON}<span class="pill-text">${t.heater}<small id="rod-left" hidden></small></span><span class="switch" id="rod-sw" aria-hidden="true" aria-checked="false"></span></button></span>
               <span class="working" id="w-working" hidden><svg width="14" height="14" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg><span id="w-who"></span></span>
               <span class="hint" id="w-hint">${t.tapUnit}</span></div>
@@ -1526,11 +1561,13 @@ class ProxonPanel extends HTMLElement {
             <div class="water-set" id="w-set-wrap"><span class="w-set-l"><span id="w-set-t">${t.target}</span><span class="saved" id="w-saved">${t.sent}</span></span>
               <div class="stepper"><button id="w-dn" aria-label="${t.colder}">−</button><output class="num" id="w-target">–</output><button id="w-up" aria-label="${t.warmer}">+</button></div></div>
             <div class="unit-chips w-chips" id="w-chips" hidden>
-              <span class="chip soft" id="w-ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="w-hp-dot"></i>${t.t3.hp}</span><b class="num" id="w-hp-st"></b><small class="num w-hp-today" id="w-hp-today"></small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+              <div class="w-chips-h">${t.t3.head}</div>
+              <span class="chip soft" id="w-ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="w-hp-dot"></i>${t.t3.run}</span><b class="num" id="w-hp-st"></b><small class="num w-hp-today" id="w-hp-today"></small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
               <span class="chip soft" id="w-ch-comp" data-k="T300Kompressor"><span class="cl">${t.t3.comp}</span><b class="num" id="w-comp">–</b></span>
               <span class="chip soft" id="w-ch-fan" data-k="T300LuefterDrehzahl"><span class="cl">${t.t3.fan}</span><b class="num" id="w-fan">–</b></span>
               <span class="chip soft" id="w-ch-evap" data-k="T300Verdampfer"><span class="cl">${t.t3.evap}</span><b class="num" id="w-evap">–</b></span>
             </div>
+            <button class="w-t3-line" id="w-t3-line" aria-haspopup="dialog" aria-label="${t.t3.head}" hidden><i class="cdot" id="w-line-dot"></i><b>${t.t3.open}</b><span class="num" id="w-line-v"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </section>
         <div id="floors"></div>
@@ -1557,9 +1594,10 @@ class ProxonPanel extends HTMLElement {
     for (const k of ["vent-open", "dk-vent"]) this.$(k).addEventListener("click", () => this._sheetVentilation(this.$(k)));
     // the heat pump's sheet (heat, COP, cycles, defrosts) has its own key too: a tap on its tile or coils isn't obvious
     this.$("hp-open").addEventListener("click", () => this._sheetHeatPump(this.$("hp-open")));
+    this.$("alerts").addEventListener("click", e => { const b = e.target.closest(".alert"), a = b && (this._alerts || [])[+b.dataset.i]; if (a) a.go(b); });
     // the hot water module's own heat pump: its sheet with a drawing of the T300 and its values
     this.$("t3-open").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("t3-open")); });
-    this.$("rod").addEventListener("click", e => { e.stopPropagation(); this._toggle("E-Heizstab"); });  // the heating rod, like boost ventilation
+    this.$("rod").addEventListener("click", e => { e.stopPropagation(); this._rodToggle(); });  // the heating rod, like boost ventilation
     this.$("dk-t3").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("dk-t3")); });
     this.$("dk-rooms-hist").addEventListener("click", () => this._sheetRooms(this.$("dk-rooms-hist")));
     this.$("ch-hp").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); this._sheetHeatPump(this.$("ch-hp")); } });
@@ -1592,7 +1630,7 @@ class ProxonPanel extends HTMLElement {
     // the card opens the sheet; the target changes only with − and + (a swipe over the card while scrolling changed it)
     const water = this.$("water");
     water.addEventListener("click", e => {
-      if (e.target.closest("#w-ch-hp")) { e.stopPropagation(); this._sheetT300(water); return; }  // the T300's heat pump: its sheet
+      if (e.target.closest("#w-ch-hp, #w-t3-line")) { e.stopPropagation(); this._sheetT300(water); return; }  // the T300's heat pump: its sheet
       if (e.target.closest("#w-working") && this._wRelay) {  // the running chip: today's running time instead of the sheet
         this._wDetail = this._wDetail > Date.now() ? 0 : Date.now() + 5000; this._updateFunctions();
         clearTimeout(this._wDetailT); this._wDetailT = setTimeout(() => this._updateFunctions(), 5100);
@@ -1621,7 +1659,7 @@ class ProxonPanel extends HTMLElement {
       if (id) this._history(id, hit);
     });
     this.$("dk-boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
-    this.$("dk-rod").addEventListener("click", () => this._toggle("E-Heizstab"));
+    this.$("dk-rod").addEventListener("click", () => this._rodToggle());
     this.$("dk-levels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
       this._dkLevel = { n, at: Date.now() }; this._updateDesk();
@@ -1642,7 +1680,7 @@ class ProxonPanel extends HTMLElement {
     };
     this._crop = crop;
     if (this._cropOff) this._cropOff();
-    crop(); narrow.addEventListener("change", crop); this._cropOff = () => narrow.removeEventListener("change", crop);
+    crop(); narrow.addEventListener("change", crop); narrow.addEventListener("change", () => this._applyLayout()); this._cropOff = () => narrow.removeEventListener("change", crop);
     this._startAir();
     let tab = "home"; try { tab = sessionStorage.getItem("proxon-tab") || "home"; } catch (_) { /* no storage */ }
     if (tab === "settings" || tab === "energy") this._tab(tab, true);
@@ -1795,9 +1833,11 @@ class ProxonPanel extends HTMLElement {
     L[list] = L[list].includes(v) ? L[list].filter(x => x !== v) : [...L[list], v];
     this._setLayout(L);
   }
+  _order() { const L = this._layout; return L.moved ? L.order : PHONE.matches ? [...PHONE_ORDER] : [...BLOCKS]; }
   _hasBlock(b) { return b === "water" ? !this.$("water").hidden : b === "rooms" ? this._rooms.size > 0 : true; }
   _moveBlock(b, d) {  // past the neighbour that shows here (without a T300 the hot water isn't one)
-    const L = normLayout(this._layout), here = L.order.filter(x => this._hasBlock(x)), other = here[here.indexOf(b) + d];
+    const L = normLayout(this._layout); L.order = this._order(); L.moved = true;  // from what the user sees (a phone's own start order)
+    const here = L.order.filter(x => this._hasBlock(x)), other = here[here.indexOf(b) + d];
     if (!other) return;
     const i = L.order.indexOf(b), j = L.order.indexOf(other); [L.order[i], L.order[j]] = [L.order[j], L.order[i]];
     this._setLayout(L);
@@ -1821,7 +1861,7 @@ class ProxonPanel extends HTMLElement {
     for (const [b, ids, gone] of [["status", ["status", "dk-bar"], ["hero"]], ["unit", ["unit-card", "dk-unit"], ["dk-air"]], ["water", ["water", "dk-water"], []], ["rooms", ["floors", "dk-rooms"], []]]) {
       ids.forEach(id => tog($(id), "lay-off", off(b))); gone.forEach(id => tog($(id), "lay-gone", off(b)));
     }
-    const ord = L.order.filter(b => this._hasBlock(b)), live = ord.filter(b => !off(b));
+    const ord = this._order().filter(b => this._hasBlock(b)), live = ord.filter(b => !off(b));
     for (const bar of this._edBars) {
       const b = bar.dataset.b, vis = bar.querySelector(".ed-vis"), i = ord.indexOf(b), isOff = bar._off();
       tog(bar, "off", isOff);
@@ -1873,6 +1913,8 @@ class ProxonPanel extends HTMLElement {
       if (eye.getAttribute("aria-label") !== say) { eye.setAttribute("aria-label", say); eye.title = hidden ? t.editShow : t.editHide; }
     });
     $("ed-empty").hidden = ed || favs > 0 || !(off("status") && ord.every(off));
+    this._costVis();
+    const outChip = $("c-out-wrap"), showOut = off("unit"); if (outChip.hidden !== !showOut) outChip.hidden = !showOut;  // else the picture says it
   }
 
   // ---------- live values ----------
@@ -1891,7 +1933,7 @@ class ProxonPanel extends HTMLElement {
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
     this.setAttribute("tl-layout", tl.layout || "row"); this.setAttribute("tl-size", tl.size || "medium"); this.setAttribute("tl-accent", tl.accent || "amber");
     const deg = key => { const v = this.num(key); return v === null ? "–" : `${this.fmt(v)}°`; };
-    setText(this.$("c-out"), deg("T3Frischluft"));
+    setText(this.$("c-out"), this.num("T3Frischluft") === null ? "–" : `${this.fmt(this.num("T3Frischluft"))} °C`);  // small values: °C, large numbers: °
     const op = this.st("AktuellerBetrieb");
     this.$("c-op-wrap").hidden = !op;
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
@@ -1959,7 +2001,8 @@ class ProxonPanel extends HTMLElement {
       a: deg("T7Abluft"), z: deg("T1Zuluft"), r: deg("T3Frischluft"), o: deg("T4Fortluft"),
       h: runs ? `${thaw ? t.hpDefrosts : cooling ? t.hpCools : t.hpHeats}, ${t.compressor} ${rpm(comp)} U/min` : t.hpIdle,
       b: `${t.bypass} ${by ? t.bypassOn : t.bypassOff}`, f: fDue }));
-    setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min` : "");
+    const ld = this.num("KompressorLeistung");  // its load in %
+    setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min${ld !== null && ld > 0 ? ` · ${this.fmt(ld, 0)} %` : ""}` : "");
     this.$("ch-comp").hidden = comp === null || !runs;  // off: the heat pump's tile says so
     const load = this.num("KompressorLeistung");  // its load in % of its power
     setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
@@ -1991,11 +2034,11 @@ class ProxonPanel extends HTMLElement {
     if (hasWater) {
       const w = this.num("WarmwasserIstTemperatur");
       setText(this.$("w-temp"), w === null ? "–" : `${this.fmt(w)}°`);
-      setText(this.$("w-mid"), w === null ? "–" : `${this.fmt(w)}°`);
+      setText(this.$("w-mid"), w === null ? "–" : `${this.fmt(w)} °C`);
       const sh = this.num("WarmwasserDuschminuten");
       this.$("w-shower-wrap").hidden = sh === null; setText(this.$("w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
       setText(this.$("w-shower-sub"), fill(t.showerSub, this._shower()));  // the options may have changed
-      setText(this.$("w-bottom"), deg("WarmwasserUntenTemperatur"));
+      setText(this.$("w-bottom"), this.num("WarmwasserUntenTemperatur") === null ? "–" : `${this.fmt(this.num("WarmwasserUntenTemperatur"))} °C`);
       const wn = this.st("SollWassertemperatur");
       this.$("w-set-wrap").hidden = !wn;
       const byShower = this._showerMode();
@@ -2003,7 +2046,7 @@ class ProxonPanel extends HTMLElement {
       this.$("w-dn").setAttribute("aria-label", byShower ? t.less : t.colder); this.$("w-up").setAttribute("aria-label", byShower ? t.more : t.warmer);
       this._wStep.sync();
       const ch = this.num("WarmwasserLadezustand");
-      this.$("w-charge-wrap").hidden = ch === null; setText(this.$("w-charge"), `${this.fmt(ch, 0)} %`);
+      this.$("w-charge-wrap").hidden = ch === null; setText(this.$("w-charge"), `${this.fmt(ch, 0)}\u00a0%`);
       const hl = ((this.st("WarmwasserDuschminuten") || {}).attributes || {}).hot_liters;  // litres warmer than the shower (older versions: none)
       const liters = typeof hl === "number" ? hl : ch === null ? null : Math.round(TANK_L * ch / 100 / 10) * 10;
       this.$("w-liters-wrap").hidden = liters === null; setText(this.$("w-liters"), `≈ ${this.fmt(liters, 0)} l`);
@@ -2012,6 +2055,7 @@ class ProxonPanel extends HTMLElement {
       if (Math.abs((this._fill.target || 0) - level) > 0.001) this._fill.to(level, { damping: 1, response: 0.8 });
     }
     this._updateFunctions();
+    this._updateAlerts();
     this._updateRooms();
     if (this.hasAttribute("desk")) this._updateDesk();
     this._applyLayout();
@@ -2330,7 +2374,7 @@ class ProxonPanel extends HTMLElement {
       $(".room-temp").innerHTML = r.temp === undefined || r.temp === null ? "–" : `${this.fmt(r.temp)}<small>°</small>`;
       $(".state").style.setProperty("--ring", r.available && r.temp != null ? ring(r) : "transparent");
       el.style.setProperty("--rt", tempTint(r.temp, this.hasAttribute("dark")));
-      setText($(".tv"), `${this.fmt(r.target, digits())}°`);
+      setText($(".tv"), `${this.fmt(r.target, digits())}°`);  // a value set with − / +: ° like the large numbers (°C is too wide between the keys)
       const dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
       if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
       el.setAttribute("aria-label", `${r.name}: ${this.fmt(r.temp)} °C, ${t.target} ${this.fmt(r.target, digits())} °C, ${t.element[r.element] || ""}`);
@@ -2389,6 +2433,7 @@ class ProxonPanel extends HTMLElement {
         <div class="e-detail num" id="e-detail"></div>
         <div class="e-key" id="e-key"></div>
         <details class="e-table" id="e-table-wrap"><summary>${e.table}</summary><div class="e-tw" id="e-table"></div></details><p class="hint" id="e-empty" hidden>${e.none}</p><p class="hint" id="e-failed" hidden>${e.failed}</p></section>
+      <p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp} →</a></p>
       <section class="card e-card" id="e-cost"><span class="label">${e.cost}</span>
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
@@ -2405,6 +2450,10 @@ class ProxonPanel extends HTMLElement {
     }));
     this.$("e-prev").addEventListener("click", () => { this._eOff -= 1; this._eSel = null; this._updateEnergy(); });
     this.$("e-csv").addEventListener("click", () => this._eCsv());
+    this.$("e-cost-link").addEventListener("click", ev => {  // to the integration's page, where "Configure" sets the price (inside Home Assistant)
+      ev.preventDefault(); history.pushState(null, "", ev.currentTarget.getAttribute("href"));
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    });
     this.$("e-cmp").addEventListener("click", () => {
       this._eCmp = !this._eCmp; try { localStorage.setItem("proxon-e-cmp", this._eCmp ? "1" : "0"); } catch (_) { /* no storage */ }
       this._updateEnergy();
@@ -2592,10 +2641,19 @@ class ProxonPanel extends HTMLElement {
     if (this._recSvg !== svg) { this._recSvg = svg; this.$("e-rec").innerHTML = svg; }
   }
   // costs: what today, this week, month and year cost so far, and what the month and the year will probably cost
+  // no price: the card goes and one line with a link to the options takes its place (not while the user hid the costs;
+  // while editing the card stays, with its eye)
+  _costVis() {
+    const card = this.$("e-cost"), line = this.$("e-cost-line"); if (!card || this._costHas === undefined) return;
+    const has = this._costHas, ed = this.hasAttribute("editing"), hidden = (this._layout || { energy: [] }).energy.includes("cost");
+    if (card.hidden !== (!has && !ed)) card.hidden = !has && !ed;
+    if (line.hidden !== (has || hidden || ed)) line.hidden = has || hidden || ed;
+  }
   _updateCosts(parts) {
     const e = this.t.e, lang = this._hass.language || undefined, today = this._civil(new Date()).day, has = !!this.id("Stromkosten") || this._ePrice() !== null;
     this.$("e-cost-none").hidden = has;
     this.$("v-energy").querySelector(".e-cost-grid").hidden = !has;
+    this._costHas = has; this._costVis();
     if (!has) return;
     const waterKeys = ["EnergieWarmwasserWP", "EnergieHeizstab"].filter(k => this.id(k)), all = parts.flatMap(p => p.keys);
     const row = (label, cost, kwh) => `<div class="e-run"><span>${label}${kwh === null ? "" : `<small class="num">${this._kwh(kwh)} kWh</small>`}</span><b class="num">${this._money(cost) || "–"}</b></div>`;
@@ -3593,7 +3651,7 @@ class ProxonPanel extends HTMLElement {
       <button class="link" id="w-more">${t.more}</button>`, from, () => {
       const t3 = this.$("w-t3"); if (t3) t3.addEventListener("click", () => this._sheetT300(from));
       this._sheetCtl = n ? [this._stepper(this.$("wt-dn"), this.$("wt-up"), this.$("wt-out"), "SollWassertemperatur", { fmt: v => `${this.fmt(v, 0)} °C` })] : [];
-      ["s-pump", "s-heater"].forEach((id, i) => { const b = this.$(id); if (b) b.addEventListener("click", () => this._toggle(i ? "E-Heizstab" : "T300Betriebsart")); });
+      ["s-pump", "s-heater"].forEach((id, i) => { const b = this.$(id); if (b) b.addEventListener("click", () => (i ? this._rodToggle() : this._toggle("T300Betriebsart"))); });
       this.$("w-more").addEventListener("click", () => this._sheetAll("water", from));
     }, () => {
       setText(this.$("w-sub"), `${this.$("w-temp").textContent} · ${t.bottom} ${this.$("w-bottom").textContent}`);
@@ -3604,6 +3662,42 @@ class ProxonPanel extends HTMLElement {
   }
   // ---------- the T300's own heat pump: a drawing after the manual's layout (module with fan, evaporator and compressor on top,
   // the tank below with the condenser coil round its lower part, the heating rod on the side) and its values in place ----------
+  // ---------- notices: only what needs attention, at the top, each with its own action (nothing shows while all is well) ----------
+  _updateAlerts() {
+    const t = this.t, A = t.al, list = [];
+    const fault = this.st("Stoerung"), fa = (fault || {}).attributes || {}, t3 = Array.isArray(fa.hot_water_module) ? fa.hot_water_module : [];
+    const more = k => () => { const id = this.id(k); if (id) this.moreInfo(id); };
+    if (t3.length) list.push({ k: "t300", lvl: "bad", text: fill(A.t300, { t: t3.join(", ") }), go: more("Stoerung") });
+    else if (fault && fault.state === "on") list.push({ k: "unit", lvl: "bad", text: A.unit, go: more("Stoerung") });
+    const fw = this.st("FilterRestStunden_warning");
+    if (fw && fw.state === "on" && (this.hours("FilterRestStunden") === 0 || (fw.attributes || {}).unit_reports_due === true))
+      list.push({ k: "filter", lvl: "warn", text: A.filter, go: el => { const id = this.id("FilterRestStunden"); if (id) this._history(id, el); } });
+    const drift = this.num("UhrAbweichung");
+    if (drift !== null && Math.abs(drift) >= 10)  // as the repair notice
+      list.push({ k: "clock", lvl: "info", text: fill(A.clock, { n: this.fmt(Math.abs(drift), 0) }), go: () => this._openSetting("conn") });
+    // the T300's evaporator below 0 °C while it runs: only once it stays so (a short dip is normal), timed while the page is open
+    const evap = this.num("T300Verdampfer"), cold = this.swOn("T300RelaisKompressor") && evap !== null && evap < 0;
+    this._iceSince = cold ? this._iceSince || Date.now() : 0;
+    const iceMin = this._iceSince ? (Date.now() - this._iceSince) / 60000 : 0;
+    if (iceMin >= 30) list.push({ k: "ice", lvl: "cold", text: fill(A.ice, { n: this.fmt(iceMin, 0) }), go: el => this._sheetT300(el) });
+    if (this.swOn("T300RelaisHeizstab")) list.push({ k: "rod", lvl: "warn", text: A.rod, go: el => this._sheetWater(el) });
+    const starts = this.num("KompressorStartsHeute");
+    if (starts !== null && starts >= 30)  // as the repair notice
+      list.push({ k: "cycling", lvl: "warn", text: fill(A.cycling, { n: this.fmt(starts, 0) }), go: el => this._sheetHeatPump(el) });
+    this._alerts = list;
+    const box = this.$("alerts"), sig = list.map(a => `${a.k}|${a.text}`).join("\n");
+    if (box._sig !== sig) {  // rebuilt only when it changes (iOS)
+      box._sig = sig;
+      box.innerHTML = list.map((a, i) => `<button class="card alert ${a.lvl}" data-i="${i}"><i aria-hidden="true"></i><span>${esc(a.text)}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join("");
+    }
+    if (box.hidden !== !list.length) box.hidden = !list.length;
+  }
+  // the heating rod costs power: allowing it says so, with undo (switching it off needs no notice)
+  _rodToggle() {
+    const on = !this.swOn("E-Heizstab");
+    this._toggle("E-Heizstab");
+    if (on) this._toast(this.t.t3.rodOnDone, () => { if (this.swOn("E-Heizstab")) this._toggle("E-Heizstab"); });
+  }
   // the hot water card: the heating rod's switch, the T300's values as tiles and its fan in the tank picture
   _updateT300Card() {
     const hide = (el, v) => { if (el.hidden !== !!v) el.hidden = !!v; };  // only when it changes (iOS)
@@ -3612,13 +3706,15 @@ class ProxonPanel extends HTMLElement {
     if (rodSt) {
       setAttr(rod, "aria-pressed", String(this.swOn("E-Heizstab"))); setAttr(this.$("rod-sw"), "aria-checked", String(this.swOn("E-Heizstab")));
       setAttr(this.$("rod-sw"), "aria-busy", String(this.swBusy("E-Heizstab")));
-      if (this.$("rod-left").hidden !== !relayRod) hide(this.$("rod-left"), !relayRod); setText(this.$("rod-left"), T.on);
+      hide(this.$("rod-left"), !this.swOn("E-Heizstab")); setText(this.$("rod-left"), relayRod ? T.on : T.rodAllowed);
     }
-    const has = !!this.st("T300Verdampfer"); hide(this.$("w-chips"), !has);
+    const has = !!this.st("T300Verdampfer"); hide(this.$("w-chips"), !has); hide(this.$("w-t3-line"), !has);
     const deg = k => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, 1)} °C`; };
     const rpm = this.num("T300LuefterDrehzahl"), rpmTx = rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} U/min`;
     if (has) {
       setText(this.$("w-hp-st"), hp ? T.on : T.idle);
+      setText(this.$("w-line-v"), [hp ? T.on : T.idle, this.st("T300Kompressor") ? deg("T300Kompressor") : null, rpm === null ? null : rpmTx].filter(Boolean).join(" · "));
+      setAttr(this.$("w-line-dot"), "style", `background: ${hp ? "var(--water-hot)" : "var(--fg-3)"}`);
       const dot = hp ? "var(--water-hot)" : "var(--fg-3)"; if (this.$("w-hp-dot").style.background !== dot) this.$("w-hp-dot").style.background = dot;
       hide(this.$("w-ch-comp"), !this.st("T300Kompressor")); setText(this.$("w-comp"), deg("T300Kompressor"));
       hide(this.$("w-ch-fan"), rpm === null); setText(this.$("w-fan"), rpmTx);

@@ -184,12 +184,18 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         a = ed["after"]
         assert not a["water"] and not a["room"] and a["roomsFirst"], f"{width}: edit mode {ed}"
         assert a["chart"] and a["saved"]["rooms"][0] not in a["chart"], f"{width}: a hidden room is in the rooms chart {a}"
-        assert a["saved"]["order"] == ["rooms", "unit", "water"] and a["saved"]["hide"] == ["water"] and len(a["saved"]["rooms"]) == 1, a
+        # a phone starts with the rooms (nothing to move up); a wide screen moves them up twice
+        assert a["saved"]["order"] == (["unit", "water", "rooms"] if width == "phone" else ["rooms", "unit", "water"]), a
+        assert a["saved"]["moved"] is (width != "phone") and a["saved"]["hide"] == ["water"] and len(a["saved"]["rooms"]) == 1, a
         m = a["more"]
         assert m["fav"] == [m["favKey"]] and m["favsShown"], f"{width}: a favourite value at the top {m}"
         assert m["lastOff"] and m["moved"] and m["movedLastOff"], f"{width}: a room one place on {m}"
         assert m["banner"] == "v-energy" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
-        assert ed["reset"] == [True, True, True], f"{width}: reset shows everything again {ed}"
+        assert ed["reset"] == [True, True, width != "phone"], f"{width}: reset shows everything again (a phone: rooms first) {ed}"
+        ux = r["ux"]
+        assert ux["outChip"] and ux["alert"] and "Hochdruck" in ux["alert"][0] and ux["noAlert"], f"{width}: notices {ux}"
+        assert ux["toast"] and ux["undo"], f"{width}: allowing the heating rod says so, with undo {ux}"
+        assert ux["line"] == (width == "phone") and ux["tiles"] == (width != "phone"), f"{width}: the T300 in one line on a phone {ux}"
         keep = r["sheet_keep"]
         assert keep[0] and abs(keep[1] - keep[2]) <= 1, f"{width}: closing a sheet moved the page {keep}"
         if width == "phone":
@@ -197,7 +203,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         t3 = r["t3"]
         assert t3["rodShown"] and t3["rodCalls"] and t3["rodCalls"][0][0] == "switch" and t3["rodCalls"][0][2] and not t3["rodSheet"], f"{width}: heating rod switch {t3}"
         assert len(t3["tiles"]) >= 3 and all(v and v != "–" for v in t3["tiles"]) and "U/min" in t3["fan"], f"{width}: T300 tiles and fan {t3}"
-        assert t3["shown"] and t3["title"] == "Warmwasser-Wärmepumpe" and t3["sub"], f"{width}: T300 sheet {t3}"
+        assert t3["shown"] and t3["title"] == "Warmwasser-Wärmepumpe (T300)" and t3["sub"], f"{width}: T300 sheet {t3}"
         assert len(t3["vals"]) >= 6 and all(v != "–" for v in t3["vals"]), f"{width}: the T300's values in the drawing {t3}"
         assert t3["conn"] and t3["conn"][0][0] == "Verbindungsweg" and all(v for _, v in t3["conn"]), f"{width}: connection section {t3}"
         for sec, s in r["settings"].items():

@@ -672,6 +672,20 @@ def check(page, data: dict) -> dict:
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         page.wait_for_timeout(700)
         r["sheet_pull"] = [g[0], js(f"() => {root}.getElementById('sheet').hidden")]
+    # the review's changes: no outside chip while the picture shows it, a notice for a fault (none while all is well),
+    # allowing the heating rod says so with undo, on a phone the T300 in one line instead of tiles
+    r["ux"] = js(f"""async () => {{ const s = {root}, p = window.panel, h = window.hassFake, E = p._config.entities;
+      p._config.look = 'glass'; p._update(); p._tab('home'); const shown = el => !!el && getComputedStyle(el).display !== 'none' && !el.hidden;
+      const out = {{ outChip: s.getElementById('c-out-wrap').hidden, noAlert: !(p._alerts || []).some(a => a.k === 't300' || a.k === 'unit') }};
+      const st0 = h.states[E.Stoerung];
+      h.states = {{ ...h.states, [E.Stoerung]: {{ ...st0, state: 'on', attributes: {{ ...st0.attributes, hot_water_module: ['Hochdruckstörung'] }} }} }}; p.hass = {{ ...h }};
+      out.alert = [...s.querySelectorAll('#alerts .alert')].map(a => a.textContent.trim());
+      h.states = {{ ...h.states, [E.Stoerung]: st0 }}; p.hass = {{ ...h }};
+      const rod = s.getElementById('rod'); if (rod && !rod.hidden) {{ rod.click(); await new Promise(r => setTimeout(r, 100)); }}
+      out.toast = !s.getElementById('toast').hidden && s.getElementById('toast-text').textContent; out.undo = !s.getElementById('toast-undo').hidden;
+      p._hideToast(); if (p._swPending) p._swPending.delete('E-Heizstab'); p._update();
+      out.line = shown(s.getElementById('w-t3-line')); out.tiles = shown(s.getElementById('w-chips'));
+      return out; }}""")
     # the T300's own heat pump: its sheet from the hot water card, a drawing with the values in place; the connection section
     r["t3"] = js(f"""async () => {{
       const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
