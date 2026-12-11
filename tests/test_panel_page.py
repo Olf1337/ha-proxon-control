@@ -190,6 +190,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert m["lastOff"] and m["moved"] and m["movedLastOff"], f"{width}: a room one place on {m}"
         assert m["banner"] == "v-energy" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
         assert ed["reset"] == [True, True, True], f"{width}: reset shows everything again {ed}"
+        keep = r["sheet_keep"]
+        assert keep[0] and abs(keep[1] - keep[2]) <= 1, f"{width}: closing a sheet moved the page {keep}"
+        if width == "phone":
+            assert r["sheet_pull"] == [True, True], f"phone: a long sheet pulled down at its top stays open {r['sheet_pull']}"
         t3 = r["t3"]
         assert t3["rodShown"] and t3["rodCalls"] and t3["rodCalls"][0][0] == "switch" and t3["rodCalls"][0][2] and not t3["rodSheet"], f"{width}: heating rod switch {t3}"
         assert len(t3["tiles"]) >= 3 and all(v and v != "–" for v in t3["tiles"]) and "U/min" in t3["fan"], f"{width}: T300 tiles and fan {t3}"

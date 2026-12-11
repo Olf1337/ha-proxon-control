@@ -653,6 +653,25 @@ def check(page, data: dict) -> dict:
     }}""")
     page.wait_for_timeout(300)
     r["escaped"]["xss"] = js("() => window.__xss || 0")
+    # closing a sheet keeps the page where it was (focus went back to the opener and scrolled the page to it)
+    r["sheet_keep"] = js(f"""async () => {{ const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
+      const t = s.getElementById('by-wrap'); t.scrollIntoView({{block: 'end'}}); const top0 = Math.round(t.getBoundingClientRect().top);
+      t.click(); await new Promise(r => setTimeout(r, 500)); const open = !s.getElementById('sheet').hidden;
+      s.getElementById('sheet-close').click(); await new Promise(r => setTimeout(r, 600)); return [open, top0, Math.round(t.getBoundingClientRect().top)]; }}""")
+    # a phone: a long sheet closes when pulled down anywhere while at its top (not only by its head)
+    if page.viewport_size["width"] < 500:
+        js("() => { const p = window.panel; p._sheetAll('unit', null); }")
+        page.wait_for_timeout(500)
+        g = js(f"""() => {{ const sh = {root}.getElementById('sheet'), b = sh.querySelector('#sheet-body').getBoundingClientRect();
+          return [sh.classList.contains('scrolls'), b.x + b.width / 2, b.y + 140]; }}""")
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": g[1], "y": g[2]}]})
+        for i in range(1, 16):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": g[1], "y": g[2] + i * 25}]})
+            page.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        page.wait_for_timeout(700)
+        r["sheet_pull"] = [g[0], js(f"() => {root}.getElementById('sheet').hidden")]
     # the T300's own heat pump: its sheet from the hot water card, a drawing with the values in place; the connection section
     r["t3"] = js(f"""async () => {{
       const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');

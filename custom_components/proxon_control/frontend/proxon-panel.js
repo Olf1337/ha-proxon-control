@@ -3093,25 +3093,47 @@ class ProxonPanel extends HTMLElement {
       let v = sd.v + (e.clientY - sd.y) / (sd.h * 1.1); if (v < 0) v = -rubber(-v, 0.3);
       this._sheetY.set(v);
     });
-    const up = () => {
-      if (!sd) return;
-      const a = sd.hist[0], b = sd.hist[sd.hist.length - 1], vel = (b.y - a.y) / Math.max(1, b.t - a.t) * 1000, rel = vel / (sd.h * 1.1);
-      if (this._sheetY.x + project(vel) / (sd.h * 1.1) > 0.45) this._closeSheet(rel); else this._sheetY.to(0, { damping: 0.8, response: 0.3, velocity: rel });
-      sd = null;
+    const release = d => {  // let go: closes when pulled far or flung down, else springs back
+      const a = d.hist[0] || { y: 0, t: 0 }, b = d.hist[d.hist.length - 1] || a, vel = (b.y - a.y) / Math.max(1, b.t - a.t) * 1000, rel = vel / (d.h * 1.1);
+      if (this._sheetY.x + project(vel) / (d.h * 1.1) > 0.45) this._closeSheet(rel); else this._sheetY.to(0, { damping: 0.8, response: 0.3, velocity: rel });
     };
+    const up = () => { if (sd) release(sd); sd = null; };
     sheet.addEventListener("pointerup", up); sheet.addEventListener("pointercancel", up);
+    // a long sheet (it scrolls): at its top, pulling down anywhere moves the sheet (as on iOS), pulling up scrolls it;
+    // before, only its head could be pulled, and a sheet full of buttons (the heat pump's gauges) could only be closed with ✕
+    let td = null;
+    sheet.addEventListener("touchstart", e => {
+      td = !sd && sheet.classList.contains("scrolls") && e.touches.length === 1 && !e.target.closest("input") && sheet.scrollTop <= 0
+        ? { y: e.touches[0].clientY, active: false } : null;
+    }, { passive: true });
+    sheet.addEventListener("touchmove", e => {
+      if (!td) return;
+      const y = e.touches[0].clientY;
+      if (!td.active) {
+        if (y < td.y || sheet.scrollTop > 0) { td = null; return; }  // up: the sheet scrolls
+        if (y === td.y) return;
+        td.active = true; td.y0 = y; td.v = this._sheetY.x; td.h = sheet.offsetHeight; td.hist = [];
+      }
+      if (e.cancelable) e.preventDefault();
+      td.hist.push({ y, t: e.timeStamp }); if (td.hist.length > 6) td.hist.shift();
+      let v = td.v + (y - td.y0) / (td.h * 1.1); if (v < 0) v = -rubber(-v, 0.3);
+      this._sheetY.set(v);
+    }, { passive: false });
+    const tend = () => { if (td && td.active) release(td); td = null; };
+    sheet.addEventListener("touchend", tend); sheet.addEventListener("touchcancel", tend);
   }
   _openSheet(html, from, wire, refresh) {
     this._opener = from; this._sheetCtl = []; this.$("sheet-body").innerHTML = html; this.$("sheet").hidden = false; this.$("scrim").style.pointerEvents = "auto";
     wire(); this._sheetRefresh = refresh || null; if (refresh) refresh();
     this._sheetY.to(0, { damping: 0.8, response: 0.3 });
     const sheet = this.$("sheet");
-    requestAnimationFrame(() => { sheet.classList.toggle("scrolls", sheet.scrollHeight > sheet.clientHeight + 1); this.$("sheet-close").focus(); });
+    requestAnimationFrame(() => { sheet.classList.toggle("scrolls", sheet.scrollHeight > sheet.clientHeight + 1); this.$("sheet-close").focus({ preventScroll: true }); });
   }
   _closeSheet(velocity) {
     this.$("scrim").style.pointerEvents = "none"; this._sheetRefresh = null;
     this._sheetY.to(1, { damping: 1, response: 0.3, velocity, onRest: () => { this.$("sheet").hidden = true; } });
-    if (this._opener) this._opener.focus();
+    // back to what opened it, without scrolling the page there (a tile under a half visible card made the page jump)
+    if (this._opener) this._opener.focus({ preventScroll: true });
   }
   _sw(id, label, sub) {
     return `<div class="row"><span class="row-label">${label}${sub ? `<small>${sub}</small>` : ""}<small class="pend" id="pend-${id}" hidden></small></span><button class="switch" role="switch" id="${id}" aria-label="${label}" aria-checked="false"></button></div>`;
