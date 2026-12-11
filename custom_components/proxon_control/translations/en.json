@@ -587,6 +587,60 @@
       },
       "heating_panel_energy_today": {
         "name": "Heating panel energy today"
+      },
+      "t11_suction_gas": {
+        "name": "Suction gas (T11)"
+      },
+      "t10_condenser": {
+        "name": "Condenser (T10)"
+      },
+      "t5_pre_evaporator": {
+        "name": "Before evaporator (T5)"
+      },
+      "t6_evaporator": {
+        "name": "Evaporator (T6)"
+      },
+      "evaporation_temperature": {
+        "name": "Evaporation temperature"
+      },
+      "superheat": {
+        "name": "Superheat"
+      },
+      "superheat_target": {
+        "name": "Superheat target"
+      },
+      "defrost_pressure": {
+        "name": "Defrost pressure difference"
+      },
+      "defrost_threshold": {
+        "name": "Defrost threshold"
+      },
+      "icing": {
+        "name": "Icing"
+      },
+      "heat_demand": {
+        "name": "Heat demand"
+      },
+      "compressor_max_output": {
+        "name": "Compressor output allowed"
+      },
+      "defrost_compressor_output": {
+        "name": "Compressor output when defrosting"
+      },
+      "defrost_start_20": {
+        "name": "Defrost start at 20 % air output"
+      },
+      "defrost_start_80": {
+        "name": "Defrost start at 80 % air output"
+      },
+      "defrost_stop_temperature": {
+        "name": "Defrost stop temperature"
+      },
+      "supply_max_temperature": {
+        "name": "Maximum supply air temperature"
+      },
+      "defrost_lock_time": {
+        "name": "Minimum time between defrosts"
       }
     },
     "select": {
@@ -699,6 +753,15 @@
       },
       "heating_panel_power": {
         "name": "Heating panel power"
+      },
+      "bypass_min_fresh_air": {
+        "name": "Bypass: minimum fresh air"
+      },
+      "bypass_hysteresis": {
+        "name": "Bypass hysteresis"
+      },
+      "temperature_correction": {
+        "name": "Temperature correction"
       }
     },
     "switch": {

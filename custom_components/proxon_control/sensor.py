@@ -144,6 +144,41 @@ SENSORS: list[ProxonSensorDescription] = [
     # diagnostics of the heat pump / air paths
     _temp("T12VorKondensator", "t12_pre_condenser", diag=True),
     _temp("T13Kompressor", "t13_compressor", diag=True),
+    # more of the heat pump (Proxon's Modbus list): the real suction gas, condenser, evaporator, superheat
+    _temp("T11Sauggas", "t11_suction_gas", diag=True),
+    _temp("T10Kondensator", "t10_condenser", diag=True),
+    _temp("T5VorVerdampfer", "t5_pre_evaporator", diag=True),
+    _temp("T6Verdampfer", "t6_evaporator", diag=True),
+    _temp("Verdampfungstemperatur", "evaporation_temperature", diag=True),
+    *[ProxonSensorDescription(
+        key=k, translation_key=tk, native_unit_of_measurement=UnitOfTemperature.KELVIN, state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1, entity_category=EntityCategory.DIAGNOSTIC,
+    ) for k, tk in (("UeberhitzungIst", "superheat"), ("UeberhitzungSoll", "superheat_target"))],
+    # defrost: the air pressure difference over the evaporator rises with its ice; at the threshold a defrost starts
+    *[ProxonSensorDescription(
+        key=k, translation_key=tk, native_unit_of_measurement=UnitOfPressure.PA, device_class=SensorDeviceClass.PRESSURE,
+        state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=1, entity_category=EntityCategory.DIAGNOSTIC,
+    ) for k, tk in (("AbtauDruck", "defrost_pressure"), ("AbtauSchwelle", "defrost_threshold"))],
+    ProxonSensorDescription(
+        key="Vereisung", translation_key="icing", native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    *[ProxonSensorDescription(
+        key=k, translation_key=tk, native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0, entity_category=EntityCategory.DIAGNOSTIC,
+    ) for k, tk in (("Waermebedarf", "heat_demand"), ("KompressorMaxLeistung", "compressor_max_output"),
+                    ("AbtauKompressorLeistung", "defrost_compressor_output"))],
+    # the unit's defrost and supply air settings (read only)
+    *[ProxonSensorDescription(
+        key=k, translation_key=tk, native_unit_of_measurement=UnitOfPressure.PA, device_class=SensorDeviceClass.PRESSURE,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ) for k, tk in (("AbtauStartDruck20", "defrost_start_20"), ("AbtauStartDruck80", "defrost_start_80"))],
+    _temp("AbtauEndeTemperatur", "defrost_stop_temperature", diag=True),
+    _temp("ZuluftMaxTemperatur", "supply_max_temperature", diag=True),
+    ProxonSensorDescription(
+        key="AbtauSperrzeit", translation_key="defrost_lock_time", native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION, entity_category=EntityCategory.DIAGNOSTIC,
+    ),
     _temp("T300Saugleitung", "t300_suction", diag=True),
     _rpm("T300LuefterDrehzahl", "t300_fan_rpm"),
     ProxonSensorDescription(
@@ -299,7 +334,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities: list[SensorEntity] = []
     for d in SENSORS:
         # only what the unit actually reports (rooms, CO2 sensor, hot-water heat pump)
-        if d.key not in data:
+        # the icing is worked out from the defrost threshold, which is 0 while the fans stand: there whenever the unit has it
+        if d.key not in data and not (d.key == "Vereisung" and "AbtauSchwelle" in data):
             continue
         # like the original app: a CO₂ reading of exactly 0 ppm means the unit has no CO₂ sensor
         if d.key == "CurrentCO2" and not data.get("CurrentCO2"):

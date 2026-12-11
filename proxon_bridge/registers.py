@@ -244,7 +244,35 @@ def _registers() -> list[Reg]:
         Reg("DruckVerdampfer", False, (1, 56), None, "div1000"),  # P14, bar
         Reg("T12VorKondensator", False, (1, 28), None, "div100"),
         Reg("T13Kompressor", False, (1, 30), None, "div100"),
+        # T14 is the refrigerant after the condenser ("T14 Sauggas nach Kondensator", Proxon's Modbus list, input 3x0207) -
+        # not the suction gas; the key stays for history. The suction gas after the evaporator is T11 (3x0208).
         Reg("T14Sauggas", False, (1, 57), None, "div100"),
+        # more of the heat pump, from Proxon's Modbus list "FWT2.0 ver2 - für Kunden" (input registers 3x0150 ff. = data
+        # point object 1, address - 150)
+        Reg("T11Sauggas", False, (1, 58), None, "div100"),  # 3x0208 suction gas after the evaporator
+        Reg("T10Kondensator", False, (1, 29), None, "div100"),  # 3x0179
+        Reg("T5VorVerdampfer", False, (1, 25), None, "div100"),  # 3x0175 air before the evaporator
+        Reg("T6Verdampfer", False, (1, 26), None, "div100"),  # 3x0176 the evaporator (a defrost ends at its stop temperature)
+        Reg("Verdampfungstemperatur", False, (1, 66), None, "div100"),  # 3x0216 from the evaporator pressure
+        Reg("UeberhitzungIst", False, (1, 52), None, "div100"),  # 3x0202 suction gas superheat
+        Reg("UeberhitzungSoll", False, (1, 94), None, "div100"),  # 3x0244
+        Reg("AbtauDruck", False, (1, 17), None, "div100"),  # 3x0167 P19: air pressure difference over the evaporator (ice)
+        Reg("AbtauSchwelle", False, (1, 59), None, "div100"),  # 3x0209 the difference at which a defrost starts now
+        Reg("Waermebedarf", False, (1, 49), None, "div100"),  # 3x0199 heat demand, %
+        Reg("KompressorMaxLeistung", False, (1, 51), None, "div100"),  # 3x0201 compressor output allowed now, %
+        # settings of the unit (holding registers = set point object 0, same address); defrost and supply air: read only
+        Reg("AbtauStartDruck20", True, (0, 73), None, "div100"),  # Pa at 20 % air output
+        Reg("AbtauStartDruck80", True, (0, 74), None, "div100"),  # Pa at 80 % air output
+        Reg("AbtauEndeTemperatur", True, (0, 36), None, "div100"),  # a defrost ends when T6 reaches this
+        Reg("AbtauSperrzeit", True, (0, 53)),  # minutes at least between two defrosts
+        Reg("AbtauKompressorLeistung", True, (0, 37), None, "div100"),  # %
+        Reg("ZuluftMaxTemperatur", True, (0, 103), None, "div100"),  # the supply air's upper limit
+        # bypass (written like the other settings: object 0, 2 x address + 10; whether the unit accepts it is up to its
+        # access level - the Modbus list asks for the highest)
+        Reg("BypassMinFrischluft", True, (0, 19), (0, 48), "div100"),  # 4x0019, 8-20 °C
+        Reg("BypassHysterese", True, (0, 102), (0, 214), "div100"),  # 4x0102, 0-10 °C
+        # the living room panel's temperature correction (4x0458, hundredths, -5..5 °C)
+        Reg("NBE0Korrektur", True, (0, 458), (0, 926), "div100"),
         Reg("T300Saugleitung", False, (3, 16), None, "t300"),
         Reg("T300LuefterDrehzahl", False, (3, 62)),
         Reg("FirmwareT300", False, (3, 81)),
@@ -266,6 +294,8 @@ def _room_registers(n: int) -> list[Reg]:
         # the room panel's key lock: found by comparing raw values with the lock off and on (1.2.0b2 diagnostics). Read only:
         # writing it (object 0, 2 x address + 10, like the other room values) is refused with NO_ACCESS (service level)
         Reg(f"NBE{n}Tastensperre", True, (1, 62 + n), None, "bool"),
+        # the room panel's temperature correction (Modbus list "measured temp offset", 4x0189 + n, tenths, -10..10 °C)
+        Reg(f"NBE{n}Korrektur", True, (0, 189 + n), (0, 388 + 2 * n), "div10"),
         Reg(f"NBE{n}Temperatur", False, (2, 17 + 3 * n), None, "div10"),
         Reg(f"NBE{n}Status", False, (2, 15 + 3 * n), None, "bool"),
         # Modbus list "NBE LEDsetpointlevel": on real units the high byte is the room's offset + 4 (the target shown on the
@@ -433,6 +463,9 @@ def read_all(client, names: bool = True) -> dict[str, float | str]:
     if (minutes := shower_minutes(out)) is not None:
         out["WarmwasserDuschminuten"] = minutes
         out["WarmwasserHeissLiter"] = hot_liters(out) or 0.0
+    # how far the evaporator is iced up: its pressure difference against the one that starts a defrost now
+    if isinstance(p := out.get("AbtauDruck"), (int, float)) and isinstance(lim := out.get("AbtauSchwelle"), (int, float)) and lim > 0:
+        out["Vereisung"] = round(max(0.0, min(150.0, p / lim * 100)), 0)
     if "LaufzeitFilter" in out:
         out["FilterRestStunden"] = max(0.0, filter_months(out) * HOURS_PER_MONTH - float(out["LaufzeitFilter"]))
     return out

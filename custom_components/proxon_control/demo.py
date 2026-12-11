@@ -127,6 +127,10 @@ class DemoUnit:
             "ZeitprogrammAktiv": 0, "NachtabsenkungStartH": 22, "NachtabsenkungStartM": 0, "NachtabsenkungEndeH": 6,
             "NachtabsenkungEndeM": 0, "NachtabsenkungTemperatur": 19.0, "NachtabsenkungAktiv": 0, "FirmwareVersion": 9936,
             "FirmwareT300": 38,
+            # defrost and supply air settings (as on a real FWT 2.0), bypass, the living room panel's correction
+            "AbtauStartDruck20": 10.0, "AbtauStartDruck80": 30.0, "AbtauEndeTemperatur": 5.5, "AbtauSperrzeit": 20,
+            "AbtauKompressorLeistung": 82.0, "ZuluftMaxTemperatur": 50.0, "BypassMinFrischluft": 12.0, "BypassHysterese": 1.0,
+            "NBE0Korrektur": 0.0,
         }
         for key, value in settings.items():
             self.put(key, value)
@@ -147,6 +151,7 @@ class DemoUnit:
             self.put(f"NBE{n}OffsetTemperatur", offset)
             self.put(f"NBE{n}PTC", int(ptc))
             self.put(f"NBE{n}Tastensperre", 0)
+            self.put(f"NBE{n}Korrektur", 0.0)
             self.put(f"NBE{n}LED", (offset + 4) << 8)
         # weekly ventilation schedule (switched off, so the level stays as chosen): every day 06:00-08:00 level 3,
         # 08:00-17:00 level 2, 17:00-22:00 level 3
@@ -222,6 +227,22 @@ class DemoUnit:
         self.put("T13Kompressor", round(64 + 2 * level + 0.2 * outdoor, 2) if hp else round(extract + 3, 2))
         self.put("T14Sauggas", round(outdoor - 6, 2) if hp else round(outdoor + 1, 2))
         self.put("DruckVerdampfer", round(2.6 + 0.05 * outdoor, 3) if hp else 4.8)
+        # the rest of the heat pump: evaporating a few degrees below the exhaust air, superheat around 5 K; the evaporator's
+        # air pressure difference grows with its ice during a run, to the threshold where the defrost starts
+        evap = (outdoor - 9) if hp else outdoor
+        self.put("Verdampfungstemperatur", round(evap, 2))
+        self.put("T11Sauggas", round(evap + 5.4, 2) if hp else round(outdoor + 1, 2))
+        self.put("UeberhitzungIst", 5.4 if hp else 0.0)
+        self.put("UeberhitzungSoll", 5.55 if hp else 0.0)
+        self.put("T10Kondensator", round(supply - 1.5, 2) if hp else round(after_hx, 2))
+        self.put("T5VorVerdampfer", round(exhaust + (12.0 if hp else 0.0), 2))
+        self.put("T6Verdampfer", round(8.0 if defrost else evap + 0.4, 2))
+        threshold = 10.0 + 20.0 * (0.2 + 0.2 * level) / 0.6 if level else 0.0  # between the 20 % and 80 % settings
+        self.put("AbtauSchwelle", round(min(30.0, threshold), 2))
+        iced = min(1.0, cycle / max(1, HP_ON_MINUTES - DEFROST_MINUTES)) if hp and outdoor < DEFROST_BELOW and not defrost else 0.0
+        self.put("AbtauDruck", round(3.0 + iced * (min(30.0, threshold) - 3.0), 2) if level else 0.0)
+        self.put("Waermebedarf", 64.6 if hp else 0.0)
+        self.put("KompressorMaxLeistung", 72.8 if hp else 0.0)
         self.put("KompressorLeistung", 52.0 + 6 * level if hp else 0.0)
         self.put("Kuehlbetrieb4Wegeventil", 0)
         self.put("Bypass", 0)

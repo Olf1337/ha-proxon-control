@@ -144,6 +144,15 @@
       },
       "heating_panel_power": {
         "default": "mdi:radiator"
+      },
+      "bypass_min_fresh_air": {
+        "default": "mdi:valve"
+      },
+      "bypass_hysteresis": {
+        "default": "mdi:valve"
+      },
+      "temperature_correction": {
+        "default": "mdi:thermometer-check"
       }
     },
     "select": {
@@ -383,6 +392,60 @@
       },
       "heating_panel_energy_today": {
         "default": "mdi:lightning-bolt"
+      },
+      "t11_suction_gas": {
+        "default": "mdi:thermometer-low"
+      },
+      "t10_condenser": {
+        "default": "mdi:thermometer-high"
+      },
+      "t5_pre_evaporator": {
+        "default": "mdi:thermometer"
+      },
+      "t6_evaporator": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "evaporation_temperature": {
+        "default": "mdi:snowflake-thermometer"
+      },
+      "superheat": {
+        "default": "mdi:thermometer-plus"
+      },
+      "superheat_target": {
+        "default": "mdi:thermometer-plus"
+      },
+      "defrost_pressure": {
+        "default": "mdi:gauge"
+      },
+      "defrost_threshold": {
+        "default": "mdi:gauge-full"
+      },
+      "icing": {
+        "default": "mdi:snowflake-melt"
+      },
+      "heat_demand": {
+        "default": "mdi:radiator"
+      },
+      "compressor_max_output": {
+        "default": "mdi:speedometer"
+      },
+      "defrost_compressor_output": {
+        "default": "mdi:speedometer-medium"
+      },
+      "defrost_start_20": {
+        "default": "mdi:gauge-low"
+      },
+      "defrost_start_80": {
+        "default": "mdi:gauge"
+      },
+      "defrost_stop_temperature": {
+        "default": "mdi:snowflake-off"
+      },
+      "supply_max_temperature": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "defrost_lock_time": {
+        "default": "mdi:timer-lock-outline"
       }
     },
     "switch": {

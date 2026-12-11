@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Less empty space around the unit diagram: unit and hot water side by side only from a page width where both fit (open or collapsed HA sidebar taken into account), below that one under the other with a larger diagram. Hot water next to the unit more compact: T300 tiles without their own heading (first tile "T300"), today's running time only in the T300 sheet.
+**Not released yet:** Less empty space around the unit diagram: unit and hot water side by side only from a page width where both fit (open or collapsed HA sidebar taken into account), below that one under the other with a larger diagram. Hot water next to the unit more compact: T300 tiles without their own heading (first tile "T300"), today's running time only in the T300 sheet. New values from Proxon's Modbus list: suction gas (T11), condenser (T10), evaporator (T5, T6), evaporation temperature, superheat, heat demand, allowed compressor output; defrost pressure difference, threshold, icing in % and the unit's defrost and supply air settings; heat pump sheet with a defrost section, suction gas gauge now T11. To test: bypass minimum fresh air and hysteresis, temperature correction per room.
 
 **New in 1.2.7b3 (beta):** Sheet "Hot water heat pump (T300)": an own drawing of the T300 after the manual's layout diagram with its values in place; today's running time and starts; a note when the evaporator is below 0 °C. Hot water card: "T300" (opens the sheet) and "Immersion heater" (switch, like boost ventilation) at the top; the heater shows "allowed" / "heating", allowing it says so with undo; tiles under "T300 heat pump" (operation with today's running time, compressor, fan, evaporator), one line on a phone; the T300's fan in the tank picture, turning while it runs, with its speed. Control desk: heater key, T300 key, compressor and fan. Notices at the top, only when needed: fault with its text (hot water module), filter due, clock off, evaporator below 0 °C for long, heater heating, compressor starting often; a tap opens the right place. Settings "Connection": path, response time, last reading, unit clock and its deviation. Hot gas, suction gas and power no longer as tiles (heat pump sheet, selectable as favourites); compressor speed and load in the diagram. Buttons that open a sheet have an arrow. Small values in °C, large numbers and − / + values in °. Phone: rooms first, then hot water, then ventilation (until moved). Large screens: page up to 1,400 px, larger diagram, unit and hot water cards end on one line. Energy without a price: one line with "Set up" instead of an empty cost card. "Outside" in the status row only while the diagram is hidden. Fixed: closing a sheet no longer makes the page jump. Fixed: long sheets can be pulled down on a phone.
 
@@ -288,6 +288,10 @@ nobody home).
 
 - Weniger Leerraum um das Lüftungsschema: Gerät und Warmwasser nebeneinander erst ab genug Seitenbreite (berücksichtigt die offene oder eingeklappte HA-Seitenleiste), darunter untereinander mit größerem Schema
 - Warmwasser neben dem Gerät kompakter: T300-Kacheln ohne eigene Überschrift (erste Kachel „T300“), Laufzeit heute nur im T300-Blatt
+- Neue Werte nach der offiziellen Proxon-Modbus-Liste: Sauggas (T11), Kondensator (T10), Verdampfer (T5, T6), Verdampfungstemperatur, Überhitzung Ist/Soll, Wärmebedarf, erlaubte Kompressorleistung
+- Abtauen: Druckdifferenz am Verdampfer, Abtau-Schwelle, Vereisung in %; Einstellungen der Anlage (Start-Schwellen, Ende-Temperatur, Mindestabstand, Kompressorleistung, maximale Zuluft)
+- Wärmepumpen-Blatt: Abschnitt „Abtauen“ mit Vereisung; Sauggas-Messuhr zeigt jetzt T11 (T14 misst nach dem Kondensator)
+- Zum Testen: Bypass-Mindest-Frischluft und -Hysterese, Temperaturkorrektur pro Raum (ob die Anlage das annimmt, hängt von ihrer Zugriffsstufe ab)
 
 ### Neu in Version 1.2.7b3 (Beta)
 

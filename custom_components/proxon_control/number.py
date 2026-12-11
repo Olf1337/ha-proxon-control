@@ -48,6 +48,17 @@ NUMBERS: list[ProxonNumberDescription] = [
         entity_category=EntityCategory.CONFIG,
     ),
     _temp("Soll-E-Heizstab-Temperatur", "boost_temperature", 20, 70),
+    # the bypass: closed below this fresh air temperature, and its hysteresis (whether the unit accepts a change depends
+    # on its access level)
+    ProxonNumberDescription(
+        key="BypassMinFrischluft", translation_key="bypass_min_fresh_air", native_min_value=8, native_max_value=20,
+        native_step=0.5, native_unit_of_measurement=UnitOfTemperature.CELSIUS, device_class=NumberDeviceClass.TEMPERATURE,
+        mode=NumberMode.BOX, entity_category=EntityCategory.CONFIG,
+    ),
+    ProxonNumberDescription(
+        key="BypassHysterese", translation_key="bypass_hysteresis", native_min_value=0, native_max_value=10, native_step=0.1,
+        native_unit_of_measurement=UnitOfTemperature.KELVIN, mode=NumberMode.BOX, entity_category=EntityCategory.CONFIG,
+    ),
 ]
 
 
@@ -83,6 +94,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonHeatComparePrice(coordinator))
     # each room's heating panel power, for its energy (rooms with a heating panel)
     entities += [ProxonPanelPower(coordinator, i) for i in range(ROOM_COUNT) if room_connected(data, i) and element_state(data, i) is not None]
+    # each room panel's temperature correction (what it adds to its measured temperature)
+    entities += [ProxonRoomCorrection(coordinator, i) for i in range(ROOM_COUNT) if f"NBE{i}Korrektur" in data and room_connected(data, i)]
     entities.append(ProxonHolidayLeadNumber(coordinator))
     async_add_entities(entities)
 
@@ -378,6 +391,27 @@ class ProxonPanelPower(ProxonEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.coordinator.set_panel_power(self._room, value)
+
+
+class ProxonRoomCorrection(ProxonEntity, NumberEntity):
+    """A room panel's temperature correction, set at the unit (Modbus list "measured temp offset"; the living room panel's
+    "T2.1-Offset"): it is added to what the panel measures. Whether the unit accepts a change depends on its access level."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_unit_of_measurement = UnitOfTemperature.KELVIN
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}Korrektur", "temperature_correction", device=room_device(coordinator, room))
+        # the living room panel: hundredths, -5..5 °C; the others: tenths, -10..10 °C
+        self._attr_native_min_value, self._attr_native_max_value, self._attr_native_step = (-5, 5, 0.1) if room == 0 else (-10, 10, 0.1)
+
+    @property
+    def native_value(self) -> float | None:
+        return self.raw_value
+
+    async def async_set_native_value(self, value: float) -> None:
+        await self.coordinator.async_write(self._key, value)
 
 
 class ProxonHeatComparePrice(ProxonEntity, NumberEntity):

@@ -587,6 +587,60 @@
       },
       "heating_panel_energy_today": {
         "name": "Heizpanel-Energie heute"
+      },
+      "t11_suction_gas": {
+        "name": "Sauggas (T11)"
+      },
+      "t10_condenser": {
+        "name": "Kondensator (T10)"
+      },
+      "t5_pre_evaporator": {
+        "name": "Vor Verdampfer (T5)"
+      },
+      "t6_evaporator": {
+        "name": "Verdampfer (T6)"
+      },
+      "evaporation_temperature": {
+        "name": "Verdampfungstemperatur"
+      },
+      "superheat": {
+        "name": "Überhitzung"
+      },
+      "superheat_target": {
+        "name": "Überhitzung Soll"
+      },
+      "defrost_pressure": {
+        "name": "Abtau-Druckdifferenz"
+      },
+      "defrost_threshold": {
+        "name": "Abtau-Schwelle"
+      },
+      "icing": {
+        "name": "Vereisung"
+      },
+      "heat_demand": {
+        "name": "Wärmebedarf"
+      },
+      "compressor_max_output": {
+        "name": "Kompressor-Leistung erlaubt"
+      },
+      "defrost_compressor_output": {
+        "name": "Kompressor-Leistung beim Abtauen"
+      },
+      "defrost_start_20": {
+        "name": "Abtau-Start bei 20 % Luftleistung"
+      },
+      "defrost_start_80": {
+        "name": "Abtau-Start bei 80 % Luftleistung"
+      },
+      "defrost_stop_temperature": {
+        "name": "Abtau-Ende bei"
+      },
+      "supply_max_temperature": {
+        "name": "Maximale Zulufttemperatur"
+      },
+      "defrost_lock_time": {
+        "name": "Mindestabstand Abtauen"
       }
     },
     "select": {
@@ -699,6 +753,15 @@
       },
       "heating_panel_power": {
         "name": "Heizpanel-Leistung"
+      },
+      "bypass_min_fresh_air": {
+        "name": "Bypass: Mindest-Frischluft"
+      },
+      "bypass_hysteresis": {
+        "name": "Bypass-Hysterese"
+      },
+      "temperature_correction": {
+        "name": "Temperaturkorrektur"
       }
     },
     "switch": {
