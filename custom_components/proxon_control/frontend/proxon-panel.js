@@ -395,7 +395,7 @@ button { font: inherit; color: inherit; }
 .card::after { content: ""; position: absolute; inset: 0 0 60% 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.14), transparent); }
 .card { border-radius: 28px !important; }
-.page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px;
+.page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; container: page / inline-size;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .head h1 { font: 700 1.6rem/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; }
@@ -553,7 +553,10 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .chip b { color: var(--fg); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fine); }
 .top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; }
-@media (max-width: 820px) { .top { grid-template-columns: minmax(0,1fr); } }
+/* unit and hot water side by side only where the hot water card gets enough width: by the page's width (the Home Assistant
+   sidebar open or closed), below that one under the other, each across the page */
+@container page (max-width: 1099px) { .top { grid-template-columns: minmax(0,1fr); } }
+@container page (max-width: 1299px) { :host([tiles]) .top { grid-template-columns: minmax(0,1fr); } }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
   backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); padding: 18px 18px 16px; text-align: left;
   width: 100%; display: block; }
@@ -680,9 +683,9 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .a-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 12px; }
 /* next to the taller ventilation card the hot water fills its height: the tank and its numbers in the middle, the target
    at the bottom (no empty strip below it) */
-@media (min-width: 821px) { #water:not([hidden]) { display: flex; flex-direction: column; } #water .a-body { flex: 1; } #water .water-set { margin-top: auto; } }
+@container page (min-width: 1100px) { #water:not([hidden]) { display: flex; flex-direction: column; } #water .a-body { flex: 1; } #water .water-set { margin-top: auto; } }
 /* and the other way round: next to a taller hot-water card the unit's picture sits in the middle of its card */
-@media (min-width: 821px) { :host(:not([tiles])) .top > .card:first-child, :host(:not([tiles])) .unit-tap { display: flex; flex-direction: column; } :host(:not([tiles])) .unit-tap { flex: 1; } :host(:not([tiles])) .unit-tap svg.diagram { margin-block: auto; } }
+@container page (min-width: 1100px) { :host(:not([tiles])) .top > .card:first-child, :host(:not([tiles])) .unit-tap { display: flex; flex-direction: column; } :host(:not([tiles])) .unit-tap { flex: 1; } :host(:not([tiles])) .unit-tap svg.diagram { margin-block: auto; } }
 .tankA { position: relative; width: 132px; height: 290px; }
 .tankA svg { width: 100%; height: 100%; overflow: visible; }
 .sensor { position: absolute; left: 100%; display: flex; align-items: center; gap: 8px; white-space: nowrap; transform: translateY(-50%);
@@ -706,13 +709,14 @@ svg.diagram .dg-hover.on { opacity: 1; }
 @container (max-width: 260px) { .a-body { grid-template-columns: 1fr; justify-items: center; } .a-facts { justify-items: center; text-align: center; } }
 /* next to the unit (wide screens) the hot water card stays compact, so both end on one line without empty space around the diagram:
    a smaller tank, the middle temperature only in the tank (its charge stays as a line), closer tiles */
-@media (min-width: 821px) {  /* not the tile wall: its unit card is taller anyway */
+@container page (min-width: 1100px) {  /* side by side (not the tile wall: its unit card is taller anyway) */
   :host(:not([tiles])) #water .tankA { width: 104px; height: 228px; }
   :host(:not([tiles])) #water .a-facts { gap: 10px; }
   :host(:not([tiles])) #water .fact .huge { font-size: 2.1rem; }
   :host(:not([tiles])) #water #w-temp, :host(:not([tiles])) #water .w-mid-l, :host(:not([tiles])) #water .w-dot { display: none; }
   :host(:not([tiles])) #water .w-chips { gap: 6px; margin-top: 10px; }
   :host(:not([tiles])) #water .w-chips .chip { padding: 7px 12px; }
+  :host(:not([tiles])) #water .w-hp-today { display: none; }  /* today's running time: in the T300 sheet */
 }
 /* the tile wall: its unit card is tall (the four air tiles), so the tank grows instead */
 @media (min-width: 1600px) { :host([tiles]) #water .tankA { width: 128px; height: 350px; } }
@@ -847,7 +851,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
 .w-hp-today { font-size: .75rem; color: var(--fg-2); }
 .room .tv { white-space: nowrap; }  /* "21,5 °C" in one line between − and + */
-.w-chips-h { grid-column: 1 / -1; font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-3); margin-bottom: -2px; }
+@container (min-width: 430px) { #water .w-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* a phone: the T300 in one line (opens its sheet) instead of four tiles */
 .w-t3-line { display: none; }
 @media (max-width: 600px) {
@@ -927,7 +931,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 /* the edit mode ("Customise"): each section shows a bar with its name, ↑ ↓ and an eye; a hidden one shrinks to its bar */
 :host(:not([editing])) .lay-off, .lay-gone { display: none !important; }
 .top.split { display: contents; }
-@media (min-width: 821px) { .top.swap { grid-template-columns: minmax(0,1fr) minmax(0,2fr); } }
+@container page (min-width: 1100px) { .top.swap { grid-template-columns: minmax(0,1fr) minmax(0,2fr); } }
 .edit-btn { cursor: pointer; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
 :host([editing]) .edit-btn { visibility: hidden; }
 .ed-banner, .ed-bar, .ed-eye { display: none; }
@@ -1561,8 +1565,7 @@ class ProxonPanel extends HTMLElement {
             <div class="water-set" id="w-set-wrap"><span class="w-set-l"><span id="w-set-t">${t.target}</span><span class="saved" id="w-saved">${t.sent}</span></span>
               <div class="stepper"><button id="w-dn" aria-label="${t.colder}">−</button><output class="num" id="w-target">–</output><button id="w-up" aria-label="${t.warmer}">+</button></div></div>
             <div class="unit-chips w-chips" id="w-chips" hidden>
-              <div class="w-chips-h">${t.t3.head}</div>
-              <span class="chip soft" id="w-ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="w-hp-dot"></i>${t.t3.run}</span><b class="num" id="w-hp-st"></b><small class="num w-hp-today" id="w-hp-today"></small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+              <span class="chip soft" id="w-ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="w-hp-dot"></i>${t.t3.open}</span><b class="num" id="w-hp-st"></b><small class="num w-hp-today" id="w-hp-today"></small><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
               <span class="chip soft" id="w-ch-comp" data-k="T300Kompressor"><span class="cl">${t.t3.comp}</span><b class="num" id="w-comp">–</b></span>
               <span class="chip soft" id="w-ch-fan" data-k="T300LuefterDrehzahl"><span class="cl">${t.t3.fan}</span><b class="num" id="w-fan">–</b></span>
               <span class="chip soft" id="w-ch-evap" data-k="T300Verdampfer"><span class="cl">${t.t3.evap}</span><b class="num" id="w-evap">–</b></span>
