@@ -29,19 +29,20 @@ CHECK_EVERY = timedelta(minutes=1)
 class Feature:
     """One feature as the entities see it: settings, status, and a way to change the settings."""
 
-    def __init__(self, manager: ComfortManager, settings, state, required: tuple[str, ...]) -> None:
+    def __init__(self, manager: ComfortManager, settings, state, required: tuple[str, ...], cooling: bool = False) -> None:
         self._manager = manager
         self.settings = settings
         self.state = state
         self.status = C.C_OFF
         self.details: dict[str, Any] = {}
         self._required = required
+        self._cooling = cooling  # needs the heat pump to cool: not on a unit that can only heat (device type 0)
         self._updates: list[CALLBACK_TYPE] = []
 
     @property
     def supported(self) -> bool:
         data = self._manager.coordinator.data or {}
-        return all(k in data for k in self._required)
+        return all(k in data for k in self._required) and not (self._cooling and data.get("GeraeteTyp") == 0)
 
     @callback
     def add_entity_listener(self, update: CALLBACK_TYPE) -> CALLBACK_TYPE:
@@ -69,7 +70,7 @@ class ComfortManager:
         self.boost.status = C.B_OFF
         self.season = Feature(self, C.SeasonSettings(), C.SeasonState(), ("T3Frischluft", "Betriebsart"))
         self.season.status = C.S_OFF
-        self.pvcool = Feature(self, C.PVCoolSettings(), C.PVCoolState(), ("GlobalKuehlungFreigabe", "T7Abluft", "Betriebsart"))
+        self.pvcool = Feature(self, C.PVCoolSettings(), C.PVCoolState(), ("GlobalKuehlungFreigabe", "T7Abluft", "Betriebsart"), cooling=True)
         self.pvcool.status = C.PV_OFF
         self.heatlock = Feature(self, C.HeatLockSettings(), C.HeatLockState(), ("NBE0PTC",))
         self.heatlock.status = C.H_OFF

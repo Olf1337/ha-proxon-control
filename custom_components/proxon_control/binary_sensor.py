@@ -19,6 +19,7 @@ STATES: list[tuple[str, str, BinarySensorDeviceClass | None, bool]] = [
     ("Bypass", "bypass", BinarySensorDeviceClass.OPENING, False),
     ("Erdwaerme", "geothermal", BinarySensorDeviceClass.RUNNING, False),
     ("Magnetventil", "solenoid_valve", BinarySensorDeviceClass.OPENING, True),
+    ("VorwaermeAktiv", "preheater", BinarySensorDeviceClass.RUNNING, False),
     ("PVFreigabe", "pv_enabled", None, False),
     ("PVSignalHeizstab", "pv_signal_heater", None, False),
     ("PVSignalWaermepumpe", "pv_signal_heat_pump", None, False),

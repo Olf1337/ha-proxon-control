@@ -128,6 +128,8 @@ def active_faults(values: dict) -> dict[str, int]:
 
 
 FILTER_INTERVAL_MONTHS = 6  # used when the unit doesn't report its filter lifetime
+# days between the unit's filter reminder and its forced shutdown (users' experience, not in Proxon's Modbus list)
+FILTER_GRACE_DAYS = 21
 FILTER_LIFETIME_RANGE = (3, 8)  # months the unit's filter lifetime can be set to
 HOURS_PER_MONTH = 24 * 30
 
@@ -238,6 +240,8 @@ def _registers() -> list[Reg]:
         Reg("Schieberposition", False, (1, 9)),
         Reg("VentilHeizung", False, (1, 54)),
         Reg("VentilVorwaerme", False, (1, 55)),
+        Reg("T8NachVorwaerme", False, (1, 27), None, "div100"),  # 3x0177 fresh air after the preheater
+        Reg("VorwaermeAktiv", False, (1, 74), None, "bool"),  # 3x0224 preheater valve on
         Reg("VentilKuehlung", False, (1, 53)),
         Reg("StatusKompressor", False, (1, 12)),
         Reg("StatusVentilatoren", False, (1, 2)),
@@ -467,7 +471,10 @@ def read_all(client, names: bool = True) -> dict[str, float | str]:
     if isinstance(p := out.get("AbtauDruck"), (int, float)) and isinstance(lim := out.get("AbtauSchwelle"), (int, float)) and lim > 0:
         out["Vereisung"] = round(max(0.0, min(150.0, p / lim * 100)), 0)
     if "LaufzeitFilter" in out:
-        out["FilterRestStunden"] = max(0.0, filter_months(out) * HOURS_PER_MONTH - float(out["LaufzeitFilter"]))
+        over = float(out["LaufzeitFilter"]) - filter_months(out) * HOURS_PER_MONTH
+        out["FilterRestStunden"] = max(0.0, -over)
+        if over > 0 or unit_filter_due(out):  # due: days left until the unit stops (counted from the end of the lifetime)
+            out["FilterAbschaltungTage"] = float(max(0, round(FILTER_GRACE_DAYS - max(0.0, over) / 24)))
     return out
 
 

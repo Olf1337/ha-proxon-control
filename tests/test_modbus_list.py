@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from custom_components.proxon_control import registers as R
 
 from .test_comfort import set_raw
-from .test_integration import eid, setup
+from .test_integration import eid, no_entity, setup
 
 
 def test_write_addresses_follow_the_modbus_list() -> None:
@@ -49,3 +49,50 @@ async def test_bypass_and_correction_written(hass: HomeAssistant, device) -> Non
     assert device.writes[-1] == {"obj": 0, "address": 48, "value": 1350}
     await hass.services.async_call("number", "set_value", {"entity_id": eid(hass, "number", "NBE0Korrektur"), "value": -0.7}, blocking=True)
     assert device.writes[-1] == {"obj": 0, "address": 926, "value": (-70) % 65536}
+
+
+async def test_preheater_and_hour_counters(hass: HomeAssistant, device) -> None:
+    entry = await setup(hass)
+    set_raw(device, T8NachVorwaerme=-150, VorwaermeAktiv=1)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert float(hass.states.get(eid(hass, "sensor", "T8NachVorwaerme")).state) == -1.5
+    assert hass.states.get(eid(hass, "binary_sensor", "VorwaermeAktiv")).state == "on"
+
+
+async def test_filter_shutdown_countdown(hass: HomeAssistant, device) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    entry = await setup(hass)
+    issues = ir.async_get(hass)
+    # 6 months set, 100 h left: no countdown, the usual "change soon" notice
+    set_raw(device, FilterStandzeit=6, LaufzeitFilter=(6 * R.HOURS_PER_MONTH - 100) // 2)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert "FilterAbschaltungTage" not in entry.runtime_data.data
+    assert hass.states.get(eid(hass, "sensor", "FilterAbschaltungTage")).state == "unknown"
+    assert issues.async_get_issue("proxon_control", f"filter_change_{entry.entry_id}").translation_key == "filter_change"
+    # 10 days over the lifetime: 11 days until the unit stops, a warning; 16 days over: 5 days, an error
+    for over_days, left, severity in ((10, 11, ir.IssueSeverity.WARNING), (16, 5, ir.IssueSeverity.ERROR)):
+        set_raw(device, LaufzeitFilter=(6 * R.HOURS_PER_MONTH + over_days * 24) // 2)
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+        assert float(hass.states.get(eid(hass, "sensor", "FilterAbschaltungTage")).state) == left
+        issue = issues.async_get_issue("proxon_control", f"filter_change_{entry.entry_id}")
+        assert (issue.translation_key, issue.severity, issue.translation_placeholders) == ("filter_overdue", severity, {"days": str(left)})
+    # far over: never below 0
+    set_raw(device, LaufzeitFilter=(6 * R.HOURS_PER_MONTH + 40 * 24) // 2)
+    await entry.runtime_data.async_refresh()
+    assert entry.runtime_data.data["FilterAbschaltungTage"] == 0
+    # the unit's own reminder before our count ends: the full grace period
+    set_raw(device, LaufzeitFilter=(6 * R.HOURS_PER_MONTH - 50) // 2, **{R.fault_key(R.MAIN_FILTER_BIT[0]): R.MAIN_FILTER_BIT[1]})
+    await entry.runtime_data.async_refresh()
+    assert entry.runtime_data.data["FilterAbschaltungTage"] == R.FILTER_GRACE_DAYS
+
+async def test_heating_only_unit_has_no_cooling(hass: HomeAssistant, device) -> None:
+    set_raw(device, GeraeteTyp=0)
+    entry = await setup(hass)
+    assert eid(hass, "sensor", "StundenKompressorHeizen")
+    assert no_entity(hass, "sensor", "StundenKompressorKuehlen")
+    assert no_entity(hass, "switch", "GlobalKuehlungFreigabe")
+    assert not entry.runtime_data.comfort.pvcool.supported

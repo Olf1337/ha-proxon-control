@@ -241,6 +241,10 @@ class DemoUnit:
         self.put("AbtauSchwelle", round(min(30.0, threshold), 2))
         iced = min(1.0, cycle / max(1, HP_ON_MINUTES - DEFROST_MINUTES)) if hp and outdoor < DEFROST_BELOW and not defrost else 0.0
         self.put("AbtauDruck", round(3.0 + iced * (min(30.0, threshold) - 3.0), 2) if level else 0.0)
+        # the preheater warms the fresh air on frosty mornings (T8 after it)
+        pre = outdoor < 1.0
+        self.put("VorwaermeAktiv", 1.0 if pre else 0.0)
+        self.put("T8NachVorwaerme", round(outdoor + (3.5 if pre else 0.2), 2))
         self.put("Waermebedarf", 64.6 if hp else 0.0)
         self.put("KompressorMaxLeistung", 72.8 if hp else 0.0)
         self.put("KompressorLeistung", 52.0 + 6 * level if hp else 0.0)

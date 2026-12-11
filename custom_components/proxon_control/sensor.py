@@ -149,6 +149,11 @@ SENSORS: list[ProxonSensorDescription] = [
     _temp("T10Kondensator", "t10_condenser", diag=True),
     _temp("T5VorVerdampfer", "t5_pre_evaporator", diag=True),
     _temp("T6Verdampfer", "t6_evaporator", diag=True),
+    _temp("T8NachVorwaerme", "t8_after_preheater", diag=True),
+    ProxonSensorDescription(
+        key="FilterAbschaltungTage", translation_key="filter_shutdown_days", native_unit_of_measurement=UnitOfTime.DAYS,
+        device_class=SensorDeviceClass.DURATION,
+    ),
     _temp("Verdampfungstemperatur", "evaporation_temperature", diag=True),
     *[ProxonSensorDescription(
         key=k, translation_key=tk, native_unit_of_measurement=UnitOfTemperature.KELVIN, state_class=SensorStateClass.MEASUREMENT,
@@ -335,7 +340,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     for d in SENSORS:
         # only what the unit actually reports (rooms, CO2 sensor, hot-water heat pump)
         # the icing is worked out from the defrost threshold, which is 0 while the fans stand: there whenever the unit has it
-        if d.key not in data and not (d.key == "Vereisung" and "AbtauSchwelle" in data):
+        # the days until the filter shutdown only while a change is due (unknown until then)
+        if d.key not in data and not (d.key == "Vereisung" and "AbtauSchwelle" in data) and not (
+                d.key == "FilterAbschaltungTage" and "LaufzeitFilter" in data):
+            continue
+        # no cooling hours on a unit that can only heat
+        if d.key == "StundenKompressorKuehlen" and data.get("GeraeteTyp") == 0:
             continue
         # like the original app: a CO₂ reading of exactly 0 ppm means the unit has no CO₂ sensor
         if d.key == "CurrentCO2" and not data.get("CurrentCO2"):
@@ -430,6 +440,13 @@ class ProxonSensor(ProxonEntity, SensorEntity):
         device = room_device(coordinator, description.room) if description.room is not None else None
         super().__init__(coordinator, description.key, description.translation_key or description.key, device=device)
         self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        # the days until the filter shutdown: unknown (not unavailable) while no change is due
+        if self._key == "FilterAbschaltungTage":
+            return self.coordinator.last_update_success and "LaufzeitFilter" in (self.coordinator.data or {})
+        return super().available
 
     @property
     def native_value(self):

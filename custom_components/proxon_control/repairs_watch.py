@@ -13,6 +13,8 @@ from .registers import t300_fault_texts, unit_filter_due
 
 # same limit as the binary sensor "Filter change soon" (30 days)
 FILTER_WARN_HOURS = 30 * 24
+# the overdue filter becomes an error in the last week before the unit switches itself off
+FILTER_SHUTDOWN_ERROR_DAYS = 7
 # the unit's clock can only be set at its control panel (not over the network, not in the app); the weekly schedule runs on it
 CLOCK_WARN_MINUTES = 10
 # a compressor starting this often a day is short-cycling (an inverter heat pump normally runs long and steadily)
@@ -40,10 +42,18 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
     due = unit_filter_due(data)  # the unit's own reminder: due now, whatever the counted hours say
     if due or (isinstance(hours, (int, float)) and hours <= FILTER_WARN_HOURS):
         days = 0 if due or not isinstance(hours, (int, float)) else round(hours / 24)
-        ir.async_create_issue(
-            hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="filter_change", translation_placeholders={"days": str(days)},
-        )
+        stop = data.get("FilterAbschaltungTage")
+        if isinstance(stop, (int, float)):  # due: the unit switches itself off some weeks later
+            ir.async_create_issue(
+                hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False,
+                severity=ir.IssueSeverity.ERROR if stop <= FILTER_SHUTDOWN_ERROR_DAYS else ir.IssueSeverity.WARNING,
+                translation_key="filter_overdue", translation_placeholders={"days": str(int(stop))},
+            )
+        else:
+            ir.async_create_issue(
+                hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
+                translation_key="filter_change", translation_placeholders={"days": str(days)},
+            )
     else:
         ir.async_delete_issue(hass, DOMAIN, filter_id)
     faults = entry.runtime_data.faults()

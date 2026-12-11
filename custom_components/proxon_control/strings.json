@@ -641,6 +641,12 @@
       },
       "defrost_lock_time": {
         "name": "Minimum time between defrosts"
+      },
+      "t8_after_preheater": {
+        "name": "T8 after preheater"
+      },
+      "filter_shutdown_days": {
+        "name": "Days until filter shutdown"
       }
     },
     "select": {
@@ -966,6 +972,9 @@
       },
       "defrost": {
         "name": "Defrosting"
+      },
+      "preheater": {
+        "name": "Preheater"
       }
     },
     "climate": {
@@ -1307,6 +1316,10 @@
     "dashboard_deprecated": {
       "title": "Proxon: the ready-made dashboard is deprecated",
       "description": "The dashboard at {url} is deprecated: the page \"Proxon\" in the sidebar shows the unit, the hot water and every room and has all settings. The dashboard keeps working until version 2.0, since 1.0 without the pictures of the unit, the hot water and the house (run the action \"Create dashboard\" again to write it without them); then the integration no longer creates or updates it. Delete it under Settings → Dashboards when you no longer need it; this notice goes away at the next start of Home Assistant."
+    },
+    "filter_overdue": {
+      "title": "Proxon: filter overdue",
+      "description": "The unit reports that its filters are due. Without a change it switches itself off about 21 days after the reminder (users' experience), about {days} days from now. After the change reset the filter runtime at the unit or in the Proxon app; this notice then goes away by itself."
     }
   }
 }

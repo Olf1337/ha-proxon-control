@@ -641,6 +641,12 @@
       },
       "defrost_lock_time": {
         "name": "Mindestabstand Abtauen"
+      },
+      "t8_after_preheater": {
+        "name": "T8 nach Vorwärmung"
+      },
+      "filter_shutdown_days": {
+        "name": "Tage bis Filter-Abschaltung"
       }
     },
     "select": {
@@ -966,6 +972,9 @@
       },
       "defrost": {
         "name": "Abtauen"
+      },
+      "preheater": {
+        "name": "Vorwärmung"
       }
     },
     "climate": {
@@ -1307,6 +1316,10 @@
     "dashboard_deprecated": {
       "title": "Proxon: Das fertige Dashboard ist abgekündigt",
       "description": "Das Dashboard unter {url} ist abgekündigt: Die Seite „Proxon“ in der Seitenleiste zeigt Anlage, Warmwasser und alle Räume und hat alle Einstellungen. Das Dashboard funktioniert bis Version 2.0 weiter, seit 1.0 ohne die Bilder von Anlage, Warmwasser und Haus (die Aktion „Dashboard erstellen“ noch einmal ausführen, um es ohne sie neu zu schreiben); danach legt die Integration es nicht mehr an und aktualisiert es nicht mehr. Lösche es unter Einstellungen → Dashboards, wenn du es nicht mehr brauchst; der Hinweis verschwindet dann beim nächsten Start von Home Assistant."
+    },
+    "filter_overdue": {
+      "title": "Proxon: Filter überfällig",
+      "description": "Die Anlage meldet den Filterwechsel. Ohne Wechsel schaltet sie sich nach Erfahrung anderer Nutzer etwa 21 Tage nach der Meldung ab, noch etwa {days} Tage. Nach dem Wechsel die Filterlaufzeit an der Anlage oder in der Proxon-App zurücksetzen; dieser Hinweis verschwindet dann von selbst."
     }
   }
 }

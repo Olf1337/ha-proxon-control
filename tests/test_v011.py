@@ -177,7 +177,9 @@ async def test_main_filter_reminder_doesnt_block_writes(hass: HomeAssistant, dev
     assert warn.state == "on" and warn.attributes["unit_reports_due"] is True  # due by the unit, whatever the hours say
     issues = ir.async_get(hass)
     assert issues.async_get_issue(DOMAIN, f"unit_fault_{entry.entry_id}") is None
-    assert issues.async_get_issue(DOMAIN, f"filter_change_{entry.entry_id}").translation_placeholders["days"] == "0"
+    # due by the unit: the notice counts the days until the unit switches itself off (1.2.7)
+    issue = issues.async_get_issue(DOMAIN, f"filter_change_{entry.entry_id}")
+    assert (issue.translation_key, issue.translation_placeholders["days"]) == ("filter_overdue", "21")
     await call(hass, "select", "select_option", entity_id=eid(hass, "select", "Betriebsart"), option="stove")  # not blocked
     assert writes(device)
 

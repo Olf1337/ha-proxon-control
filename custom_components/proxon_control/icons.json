@@ -57,6 +57,9 @@
         "state": {
           "on": "mdi:snowflake-melt"
         }
+      },
+      "preheater": {
+        "default": "mdi:heat-wave"
       }
     },
     "button": {
@@ -446,6 +449,12 @@
       },
       "defrost_lock_time": {
         "default": "mdi:timer-lock-outline"
+      },
+      "t8_after_preheater": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "filter_shutdown_days": {
+        "default": "mdi:air-filter"
       }
     },
     "switch": {
