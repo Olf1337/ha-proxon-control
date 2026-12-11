@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**New in 1.2.7b3 (beta):** Hot water heat pump sheet (button "Heat pump" on the hot water card, also in the control desk and the hot water sheet): an own drawing of the T300 after the manual's layout diagram with its values in place (fan, before evaporator, evaporator, suction line, compressor, charge, middle, bottom, heating rod); today's running time and starts; a note when the evaporator is below 0 °C while running. Settings section "Connection": connection path, response time, last reading, unit clock and its deviation. Hot water card: "Heat pump" and "Immersion heater" (switch, like boost ventilation) at the top; tiles for the heat pump (with today's running time), compressor, fan and evaporator; the T300's fan drawn in the tank picture, turning while it runs, with its speed. Control desk: heater key, compressor and fan. Fixed: closing a sheet no longer makes the page jump up when the card above was only half visible. Fixed: long sheets (e.g. heat pump) can be pulled down on a phone, not only closed with ✕. Notices at the top, only when needed: fault with its text (hot water module), filter due, clock off, evaporator below 0 °C for long, heating rod heating, compressor starting often; a tap opens the right place. Hot water: "T300" button, tiles under "T300 heat pump", sheet "Hot water heat pump (T300)". Heating rod shows "allowed" / "heating"; allowing it says so, with undo. Hot gas, suction gas and power no longer as tiles (heat pump sheet, selectable as favourites); compressor speed and load in the diagram. Buttons that open a sheet have an arrow. Small values in °C, large numbers and − / + values in °. Phone: rooms first, then hot water, then ventilation (until moved); T300 in one line. Energy without a price: one line with "Set up" instead of an empty cost card. "Outside" in the status row only while the diagram is hidden. Large screens: the page grows to 1,400 px, so the unit diagram is larger; unit and hot water cards end on one line, the hot water card next to it more compact (smaller tank, charge as a line).
+**New in 1.2.7b3 (beta):** Sheet "Hot water heat pump (T300)": an own drawing of the T300 after the manual's layout diagram with its values in place; today's running time and starts; a note when the evaporator is below 0 °C. Hot water card: "T300" (opens the sheet) and "Immersion heater" (switch, like boost ventilation) at the top; the heater shows "allowed" / "heating", allowing it says so with undo; tiles under "T300 heat pump" (operation with today's running time, compressor, fan, evaporator), one line on a phone; the T300's fan in the tank picture, turning while it runs, with its speed. Control desk: heater key, T300 key, compressor and fan. Notices at the top, only when needed: fault with its text (hot water module), filter due, clock off, evaporator below 0 °C for long, heater heating, compressor starting often; a tap opens the right place. Settings "Connection": path, response time, last reading, unit clock and its deviation. Hot gas, suction gas and power no longer as tiles (heat pump sheet, selectable as favourites); compressor speed and load in the diagram. Buttons that open a sheet have an arrow. Small values in °C, large numbers and − / + values in °. Phone: rooms first, then hot water, then ventilation (until moved). Large screens: page up to 1,400 px, larger diagram, unit and hot water cards end on one line. Energy without a price: one line with "Set up" instead of an empty cost card. "Outside" in the status row only while the diagram is hidden. Fixed: closing a sheet no longer makes the page jump. Fixed: long sheets can be pulled down on a phone.
 
 **New in 1.2.7b2 (beta):** "Customise" on the start page: show or hide status row, unit, hot water, rooms, single rooms (also left out of the rooms chart) and "all heating elements"; move sections with ↑ ↓; saved per Home Assistant user; "Reset" shows everything again. Works in all four looks. Favourite values: pin values (temperatures, CO₂, shower minutes, electricity today …) as tiles at the top; a tap opens the history. Rooms ordered with ← → (also in the control desk and the rooms chart). "Customise" in the energy tab: show or hide its sections.
 
@@ -284,28 +284,23 @@ nobody home).
 
 ### Neu in Version 1.2.7b3 (Beta)
 
-- Blatt „Warmwasser-Wärmepumpe“: Button „Wärmepumpe“ in der Warmwasser-Karte, auch im Steuerpult und im Warmwasser-Blatt
-- Eigene Zeichnung des T300 nach dem Aufbauschema der Anleitung, die Werte an ihrer Stelle: Lüfter, vor Verdampfer, Verdampfer, Saugleitung, Kompressor, Ladung, Mitte, unten, Heizstab
-- Laufzeit und Starts von Wärmepumpe und Heizstab heute
-- Hinweis, wenn der Verdampfer im Betrieb unter 0 °C ist
-- Einstellungen → „Verbindung“: Verbindungsweg, Antwortzeit, letzte Abfrage, Uhr der Anlage und ihre Abweichung
-- Warmwasser-Karte: oben „Wärmepumpe“ und „Heizstab“ (Schalter wie „Intensivlüftung“)
-- Warmwasser-Karte: Kacheln für Wärmepumpe (mit Laufzeit heute), Kompressor, Lüfter und Verdampfer
-- Lüfter des T300 im Speicherbild: dreht sich, solange er läuft, mit Drehzahl
-- Steuerpult: Taste „Heizstab“, Kompressor und Lüfter im Warmwasser-Feld
-- Großer Bildschirm: Seite bis 1.400 px breit, Lüftungsschema dadurch größer
-- Behoben: Nach dem Schließen eines Blatts sprang die Seite nach oben, wenn die Karte darüber nur halb sichtbar war
-- Behoben: Lange Blätter (z. B. Wärmepumpe) ließen sich auf dem Handy nur mit ✕ schließen; jetzt auch nach unten ziehen
-- Hinweisleiste oben, nur bei Bedarf: Störung mit Klartext (Warmwasser-Modul), Filter fällig, Uhr weicht ab, Verdampfer länger unter 0 °C, Heizstab heizt, Kompressor startet oft; ein Tipp öffnet die passende Stelle
-- Warmwasser: Button „T300“, Kacheln unter der Überschrift „T300-Wärmepumpe“, Kachel „Betrieb“; Blatt „Warmwasser-Wärmepumpe (T300)“
+- Blatt „Warmwasser-Wärmepumpe (T300)“: eigene Zeichnung des T300 nach dem Aufbauschema der Anleitung, die Werte an ihrer Stelle (Lüfter, vor Verdampfer, Verdampfer, Saugleitung, Kompressor, Ladung, Mitte, unten, Heizstab); Laufzeit und Starts heute; Hinweis bei Verdampfer unter 0 °C
+- Warmwasser-Karte: oben „T300“ (öffnet das Blatt) und „Heizstab“ (Schalter wie „Intensivlüftung“)
 - Heizstab: zeigt „freigegeben“ bzw. „heizt“; Freigeben meldet sich mit „Rückgängig“
+- Warmwasser-Karte: Kacheln unter „T300-Wärmepumpe“: Betrieb (mit Laufzeit heute), Kompressor, Lüfter, Verdampfer; auf dem Handy eine Zeile
+- Lüfter des T300 im Speicherbild: dreht sich, solange er läuft, mit Drehzahl
+- Steuerpult: Taste „Heizstab“, Taste „T300“, Kompressor und Lüfter im Warmwasser-Feld
+- Hinweisleiste oben, nur bei Bedarf: Störung mit Klartext (Warmwasser-Modul), Filter fällig, Uhr weicht ab, Verdampfer länger unter 0 °C, Heizstab heizt, Kompressor startet oft; ein Tipp öffnet die passende Stelle
+- Einstellungen → „Verbindung“: Verbindungsweg, Antwortzeit, letzte Abfrage, Uhr der Anlage und ihre Abweichung
 - Druckgas, Sauggas und Leistung nicht mehr als Kacheln (im Wärmepumpen-Blatt, als Lieblingswerte wählbar); Kompressor-Drehzahl und -Last im Schema
 - Buttons, die ein Blatt öffnen, mit Pfeil
 - Kleine Werte in °C, große Zahlen und Werte mit − / + in °
-- Handy: Räume zuerst, dann Warmwasser, dann Lüftung (bis man selbst verschiebt); T300 als eine Zeile
+- Handy: Räume zuerst, dann Warmwasser, dann Lüftung (bis man selbst verschiebt)
+- Großer Bildschirm: Seite bis 1.400 px breit, Lüftungsschema dadurch größer; Gerät und Warmwasser enden auf einer Linie, Warmwasser-Karte daneben kompakter
 - Energie ohne Strompreis: eine Zeile mit „Einrichten“ statt leerer Kosten-Karte
 - „Außen“ in der Statuszeile nur, wenn das Lüftungsschema ausgeblendet ist
-- Gerät und Warmwasser enden auf einer Linie; Warmwasser-Karte daneben kompakter (kleinerer Speicher, Ladezustand als Zeile)
+- Behoben: Nach dem Schließen eines Blatts sprang die Seite nach oben, wenn die Karte darüber nur halb sichtbar war
+- Behoben: Lange Blätter (z. B. Wärmepumpe) ließen sich auf dem Handy nur mit ✕ schließen; jetzt auch nach unten ziehen
 
 ### Neu in Version 1.2.7b2 (Beta)
 
