@@ -474,6 +474,27 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   :host .unit-temps { display: grid; }
 }
 .unit-temps { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.unit-temps div[data-k] { cursor: pointer; }
+.unit-temps b { transition: color 160ms ease; }
+@media (hover: hover) { .unit-temps div[data-k]:hover b { color: var(--accent); } }
+/* a wide screen: the picture cropped to the unit (larger), the four air values large in its corners, at the pipe ends */
+.dg-wrap { position: relative; }
+@media (min-width: 601px) {
+  :host(:not([tiles]):not([desk])) svg.diagram .dg-end { display: none; }
+  :host(:not([tiles]):not([desk])) .dg-wrap { container-type: inline-size; margin-top: 12px; }
+  :host(:not([tiles]):not([desk])) .unit-temps { display: block; position: absolute; inset: 0; margin: 0; pointer-events: none; }
+  :host(:not([tiles]):not([desk])) .unit-temps div { position: absolute; padding: 0; background: none !important; border: 0; box-shadow: none !important; pointer-events: auto; }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(1) { left: 0; top: 0; }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(2) { right: 0; top: 0; text-align: right; }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(3) { left: 0; bottom: 0; }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(4) { right: 0; bottom: 0; text-align: right; }
+  :host(:not([tiles]):not([desk])) .unit-temps span { font: 600 clamp(.66rem, 1.35cqw, .85rem) var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(1) span::after, :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(4) span::after { content: " →"; }
+  :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(2) span::before, :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(3) span::before { content: "← "; }
+  :host(:not([tiles]):not([desk])) .unit-temps b { font: 750 clamp(1.2rem, 3.7cqw, 2.4rem)/1.1 var(--font-display); letter-spacing: -.02em; color: var(--fg); margin: 0; }
+  :host(:not([tiles]):not([desk])) .unit-temps small { font-size: clamp(.66rem, 1.35cqw, .85rem); color: var(--fg-2); }
+  @media (hover: hover) { :host(:not([tiles]):not([desk])) .unit-temps div[data-k]:hover b { color: var(--accent); } }
+}
 .unit-temps div { padding: 10px 12px; border-radius: 14px; background: var(--line); min-width: 0; }
 .unit-temps span { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
 .unit-temps b { display: block; font: 700 1.5rem/1.15 var(--font-display); letter-spacing: -.02em; margin-top: 2px; }
@@ -685,7 +706,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
    at the bottom (no empty strip below it) */
 @container page (min-width: 1100px) { #water:not([hidden]) { display: flex; flex-direction: column; } #water .a-body { flex: 1; } #water .water-set { margin-top: auto; } }
 /* and the other way round: next to a taller hot-water card the unit's picture sits in the middle of its card */
-@container page (min-width: 1100px) { :host(:not([tiles])) .top > .card:first-child, :host(:not([tiles])) .unit-tap { display: flex; flex-direction: column; } :host(:not([tiles])) .unit-tap { flex: 1; } :host(:not([tiles])) .unit-tap svg.diagram { margin-block: auto; } }
+@container page (min-width: 1100px) { :host(:not([tiles])) .top > .card:first-child, :host(:not([tiles])) .unit-tap { display: flex; flex-direction: column; } :host(:not([tiles])) .unit-tap { flex: 1; } :host(:not([tiles])) .unit-tap .dg-wrap { margin-block: auto; } }
 .tankA { position: relative; width: 132px; height: 290px; }
 .tankA svg { width: 100%; height: 100%; overflow: visible; }
 .sensor { position: absolute; left: 100%; display: flex; align-items: center; gap: 8px; white-space: nowrap; transform: translateY(-50%);
@@ -1469,6 +1490,7 @@ class ProxonPanel extends HTMLElement {
               <button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b> · ${t.tapValues}</div>
+              <div class="dg-wrap">
               <svg class="diagram" viewBox="28 96 704 248" aria-hidden="true">
                 <defs>
                   <linearGradient id="g-band-e" x1="0" x2="1"><stop id="be0" offset="0"/><stop id="be1" offset=".55"/><stop id="be2" offset="1"/></linearGradient>
@@ -1523,8 +1545,9 @@ class ProxonPanel extends HTMLElement {
                 <rect id="dg-hover" class="dg-hover" rx="9" width="0" height="0"/>
               </svg>
               <div class="unit-temps">
-                <div><span>${t.extract}</span><b class="num" id="m-extract">–</b></div><div><span>${t.fresh}</span><b class="num" id="m-fresh">–</b></div>
-                <div><span>${t.supply}</span><b class="num" id="m-supply">–</b><small class="num" id="m-airflow"></small></div><div><span>${t.exhaust}</span><b class="num" id="m-exhaust">–</b></div>
+                <div data-k="T7Abluft"><span>${t.extract}</span><b class="num" id="m-extract">–</b></div><div data-k="T3Frischluft"><span>${t.fresh}</span><b class="num" id="m-fresh">–</b></div>
+                <div data-k="T1Zuluft"><span>${t.supply}</span><b class="num" id="m-supply">–</b><small class="num" id="m-airflow"></small></div><div data-k="T4Fortluft"><span>${t.exhaust}</span><b class="num" id="m-exhaust">–</b></div>
+              </div>
               </div>
               <div class="unit-chips">
                 <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -1683,11 +1706,13 @@ class ProxonPanel extends HTMLElement {
     this._buildLayout(); this._loadLayout();
     // on a phone the picture shows only the drawing (its side labels are hidden there): about a fifth larger
     const diagram = this.shadowRoot.querySelector("svg.diagram"), narrow = matchMedia("(max-width: 600px)");
-    // phones and the tile wall: only the unit itself (the values stand large below it)
+    // only the unit itself, larger: on a phone and the tile wall the four air values stand below it, on a wide screen in its
+    // corners (the control desk keeps the whole picture: its air values stand in their own field)
     const crop = () => {
-      const small = narrow.matches || this.hasAttribute("tiles");
-      setAttr(diagram, "viewBox", small ? "140 104 480 214" : "28 96 704 248");
-      diagram.style.overflow = small ? "hidden" : "";  // the air paths end at the picture's edge, not beyond the card
+      const small = narrow.matches || this.hasAttribute("tiles"), wide = !small && !this.hasAttribute("desk");
+      // wide: 60 units left and right of the housing (x 160-600) stay free for the values in the corners
+      setAttr(diagram, "viewBox", small ? "140 104 480 214" : wide ? "100 96 560 248" : "28 96 704 248");
+      diagram.style.overflow = small || wide ? "hidden" : "";  // the air paths end at the picture's edge, not beyond the card
     };
     this._crop = crop;
     if (this._cropOff) this._cropOff();

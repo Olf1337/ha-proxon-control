@@ -50,7 +50,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["sliders"] == 0, f"{width}: a slider is back"
         grid, temps, in_picture = r["unit_temps"]
         assert all(v.endswith("°") for v in temps) and len(temps) == 4, f"{width}: {r['unit_temps']}"
-        assert (grid, in_picture) == (("grid", "none") if width == "phone" else ("none", "inline")), f"{width}: {r['unit_temps']}"
+        # a phone: the four air values as tiles below the picture; wide: in the corners of the (cropped, larger) picture
+        assert (grid, in_picture) == (("grid", "none") if width == "phone" else ("block", "none")), f"{width}: {r['unit_temps']}"
         assert r["calls_after_swipes"] == [], f"{width}: a swipe over a card changed a value"
         step = r["water_step"]
         assert not step["sheet_open"], f"{width}: + opened the sheet"
@@ -153,10 +154,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "von" not in av["summary"] and av["summary"], av
         assert av["tags"] == 0 and av["switches"] == len(av["autos"]), av
         assert r["targets"] and not any(x.endswith(",0°") for x in r["targets"]), r["targets"]
-        assert r["diagram_clip"] == ("hidden" if width == "phone" else "visible"), r["diagram_clip"]
+        assert r["diagram_clip"] == "hidden", r["diagram_clip"]  # cropped everywhere (the air paths end at the picture's edge)
         dh = r["dg_hover"]
         assert dh[0] is False and dh[1] is True and dh[2] == dh[3] == 48 and dh[4] is False, dh
-        assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "28 96 704 248"), r["diagram_box"]
+        assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "100 96 560 248"), r["diagram_box"]
         lp = r["look_page"]
         assert lp["page"] and lp["soft"] and lp["tilesHidden"] and lp["tiles"] and lp["pressed"] == "tiles", lp
         assert lp["sent"] and lp["sent"][0]["look"] == "soft" and lp["reverted"] and lp["back"], lp
