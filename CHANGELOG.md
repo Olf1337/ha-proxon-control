@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.7:** contains everything from 1.2.7b1 to 1.2.7b4: customise the start page (show, hide and move sections and rooms, favourite values); room sheet with the day, heating panel energy and temperature correction; T300 sheet with its own drawing, immersion heater switch; notices bar; values from Proxon's Modbus list (real suction gas T11, condenser, evaporator, superheat, heat demand, icing and defrost settings, preheater with T8); operating hours and running time per fan level; bypass minimum fresh air and hysteresis; overdue filter: days until the unit switches itself off; "All histories" on one time axis; larger diagram on large screens; no cooling elements on heating-only units.
+
 **New in 1.2.7b4 (beta):** Less empty space around the unit diagram: unit and hot water side by side only from a page width where both fit (open or collapsed HA sidebar taken into account), below that one under the other with a larger diagram. Wide screens: diagram cropped to the unit (larger), the four air values large in its corners. Hot water next to the unit more compact: T300 tiles without their own heading (first tile "T300"), today's running time only in the T300 sheet. New values from Proxon's Modbus list: suction gas (T11), condenser (T10), evaporator (T5, T6), evaporation temperature, superheat, heat demand, allowed compressor output; defrost pressure difference, threshold, icing in % and the unit's defrost and supply air settings; heat pump sheet with a defrost section, suction gas gauge now T11. Preheater: on/off and T8 after it (ventilation sheet, sensors). Operating hours in the heat pump sheet (heating, cooling, defrosting with its share, preheater), running time per fan level in the ventilation sheet. Filter overdue: days until the unit switches itself off (about 21 days after its reminder, users' experience), in the notices, chip, sheet and Repairs (error in the last week). Heating-only units: no cooling hours, no solar cooling. "All histories": air, refrigerant circuit, drives and power on one time axis with a shared pointer. To test: bypass minimum fresh air and hysteresis, temperature correction per room.
 
 **New in 1.2.7b3 (beta):** Sheet "Hot water heat pump (T300)": an own drawing of the T300 after the manual's layout diagram with its values in place; today's running time and starts; a note when the evaporator is below 0 °C. Hot water card: "T300" (opens the sheet) and "Immersion heater" (switch, like boost ventilation) at the top; the heater shows "allowed" / "heating", allowing it says so with undo; tiles under "T300 heat pump" (operation with today's running time, compressor, fan, evaporator), one line on a phone; the T300's fan in the tank picture, turning while it runs, with its speed. Control desk: heater key, T300 key, compressor and fan. Notices at the top, only when needed: fault with its text (hot water module), filter due, clock off, evaporator below 0 °C for long, heater heating, compressor starting often; a tap opens the right place. Settings "Connection": path, response time, last reading, unit clock and its deviation. Hot gas, suction gas and power no longer as tiles (heat pump sheet, selectable as favourites); compressor speed and load in the diagram. Buttons that open a sheet have an arrow. Small values in °C, large numbers and − / + values in °. Phone: rooms first, then hot water, then ventilation (until moved). Large screens: page up to 1,400 px, larger diagram, unit and hot water cards end on one line. Energy without a price: one line with "Set up" instead of an empty cost card. "Outside" in the status row only while the diagram is hidden. Fixed: closing a sheet no longer makes the page jump. Fixed: long sheets can be pulled down on a phone.
@@ -283,6 +285,22 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.7
+
+Die volle Version mit allem aus 1.2.7b1 bis 1.2.7b4 (Abschnitte darunter):
+
+* **Startseite anpassen:** Bereiche und einzelne Räume ein- und ausblenden, verschieben, Lieblingswerte als Kacheln; pro HA-Benutzer gespeichert.
+* **Raum-Blatt:** Tagesverlauf mit Soll und Heizzeiten des Wärmeelements; Leistung und Energie des Wärmeelements; Temperaturkorrektur pro Raum.
+* **T300-Blatt:** eigene Zeichnung mit den Werten an ihrer Stelle; Heizstab als Schalter auf der Warmwasser-Karte; T300-Lüfter im Speicherbild.
+* **Hinweisleiste:** Störung, Filter, Uhr, Verdampfer unter 0 °C, Heizstab, häufige Kompressor-Starts.
+* **Werte aus der Proxon-Modbus-Liste:** echtes Sauggas (T11), Kondensator, Verdampfer, Überhitzung, Wärmebedarf; Vereisung in % und Abtau-Einstellungen; Vorwärmung mit T8.
+* **Betriebsstunden:** Heizen, Kühlen, Abtauen, Vorwärmung; Laufzeit je Lüfterstufe.
+* **Einstellungen:** Bypass-Mindest-Frischluft und -Hysterese.
+* **Filter überfällig:** Tage bis zur Abschaltung der Anlage (Erfahrungswert 21 Tage), auch unter Reparaturen.
+* **Verlauf:** „Alle Verläufe“ auf einer Zeitachse; alle Raumtemperaturen in einem Diagramm.
+* **Großer Bildschirm:** Seite bis 1.400 px, Schaubild größer, Luftwerte groß in den Ecken.
+* **Geräte nur mit Heizen:** keine Kühl-Elemente.
 
 ### Neu in Version 1.2.7b4 (Beta)
 
