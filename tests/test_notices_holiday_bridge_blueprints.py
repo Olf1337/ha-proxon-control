@@ -312,3 +312,27 @@ async def test_fault_blueprint_reports_and_cleared(hass: HomeAssistant, device, 
     await hass.async_block_till_done()
     assert hass.states.get(sensor).state == "off" and len(cleared) == 1
     await hass.services.async_call("automation", "turn_off", {"entity_id": hass.states.async_entity_ids("automation")}, blocking=True)
+
+
+async def test_heat_pump_watch_blueprint(hass: HomeAssistant, device, blueprints) -> None:
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    await setup(hass)
+    calls = async_mock_service(hass, "test", "notify")
+    thaw, ice, starts = eid(hass, "sensor", "AbtauenStartsHeute"), eid(hass, "sensor", "Vereisung"), eid(hass, "sensor", "KompressorStartsHeute")
+    assert await async_setup_component(hass, "automation", {"automation": [{"use_blueprint": {
+        "path": "proxon_control/heat_pump_watch.yaml",
+        "input": {"defrosts_sensor": thaw, "icing_sensor": ice, "starts_sensor": starts,
+                  "notify": [{"action": "test.notify", "data": {"message": "{{ grund }}"}}]},
+    }}]})
+    await hass.async_block_till_done()
+    hass.states.async_set(thaw, "12")
+    await hass.async_block_till_done()
+    hass.states.async_set(thaw, "21")
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in calls] == ["Wärmepumpe taut heute sehr oft ab (21-mal)"]
+    hass.states.async_set(starts, "unavailable")
+    await hass.async_block_till_done()
+    hass.states.async_set(starts, "40")  # back after a dropout: not a real crossing
+    await hass.async_block_till_done()
+    assert len(calls) == 1

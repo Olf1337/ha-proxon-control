@@ -1,0 +1,151 @@
+<p align="center">
+  <img src="docs/logo.svg" width="128" alt="Proxon Control">
+</p>
+
+<h1 align="center">Proxon Control for Home Assistant</h1>
+
+<p align="center">Ventilation, heat pump, rooms and hot water (T300) of your Proxon unit in Home Assistant – local, with a demo mode.</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS Default"></a>
+  <a href="https://github.com/Olf1337/ha-proxon-control/releases/latest"><img src="https://img.shields.io/github/v/release/Olf1337/ha-proxon-control" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41BDF5?logo=homeassistant&amp;logoColor=white" alt="Home Assistant 2026.3+">
+  <a href="https://github.com/Olf1337/ha-proxon-control/actions/workflows/validate.yml"><img src="https://github.com/Olf1337/ha-proxon-control/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="https://github.com/Olf1337/ha-proxon-control/actions/workflows/tests.yml"><img src="https://github.com/Olf1337/ha-proxon-control/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Olf1337/ha-proxon-control" alt="License MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Olf1337&amp;repository=ha-proxon-control&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS"></a>
+  <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center"><a href="README.md">Deutsche Version</a> · <a href="#installation">Installation</a> · <a href="#setup">Setup</a> · <a href="CHANGELOG.md">Changes</a></p>
+
+Your Proxon unit (fresh-air heat technology, T300 hot-water heat pump) fully in Home Assistant – with the same login as the
+Proxon app: **Device ID + password**. Local in the home network, Proxon's server as fallback.
+
+> **See it first, then decide – demo mode:** install, choose **"Demo"** in the setup dialog. A simulated unit shows every function
+> with live values: diagram, hot water, rooms, energy, automations, all looks. No unit, account or network needed. Connect your
+> real unit later via *⋮ → Reconfigure* – the demo is removed without a trace.
+
+<p align="center">
+  <img src="docs/panel-tiles.png" width="49%" alt="Page Proxon, look Tile wall">
+  <img src="docs/panel-glass.png" width="49%" alt="Page Proxon, look Liquid Glass">
+</p>
+<p align="center">
+  <img src="docs/panel-tiles-phone.png" width="24%" alt="Tile wall on a phone">
+  <img src="docs/panel-soft-phone.png" width="24%" alt="Soft on a phone">
+  <img src="docs/panel-energy.png" width="49%" alt="Energy with costs and CSV download">
+</p>
+<p align="center"><sub>Taken with the built-in demo unit. The interface follows Home Assistant's language (German and English).</sub></p>
+
+## Features
+
+- **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
+- **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
+- **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
+- **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
+  per day, operating hours.
+- **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
+- **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
+  Control desk, Tile wall), light and dark, phone to desktop.
+- **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
+  unit offline, dry air, falling heat recovery.
+- **Every change is read back** – what you see is what the unit actually took over.
+
+## Automations – built in, no YAML
+
+Switch them on and off under *Settings → Automations* on the page "Proxon":
+
+| Automation | What it does |
+|---|---|
+| Hot water with solar surplus | heats the tank higher while there is solar power left |
+| Hot water with cheap power | heats at a low electricity price (dynamic tariff) |
+| Hot-water boost | the immersion heater helps when the hot water falls below a limit |
+| Shower supply instead of temperature | target in minutes of showering instead of degrees |
+| Legionella protection with sun / planned | 60 °C, preferably with solar power or at a fixed time |
+| Cooling with solar surplus | releases cooling when there is solar power left and it is too warm |
+| Summer night cooling | ventilates more when it is cooler outside; heat protection when it is warmer outside |
+| Summer/winter automatically | switches the operating mode by outdoor temperature |
+| Block electric heating | no room heats electrically; afterwards the old releases apply again |
+| Holiday with a plan | departure and return; everything is restored afterwards |
+
+Plus **blueprints**: report a fault, unit offline, filter reminder, heat pump looks unusual, shower/humidity boost, nobody home,
+away, stove mode, outdoor air.
+
+## Installation
+
+1. In HACS (from Home Assistant 2026.11: *Settings → Marketplace*) search for **Proxon Control** → download.
+2. Restart Home Assistant.
+
+Without HACS: copy `custom_components/proxon_control` from the [latest release](https://github.com/Olf1337/ha-proxon-control/releases/latest)
+to `/config/custom_components/`, restart.
+
+## Setup
+
+*Settings → Devices & services → Add integration → **Proxon Control***
+
+- **With Device ID + password** – enter the data from the Proxon app, done. The unit is found in the home network automatically.
+- **Demo** – a simulated unit to try everything, without a network. Connect the real unit later under *⋮ → Reconfigure*; the demo
+  is then removed completely.
+- **Bridge** – only for special cases (see below).
+
+Afterwards there is the device "Proxon", each room as its own device and the page **"Proxon"** in the sidebar.
+Electricity price, polling interval, sensors for solar and price: *Configure*. Password or connection: *⋮ → Reconfigure*.
+
+## Requirements
+
+- Home Assistant **2026.3** or newer.
+- **Home network:** works everywhere, including Raspberry Pi. UDP port 5570 to the unit.
+- **Proxon server (fallback):** only Linux x86-64 (including Home Assistant OS on Intel/AMD) and macOS on Apple silicon – for it the
+  integration downloads Nabto's library once (with checksum). Raspberry Pi: home network only.
+- One unit per Home Assistant.
+
+## Quality
+
+- Every beta runs on a real unit (FWT with T300) before it becomes a version.
+- Over 400 automatic tests (including browser tests of the page), at least 95 % coverage; hassfest, HACS, mypy, ruff, bandit.
+- In the official HACS catalogue; quality scale Gold (self-assessment: [docs/quality-scale.md](docs/quality-scale.md)).
+
+## Limits
+
+- The unit's clock can only be set at its control panel.
+- CO₂ limit only with a CO₂ sensor; CO₂ and humidity limits only act in ECO comfort mode.
+- In the home network the data is unencrypted (that is how the unit works) – use it only in trusted networks.
+
+## Special case: bridge
+
+Only needed when Home Assistant runs on ARM **and** the unit is in another network.
+
+- **Add-on (amd64):** *Settings → Add-ons → Repositories* → this repository → install "Proxon Bridge", enter Device ID, password and
+  access key (`token`).
+- **Docker on x86-64:** fill in [`proxon_bridge/docker-compose.yml`](proxon_bridge/docker-compose.yml), `docker compose up -d`.
+
+In the integration then choose "Through the Proxon Bridge add-on" with address, port `8765` and the same key.
+
+## Troubleshooting
+
+- **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
+- **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
+- **Login fails:** the reason is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
+- **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
+  without password and IP address).
+
+## Removal
+
+*Settings → Devices & services → Proxon Control → ⋮ → Delete*, then remove it in HACS and restart.
+Optionally delete `/config/proxon_control/`.
+
+## Notes
+
+Unofficial – not made or endorsed by Proxon or Nabto. Talks to the unit the same ways as the Proxon app; if the makers change
+their service, the server path can stop working. Home network protocol after [ha-lan-proxon](https://github.com/Fummy1990/ha-lan-proxon)
+(MIT, [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). The helper for the server path is only built by GitHub Actions from `helper/`
+(verifiable with `gh attestation verify … --repo Olf1337/ha-proxon-control`).
+
+**Other options:**
+- Listen on the HESP bus without a Modbus module: **PROXON HESP for Home Assistant** (DNier/proxon-hesp-homeassistant on GitHub).
+- With the FWT's Modbus module (Modbus TCP or RTU): **Proxon FWT (Modbus)** (bertel2020/HA-Proxon_FWT on GitHub).
+
+Changes: [CHANGELOG.md](CHANGELOG.md)

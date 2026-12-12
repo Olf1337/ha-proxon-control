@@ -420,9 +420,9 @@ def parse_values(regs: list[Reg], reply: dict) -> dict[str, float | str]:
         if g.conv == "text":
             out[g.key] = decode_text(nums)
             continue
-        if g.conv == "u32h":  # seconds in two 16-bit words (low, high) -> hours
+        if g.conv == "u32h":  # two words: 2-hour steps (high) and the seconds since the last step (low, below 7200) -> hours
             low, high = (int(n) & 0xFFFF for n in nums)
-            out[g.key] = round(((high << 16) | low) / 3600, 1)
+            out[g.key] = round(high * 2 + low / 3600, 1)
             continue
         d = decode(g.conv, nums[0])
         if d is not None:

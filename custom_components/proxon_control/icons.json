@@ -455,6 +455,12 @@
       },
       "filter_shutdown_days": {
         "default": "mdi:air-filter"
+      },
+      "heat_recovery_week": {
+        "default": "mdi:heat-wave"
+      },
+      "heat_recovery_best": {
+        "default": "mdi:trophy-outline"
       }
     },
     "switch": {

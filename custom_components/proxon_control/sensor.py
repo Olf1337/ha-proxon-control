@@ -150,6 +150,10 @@ SENSORS: list[ProxonSensorDescription] = [
     _temp("T5VorVerdampfer", "t5_pre_evaporator", diag=True),
     _temp("T6Verdampfer", "t6_evaporator", diag=True),
     _temp("T8NachVorwaerme", "t8_after_preheater", diag=True),
+    *[ProxonSensorDescription(
+        key=k, translation_key=tk, native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0, entity_category=EntityCategory.DIAGNOSTIC,
+    ) for k, tk in (("WaermerueckgewinnungWoche", "heat_recovery_week"), ("WaermerueckgewinnungBest", "heat_recovery_best"))],
     ProxonSensorDescription(
         key="FilterAbschaltungTage", translation_key="filter_shutdown_days", native_unit_of_measurement=UnitOfTime.DAYS,
         device_class=SensorDeviceClass.DURATION,

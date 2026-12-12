@@ -647,6 +647,12 @@
       },
       "filter_shutdown_days": {
         "name": "Tage bis Filter-Abschaltung"
+      },
+      "heat_recovery_week": {
+        "name": "Wärmerückgewinnung 7 Tage"
+      },
+      "heat_recovery_best": {
+        "name": "Wärmerückgewinnung Bestwert"
       }
     },
     "select": {

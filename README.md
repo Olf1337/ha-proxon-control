@@ -20,7 +20,7 @@
   <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="#english-summary">English summary</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
+<p align="center"><a href="README.en.md">English version</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
 
 Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komplett in Home Assistant – mit derselben Anmeldung wie die
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
@@ -46,11 +46,13 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
-- **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute.
-- **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export.
+- **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
+  Vereisung und Abtauen je Tag, Betriebsstunden.
+- **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Monatsübersicht mit COP und Abtauen.
 - **Eigene Seite „Proxon“** – Anlage als animiertes Schaubild, Warmwasser, Räume, Energie, Einstellungen. Vier Designs
   (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
-- **Meldungen** – Filterwechsel, Störung, falsch gehende Uhr, fehlender Legionellenschutz, Anlage offline.
+- **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
+  Anlage offline, trockene Luft, sinkende Wärmerückgewinnung.
 - **Jede Änderung wird zurückgelesen** – angezeigt wird, was die Anlage wirklich übernommen hat.
 
 ## Automationen – eingebaut, ohne YAML
@@ -70,8 +72,8 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Elektrisches Heizen sperren | kein Raum heizt elektrisch; danach gelten die alten Freigaben wieder |
 | Urlaub mit Plan | Abreise und Rückkehr; alles wird danach wiederhergestellt |
 
-Dazu **Vorlagen (Blueprints)**: Störung melden, Anlage offline, Filter erinnern, Duschen/Feuchte-Boost, niemand zu Hause,
-Abwesenheit, Ofenbetrieb, Außenluft.
+Dazu **Vorlagen (Blueprints)**: Störung melden, Anlage offline, Filter erinnern, Wärmepumpe auffällig, Duschen/Feuchte-Boost,
+niemand zu Hause, Abwesenheit, Ofenbetrieb, Außenluft.
 
 ## Installation
 
@@ -110,7 +112,7 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 ## Qualität
 
 - Jede Beta läuft erst an einer echten Anlage (FWT mit T300), bevor sie Version wird.
-- Über 380 automatische Tests (inkl. Browser-Tests der Seite), mind. 95 % Abdeckung; hassfest, HACS, mypy, ruff, bandit.
+- Über 400 automatische Tests (inkl. Browser-Tests der Seite), mind. 95 % Abdeckung; hassfest, HACS, mypy, ruff, bandit.
 - Im offiziellen HACS-Katalog; Qualitätsstufe Gold (Selbsteinschätzung: [docs/quality-scale.md](docs/quality-scale.md)).
 
 ## Grenzen
@@ -157,20 +159,4 @@ kann der Server-Weg ausfallen. Heimnetz-Protokoll nach [ha-lan-proxon](https://g
 
 ---
 
-## English summary
-
-Your **Proxon** fresh-air heat/ventilation unit (with T300 hot-water heat pump) in Home Assistant, using the **Device ID and password**
-of the Proxon app. Local in the home network, Proxon's server as fallback.
-
-- **Rooms** as thermostats, **ventilation** as a fan (level 1–4, boost), **hot water** with shower minutes and "full at", heat pump
-  gauges, energy and costs with CSV export.
-- **Page "Proxon"** in the sidebar: animated diagram of the unit, hot water, rooms, energy, settings – four looks, light and dark.
-- **Built-in automations, no YAML:** hot water with solar surplus or cheap power, hot-water boost, legionella protection with sun
-  or on schedule, cooling with solar surplus, summer night cooling, automatic summer/winter, holiday plan. Plus blueprints.
-- **Demo mode – see everything before you decide:** choose "Demo" in the setup dialog. A simulated unit shows every function with
-  live values; no unit, account or network needed. Connect your real unit later via *Reconfigure*; the demo is removed without a trace.
-
-**Install:** HACS (*Settings → Marketplace*) → **Proxon Control** → restart → *Add integration → Proxon Control*.
-Requires Home Assistant 2026.3+. Home network works everywhere (incl. Raspberry Pi); the server fallback needs Linux x86-64 or macOS on Apple silicon.
-
-Unofficial; not made or endorsed by Proxon or Nabto.
+English: [README.en.md](README.en.md)

@@ -59,7 +59,7 @@ class FakeDevice:
         # set points and data points are separate address spaces on the device
         self.raw = {(R.BY_KEY[k].set_point, *R.BY_KEY[k].read): v for k, v in RAW_DEFAULT.items()}
         # runtime counters of the hot-water module in seconds, two words (low, high): 10000 h compressor, 1000 h heater
-        self.raw.update({(False, 3, 47): 20736, (False, 3, 48): 549, (False, 3, 51): -4480, (False, 3, 52): 54})
+        self.raw.update({(False, 3, 47): 0, (False, 3, 48): 5000, (False, 3, 51): 0, (False, 3, 52): 500})  # 2-hour steps + seconds
         # room names are stored in the unit as text (two characters per 16-bit word)
         for n, name in {0: "Wohnzimmer", 1: "Schlafzimmer", 4: "Bad"}.items():
             self.set_name(n, name)

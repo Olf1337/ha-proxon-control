@@ -647,6 +647,12 @@
       },
       "filter_shutdown_days": {
         "name": "Days until filter shutdown"
+      },
+      "heat_recovery_week": {
+        "name": "Heat recovery 7 days"
+      },
+      "heat_recovery_best": {
+        "name": "Heat recovery best week"
       }
     },
     "select": {

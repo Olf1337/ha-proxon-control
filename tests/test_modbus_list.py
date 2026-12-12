@@ -96,3 +96,40 @@ async def test_heating_only_unit_has_no_cooling(hass: HomeAssistant, device) -> 
     assert no_entity(hass, "sensor", "StundenKompressorKuehlen")
     assert no_entity(hass, "switch", "GlobalKuehlungFreigabe")
     assert not entry.runtime_data.comfort.pvcool.supported
+
+
+def test_t300_hour_counters_from_a_real_unit() -> None:
+    # two diagnostics of one unit 13.5 h apart: the hot-water heat pump ran 4.7 h between them; the low word counts seconds
+    # up to 7200 (all seen values stay below), then the high word steps by one (2 hours)
+    g = R.BY_KEY["T300StundenKompressor"]
+
+    def read(low: int, high: int) -> float:
+        return R.parse_values([g], {"response": {"data": [{"value": low}, {"value": high}]}})[g.key]
+
+    before, after = read(1826, 8421), read(4302, 8423)
+    assert before == 16842.5 and round(after - before, 1) == 4.7
+
+
+def test_day_points_keep_defrosts_and_heat_recovery() -> None:
+    from datetime import datetime, timedelta
+
+    from custom_components.proxon_control.heat import HeatTracker, heat_now, recovery_trend
+
+    tr, t0 = HeatTracker(), datetime(2026, 12, 10, 8, 0)
+    vals = {"T3Frischluft": 2.0, "T12VorKondensator": 16.0, "T1Zuluft": 30.0, "T7Abluft": 22.0, "IstLuefterstufe": 2, "Betriebsart": 2,
+            "LeistungKompressor": 600.0, "LeistungLueftung": 50.0, "DrehzahlKompressor": 4000.0}
+    for i in range(40):  # running: COP and defrosts; no heat recovery while the compressor runs
+        now = t0 + timedelta(minutes=5 * i)
+        v = {**vals, "AbtauenStartsHeute": float(i // 8), "AbtauenLaufzeitHeute": i / 80, "AbtauenEnergieHeute": i / 100}
+        tr.update(heat_now(v, {}), v, now, price_ct=30.0)
+    idle = {**vals, "DrehzahlKompressor": 0.0, "LeistungKompressor": 0.0, "T1Zuluft": 17.0}
+    for i in range(12):  # standing: heat recovery (17-2)/(22-2) = 75 %
+        tr.update(heat_now(idle, {}), {**idle, "AbtauenStartsHeute": 4.0, "AbtauenEnergieHeute": 0.39}, t0 + timedelta(hours=4, minutes=5 * i), price_ct=30.0)
+    tr.update({}, idle, datetime(2026, 12, 11, 0, 5))  # midnight closes the day
+    day = tr.days[-1]
+    assert (day["thaw"], day["thaw_kwh"], day["rec"]) == (4, 0.39, 75.0) and day["cop"] is not None
+    assert day["thaw_ct"] == 11.7  # 0.39 kWh x 30 ct
+    # trend: a good month, then a week 6 points lower
+    days = [{"d": f"2026-11-{i:02d}", "rec": 75.0} for i in range(1, 29)] + [{"d": f"2026-12-{i:02d}", "rec": 69.0} for i in range(1, 8)]
+    assert recovery_trend(days) == {"WaermerueckgewinnungWoche": 69.0, "WaermerueckgewinnungBest": 75.0}
+    assert recovery_trend(days[:3])["WaermerueckgewinnungWoche"] is None

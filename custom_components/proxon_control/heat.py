@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from .registers import heat_recovery
+
 # heat a cubic metre of air carries per kelvin: density 1.2 kg/m3 x 1005 J/(kg K), as W per (m3/h) and K
 AIR_W_PER_M3H_K = 1.2 * 1005 / 3600
 LEVELS = (1, 2, 3, 4)
@@ -19,6 +21,10 @@ DEFAULT_AIRFLOW = {1: 150.0, 2: 200.0, 3: 250.0, 4: 300.0}
 MIN_COMPRESSOR_W = 50.0  # below: the compressor doesn't really run, no COP
 MAX_GAP_SECONDS = 15 * 60
 MAX_DAYS = 400  # the days kept for the COP curve (a heating season and more)
+# heat recovery trend: the last week's average against the best week before (of the last 4 months)
+TREND_WEEK = 7
+TREND_MIN_DAYS = 4  # days with a value needed for a week's average
+TREND_LOOKBACK = 120
 
 
 def _num(values: dict, key: str) -> float | None:
@@ -60,6 +66,12 @@ class HeatDay:
     cost_ct: float = 0.0  # what the compressor's electricity cost today (with a price)
     t_sum: float = 0.0  # outdoor temperature (fresh air) added up, for the day's average
     t_n: int = 0
+    thaw_n: float = 0.0  # today's defrosts, their hours and energy (kWh), as last seen before midnight
+    thaw_h: float = 0.0
+    thaw_kwh: float = 0.0
+    thaw_ct: float = 0.0  # what the defrosts' electricity cost today (with a price)
+    rec_sum: float = 0.0  # heat recovery (%) added up while it can be measured, for the day's average
+    rec_n: int = 0
     yesterday: dict | None = None
     days: list | None = None  # one entry per finished day: date, outdoor average, COP whole unit and heat pump, heat
 
@@ -86,6 +98,7 @@ class HeatTracker:
                 d.yesterday = self._totals()
                 self._close_day()
             d.day, d.hp_wh, d.hx_wh, d.comp_wh, d.fan_wh, d.cost_ct, d.t_sum, d.t_n = day, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
+            d.thaw_n, d.thaw_h, d.thaw_kwh, d.thaw_ct, d.rec_sum, d.rec_n = 0.0, 0.0, 0.0, 0.0, 0.0, 0
             last = None  # the part before midnight is left out (a reading or two)
         if now_values:
             if last is not None and 0 < (now - last).total_seconds() <= max_gap:
@@ -99,12 +112,21 @@ class HeatTracker:
                     d.cost_ct += comp_wh / 1000 * price_ct
             if (outdoor := _num(values, "T3Frischluft")) is not None:
                 d.t_sum, d.t_n = d.t_sum + outdoor, d.t_n + 1
+            if (rec := heat_recovery(values)) is not None:
+                d.rec_sum, d.rec_n = d.rec_sum + rec, d.rec_n + 1
+            # the day's defrosts (counted elsewhere, reset at midnight): kept as last seen for the day's point
+            for key, field in (("AbtauenStartsHeute", "thaw_n"), ("AbtauenLaufzeitHeute", "thaw_h"), ("AbtauenEnergieHeute", "thaw_kwh")):
+                if (v := _num(values, key)) is not None:
+                    if field == "thaw_kwh" and price_ct is not None and v > d.thaw_kwh:
+                        d.thaw_ct += (v - d.thaw_kwh) * price_ct
+                    setattr(d, field, v)
             d.seen = now.isoformat()
         else:
             d.seen = None
         out = {f"{k}Heute": v for k, v in self._totals().items()}
         if d.yesterday:
             out.update({f"{k}Gestern": v for k, v in d.yesterday.items()})
+        out.update(recovery_trend(self.days))
         return out
 
     def _totals(self) -> dict[str, float | None]:
@@ -115,12 +137,18 @@ class HeatTracker:
                 "Waermepreis": round(d.cost_ct / (d.hp_wh / 1000), 1) if d.cost_ct > 0 and d.hp_wh >= 500 else None}
 
     def day_point(self) -> dict | None:
-        """Today so far as a point of the COP curve (None until the compressor has run a while)."""
+        """Today so far as a point of the curves: outdoor average, COP (once the compressor has run a while), defrosts and the
+        heat recovery. None without an outdoor temperature."""
         d = self.d
-        if d.comp_wh < 100 or not d.t_n:
+        if not d.t_n:
             return None
-        return {"d": d.day, "t": round(d.t_sum / d.t_n, 1), "cop": round((d.hp_wh + d.hx_wh) / (d.comp_wh + d.fan_wh), 2),
-                "cop_hp": round(d.hp_wh / d.comp_wh, 2), "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1)}
+        ran = d.comp_wh >= 100
+        return {"d": d.day, "t": round(d.t_sum / d.t_n, 1),
+                "cop": round((d.hp_wh + d.hx_wh) / (d.comp_wh + d.fan_wh), 2) if ran else None,
+                "cop_hp": round(d.hp_wh / d.comp_wh, 2) if ran else None, "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1),
+                "thaw": int(d.thaw_n), "thaw_h": round(d.thaw_h, 2), "thaw_kwh": round(d.thaw_kwh, 2),
+                "thaw_ct": round(d.thaw_ct, 1) if d.thaw_ct else None,
+                "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None}
 
     def _close_day(self) -> None:
         if (point := self.day_point()) is None:
@@ -131,3 +159,14 @@ class HeatTracker:
     @property
     def days(self) -> list[dict]:
         return list(self.d.days or [])
+
+
+def recovery_trend(days: list[dict]) -> dict[str, float | None]:
+    """The heat recovery of the last week against the best week before it (needs some weeks of days)."""
+    recs = [p["rec"] for p in days[-TREND_LOOKBACK:] if isinstance(p, dict) and isinstance(p.get("rec"), (int, float))]
+    week = recs[-TREND_WEEK:]
+    if len(week) < TREND_MIN_DAYS:
+        return {"WaermerueckgewinnungWoche": None, "WaermerueckgewinnungBest": None}
+    before = recs[:-TREND_WEEK]
+    weeks = [sum(before[i:i + TREND_WEEK]) / TREND_WEEK for i in range(len(before) - TREND_WEEK + 1)]
+    return {"WaermerueckgewinnungWoche": round(sum(week) / len(week), 1), "WaermerueckgewinnungBest": round(max(weeks), 1) if weeks else None}

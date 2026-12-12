@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Defrosts per day over the outdoor temperature in the heat pump sheet, with the last week's average, energy and cost. Notices: dry air (below the unit's humidity limit, also when the unit lowers the fans because of it), heat recovery of the last week clearly below the unit's best week. Energy tab: "Months" with outdoor temperature, heat, COP, power, cost, defrosts and heat recovery per month. Control desk shows the icing. Blueprint "Heat pump looks unusual" (many defrosts, icing without defrost, many compressor starts). English README as its own file. Fixed: T300 compressor and heater hours (were far too high: the counter steps in 2 hours).
+
 **New in 1.2.8b1 (beta):** Icing on the start page while the heat pump heats: a bar in the heat pump tile and the evaporator in the diagram filling up with ice, "Ice 62 %" next to it (opens its history); "defrosting" while it thaws. New logo (heat exchanger with warm and cold air), also as the icon in HACS and Home Assistant; README head with logo and badges.
 
 **New in 1.2.7:** contains everything from 1.2.7b1 to 1.2.7b4: customise the start page (show, hide and move sections and rooms, favourite values); room sheet with the day, heating panel energy and temperature correction; T300 sheet with its own drawing, immersion heater switch; notices bar; values from Proxon's Modbus list (real suction gas T11, condenser, evaporator, superheat, heat demand, icing and defrost settings, preheater with T8); operating hours and running time per fan level; bypass minimum fresh air and hysteresis; overdue filter: days until the unit switches itself off; "All histories" on one time axis; larger diagram on large screens; no cooling elements on heating-only units.
@@ -287,6 +289,17 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Wärmepumpen-Blatt: Abtauen je Tag über der Außentemperatur, dazu Ø der letzten 7 Tage mit Energie und Kosten
+- Hinweis „Luft trocken“: unter der Feuchte-Grenze der Anlage; auch wenn die Anlage deshalb die Lüfterstufe senkt
+- Hinweis „Wärmerückgewinnung gesunken“: letzte Woche deutlich unter der besten Woche der Anlage
+- Energie: „Monate“ mit Außentemperatur, Wärme, COP, Strom, Kosten, Abtauen und Wärmerückgewinnung je Monat
+- Steuerpult: Vereisung
+- Blueprint „Wärmepumpe auffällig“: oft Abtauen, Vereisung ohne Abtauen, viele Kompressor-Starts
+- Englische README als eigene Datei
+- Behoben: Betriebsstunden von T300-Kompressor und Heizstab viel zu hoch (Zähler zählt in 2-Stunden-Schritten)
 
 ### Neu in Version 1.2.8b1 (Beta)
 

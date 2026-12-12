@@ -55,9 +55,9 @@ def raw_words(reg: R.Reg, value: float | str) -> list[int]:
         data = str(value).encode("latin-1", "replace")[: 2 * reg.length].ljust(2 * reg.length, b"\0")
         return [_signed(data[2 * k] * 256 + data[2 * k + 1]) for k in range(reg.length)]
     v = float(value)
-    if conv == "u32h":  # hours -> seconds in two words (low, high)
+    if conv == "u32h":  # hours -> seconds since the last 2-hour step (low), 2-hour steps (high)
         seconds = int(round(v * 3600))
-        return [_signed(seconds & 0xFFFF), _signed(seconds >> 16)]
+        return [_signed(seconds % 7200), _signed(seconds // 7200)]
     if conv in ("water", "t300"):
         raw = round(v * 10 + 1000)
     elif conv == "div10":
@@ -377,3 +377,19 @@ class DemoApi:
 
     def close(self) -> None:
         pass
+
+
+def demo_days(today) -> list[dict]:
+    """About ten weeks of finished days for the curves and the months: a winter getting colder, defrosts below 7 °C."""
+    from datetime import timedelta
+
+    out = []
+    for back in range(75, 0, -1):
+        day = today - timedelta(days=back)
+        t = round(9.5 - (75 - back) * 0.11 + 2.2 * math.sin(back / 3.1), 1)
+        thaw = max(0, round((7.0 - t) * 1.6 + 1.5 * math.sin(back))) if t < 7 else 0
+        cop = round(max(2.2, 4.6 + 0.09 * t - 0.02 * thaw), 2)
+        out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2), "kwh": round(42 - 1.6 * t, 1),
+                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
+                    "rec": round(74 + 1.2 * math.sin(back / 5), 1)})
+    return out

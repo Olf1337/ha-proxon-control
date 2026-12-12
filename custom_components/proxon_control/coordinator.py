@@ -113,6 +113,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self._runtime_store.async_load() or {}
         self.runtime.load(stored)
         self.heat.load(stored.get(HEAT_STORE_KEY) if isinstance(stored, dict) else None)
+        if self.entry.unique_id == "demo" and len(self.heat.d.days or []) < 14:  # the demo shows its curves and months at once
+            from .demo import demo_days
+
+            seen = {p.get("d") for p in self.heat.d.days or [] if isinstance(p, dict)}
+            self.heat.d.days = sorted([*(self.heat.d.days or []), *(p for p in demo_days(dt_util.now().date()) if p["d"] not in seen)],
+                                      key=lambda p: p["d"])
         learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
         if isinstance(learned, dict):
             for key, (lo, hi) in WATER_LEARN_LIMITS.items():

@@ -1,0 +1,100 @@
+blueprint:
+  name: Proxon – Wärmepumpe auffällig
+  description: >-
+    Meldet sich, wenn die Wärmepumpe ungewöhnlich arbeitet: sehr oft abtaut, vereist ohne abzutauen oder sehr oft startet
+    (Takten). Welcher Grund zutrifft, steht in der Variable „grund“ (für die Nachricht). (Heat pump looks unusual.)
+  domain: automation
+  author: Olf1337
+  source_url: https://github.com/Olf1337/ha-proxon-control/blob/main/blueprints/automation/proxon_control/heat_pump_watch.yaml
+  homeassistant:
+    min_version: "2026.3.0"
+  input:
+    defrosts_sensor:
+      name: Abtauvorgänge heute
+      description: Sensor „Abtauvorgänge heute“ der Proxon-Anlage.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: proxon_control
+    defrosts_max:
+      name: Abtauen – melden ab
+      description: So viele Abtauvorgänge an einem Tag gelten als auffällig.
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 60
+          step: 1
+    icing_sensor:
+      name: Vereisung
+      description: Sensor „Vereisung“ der Proxon-Anlage (100 % = ab hier beginnt das Abtauen).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: proxon_control
+    icing_max:
+      name: Vereisung – melden ab
+      description: Bleibt die Vereisung so lange darüber, ohne dass die Anlage abtaut, meldet sich die Vorlage.
+      default: 110
+      selector:
+        number:
+          min: 80
+          max: 150
+          step: 5
+          unit_of_measurement: "%"
+    starts_sensor:
+      name: Kompressor-Starts heute
+      description: Sensor „Kompressor-Starts heute“ der Proxon-Anlage.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: proxon_control
+    starts_max:
+      name: Starts – melden ab
+      description: So viele Kompressor-Starts an einem Tag gelten als Takten.
+      default: 30
+      selector:
+        number:
+          min: 10
+          max: 100
+          step: 1
+    notify:
+      name: Was soll passieren?
+      description: z. B. eine Benachrichtigung aufs Handy; der Grund steht in {{ grund }}.
+      selector:
+        action:
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input defrosts_sensor
+    above: !input defrosts_max
+    id: defrosts
+  - trigger: numeric_state
+    entity_id: !input icing_sensor
+    above: !input icing_max
+    for:
+      minutes: 15
+    id: icing
+  - trigger: numeric_state
+    entity_id: !input starts_sensor
+    above: !input starts_max
+    id: starts
+
+conditions:
+  # a restart or a short dropout re-arms the triggers: only real crossings count
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+
+variables:
+  grund: >-
+    {{ {'defrosts': 'Wärmepumpe taut heute sehr oft ab (' ~ trigger.to_state.state ~ '-mal)',
+        'icing': 'Verdampfer vereist, ohne abzutauen (' ~ trigger.to_state.state ~ ' %)',
+        'starts': 'Kompressor startet heute sehr oft (' ~ trigger.to_state.state ~ '-mal)'}[trigger.id] }}
+
+actions: !input notify
+
+mode: queued
+max: 3

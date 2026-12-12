@@ -14,7 +14,9 @@ const TEXT = {
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
-    hps: { hrs: { t: "Betriebsstunden", heat: "Heizen", cool: "Kühlen", thaw: "Abtauen", pre: "Vorwärmung", share: "{p} % der Heizzeit" },
+    hps: { thaw: { t: "Abtauen je Tag", y: "Abtauungen", note: "{n} Tage · letzte 7 Tage Ø {a} Abtauungen und {k} kWh am Tag{c}", cost: ", {v}",
+        empty: "Noch keine Tage – die Kurve füllt sich mit jedem Tag, an dem die Wärmepumpe läuft." },
+      hrs: { t: "Betriebsstunden", heat: "Heizen", cool: "Kühlen", thaw: "Abtauen", pre: "Vorwärmung", share: "{p} % der Heizzeit" },
       ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "nach dem Verdampfer", sucSh: "Überhitzung {v} K", defrost: "Abtauen", ice: "Vereisung", iceSub: "Druckdifferenz am Verdampfer {p} Pa · abgetaut wird ab {s} Pa", iceSet: "Start bei {a}–{b} Pa (je nach Luftmenge) · Ende bei Verdampfer {t} · frühestens alle {m} min · Kompressor dabei {c} %", supplyMax: "Zuluft höchstens {t} (Einstellung der Anlage)", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", heat: "Wärme", curve: "COP-Kennlinie", curveNote: "COP Gesamtgerät je Tag über der Außentemperatur. Punkte: deine Tage ({n}), hohl: heute · Linien: Datenblatt bei 320 m³/h, je Kompressordrehzahl (U/min)", curveEmpty: "Die Punkte kommen mit den Tagen: einer je Tag, sobald der Kompressor eine Weile gelaufen ist. Linien: Datenblatt bei 320 m³/h.", price: "Wärmepreis heute", compare: "(Vergleich {v} ct)", hx: "Wärmetauscher", hpHeat: "Wärmepumpe", fromHx: "aus dem Wärmetauscher", cop: "COP Wärmepumpe", copAll: "COP Gesamtgerät", todayHeat: "Wärme heute", copDay: "COP Wärmepumpe heute", flow: "gerechnet mit {v} m³/h", flowEst: "gerechnet mit geschätzten {v} m³/h – echte Luftmenge in den Einstellungen unter Lüftung eintragen", defrost: "Abtauen", share: "{n} % der Laufzeit", avg: "Ø {n} min", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich – ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Luft", water: "Warmwasser", rooms: "Räume · Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft · aus den Räumen", supply: "Zuluft · in die Räume", fresh: "Frischluft · von außen", exhaust: "Fortluft · nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
     demo: "Demo – alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
@@ -24,7 +26,9 @@ const TEXT = {
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage – Details", filter: "Filter wechseln – fällig", clock: "Uhr der Anlage weicht um {n} min ab – am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C – kann vereisen", rod: "Heizstab heizt – braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben – heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { dry: "Luft trocken: {h} % (Grenze der Anlage {g} %) – eine niedrigere Lüfterstufe hält mehr Feuchte im Haus",
+      dryLow: "Luft trocken: {h} % – die Anlage lüftet deshalb mit Stufe {l} statt {s}",
+      rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} % – Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage – Details", filter: "Filter wechseln – fällig", clock: "Uhr der Anlage weicht um {n} min ab – am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C – kann vereisen", rod: "Heizstab heizt – braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben – heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
     element: { off: "Heizpanel aus", ready: "Heizpanel bereit", heating: "Heizpanel heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
@@ -42,7 +46,9 @@ const TEXT = {
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", settings: "Einstellungen", status: "Status",
-    e: { usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", recovery: "Wärmerückgewinnung", recSpan: "niedrigster Tag {a} %, höchster {b} %", recNone: "Für diesen Zeitraum gibt es noch keine Werte.", recHint: "Gemessen nur, solange die Wärmepumpe steht und der Bypass zu ist. Sinkt der Wert über Wochen, lohnt ein Blick auf die Filter.", per: { week: "Woche", month: "Monat", year: "Jahr" },
+    e: { months: "Monate", monHead: ["Monat", "Außen", "Wärme", "COP", "Strom", "Kosten", "Abtauen", "WRG"],
+      monNone: "Füllt sich mit jedem Tag (ab Version 1.2.8).", monHint: "Wärme, COP, Abtauen und Wärmerückgewinnung zählt die Integration je Tag; Strom und Kosten aus den Statistiken von Home Assistant.",
+      usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", recovery: "Wärmerückgewinnung", recSpan: "niedrigster Tag {a} %, höchster {b} %", recNone: "Für diesen Zeitraum gibt es noch keine Werte.", recHint: "Gemessen nur, solange die Wärmepumpe steht und der Bypass zu ist. Sinkt der Wert über Wochen, lohnt ein Blick auf die Filter.", per: { week: "Woche", month: "Monat", year: "Jahr" },
       earlier: "Früher", later: "Später", cmp: "Mit dem Zeitraum davor vergleichen", vs: "{v} gegenüber {p}", prevName: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" },
       table: "Werte als Tabelle", tSum: "Summe", tAvgDay: "Ø Tag", tAvgMonth: "Ø Monat", tMin: "Min.", tMax: "Max.", tTotal: "Gesamt", csv: "Als CSV herunterladen", csvDate: "Datum", csvMonth: "Monat", csvTotal: "Summe", csvPrev: { week: "Vorwoche", month: "Vormonat", year: "Vorjahr" }, failed: "Die Statistik von Home Assistant ist gerade nicht erreichbar. Gleich noch einmal versuchen.", cost: "Kosten", running: "Bisher", expected: "Voraussichtlich", fc: "{p} (Hochrechnung)",
       avgMonth: "Im Schnitt pro Monat", ofWater: "davon Warmwasser {v}",
@@ -116,7 +122,9 @@ const TEXT = {
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
-    hps: { hrs: { t: "Operating hours", heat: "Heating", cool: "Cooling", thaw: "Defrosting", pre: "Preheater", share: "{p} % of the heating time" },
+    hps: { thaw: { t: "Defrosts per day", y: "defrosts", note: "{n} days · last 7 days avg. {a} defrosts and {k} kWh a day{c}", cost: ", {v}",
+        empty: "No days yet – the curve fills with every day the heat pump runs." },
+      hrs: { t: "Operating hours", heat: "Heating", cool: "Cooling", thaw: "Defrosting", pre: "Preheater", share: "{p} % of the heating time" },
       ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "after the evaporator", sucSh: "superheat {v} K", defrost: "Defrost", ice: "Icing", iceSub: "pressure difference at the evaporator {p} Pa · defrosting starts at {s} Pa", iceSet: "starts at {a}–{b} Pa (by air volume) · ends at evaporator {t} · at most every {m} min · compressor {c} % meanwhile", supplyMax: "supply air at most {t} (setting of the unit)", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", heat: "Heat", curve: "COP curve", curveNote: "COP of the whole unit per day over the outdoor temperature. Dots: your days ({n}), hollow: today · lines: datasheet at 320 m³/h, by compressor speed (rpm)", curveEmpty: "The dots come with the days: one a day, once the compressor has run a while. Lines: datasheet at 320 m³/h.", price: "Heat price today", compare: "(compare {v} ct)", hx: "Heat exchanger", hpHeat: "Heat pump", fromHx: "from the heat exchanger", cop: "COP heat pump", copAll: "COP whole unit", todayHeat: "Heat today", copDay: "COP heat pump today", flow: "counted with {v} m³/h", flowEst: "counted with an estimated {v} m³/h – enter the real air volume in Settings under Ventilation", defrost: "Defrosts", share: "{n} % of running time", avg: "avg. {n} min", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Air", water: "Hot water", rooms: "Rooms · actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract · from the rooms", supply: "Supply · into the rooms", fresh: "Fresh · from outside", exhaust: "Exhaust · to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
     demo: "Demo – all values are simulated, no unit is connected.", demoLink: "Connect your unit",
@@ -126,7 +134,9 @@ const TEXT = {
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
-    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", al: { t300: "Hot water module fault: {t}", unit: "Unit fault – details", filter: "Change the filters – due", clock: "The unit's clock is {n} min off – set it at its control panel", ice: "T300 evaporator below 0 °C for {n} min – it can ice up", rod: "Immersion heater heating – uses more power", cycling: "Compressor starts often: {n} starts today", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed – heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
+    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", al: { dry: "Dry air: {h} % (the unit's limit {g} %) – a lower fan level keeps more moisture in the house",
+      dryLow: "Dry air: {h} % – the unit ventilates at level {l} instead of {s}",
+      rec: "Heat recovery dropped: 7 days avg. {a} % instead of {b} % – check filters and heat exchanger", t300: "Hot water module fault: {t}", unit: "Unit fault – details", filter: "Change the filters – due", clock: "The unit's clock is {n} min off – set it at its control panel", ice: "T300 evaporator below 0 °C for {n} min – it can ice up", rod: "Immersion heater heating – uses more power", cycling: "Compressor starts often: {n} starts today", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed – heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
     allOff: "Heating elements of all rooms off", allOnDone: "Heating elements of all rooms on",
     element: { off: "Heating panel off", ready: "Heating panel ready", heating: "Heating panel heating" },
     ventilation: "Ventilation", mode: "Operating mode", boostSub: "runs {m} minutes, then back", waterTarget: "Target temperature",
@@ -144,7 +154,9 @@ const TEXT = {
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", settings: "Settings", status: "Status",
-    e: { usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", recovery: "Heat recovery", recSpan: "lowest day {a} %, highest {b} %", recNone: "No values for this period yet.", recHint: "Measured only while the heat pump stands and the bypass is closed. If it drops over weeks, check the filters.", per: { week: "Week", month: "Month", year: "Year" },
+    e: { months: "Months", monHead: ["Month", "Outside", "Heat", "COP", "Power", "Cost", "Defrost", "Recovery"],
+      monNone: "Fills with every day (from version 1.2.8).", monHint: "Heat, COP, defrosts and heat recovery are counted by the integration per day; power and cost from Home Assistant's statistics.",
+      usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", recovery: "Heat recovery", recSpan: "lowest day {a} %, highest {b} %", recNone: "No values for this period yet.", recHint: "Measured only while the heat pump stands and the bypass is closed. If it drops over weeks, check the filters.", per: { week: "Week", month: "Month", year: "Year" },
       earlier: "Earlier", later: "Later", cmp: "Compare with the period before", vs: "{v} compared with {p}", prevName: { week: "the week before", month: "the month before", year: "the year before" },
       table: "Values as a table", tSum: "Total", tAvgDay: "Ø day", tAvgMonth: "Ø month", tMin: "Min", tMax: "Max", tTotal: "Total", csv: "Download as CSV", csvDate: "Date", csvMonth: "Month", csvTotal: "Total", csvPrev: { week: "Week before", month: "Month before", year: "Year before" }, failed: "Home Assistant's statistics can't be reached right now. Try again in a moment.", cost: "Cost", running: "So far", expected: "Expected", fc: "{p} (forecast)",
       avgMonth: "On average per month", ofWater: "of which hot water {v}",
@@ -459,6 +471,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 :host .e-nav button[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .e-table summary { cursor: pointer; font-size: .875rem; color: var(--fg-2); width: max-content; }
 .e-table .e-tw { overflow-x: auto; }
+#e-mon { overflow-x: auto; }
 .e-tbl { width: 100%; border-collapse: collapse; font-size: .8125rem; margin-top: 8px; }
 .e-tbl th, .e-tbl td { padding: 7px 6px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 .e-tbl th { font-weight: 600; color: var(--fg-2); border-top: 0; }
@@ -1360,7 +1373,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["chart", "cost", "now", "run", "rec"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
@@ -1483,6 +1496,7 @@ class ProxonPanel extends HTMLElement {
                 <span data-k="DrehzahlKompressor">${t.dk.hp}<b id="dk-hp">–</b></span>
                 <span data-k="LeistungGesamt" id="dk-pw-wrap">${t.dk.power}<b class="dk-n" id="dk-pw">–</b></span>
                 <span data-k="T13Kompressor" id="dk-hot-wrap">${t.dk.hot}<b class="dk-n" id="dk-hot">–</b></span>
+                <span data-k="Vereisung" id="dk-ice-wrap">${t.ice}<b class="dk-n" id="dk-ice">–</b></span>
                 <span data-k="DruckVerdampfer" id="dk-suc-wrap">${t.dk.suc}<b class="dk-n" id="dk-suc">–</b></span>
                 <span data-k="Bypass">${t.dk.bypass}<b id="dk-by">–</b></span>
               </div>
@@ -1943,7 +1957,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2194,6 +2208,8 @@ class ProxonPanel extends HTMLElement {
     }
     // the unit's figures (the same as the cards say)
     setText($("dk-hp"), $("hp-step").textContent || "–");
+    // the evaporator's ice, as in the heat pump tile (only while it heats)
+    hide($("dk-ice-wrap"), this.$("hp-ice").hidden); setText($("dk-ice"), this.$("hp-ice").classList.contains("thaw") ? t.hpDefrost : this.$("hp-ice-v").textContent);
     const fig = (id, src) => { const wrap = $(`dk-${id}-wrap`), from = $(src); hide(wrap, !from || !from.textContent || from.closest("[hidden]") !== null); setText($(`dk-${id}`), from ? from.textContent : "–"); };
     fig("pw", "hp-pw"); fig("hot", "hp-hot"); fig("suc", "hp-suc");
     setText($("dk-by"), $("by-v").textContent);
@@ -2525,6 +2541,8 @@ class ProxonPanel extends HTMLElement {
         <div class="e-rec-head"><span class="e-mid num" id="e-rec-avg"></span><span class="sub num" id="e-rec-sub"></span></div>
         <svg class="e-rec" id="e-rec" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
         <p class="hint" id="e-rec-none" hidden>${e.recNone}</p><p class="hint">${e.recHint}</p></section>
+      <section class="card e-card" id="e-mon-card"><span class="label">${e.months}</span>
+        <div class="e-tw" id="e-mon"></div><p class="hint" id="e-mon-none" hidden>${e.monNone}</p><p class="hint">${e.monHint}</p></section>
       <p class="e-note">${e.note}</p>`;
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
@@ -2542,8 +2560,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery };
-    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"]])
+    const names = { chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -2689,6 +2707,31 @@ class ProxonPanel extends HTMLElement {
   }
   // heat recovery over the period: Home Assistant's daily (monthly) mean of the efficiency, a line from 0 to 100 %. The
   // efficiency is only measured while the heat pump stands and the bypass is closed - days without such hours stay empty.
+  // the last twelve months side by side: the integration's day points (heat, COP, defrosts, heat recovery) and Home Assistant's
+  // monthly statistics of power and cost
+  _updateMonths() {
+    const box = this.$("e-mon"); if (!box) return;
+    const e = this.t.e, attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const days = [...(Array.isArray(attrs.days) ? attrs.days : []), ...(attrs.today ? [attrs.today] : [])].filter(p => p && typeof p.d === "string");
+    const now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - 11, 1), end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const stats = this._eFetch(`mon|${start.getFullYear()}-${start.getMonth()}`, start, end, "month");
+    const rows = [];
+    for (let i = 0; i < 12; i++) {
+      const m = new Date(now.getFullYear(), now.getMonth() - i, 1), key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`;
+      const ds = days.filter(p => p.d.startsWith(key)), mean = (k, w) => { const v = ds.filter(p => Number.isFinite(p[k])); return v.length ? v.reduce((a, p) => a + p[k], 0) / v.length : null; };
+      const sum = k => ds.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0);
+      const st = k => { const r = ((stats && stats.rows[k]) || []).find(x => x.start.getFullYear() === m.getFullYear() && x.start.getMonth() === m.getMonth()); return r ? r.change : null; };
+      const kwh = st("EnergieGesamt"), cost = st("Stromkosten");
+      if (!ds.length && kwh === null) continue;
+      rows.push([m.toLocaleDateString(this._hass.language || undefined, { month: "short", year: "2-digit" }),
+        mean("t") === null ? "–" : `${this.fmt(mean("t"), 1)}°`, ds.length ? `${this._kwh(sum("kwh"))} kWh` : "–",
+        mean("cop") === null ? "–" : this.fmt(mean("cop"), 1), kwh === null ? "–" : `${this._kwh(kwh)} kWh`, cost === null ? "–" : this._money(cost),
+        ds.length ? `${this.fmt(sum("thaw"), 0)} · ${this._kwh(sum("thaw_kwh"))} kWh` : "–", mean("rec") === null ? "–" : `${this.fmt(mean("rec"), 0)} %`]);
+    }
+    const html = rows.length ? `<table class="e-tbl"><thead><tr>${e.monHead.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+    if (box.innerHTML !== html) box.innerHTML = html;
+    const none = this.$("e-mon-none"); if (none.hidden !== !!rows.length) none.hidden = !!rows.length;
+  }
   _updateRecovery(P) {
     const card = this.$("e-rec-card"), id = this.id("Waermerueckgewinnung"), e = this.t.e;
     card.hidden = !id; if (!id) return;
@@ -2853,6 +2896,7 @@ class ProxonPanel extends HTMLElement {
     this._eLast = { P, parts, cols, empty, prev }; this.$("e-csv").disabled = empty || failed;
     this._updateCosts(parts);
     this._updateRecovery(P);
+    this._updateMonths();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").innerHTML = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
@@ -3409,7 +3453,9 @@ class ProxonPanel extends HTMLElement {
         <span class="v num"></span><span class="n">${esc(g.n)}</span><span class="s"></span></button>`).join("")}</div>
       ${this.st("Vereisung") ? `<div class="hps-h">${h.defrost}</div><div class="hps-ice" id="hps-ice" data-k="Vereisung" role="button" tabindex="0">
         <div class="hps-ice-top"><span>${h.ice}</span><b class="num" id="hps-ice-v">–</b></div><div class="hps-ice-bar"><i id="hps-ice-bar"></i></div>
-        <p class="hint" id="hps-ice-sub"></p></div><p class="hint" id="hps-ice-set"></p>` : ""}
+        <p class="hint" id="hps-ice-sub"></p></div><p class="hint" id="hps-ice-set"></p>
+        <div class="hps-h">${h.thaw.t}</div><svg class="hpd cop thaw" viewBox="0 0 680 230" id="hp-thaw" role="img" aria-label="${h.thaw.t}"></svg>
+        <p class="hps-note" id="hp-thaw-note"></p>` : ""}
       <div class="hps-h">${h.heat}</div>
       <div class="hps-sum" id="hps-heat"></div>
       <div class="hps-h">${h.curve}</div>
@@ -3440,9 +3486,32 @@ class ProxonPanel extends HTMLElement {
       setText(this.$("hps-sub"), !runs ? h.idle : `${cooling ? t.hpCools : t.hpHeats} · ${off ? fill(off.high ? h.high : h.low, { n: off.g.n }) : h.ok}`);
       this._hpHeat();
       this._hpIce();
+      this._hpThaw();
       this._hpHours();
       this._hpDraw();
     });
+  }
+  // defrosts per day over the day's outdoor average (the days the integration counted), and what they cost
+  _hpThaw() {
+    const svg = this.$("hp-thaw"), note = this.$("hp-thaw-note"); if (!svg) return;
+    const h = this.t.hps, T = h.thaw, attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const days = (Array.isArray(attrs.days) ? attrs.days : []).filter(p => Number.isFinite(p.t) && Number.isFinite(p.thaw)), today = attrs.today || null;
+    const top = Math.max(12, ...days.map(p => p.thaw), today && Number.isFinite(today.thaw) ? today.thaw : 0);
+    const step = top > 24 ? 10 : top > 12 ? 4 : 2, max = Math.ceil(top / step) * step;
+    const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, max) / max * (Y1 - Y0);
+    let g = "";
+    for (let c = 0; c <= max; c += step) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
+    const tip = p => `${this.fmt(p.t, 1)} °C · ${this.fmt(p.thaw, 0)} ${T.y}${Number.isFinite(p.thaw_kwh) ? ` · ${this.fmt(p.thaw_kwh, 2)} kWh` : ""}`;
+    const dots = days.map(p => `<circle class="pt" cx="${x(p.t).toFixed(1)}" cy="${y(p.thaw).toFixed(1)}" r="4.5"><title>${esc(p.d)}: ${tip(p)}</title></circle>`).join("");
+    const now = today && Number.isFinite(today.t) && Number.isFinite(today.thaw)
+      ? `<circle class="pt now" cx="${x(today.t).toFixed(1)}" cy="${y(today.thaw).toFixed(1)}" r="5.5"><title>${h.now}: ${tip(today)}</title></circle>` : "";
+    const html = `${g}${dots}${now}`;
+    if (svg.innerHTML !== html) svg.innerHTML = html;
+    const last = days.slice(-7), avg = k => last.length ? last.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0) / last.length : null;
+    const ct = last.filter(p => Number.isFinite(p.thaw_ct)), cost = ct.length ? ct.reduce((a, p) => a + p.thaw_ct, 0) / ct.length / 100 : null;
+    setText(note, !last.length ? T.empty : fill(T.note, { n: days.length, a: this.fmt(avg("thaw"), 1), k: this.fmt(avg("thaw_kwh"), 2),
+      c: cost === null ? "" : fill(T.cost, { v: this._money(cost) }) }));
   }
   // the unit's lifetime counters: heating, cooling, defrosting (with its share of the heating), preheater
   _hpHours() {
@@ -3506,7 +3575,8 @@ class ProxonPanel extends HTMLElement {
       ? `<circle class="pt now" cx="${x(today.t).toFixed(1)}" cy="${y(today.cop).toFixed(1)}" r="5.5"><title>${h.now}: ${this.fmt(today.t, 1)} °C · COP ${this.fmt(today.cop, 1)}</title></circle>` : "";
     const html = `${g}${sheet}${dots}${now}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
-    setText(note, days.length || now ? fill(h.curveNote, { n: days.length }) : h.curveEmpty);
+    const n = days.filter(p => Number.isFinite(p.cop)).length;
+    setText(note, n || now ? fill(h.curveNote, { n }) : h.curveEmpty);
   }
   // today's history of the compressor's speed (Home Assistant's recorder); read on opening and every few minutes
   _hpFetch() {
@@ -3866,6 +3936,15 @@ class ProxonPanel extends HTMLElement {
     const iceMin = this._iceSince ? (Date.now() - this._iceSince) / 60000 : 0;
     if (iceMin >= 30) list.push({ k: "ice", lvl: "cold", text: fill(A.ice, { n: this.fmt(iceMin, 0) }), go: el => this._sheetT300(el) });
     if (this.swOn("T300RelaisHeizstab")) list.push({ k: "rod", lvl: "warn", text: A.rod, go: el => this._sheetWater(el) });
+    // dry air: below the unit's humidity limit (where it may lower the fans itself), and whether it did
+    const hum = this.num("LuftfeuchteRel"), hLim = this.num("GrenzwertFeuchte") ?? 40, lvIs = this.num("IstLuefterstufe"), lvSet = this.num("Luefterstufe");
+    if (hum !== null && hum > 0 && hum < Math.min(hLim, 40) - 3)  // dry only below 40 % (a high limit at the unit isn't "dry")
+      list.push({ k: "dry", lvl: "info", text: lvIs !== null && lvSet !== null && lvIs < lvSet ? fill(A.dryLow, { h: this.fmt(hum, 0), l: this.fmt(lvIs, 0), s: this.fmt(lvSet, 0) })
+        : fill(A.dry, { h: this.fmt(hum, 0), g: this.fmt(hLim, 0) }), go: el => this._sheetVentilation(el) });
+    // the heat recovery of the last week clearly below this unit's best week: filters or exchanger getting dirty
+    const rw = this.num("WaermerueckgewinnungWoche"), rb = this.num("WaermerueckgewinnungBest");
+    if (rw !== null && rb !== null && rb - rw >= 5)
+      list.push({ k: "rec", lvl: "warn", text: fill(A.rec, { a: this.fmt(rw, 0), b: this.fmt(rb, 0) }), go: el => { const id = this.id("Waermerueckgewinnung"); if (id) this._history(id, el); } });
     const starts = this.num("KompressorStartsHeute");
     if (starts !== null && starts >= 30)  // as the repair notice
       list.push({ k: "cycling", lvl: "warn", text: fill(A.cycling, { n: this.fmt(starts, 0) }), go: el => this._sheetHeatPump(el) });
