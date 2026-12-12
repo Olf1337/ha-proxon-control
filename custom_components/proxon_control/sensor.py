@@ -189,6 +189,11 @@ SENSORS: list[ProxonSensorDescription] = [
         device_class=SensorDeviceClass.DURATION, entity_category=EntityCategory.DIAGNOSTIC,
     ),
     _temp("T300Saugleitung", "t300_suction", diag=True),
+    ProxonSensorDescription(
+        key="T300LegionellenZaehler", translation_key="legionella_counter", native_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_unit_of_measurement=UnitOfTime.DAYS, suggested_display_precision=1, device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
     _rpm("T300LuefterDrehzahl", "t300_fan_rpm"),
     ProxonSensorDescription(
         key="DruckVerdampfer", translation_key="evaporator_pressure", native_unit_of_measurement=UnitOfPressure.BAR,

@@ -653,6 +653,9 @@
       },
       "heat_recovery_best": {
         "name": "Wärmerückgewinnung Bestwert"
+      },
+      "legionella_counter": {
+        "name": "Seit letztem Legionellenschutz (Anlage)"
       }
     },
     "select": {

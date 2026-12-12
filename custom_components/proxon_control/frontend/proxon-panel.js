@@ -40,6 +40,15 @@ const TEXT = {
       groups: { air: "Luft", circ: "Kältekreis", drive: "Antriebe", power: "Leistung" },
       s: { hot: "Heißgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
     ice: "Vereisung", iceShort: "Eis {n} %",
+    hc: { title: "Gesundheitscheck", sub: "Alles, was die Anlage gerade misst, in einem Blick", ok: "alles im grünen Bereich", warn: "{n} Punkte prüfen", warn1: "1 Punkt prüfen",
+      off: "–", hint: "Grenzen sind Richtwerte aus Proxons Modbus-Liste und Erfahrung, keine Herstellerangaben. Ein Tipp öffnet den Verlauf.",
+      fault: ["Störung", "keine", "Störung meldet die Anlage"], filter: ["Filter", "noch {n} Tage", "bald wechseln", "fällig – Abschaltung in {n} Tagen"],
+      sh: ["Überhitzung", "{v} K (Soll {s} K)", "weicht deutlich vom Soll ab", "nur bei laufender Wärmepumpe"],
+      thaw: ["Abtauen", "{n}-mal in {h} h Lauf", "ungewöhnlich oft"], ice: ["Vereisung", "{n} %", "über der Schwelle, ohne abzutauen"],
+      rec: ["Wärmerückgewinnung", "{n} %", "7 Tage Ø {a} % statt {b} %"], fans: ["Lüfter", "Zuluft {a} · Abluft {b} U/min", "laufen {n} % auseinander"],
+      starts: ["Kompressor-Starts", "{n} heute", "taktet", "startet oft"], clock: ["Uhr der Anlage", "stimmt", "{n} min daneben"],
+      hum: ["Luftfeuchte", "{n} %", "trocken", "feucht"], leg: ["Legionellenschutz (Anlage)", "vor {n} Tagen", "länger als 7 Tage her"],
+      t300: ["Warmwasser-Verdampfer", "{n} °C", "lange unter 0 °C"] },
     filterStop: "Abschaltung in {n} Tagen", levelHours: "Laufzeit je Stufe", levelShare: "Stufe {l}", preOn: "Vorwärmung an", preOff: "Vorwärmung aus", preT8: "nach Vorwärmung {v}",
     close: "Schließen", warmer: "Wärmer", colder: "Kälter", more: "Mehr", less: "Weniger", undo: "Rückgängig",
     unavailable: "nicht erreichbar", nowLabel: "Jetzt", switchingOn: "wird eingeschaltet …", switchingOff: "wird ausgeschaltet …",
@@ -148,6 +157,15 @@ const TEXT = {
       groups: { air: "Air", circ: "Refrigerant circuit", drive: "Drives", power: "Power" },
       s: { hot: "Hot gas", pre: "before condenser", suc: "Suction gas", evap: "Evaporator", sup: "Supply", ext: "Extract", comp: "Compressor", all: "Total", vent: "Ventilation" } },
     ice: "Icing", iceShort: "Ice {n} %",
+    hc: { title: "Health check", sub: "Everything the unit measures right now, at a glance", ok: "all in the green", warn: "{n} points to check", warn1: "1 point to check",
+      off: "–", hint: "Limits are guide values from Proxon's Modbus list and experience, not the maker's figures. A tap opens the history.",
+      fault: ["Fault", "none", "the unit reports a fault"], filter: ["Filters", "{n} days left", "change soon", "due – shutdown in {n} days"],
+      sh: ["Superheat", "{v} K (target {s} K)", "far from its target", "only while the heat pump runs"],
+      thaw: ["Defrosting", "{n} times in {h} h running", "unusually often"], ice: ["Icing", "{n} %", "above the threshold without defrosting"],
+      rec: ["Heat recovery", "{n} %", "7 days avg. {a} % instead of {b} %"], fans: ["Fans", "supply {a} · extract {b} rpm", "{n} % apart"],
+      starts: ["Compressor starts", "{n} today", "short-cycling", "starts often"], clock: ["Unit clock", "correct", "{n} min off"],
+      hum: ["Humidity", "{n} %", "dry", "humid"], leg: ["Legionella protection (unit)", "{n} days ago", "more than 7 days ago"],
+      t300: ["Hot water evaporator", "{n} °C", "below 0 °C for long"] },
     filterStop: "shutdown in {n} days", levelHours: "Running time per level", levelShare: "Level {l}", preOn: "Preheater on", preOff: "Preheater off", preT8: "after the preheater {v}",
     close: "Close", warmer: "Warmer", colder: "Colder", more: "More", less: "Less", undo: "Undo",
     unavailable: "unavailable", nowLabel: "Now", switchingOn: "switching on …", switchingOff: "switching off …",
@@ -724,6 +742,17 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
 .unit-chips .chip[data-k], .unit-chips #ch-hp { cursor: pointer; }
+.c-chip { cursor: pointer; font-family: inherit; }
+.c-chip b { transition: color .16s ease; }
+@media (hover: hover) { .c-chip:hover b { color: var(--accent); } .hc-row:hover b, .hc-row:hover .hc-n { color: var(--accent); } }
+.hc-list { display: grid; gap: 6px; margin-top: 10px; }
+.hc-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 14px;
+  border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); color: var(--fg); font: inherit; cursor: pointer; }
+.hc-row .led { width: 10px; height: 10px; border-radius: 50%; background: var(--fine); }
+.hc-row.warn .led { background: var(--warm); } .hc-row.bad .led { background: var(--danger); } .hc-row.off .led { background: var(--fg-3); opacity: .5; }
+.hc-row.off { opacity: .7; }
+.hc-n { display: grid; gap: 2px; font-weight: 600; transition: color .16s ease; } .hc-n small { font-weight: 500; color: var(--fg-2); font-size: .78rem; }
+.hc-row b { font-weight: 600; white-space: nowrap; transition: color .16s ease; }
 .hp-ice { display: block; width: 100%; margin-top: 5px; } .hp-ice[hidden] { display: none; }
 .hp-ice-row { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; font-weight: 500; color: var(--fg-2); }
 .hp-ice-bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg-3) 25%, transparent); overflow: hidden; }
@@ -1467,7 +1496,7 @@ class ProxonPanel extends HTMLElement {
         <div class="status" id="status">
           <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
           <span class="chip" id="c-op-wrap">${t.op} <b id="c-op">–</b></span>
-          <span class="chip"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></span>
+          <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></button>
         </div>
         <section class="favs" id="favs" aria-label="${t.blocks.favs}"><div class="fav-list" id="fav-list"></div><p class="hint fav-none" id="fav-none">${t.favNone}</p></section>
         <div class="desk" id="desk" hidden>
@@ -1475,6 +1504,7 @@ class ProxonPanel extends HTMLElement {
             <button class="dk-stat" data-k="AktuellerBetrieb"><i class="led" id="dk-op-led"></i>${t.dk.op} <b id="dk-op">–</b></button>
             <button class="dk-stat" data-k="Stoerung"><i class="led" id="dk-fault-led"></i>${t.dk.fault} <b id="dk-fault">–</b></button>
             <button class="dk-stat" data-k="FilterRestStunden" id="dk-filter-wrap"><i class="led" id="dk-filter-led"></i>${t.dk.filter} <b class="dk-n" id="dk-filter">–</b></button>
+            <button class="dk-stat" id="dk-health"><i class="led" id="dk-health-led"></i>${t.hc.title}</button>
             <button class="dk-stat" data-k="T3Frischluft">${t.dk.outside} <b class="dk-n" id="dk-out">–</b></button>
           </div>
           <div class="dk-pages">
@@ -1663,6 +1693,8 @@ class ProxonPanel extends HTMLElement {
         <button class="close" id="sheet-close" aria-label="${t.close}">✕</button><div id="sheet-body"></div></div>`;
     this.$("menu").addEventListener("click", () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
     this.$("boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
+    this.$("c-chip").addEventListener("click", e => this._sheetHealth(e.currentTarget));
+    this.$("dk-health").addEventListener("click", e => this._sheetHealth(e.currentTarget));
     // the demo's note: to the integration's page, where "Reconfigure" connects the real unit (inside Home Assistant, no reload)
     this.$("demo-link").addEventListener("click", e => {
       e.preventDefault();
@@ -2022,7 +2054,8 @@ class ProxonPanel extends HTMLElement {
     this.$("c-op-wrap").hidden = !op;
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
-    setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : t.ok);
+    const hcWarn = this._health().filter(c => c.lvl !== "ok" && c.lvl !== "off").length;  // the health check's points
+    setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : hcWarn ? (hcWarn === 1 ? t.hc.warn1 : fill(t.hc.warn, { n: hcWarn })) : t.ok);
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
     const fw = (this.st("FilterRestStunden_warning") || {}).attributes || {};  // the unit's own reminder counts as due
     const fg = this.$("filters"), due = filter && (this.hours("FilterRestStunden") === 0 || fw.unit_reports_due === true);
@@ -2032,7 +2065,7 @@ class ProxonPanel extends HTMLElement {
     const by = (this.st("Bypass") || {}).state === "on";
     this.$("bypass").style.display = by ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").classList.toggle("by", by);
-    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter ? "var(--warm)" : "var(--fine)";
+    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter || hcWarn ? "var(--warm)" : "var(--fine)";
     // unit: the four airs at the pipe ends, the bands coloured from inlet to outlet
     const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
@@ -2208,6 +2241,7 @@ class ProxonPanel extends HTMLElement {
     }
     // the unit's figures (the same as the cards say)
     setText($("dk-hp"), $("hp-step").textContent || "–");
+    { const hc = this._health(); led($("dk-health-led"), hc.some(c => c.lvl === "bad") ? "bad" : hc.some(c => c.lvl === "warn") ? "heat" : "ok"); }
     // the evaporator's ice, as in the heat pump tile (only while it heats)
     hide($("dk-ice-wrap"), this.$("hp-ice").hidden); setText($("dk-ice"), this.$("hp-ice").classList.contains("thaw") ? t.hpDefrost : this.$("hp-ice-v").textContent);
     const fig = (id, src) => { const wrap = $(`dk-${id}-wrap`), from = $(src); hide(wrap, !from || !from.textContent || from.closest("[hidden]") !== null); setText($(`dk-${id}`), from ? from.textContent : "–"); };
@@ -3489,6 +3523,58 @@ class ProxonPanel extends HTMLElement {
       this._hpThaw();
       this._hpHours();
       this._hpDraw();
+    });
+  }
+  // ---------- health check: every reading with a guide range as a traffic light ----------
+  _health() {
+    const H = this.t.hc, n = k => this.num(k), f = (v, d = 0) => this.fmt(v, d), out = [];
+    const add = (k, def, lvl, value, note = "") => out.push({ k, name: def[0], lvl, value, note });
+    const runs = (n("DrehzahlKompressor") || 0) > 0, heating = runs && (this.st("AktuellerBetrieb") || {}).state !== "cooling";
+    const fault = this.st("Stoerung");
+    if (fault) add("Stoerung", H.fault, fault.state === "on" ? "bad" : "ok", fault.state === "on" ? H.fault[2] : H.fault[1]);
+    const fl = this.hours("FilterRestStunden"), stop = n("FilterAbschaltungTage");
+    if (fl !== null) add("FilterRestStunden", H.filter, stop !== null ? (stop <= 7 ? "bad" : "warn") : fl <= 30 * 24 ? "warn" : "ok",
+      stop !== null ? fill(H.filter[3], { n: f(stop) }) : fill(H.filter[1], { n: f(Math.round(fl / 24)) }), stop === null && fl <= 30 * 24 ? H.filter[2] : "");
+    const sh = n("UeberhitzungIst"), shs = n("UeberhitzungSoll");
+    if (sh !== null && shs !== null) add("UeberhitzungIst", H.sh, !heating ? "off" : Math.abs(sh - shs) > 3 ? "warn" : "ok",
+      heating ? fill(H.sh[1], { v: f(sh, 1), s: f(shs, 1) }) : H.off, !heating ? H.sh[3] : Math.abs(sh - shs) > 3 ? H.sh[2] : "");
+    const th = n("AbtauenStartsHeute"), run = n("KompressorLaufzeitHeute");
+    if (th !== null && run !== null) { const often = run >= 3 && th / run > 1.5;  // more than every 40 minutes of running
+      add("AbtauenStartsHeute", H.thaw, often ? "warn" : "ok", fill(H.thaw[1], { n: f(th), h: f(run, 1) }), often ? H.thaw[2] : ""); }
+    const ice = n("Vereisung");
+    if (ice !== null) add("Vereisung", H.ice, !heating ? "off" : ice >= 110 && !this.swOn("Abtauen") ? "warn" : "ok", heating ? fill(H.ice[1], { n: f(ice) }) : H.off,
+      heating && ice >= 110 && !this.swOn("Abtauen") ? H.ice[2] : "");
+    const rec = n("Waermerueckgewinnung"), rw = n("WaermerueckgewinnungWoche"), rb = n("WaermerueckgewinnungBest");
+    if (rec !== null || rw !== null) { const drop = rw !== null && rb !== null && rb - rw >= 5;
+      add("Waermerueckgewinnung", H.rec, drop ? "warn" : "ok", fill(H.rec[1], { n: f(rec ?? rw) }), drop ? fill(H.rec[2], { a: f(rw), b: f(rb) }) : ""); }
+    const fa = n("DrehzahlZuluft"), fb = n("DrehzahlAbluft");
+    if (fa && fb) { const apart = Math.abs(fa - fb) / Math.max(fa, fb) * 100;
+      add("DrehzahlZuluft", H.fans, apart >= 15 ? "warn" : "ok", fill(H.fans[1], { a: f(fa), b: f(fb) }), apart >= 15 ? fill(H.fans[2], { n: f(apart) }) : ""); }
+    const st = n("KompressorStartsHeute");
+    if (st !== null) add("KompressorStartsHeute", H.starts, st >= 30 ? "bad" : st >= 20 ? "warn" : "ok", fill(H.starts[1], { n: f(st) }), st >= 30 ? H.starts[2] : st >= 20 ? H.starts[3] : "");
+    const hum = n("LuftfeuchteRel");
+    const dry = hum && hum < Math.min(n("GrenzwertFeuchte") ?? 40, 40) - 3;  // as the notice
+    if (hum) add("LuftfeuchteRel", H.hum, dry || hum > 65 ? "warn" : "ok", fill(H.hum[1], { n: f(hum) }), dry ? H.hum[2] : hum > 65 ? H.hum[3] : "");
+    const leg = this.hours("T300LegionellenZaehler");
+    if (leg !== null) add("T300LegionellenZaehler", H.leg, leg > 7 * 24 ? "warn" : "ok", fill(H.leg[1], { n: f(leg / 24) }), leg > 7 * 24 ? H.leg[2] : "");
+    const drift = n("UhrAbweichung");
+    if (drift !== null) add("UhrAbweichung", H.clock, Math.abs(drift) >= 10 ? "warn" : "ok", Math.abs(drift) >= 10 ? fill(H.clock[2], { n: f(Math.abs(drift)) }) : H.clock[1]);
+    const ev = n("T300Verdampfer");
+    if (ev !== null) add("T300Verdampfer", H.t300, (this._iceSince && Date.now() - this._iceSince > 30 * 60000) ? "warn" : "ok", fill(H.t300[1], { n: f(ev, 1) }),
+      this._iceSince && Date.now() - this._iceSince > 30 * 60000 ? H.t300[2] : "");
+    return out;
+  }
+  _sheetHealth(from) {
+    const H = this.t.hc;
+    this._openSheet(`<h3>${H.title}</h3><p class="sub" id="hc-sub"></p><div class="hc-list" id="hc-list"></div><p class="hint">${H.hint}</p>`, from, () => {
+      this.$("hc-list").addEventListener("click", ev => { const b = ev.target.closest(".hc-row"); const id = b && this.id(b.dataset.k); if (id) this._history(id, from); });
+    }, () => {
+      const list = this._health(), warn = list.filter(c => c.lvl === "warn" || c.lvl === "bad").length;
+      setText(this.$("hc-sub"), warn ? (warn === 1 ? H.warn1 : fill(H.warn, { n: warn })) : H.ok);
+      const order = { bad: 0, warn: 1, ok: 2, off: 3 };
+      const html = [...list].sort((a, b) => order[a.lvl] - order[b.lvl]).map(c => `<button class="hc-row ${c.lvl}" data-k="${c.k}"><i class="led" aria-hidden="true"></i>
+        <span class="hc-n">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ""}</span><b class="num">${esc(c.value)}</b></button>`).join("");
+      const box = this.$("hc-list"); if (box.innerHTML !== html) box.innerHTML = html;
     });
   }
   // defrosts per day over the day's outdoor average (the days the integration counted), and what they cost

@@ -133,3 +133,13 @@ def test_day_points_keep_defrosts_and_heat_recovery() -> None:
     days = [{"d": f"2026-11-{i:02d}", "rec": 75.0} for i in range(1, 29)] + [{"d": f"2026-12-{i:02d}", "rec": 69.0} for i in range(1, 8)]
     assert recovery_trend(days) == {"WaermerueckgewinnungWoche": 69.0, "WaermerueckgewinnungBest": 75.0}
     assert recovery_trend(days[:3])["WaermerueckgewinnungWoche"] is None
+
+
+def test_legionella_counter_counts_wall_time() -> None:
+    # the same unit 13.5 h apart: the counter rose by 13.6 h (low 6399 -> 5191 while the 2-hour steps went 307 -> 314)
+    g = R.BY_KEY["T300LegionellenZaehler"]
+
+    def read(low: int, high: int) -> float:
+        return R.parse_values([g], {"response": {"data": [{"value": low}, {"value": high}]}})[g.key]
+
+    assert read(5191, 314) == 629.4 and round(read(5191, 314) - read(6399, 307), 1) == 13.6

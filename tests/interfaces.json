@@ -194,6 +194,7 @@
   "sensor.T13Kompressor",
   "sensor.T1Zuluft",
   "sensor.T300Kompressor",
+  "sensor.T300LegionellenZaehler",
   "sensor.T300LuefterDrehzahl",
   "sensor.T300Saugleitung",
   "sensor.T300Verdampfer",

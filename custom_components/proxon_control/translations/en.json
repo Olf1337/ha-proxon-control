@@ -653,6 +653,9 @@
       },
       "heat_recovery_best": {
         "name": "Heat recovery best week"
+      },
+      "legionella_counter": {
+        "name": "Since last legionella protection (unit)"
       }
     },
     "select": {

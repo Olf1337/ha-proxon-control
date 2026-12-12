@@ -95,7 +95,8 @@ class DemoUnit:
         self.hours = {"Betriebsstundenzaehler": 21840.0, "StundenVorwaerme": 12.0, "StundenKompressorKuehlen": 310.0,
                       "StundenKompressorHeizen": 8420.0, "StundenAbtauen": 196.0, "StundenStufe1": 3120.0,
                       "StundenStufe2": 9860.0, "StundenStufe3": 7240.0, "StundenStufe4": 410.0,
-                      "T300StundenKompressor": 6120.0, "T300StundenHeizstab": 184.0}
+                      "T300StundenKompressor": 6120.0, "T300StundenHeizstab": 184.0,
+                      "T300LegionellenZaehler": 98.0}  # 4 days since the last legionella heating
         self.boost_left = 0.0  # minutes of intensive ventilation left
         self._fill_settings()
         for n, (_, base, offset, _ptc) in DEMO_ROOMS.items():
@@ -313,6 +314,7 @@ class DemoUnit:
             self.hours["T300StundenKompressor"] += hours
         if relay_heater:
             self.hours["T300StundenHeizstab"] += hours
+        self.hours["T300LegionellenZaehler"] += hours
         self.put("LaufzeitFilter", self.filter_hours)
         for key, value in self.hours.items():
             self.put(key, value)

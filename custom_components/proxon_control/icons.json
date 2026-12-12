@@ -461,6 +461,9 @@
       },
       "heat_recovery_best": {
         "default": "mdi:trophy-outline"
+      },
+      "legionella_counter": {
+        "default": "mdi:bacteria-outline"
       }
     },
     "switch": {

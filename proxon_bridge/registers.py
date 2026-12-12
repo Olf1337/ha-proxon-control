@@ -223,6 +223,8 @@ def _registers() -> list[Reg]:
         Reg("T300RelaisHeizstab", False, (3, 26), None, "bool"),
         Reg("T300StundenKompressor", False, (3, 47), None, "u32h", 2),
         Reg("T300StundenHeizstab", False, (3, 51), None, "u32h", 2),
+        # Modbus list 3x0859/0860 "LegionallaCnt": hours since the hot-water module's last legionella heating (same 2-hour steps)
+        Reg("T300LegionellenZaehler", False, (3, 59), None, "u32h", 2),
         # night setback of the room temperature: its own time program at the unit (Modbus 614-619 = set point object 5, 107-112;
         # written like the weekly schedule to object 0, address 2 x Modbus + 10)
         Reg("NachtabsenkungStartH", True, (5, 107), (0, 1238)),

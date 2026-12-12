@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Defrosts per day over the outdoor temperature in the heat pump sheet, with the last week's average, energy and cost. Notices: dry air (below the unit's humidity limit, also when the unit lowers the fans because of it), heat recovery of the last week clearly below the unit's best week. Energy tab: "Months" with outdoor temperature, heat, COP, power, cost, defrosts and heat recovery per month. Control desk shows the icing. Blueprint "Heat pump looks unusual" (many defrosts, icing without defrost, many compressor starts). English README as its own file. Fixed: T300 compressor and heater hours (were far too high: the counter steps in 2 hours).
+**Not released yet:** Defrosts per day over the outdoor temperature in the heat pump sheet, with the last week's average, energy and cost. Notices: dry air (below the unit's humidity limit, also when the unit lowers the fans because of it), heat recovery of the last week clearly below the unit's best week. Energy tab: "Months" with outdoor temperature, heat, COP, power, cost, defrosts and heat recovery per month. Control desk shows the icing. Blueprint "Heat pump looks unusual" (many defrosts, icing without defrost, many compressor starts). English README as its own file. Health check: the status chip ("All fine" / "2 points to check") opens a list with traffic lights for fault, filters, superheat, defrosting, icing, heat recovery, fans, compressor starts, humidity, legionella and clock; also in the control desk. Sensor "Since last legionella protection (unit)" from the hot-water module's own counter. Fixed: T300 compressor and heater hours (were far too high: the counter steps in 2 hours).
 
 **New in 1.2.8b1 (beta):** Icing on the start page while the heat pump heats: a bar in the heat pump tile and the evaporator in the diagram filling up with ice, "Ice 62 %" next to it (opens its history); "defrosting" while it thaws. New logo (heat exchanger with warm and cold air), also as the icon in HACS and Home Assistant; README head with logo and badges.
 
@@ -299,6 +299,8 @@ nobody home).
 - Steuerpult: Vereisung
 - Blueprint „Wärmepumpe auffällig“: oft Abtauen, Vereisung ohne Abtauen, viele Kompressor-Starts
 - Englische README als eigene Datei
+- Gesundheitscheck: Status-Chip („Alles in Ordnung“ / „2 Punkte prüfen“) öffnet eine Liste mit Ampeln für Störung, Filter, Überhitzung, Abtauen, Vereisung, Wärmerückgewinnung, Lüfter, Kompressor-Starts, Luftfeuchte, Legionellenschutz und Uhr; auch im Steuerpult
+- Sensor „Seit letztem Legionellenschutz (Anlage)“ aus dem eigenen Zähler des Warmwasser-Moduls
 - Behoben: Betriebsstunden von T300-Kompressor und Heizstab viel zu hoch (Zähler zählt in 2-Stunden-Schritten)
 
 ### Neu in Version 1.2.8b1 (Beta)
