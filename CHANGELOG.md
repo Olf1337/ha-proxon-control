@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Icing on the start page while the heat pump heats: a bar in the heat pump tile and the evaporator in the diagram filling up with ice, "Ice 62 %" next to it (opens its history); "defrosting" while it thaws.
+
 **New in 1.2.7:** contains everything from 1.2.7b1 to 1.2.7b4: customise the start page (show, hide and move sections and rooms, favourite values); room sheet with the day, heating panel energy and temperature correction; T300 sheet with its own drawing, immersion heater switch; notices bar; values from Proxon's Modbus list (real suction gas T11, condenser, evaporator, superheat, heat demand, icing and defrost settings, preheater with T8); operating hours and running time per fan level; bypass minimum fresh air and hysteresis; overdue filter: days until the unit switches itself off; "All histories" on one time axis; larger diagram on large screens; no cooling elements on heating-only units.
 
 **New in 1.2.7b4 (beta):** Less empty space around the unit diagram: unit and hot water side by side only from a page width where both fit (open or collapsed HA sidebar taken into account), below that one under the other with a larger diagram. Wide screens: diagram cropped to the unit (larger), the four air values large in its corners. Hot water next to the unit more compact: T300 tiles without their own heading (first tile "T300"), today's running time only in the T300 sheet. New values from Proxon's Modbus list: suction gas (T11), condenser (T10), evaporator (T5, T6), evaporation temperature, superheat, heat demand, allowed compressor output; defrost pressure difference, threshold, icing in % and the unit's defrost and supply air settings; heat pump sheet with a defrost section, suction gas gauge now T11. Preheater: on/off and T8 after it (ventilation sheet, sensors). Operating hours in the heat pump sheet (heating, cooling, defrosting with its share, preheater), running time per fan level in the ventilation sheet. Filter overdue: days until the unit switches itself off (about 21 days after its reminder, users' experience), in the notices, chip, sheet and Repairs (error in the last week). Heating-only units: no cooling hours, no solar cooling. "All histories": air, refrigerant circuit, drives and power on one time axis with a shared pointer. To test: bypass minimum fresh air and hysteresis, temperature correction per room.
@@ -285,6 +287,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Vereisung auf der Startseite, solange die Wärmepumpe heizt: Leiste in der Kachel „Wärmepumpe“, Verdampfer im Schaubild füllt sich mit Eis, daneben „Eis 62 %“ (öffnet den Verlauf); beim Abtauen „taut ab“
 
 ### Neu in Version 1.2.7
 

@@ -35,6 +35,7 @@ const TEXT = {
     tl: { title: "Verlauf – alles", sub: "Luft, Kältekreis, Antriebe und Leistung auf einer Zeitachse", open: "Alle Verläufe",
       groups: { air: "Luft", circ: "Kältekreis", drive: "Antriebe", power: "Leistung" },
       s: { hot: "Heißgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
+    ice: "Vereisung", iceShort: "Eis {n} %",
     filterStop: "Abschaltung in {n} Tagen", levelHours: "Laufzeit je Stufe", levelShare: "Stufe {l}", preOn: "Vorwärmung an", preOff: "Vorwärmung aus", preT8: "nach Vorwärmung {v}",
     close: "Schließen", warmer: "Wärmer", colder: "Kälter", more: "Mehr", less: "Weniger", undo: "Rückgängig",
     unavailable: "nicht erreichbar", nowLabel: "Jetzt", switchingOn: "wird eingeschaltet …", switchingOff: "wird ausgeschaltet …",
@@ -136,6 +137,7 @@ const TEXT = {
     tl: { title: "History – everything", sub: "Air, refrigerant circuit, drives and power on one time axis", open: "All histories",
       groups: { air: "Air", circ: "Refrigerant circuit", drive: "Drives", power: "Power" },
       s: { hot: "Hot gas", pre: "before condenser", suc: "Suction gas", evap: "Evaporator", sup: "Supply", ext: "Extract", comp: "Compressor", all: "Total", vent: "Ventilation" } },
+    ice: "Icing", iceShort: "Ice {n} %",
     filterStop: "shutdown in {n} days", levelHours: "Running time per level", levelShare: "Level {l}", preOn: "Preheater on", preOff: "Preheater off", preT8: "after the preheater {v}",
     close: "Close", warmer: "Warmer", colder: "Colder", more: "More", less: "Less", undo: "Undo",
     unavailable: "unavailable", nowLabel: "Now", switchingOn: "switching on …", switchingOff: "switching off …",
@@ -709,6 +711,18 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
 .unit-chips .chip[data-k], .unit-chips #ch-hp { cursor: pointer; }
+.hp-ice { display: block; width: 100%; margin-top: 5px; } .hp-ice[hidden] { display: none; }
+.hp-ice-row { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; font-weight: 500; color: var(--fg-2); }
+.hp-ice-bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg-3) 25%, transparent); overflow: hidden; }
+.hp-ice-bar i { display: block; height: 100%; border-radius: 2px; background: var(--cold); transition: width .6s ease; }
+.hp-ice.high .hp-ice-bar i { background: var(--warm); }
+.hp-ice.thaw .hp-ice-bar i { animation: ice-thaw 1.6s ease-in-out infinite alternate; }
+@keyframes ice-thaw { from { opacity: .35; } to { opacity: 1; } }
+.dg-coil rect.dg-ice { fill: color-mix(in srgb, var(--cold) 55%, transparent); stroke: none; transition: height .6s ease, y .6s ease; }
+.dg-coil rect.dg-ice.thaw { animation: ice-thaw 1.6s ease-in-out infinite alternate; }
+svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
+@media (hover: hover) { svg.diagram .dg-ice-t:hover { fill: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .hp-ice.thaw .hp-ice-bar i, .dg-coil rect.dg-ice.thaw { animation: none; } }
 .unit-chips #ch-hp { position: relative; padding-right: 32px; }
 #ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
 @media (hover: hover) { .unit-chips #ch-hp:hover .chev { color: var(--accent); } }
@@ -1546,9 +1560,10 @@ class ProxonPanel extends HTMLElement {
                 <text class="t-small dg-rpm num" id="rpm-e-t" x="246" y="194" text-anchor="middle"></text>
                 <text class="t-small dg-rpm num" id="rpm-s-t" x="514" y="194" text-anchor="middle"></text>
                 <g transform="translate(232 254)" class="dg-coil" id="hp-supply" data-k="T12VorKondensator T1Zuluft"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
-                <g transform="translate(528 254)" class="dg-coil" id="hp-exhaust" data-k="T11Sauggas DruckVerdampfer"><rect x="-11" y="-20" width="22" height="40" rx="4"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
+                <g transform="translate(528 254)" class="dg-coil" id="hp-exhaust" data-k="T11Sauggas DruckVerdampfer"><rect x="-11" y="-20" width="22" height="40" rx="4"/><rect class="dg-ice" id="hp-ice-fill" x="-9.5" y="18.5" width="19" height="0" rx="3"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
                 <text class="t-small dg-lbl" x="232" y="226" text-anchor="middle" id="hp-s-name">${t.condenser}</text>
                 <text class="t-small dg-lbl" x="528" y="226" text-anchor="middle" id="hp-e-name">${t.evaporator}</text>
+                <text class="t-small dg-ice-t" x="518" y="292" text-anchor="end" data-k="Vereisung" id="hp-ice-t"></text>
                 <path class="dg-pipe" d="M232 274 V 302 H 362 M398 302 H 528 V 274"/>
                 <g transform="translate(380 302)" class="dg-comp" id="hp-comp" data-k="DrehzahlKompressor"><rect x="-16" y="-12" width="32" height="24" rx="8"/><circle r="5"/></g>
                 <text class="t-small dg-rpm num" id="hp-c-v" x="380" y="332" text-anchor="middle"></text>
@@ -1569,7 +1584,7 @@ class ProxonPanel extends HTMLElement {
               </div>
               </div>
               <div class="unit-chips">
-                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><span class="hp-ice" id="hp-ice" hidden><span class="hp-ice-row"><span>${t.ice}</span><span class="num" id="hp-ice-v"></span></span><span class="hp-ice-bar"><i id="hp-ice-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor"><span class="cl">${t.compressor}</span><b class="num" id="comp">–</b></span>
                 <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden><span class="cl">${t.hotGas}</span><b class="num" id="hp-hot"></b></span>
                 <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T11Sauggas" hidden><span class="cl">${t.suction}</span><b class="num" id="hp-suc"></b></span>
@@ -2048,6 +2063,16 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("hp-step"), thaw ? t.hpDefrost : runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}${!cooling && copNow !== null ? ` · COP ${this.fmt(copNow, 1)}` : ""}` : t.hpOff);
     this.$("hp-open").hidden = comp === null;
     this.$("hp-dot").style.background = thaw || (runs && cooling) ? "var(--cold)" : runs ? "var(--water-hot)" : "var(--fg-3)";
+    // the evaporator's ice while heating: a bar in the heat pump tile and the coil filling up in the diagram
+    const ice = this.num("Vereisung"), iceOn = runs && !cooling && (ice !== null || thaw);
+    const ib = this.$("hp-ice"); if (ib.hidden !== !iceOn) ib.hidden = !iceOn;
+    setText(this.$("hp-ice-v"), thaw ? "" : ice === null ? "" : `${this.fmt(ice, 0)}\u00a0%`);
+    setAttr(this.$("hp-ice-bar"), "style", `width: ${thaw ? 100 : clamp(ice || 0, 0, 100)}%`);
+    ib.classList.toggle("thaw", thaw); ib.classList.toggle("high", !thaw && (ice || 0) >= 80);
+    const ih = iceOn ? (thaw ? 37 : clamp(ice || 0, 0, 100) / 100 * 37) : 0;
+    setAttr(this.$("hp-ice-fill"), "height", ih.toFixed(1)); setAttr(this.$("hp-ice-fill"), "y", (18.5 - ih).toFixed(1));
+    this.$("hp-ice-fill").classList.toggle("thaw", thaw);
+    setText(this.$("hp-ice-t"), !iceOn ? "" : thaw ? t.hpDefrost : fill(t.iceShort, { n: this.fmt(ice, 0) }));
     this.$("ch-hot").hidden = !runs || t13 === null; setText(this.$("hp-hot"), t13 === null ? "" : `${this.fmt(t13)} °C`);
     this.$("ch-suc").hidden = !runs || (t14 === null && p14 === null);
     setText(this.$("hp-suc"), [t14 === null ? null : `${this.fmt(t14)} °C`, p14 === null ? null : `${this.fmt(p14, 1)} bar`].filter(Boolean).join(" · "));
