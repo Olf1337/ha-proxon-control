@@ -1,7 +1,26 @@
-# Proxon Control für Home Assistant
+<p align="center">
+  <img src="docs/logo.svg" width="128" alt="Proxon Control">
+</p>
 
-[![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Olf1337&repository=ha-proxon-control&category=integration)
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/paypalme/olf1337)
+<h1 align="center">Proxon Control für Home Assistant</h1>
+
+<p align="center">Lüftung, Wärmepumpe, Räume und Warmwasser (T300) der Proxon-Anlage in Home Assistant – lokal, mit Demo-Modus.</p>
+
+<p align="center">
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS Default"></a>
+  <a href="https://github.com/Olf1337/ha-proxon-control/releases/latest"><img src="https://img.shields.io/github/v/release/Olf1337/ha-proxon-control" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41BDF5?logo=homeassistant&amp;logoColor=white" alt="Home Assistant 2026.3+">
+  <a href="https://github.com/Olf1337/ha-proxon-control/actions/workflows/validate.yml"><img src="https://github.com/Olf1337/ha-proxon-control/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
+  <a href="https://github.com/Olf1337/ha-proxon-control/actions/workflows/tests.yml"><img src="https://github.com/Olf1337/ha-proxon-control/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Olf1337/ha-proxon-control" alt="Lizenz MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Olf1337&amp;repository=ha-proxon-control&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="In HACS öffnen"></a>
+  <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center"><a href="#english-summary">English summary</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
 
 Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komplett in Home Assistant – mit derselben Anmeldung wie die
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
@@ -21,7 +40,6 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 </p>
 <p align="center"><sub>Aufnahmen mit der eingebauten Demo-Anlage.</sub></p>
 
-*English summary below.*
 
 ## Funktionen
 

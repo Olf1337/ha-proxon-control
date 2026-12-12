@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Icing on the start page while the heat pump heats: a bar in the heat pump tile and the evaporator in the diagram filling up with ice, "Ice 62 %" next to it (opens its history); "defrosting" while it thaws.
+**Not released yet:** Icing on the start page while the heat pump heats: a bar in the heat pump tile and the evaporator in the diagram filling up with ice, "Ice 62 %" next to it (opens its history); "defrosting" while it thaws. New logo (heat exchanger with warm and cold air), also as the icon in HACS and Home Assistant; README head with logo and badges.
 
 **New in 1.2.7:** contains everything from 1.2.7b1 to 1.2.7b4: customise the start page (show, hide and move sections and rooms, favourite values); room sheet with the day, heating panel energy and temperature correction; T300 sheet with its own drawing, immersion heater switch; notices bar; values from Proxon's Modbus list (real suction gas T11, condenser, evaporator, superheat, heat demand, icing and defrost settings, preheater with T8); operating hours and running time per fan level; bypass minimum fresh air and hysteresis; overdue filter: days until the unit switches itself off; "All histories" on one time axis; larger diagram on large screens; no cooling elements on heating-only units.
 
@@ -290,6 +290,7 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Neues Logo (Wärmetauscher mit warmer und kalter Luft), auch als Icon in HACS und Home Assistant; README-Kopf mit Logo und Badges
 - Vereisung auf der Startseite, solange die Wärmepumpe heizt: Leiste in der Kachel „Wärmepumpe“, Verdampfer im Schaubild füllt sich mit Eis, daneben „Eis 62 %“ (öffnet den Verlauf); beim Abtauen „taut ab“
 
 ### Neu in Version 1.2.7
