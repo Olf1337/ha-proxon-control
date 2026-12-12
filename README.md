@@ -149,8 +149,9 @@ kann der Server-Weg ausfallen. Heimnetz-Protokoll nach [ha-lan-proxon](https://g
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Das Hilfsprogramm für den Server-Weg wird nur von GitHub Actions aus `helper/` gebaut
 (prüfbar mit `gh attestation verify … --repo Olf1337/ha-proxon-control`).
 
-**Weitere Möglichkeit:** Wer die Anlage ohne Modbus-Modul am HESP-Bus mitlesen möchte: **PROXON HESP für Home Assistant**
-(DNier/proxon-hesp-homeassistant auf GitHub).
+**Weitere Möglichkeiten:**
+- Ohne Modbus-Modul am HESP-Bus mitlesen: **PROXON HESP für Home Assistant** (DNier/proxon-hesp-homeassistant auf GitHub).
+- Mit dem Modbus-Modul der FWT (Modbus TCP oder RTU): **Proxon FWT (Modbus)** (bertel2020/HA-Proxon_FWT auf GitHub).
 
 Änderungen: [CHANGELOG.md](CHANGELOG.md)
 
