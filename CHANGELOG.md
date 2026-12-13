@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Sheets (ventilation, heat pump …) after Apple's motion rules: opening without a bounce (no gap at the bottom), a bounce only after a fling; dragging starts after 8 px; a pause before letting go is no fling; a sheet grabbed again while it closes stays fully usable; with "reduce motion" a short fade in and out.
+**New in 1.3.0b2 (beta):** Sheets (ventilation, heat pump …) after Apple's motion rules: opening without a bounce (no gap at the bottom), a bounce only after a fling; dragging starts after 8 px; a pause before letting go is no fling; a sheet grabbed again while it closes stays fully usable; with "reduce motion" a short fade in and out.
 
 **New in 1.3.0b1 (beta):** Clearer: on a phone the ventilation and hot-water buttons as one compact row; rooms with a light tint instead of an outline (heating / too cold); headings in normal case instead of capitals; "All heating panels" as a switch beside the rooms instead of a card of its own; status dots grey while all is fine; flatter shadows on the small tiles in the Soft look.
 
@@ -300,7 +300,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.3.0b2 (Beta)
 
 - Blätter (Lüftung, Wärmepumpe …) nach Apples Bewegungsregeln: Öffnen ohne Nachfedern (kein Spalt am unteren Rand), Nachfedern nur nach einem Wisch; erst ab 8 px Bewegung wird gezogen; eine Pause vor dem Loslassen zählt nicht als Wisch; ein Blatt, das man beim Schließen wieder greift, bleibt voll bedienbar; bei „Bewegung reduzieren“ kurzes Ein- und Ausblenden
 
