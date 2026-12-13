@@ -916,9 +916,10 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .room-name .lock.on svg { opacity: 1; color: var(--fg); }
 .room-name .win svg { fill: none; stroke: var(--cold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 16px; height: 16px; }
 .scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; z-index: 20; }
-.sheet { position: fixed; left: 50%; bottom: 0; z-index: 21; width: min(560px, 100%); max-height: 86%; overflow: auto; transform: translate(-50%, 110%);
+@media (prefers-reduced-motion: reduce) { .sheet, .scrim { transition: opacity 200ms ease; } }
+.sheet { position: fixed; left: 50%; bottom: -48px; z-index: 21; width: min(560px, 100%); max-height: 86%; overflow: auto; transform: translate(-50%, 110%);
   background: var(--glass-strong); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border-radius: 26px 26px 0 0; box-shadow: var(--sheet-shadow); touch-action: none; overscroll-behavior: contain;
-  padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
+  padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
 /* a sheet longer than the screen scrolls; then only the handle and the title drag it closed */
 .sheet.scrolls { touch-action: pan-y; }
 .sheet.scrolls .grabber, .sheet.scrolls h3, .sheet.scrolls .sub { touch-action: none; }
@@ -3343,57 +3344,78 @@ class ProxonPanel extends HTMLElement {
     this.$("sheet-close").addEventListener("click", () => this._closeSheet());
     scrim.addEventListener("click", () => this._closeSheet());
     this.shadowRoot.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) this._closeSheet(); });
+    const DRAG_START = 8;  // px before a press becomes a drag (a tap on a value never twitches the sheet)
+    // grabbed while it closes: it is open again (taps on the dim background close it, its values update), then follows the finger
+    const grab = () => {
+      if (!this._sheetClosing) return;
+      this._sheetClosing = false; this.$("scrim").style.pointerEvents = "auto"; this._sheetRefresh = this._closingRefresh || null;
+    };
     let sd = null;
     sheet.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch") return;  // touch: the touch handlers below (they know about scrolling)
       if (e.target.closest("button, input") || sheet.scrollTop > 0) return;
       if (sheet.classList.contains("scrolls") && !e.target.closest(".grabber, h3, .sub")) return;
-      sd = { y: e.clientY, v: this._sheetY.x, h: sheet.offsetHeight, hist: [{ y: e.clientY, t: e.timeStamp }] }; sheet.setPointerCapture(e.pointerId);
+      sd = { y: e.clientY, active: false, id: e.pointerId };
     });
     sheet.addEventListener("pointermove", e => {
       if (!sd) return;
-      sd.hist.push({ y: e.clientY, t: e.timeStamp }); if (sd.hist.length > 6) sd.hist.shift();
+      if (!sd.active) {
+        if (Math.abs(e.clientY - sd.y) < DRAG_START) return;
+        grab(); sd.active = true; sd.y = e.clientY; sd.v = this._sheetY.x; sd.h = sheet.offsetHeight; sd.hist = []; sheet.setPointerCapture(sd.id);
+      }
+      sd.hist.push({ y: e.clientY, t: e.timeStamp }); if (sd.hist.length > 12) sd.hist.shift();
       let v = sd.v + (e.clientY - sd.y) / (sd.h * 1.1); if (v < 0) v = -rubber(-v, 0.3);
       this._sheetY.set(v);
     });
-    const release = d => {  // let go: closes when pulled far or flung down, else springs back
-      const a = d.hist[0] || { y: 0, t: 0 }, b = d.hist[d.hist.length - 1] || a, vel = (b.y - a.y) / Math.max(1, b.t - a.t) * 1000, rel = vel / (d.h * 1.1);
-      if (this._sheetY.x + project(vel) / (d.h * 1.1) > 0.45) this._closeSheet(rel); else this._sheetY.to(0, { damping: 0.8, response: 0.3, velocity: rel });
+    const release = (d, at) => {  // let go: closes when pulled far or flung down, else springs back
+      // the speed of the last 100 ms before letting go only: a pause before letting go is no fling
+      const recent = d.hist.filter(p => at - p.t <= 100), last = recent[recent.length - 1];
+      const a = recent[0], vel = a && last && last.t > a.t ? (last.y - a.y) / (last.t - a.t) * 1000 : 0, rel = vel / (d.h * 1.1);
+      if (this._sheetY.x + project(vel) / (d.h * 1.1) > 0.45) this._closeSheet(rel);
+      else this._sheetY.to(0, { damping: Math.abs(vel) > 200 ? 0.8 : 1, response: 0.3, velocity: rel });  // a bounce only after a fling
     };
-    const up = () => { if (sd) release(sd); sd = null; };
+    const up = e => { if (sd && sd.active) release(sd, e.timeStamp); sd = null; };
     sheet.addEventListener("pointerup", up); sheet.addEventListener("pointercancel", up);
     // a long sheet (it scrolls): at its top, pulling down anywhere moves the sheet (as on iOS), pulling up scrolls it;
     // before, only its head could be pulled, and a sheet full of buttons (the heat pump's gauges) could only be closed with ✕
     let td = null;
     sheet.addEventListener("touchstart", e => {
-      td = !sd && sheet.classList.contains("scrolls") && e.touches.length === 1 && !e.target.closest("input") && sheet.scrollTop <= 0
+      td = e.touches.length === 1 && !e.target.closest("input") && sheet.scrollTop <= 0
+        && (sheet.classList.contains("scrolls") || !e.target.closest("button, input"))
         ? { y: e.touches[0].clientY, active: false } : null;
     }, { passive: true });
     sheet.addEventListener("touchmove", e => {
       if (!td) return;
       const y = e.touches[0].clientY;
       if (!td.active) {
-        if (y < td.y || sheet.scrollTop > 0) { td = null; return; }  // up: the sheet scrolls
-        if (y === td.y) return;
-        td.active = true; td.y0 = y; td.v = this._sheetY.x; td.h = sheet.offsetHeight; td.hist = [];
+        if (y < td.y - DRAG_START || sheet.scrollTop > 0) { td = null; return; }  // up: the sheet scrolls
+        if (y - td.y < DRAG_START) return;
+        grab(); td.active = true; td.y0 = y; td.v = this._sheetY.x; td.h = sheet.offsetHeight; td.hist = [];
       }
       if (e.cancelable) e.preventDefault();
-      td.hist.push({ y, t: e.timeStamp }); if (td.hist.length > 6) td.hist.shift();
+      td.hist.push({ y, t: e.timeStamp }); if (td.hist.length > 12) td.hist.shift();
       let v = td.v + (y - td.y0) / (td.h * 1.1); if (v < 0) v = -rubber(-v, 0.3);
       this._sheetY.set(v);
     }, { passive: false });
-    const tend = () => { if (td && td.active) release(td); td = null; };
+    const tend = e => { if (td && td.active) release(td, e.timeStamp); td = null; };
     sheet.addEventListener("touchend", tend); sheet.addEventListener("touchcancel", tend);
   }
   _openSheet(html, from, wire, refresh) {
     this._opener = from; this._sheetCtl = []; this.$("sheet-body").innerHTML = html; setHidden(this.$("sheet"), false); this.$("scrim").style.pointerEvents = "auto";
     wire(); this._sheetRefresh = refresh || null; if (refresh) refresh();
-    this._sheetY.to(0, { damping: 0.8, response: 0.3 });
+    this._sheetClosing = false;
     const sheet = this.$("sheet");
+    if (reduceMotion.matches) { sheet.style.opacity = "0"; this._sheetY.set(0); requestAnimationFrame(() => { sheet.style.opacity = "1"; }); }
+    else { sheet.style.opacity = ""; this._sheetY.to(0, { damping: 1, response: 0.35 }); }
     requestAnimationFrame(() => { sheet.classList.toggle("scrolls", sheet.scrollHeight > sheet.clientHeight + 1); this.$("sheet-close").focus({ preventScroll: true }); });
   }
   _closeSheet(velocity) {
-    this.$("scrim").style.pointerEvents = "none"; this._sheetRefresh = null;
-    this._sheetY.to(1, { damping: 1, response: 0.3, velocity, onRest: () => { setHidden(this.$("sheet"), true); } });
+    const sheet = this.$("sheet");
+    this.$("scrim").style.pointerEvents = "none"; this._closingRefresh = this._sheetRefresh; this._sheetRefresh = null; this._sheetClosing = true;
+    const done = () => { if (this._sheetClosing) { this._sheetClosing = false; setHidden(sheet, true); } };
+    if (reduceMotion.matches) {  // a short fade out, then away
+      sheet.style.opacity = "0"; this.$("scrim").style.opacity = "0"; setTimeout(() => { if (this._sheetClosing) { done(); this._sheetY.set(1); } }, 200);
+    } else this._sheetY.to(1, { damping: 1, response: 0.3, velocity, onRest: done });
     // back to what opened it, without scrolling the page there (a tile under a half visible card made the page jump)
     if (this._opener) this._opener.focus({ preventScroll: true });
   }
