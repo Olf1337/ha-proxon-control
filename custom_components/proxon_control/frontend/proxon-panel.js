@@ -26,7 +26,7 @@ const TEXT = {
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} Min. Duschen", middle: "Mitte", min: "Min.",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} % – Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage – Details", filter: "Filter wechseln – fällig", clock: "Uhr der Anlage weicht um {n} min ab – am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C – kann vereisen", rod: "Heizstab heizt – braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben – heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", allElShort: "Alle Wärmeelemente", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben · gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden · gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} % – Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage – Details", filter: "Filter wechseln – fällig", clock: "Uhr der Anlage weicht um {n} min ab – am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C – kann vereisen", rod: "Heizstab heizt – braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben – heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C – bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite · ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag · ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild · für die Energie", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
     element: { off: "Heizpanel aus", ready: "Heizpanel bereit", heating: "Heizpanel heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
@@ -144,7 +144,7 @@ const TEXT = {
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
-    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", al: { rec: "Heat recovery dropped: 7 days avg. {a} % instead of {b} % – check filters and heat exchanger", t300: "Hot water module fault: {t}", unit: "Unit fault – details", filter: "Change the filters – due", clock: "The unit's clock is {n} min off – set it at its control panel", ice: "T300 evaporator below 0 °C for {n} min – it can ice up", rod: "Immersion heater heating – uses more power", cycling: "Compressor starts often: {n} starts today", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed – heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
+    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", allElShort: "All heating panels", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓ · saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections · saved for your user", editLeft: "Move left", editRight: "Move right", al: { rec: "Heat recovery dropped: 7 days avg. {a} % instead of {b} % – check filters and heat exchanger", t300: "Hot water module fault: {t}", unit: "Unit fault – details", filter: "Change the filters – due", clock: "The unit's clock is {n} min off – set it at its control panel", ice: "T300 evaporator below 0 °C for {n} min – it can ice up", rod: "Immersion heater heating – uses more power", cycling: "Compressor starts often: {n} starts today", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed – heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below 0 °C – if it stays there long, it can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page · a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day · a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate · for the energy", notSet: "not entered", allOn: "{a} of {b} rooms on",
     allOff: "Heating elements of all rooms off", allOnDone: "Heating elements of all rooms on",
     element: { off: "Heating panel off", ready: "Heating panel ready", heating: "Heating panel heating" },
     ventilation: "Ventilation", mode: "Operating mode", boostSub: "runs {m} minutes, then back", waterTarget: "Target temperature",
@@ -541,9 +541,9 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .lvl-bar .l1, .lvl-k.l1 { opacity: .35; } .lvl-bar .l2, .lvl-k.l2 { opacity: .55; } .lvl-bar .l3, .lvl-k.l3 { opacity: .78; }
 .lvl-k { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: baseline; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; text-transform: uppercase; font-size: 11px; }
+svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-transform: none; font-size: 11px; }
 .tl-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; }
-.tl-h { flex-basis: 100%; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-2); margin-top: 6px; }
+.tl-h { flex-basis: 100%; font-size: .75rem; letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-top: 6px; }
 .unit-temps div[data-k] { cursor: pointer; }
 .unit-temps b { transition: color 160ms ease; }
 @media (hover: hover) { .unit-temps div[data-k]:hover b { color: var(--accent); } }
@@ -558,7 +558,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; t
   :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(2) { right: 0; top: 0; text-align: right; }
   :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(3) { left: 0; bottom: 0; }
   :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(4) { right: 0; bottom: 0; text-align: right; }
-  :host(:not([tiles]):not([desk])) .unit-temps span { font: 600 clamp(.66rem, 1.35cqw, .85rem) var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
+  :host(:not([tiles]):not([desk])) .unit-temps span { font: 600 clamp(.72rem, 1.45cqw, .92rem) var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); }
   :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(1) span::after, :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(4) span::after { content: " →"; }
   :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(2) span::before, :host(:not([tiles]):not([desk])) .unit-temps div:nth-child(3) span::before { content: "← "; }
   :host(:not([tiles]):not([desk])) .unit-temps b { font: 750 clamp(1.2rem, 3.7cqw, 2.4rem)/1.1 var(--font-display); letter-spacing: -.02em; color: var(--fg); margin: 0; }
@@ -566,7 +566,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; t
   @media (hover: hover) { :host(:not([tiles]):not([desk])) .unit-temps div[data-k]:hover b { color: var(--accent); } }
 }
 .unit-temps div { padding: 10px 12px; border-radius: 14px; background: var(--line); min-width: 0; }
-.unit-temps span { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+.unit-temps span { display: block; font-size: .75rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
 .unit-temps b { display: block; font: 700 1.5rem/1.15 var(--font-display); letter-spacing: -.02em; margin-top: 2px; }
 .unit-temps small { display: block; font-size: .75rem; color: var(--fg-3); margin-top: 1px; }
 .unit-temps small:empty { display: none; }
@@ -578,7 +578,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; t
 .view { display: grid; gap: 20px; }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .group { display: grid; gap: 6px; }
-.group h2 { font: 600 .8125rem/1.2 var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 0 4px; }
+.group h2 { font: 600 .8125rem/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin: 0 4px; }
 .group .card { padding: 0 16px; }
 .group .card > :first-child { border-top: 0; }
 .group .foot { font-size: .8125rem; color: var(--fg-3); margin: 0 4px; }
@@ -600,7 +600,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; t
 .ico { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
 .ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .auto { border-top: 1px solid var(--line); }
-.auto-group { margin: 26px 0 4px; font-size: .875rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--fg-2); }
+.auto-group { margin: 26px 0 4px; font-size: .875rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
 .auto-group:first-child { margin-top: 10px; }
 .auto-group + .auto { border-top: 0; }
 .auto-head { display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
@@ -654,7 +654,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: .04em; t
 button.card { cursor: pointer; touch-action: manipulation; transition: transform 120ms ease-out; }
 button.card:active { transform: scale(.985); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.label { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: var(--fg-2); text-transform: uppercase; }
+.label { font-size: .9375rem; font-weight: 650; letter-spacing: 0; color: var(--fg); text-transform: none; }
 .hint { font-size: .8125rem; color: var(--fg-3); }
 .unit-tap { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; border-radius: 14px;
   transition: transform 120ms ease-out; touch-action: manipulation; }
@@ -686,8 +686,12 @@ button.card:active { transform: scale(.985); }
 .head-acts .chip .switch::after { width: 26px; height: 26px; }
 .head-acts .chip .switch[aria-checked="true"]::after { transform: translateX(20px); }
 /* on a phone each takes the full width, the boost's switch at the right end */
-@media (max-width: 600px) { .head-acts { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
-  .head-acts .chip { width: 100%; } .head-acts .chip .pill-text { flex: 1; } }
+@media (max-width: 600px) { .head-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; gap: 8px; }
+  .head-acts .chip.soft { flex-direction: column; justify-content: center; width: 100%; min-height: 66px; padding: 10px 6px; gap: 5px; border-radius: 16px;
+    font-size: .8rem; text-align: center; line-height: 1.15; }
+  .head-acts .chip .pill-text { flex: none; display: grid; gap: 2px; } .head-acts .chip small { font-size: .66rem; font-weight: 500; color: var(--fg-2); }
+  .head-acts .chip svg.chev-s, .head-acts .chip .switch { display: none; }
+  .head-acts .chip[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
 @media (hover: hover) { .pill-btn:hover { color: var(--accent); } }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
@@ -729,7 +733,7 @@ svg.diagram.by #hx-box { opacity: .35; }
 .dg-flap rect { fill: var(--surface-solid); stroke: var(--fg-3); } .dg-flap line { stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; transition: transform .4s; }
 svg.diagram.by .dg-flap line { transform: rotate(-60deg); }
 .dg-meas rect { fill: var(--surface-solid); stroke: color-mix(in srgb, var(--fg) 16%, transparent); } .dg-meas text { font: 700 11px var(--font); fill: var(--fg); }
-.dg-k { font: 600 11px var(--font); fill: var(--fg-2); letter-spacing: .05em; text-transform: uppercase; }
+.dg-k { font: 600 11px var(--font); fill: var(--fg-2); letter-spacing: 0; text-transform: none; }
 .dg-flow { font: 500 12px var(--font); fill: var(--fg-2); }
 .dg-rpm { font-weight: 600; fill: var(--fg-2); }
 .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 2px; vertical-align: 1px; }
@@ -791,12 +795,12 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 #ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
 @media (hover: hover) { .unit-chips #ch-hp:hover .chev { color: var(--accent); } }
 @media (hover: hover) { .unit-chips .chip[data-k]:hover b, .unit-chips #ch-hp:hover b { color: var(--accent); } }
-.t-name { font: 600 12px var(--font); letter-spacing: .05em; text-transform: uppercase; fill: var(--fg-2); }
+.t-name { font: 600 12px var(--font); letter-spacing: 0; text-transform: none; fill: var(--fg-2); }
 .t-val { font: 700 30px var(--font-display); letter-spacing: -.03em; fill: var(--fg); }
 .t-small { font: 500 12px var(--font); fill: var(--fg-3); }
 .box { fill: var(--surface-solid); stroke: var(--line); stroke-width: 1.5; }
 .hx { fill: none; stroke: var(--fg-3); stroke-width: 1.2; opacity: .55; }
-.zone { font: 600 11px var(--font); letter-spacing: .08em; text-transform: uppercase; fill: var(--fg-3); }
+.zone { font: 600 11px var(--font); letter-spacing: 0; text-transform: none; fill: var(--fg-3); }
 #water { container-type: inline-size; }
 .a-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 12px; }
 /* next to the taller ventilation card the hot water fills its height: the tank and its numbers in the middle, the target
@@ -872,8 +876,11 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .fn-title { font-weight: 600; font-size: .9375rem; }
 .fn-detail { font-size: .8125rem; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #floors { display: grid; gap: 20px; }
-.allel { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
-.allel .fn-text { flex: 1; min-width: 0; }
+.floor-acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
+.allel { display: inline-flex; align-items: center; gap: 6px; }
+.allel .pill-switch svg.elem { width: 18px; height: 18px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; }
+.allel .pill-text { display: grid; line-height: 1.15; text-align: left; } .allel .pill-text small { font-size: .7rem; font-weight: 500; color: var(--fg-2); }
+.floor-head { flex-wrap: wrap; }
 .floor { display: grid; gap: 10px; }
 .floor h2 { font: 700 1.15rem/1.2 var(--font-display); letter-spacing: -.01em; margin: 6px 2px 0; }
 .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 12px; }
@@ -887,7 +894,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .rs-v small { font-size: .75rem; color: var(--fg-2); }
 .rs-v b { font-weight: 600; transition: color 200ms ease; }
 .rs-v.ok b { color: var(--fine); }
-.room .state { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px var(--ring, transparent); opacity: .55; }
+.room .state { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: color-mix(in srgb, var(--ring, transparent) 11%, transparent); }
 .room-name { font-size: .9375rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .room-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-temp { font: 700 2.25rem/1.05 var(--font-display); letter-spacing: -.03em; margin-top: 8px; }
@@ -950,7 +957,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpd.cop .pt.now { fill: none; stroke: var(--accent); stroke-width: 2.2; }
 /* the history sheet: one value over a day, drawn like the heat pump's cycles */
 .hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 2px; }
-.hs-nav b { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); }
+.hs-nav b { font-size: .8125rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
 .hs-nav span { display: inline-flex; gap: 2px; }
 .hs-nav button { width: 34px; height: 32px; border: 0; border-radius: 9px; background: var(--line); font-size: 1.15rem; cursor: pointer; color: var(--fg); }
 .hs-nav button:disabled { opacity: .3; cursor: default; }
@@ -1053,7 +1060,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .val-row .row-val { color: var(--fg-2); transition: color 160ms ease; }
 @media (hover: hover) { .t3v:hover .t3n, .t3row:hover b, .val-row:hover .row-val { fill: var(--accent); color: var(--accent); }
   :host .card-head .chip.soft.w-hp:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
-@media (hover: hover) { :host .floor-head .chip.soft.rooms-hist:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
+@media (hover: hover) { :host .floor-head .chip.soft#allel-btn:hover, :host .floor-head .chip.soft.rooms-hist:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
 :host .dk-head .dk-hist { margin-left: auto; height: 28px; min-height: 0; padding: 0 10px; align-self: center; }
 /* the edit mode ("Customise"): each section shows a bar with its name, ↑ ↓ and an eye; a hidden one shrinks to its bar */
 :host(:not([editing])) .lay-off, .lay-gone { display: none !important; }
@@ -1138,7 +1145,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   .hpd.cop text, .hpd.cop .ds-l { font-size: 20px; }
   .hpd.cop .pt { r: 7px; } .hpd.cop .pt.now { r: 8px; }
 }
-.hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--fg-2); margin: 20px 0 6px; }
+.hps-h { font-size: .8125rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); margin: 20px 0 6px; }
 .sub { color: var(--fg-2); font-size: .9375rem; margin: 0 0 18px; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .row-label { font-weight: 600; flex: 1 1 140px; min-width: 0; }
@@ -1183,6 +1190,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([softui]) .card, :host([softui]) .chip, :host([softui]) .fchip, :host([softui]) .toast, :host([softui]) .sheet {
   background: var(--bg) !important; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow); }
 :host([softui]) .sheet { box-shadow: 0 -8px 24px var(--s-lo); }
+:host([softui]) .unit-chips .chip, :host([softui]) .w-chips .chip { box-shadow: 1px 1px 3px var(--s-lo), -1px -1px 3px var(--s-hi); }
 :host([softui]) .chip, :host([softui]) .fchip { box-shadow: var(--raised); }
 :host([softui]) .fchip.run { background: color-mix(in srgb, var(--tint) 16%, var(--bg)) !important; }
 :host([softui]) .card::after { display: none; }
@@ -1289,7 +1297,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .dk-big small { font-size: 18px; color: var(--dk-ink-3); }
 .dk-kv { font: 12px var(--mono); color: var(--dk-ink-2); display: grid; gap: 7px; }
 .dk-kv > * { display: flex; justify-content: space-between; gap: 8px; border: 0; border-bottom: 1px dotted var(--dk-rule-hi); background: none; color: inherit;
-  font: inherit; padding: 0 0 5px; text-align: left; cursor: pointer; text-transform: uppercase; }
+  font: inherit; padding: 0 0 5px; text-align: left; cursor: pointer; text-transform: none; }
 .dk-kv b { color: var(--dk-ink); font-weight: 500; text-transform: none; }
 .dk-step { display: grid; grid-template-columns: 44px 1fr 44px; border: 1px solid var(--dk-rule-hi); border-radius: 4px; }
 .dk-step button { border: 0; border-radius: 0; }
@@ -2089,7 +2097,7 @@ class ProxonPanel extends HTMLElement {
     const by = (this.st("Bypass") || {}).state === "on";
     this.$("bypass").style.display = by ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").classList.toggle("by", by);
-    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter || hcWarn ? "var(--warm)" : "var(--fine)";
+    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter || hcWarn ? "var(--warm)" : "var(--fg-3)";
     // unit: the four airs at the pipe ends, the bands coloured from inlet to outlet
     const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
@@ -2111,7 +2119,7 @@ class ProxonPanel extends HTMLElement {
     const fl = this.hours("FilterRestStunden");
     const fstop = this.num("FilterAbschaltungTage");  // overdue: the days until the unit switches itself off
     setHidden(this.$("ch-flt"), fl === null); setText(this.$("f-left"), fl === null ? "" : fstop !== null ? fill(t.filterStop, { n: this.fmt(fstop, 0) }) : fill(t.filterLeft, { n: this.fmt(Math.max(0, Math.round(fl / 24)), 0) }));
-    this.$("f-dot").style.background = this.$("filters").classList.contains("now") ? "var(--danger)" : this.$("filters").classList.contains("soon") ? "var(--warm)" : "var(--fine)";
+    this.$("f-dot").style.background = this.$("filters").classList.contains("now") ? "var(--danger)" : this.$("filters").classList.contains("soon") ? "var(--warm)" : "var(--fg-3)";
     const rec0 = this.num("Waermerueckgewinnung");
     setText(this.$("hx-rec"), rec0 === null ? "" : fill(t.recBack, { n: this.fmt(rec0, 0) }));
     // the supply air between the exchanger and the condenser (T12), where the unit measures it
@@ -2468,18 +2476,15 @@ class ProxonPanel extends HTMLElement {
       this._roomKey = key; this._rooms.clear();
       const box = this.$("floors"); box.replaceChildren(...box.querySelectorAll(":scope > .ed-bar"));  // the edit mode's bar stays
       const floors = [0, 1, -1].filter(f => rooms.some(r => r.floor === f)), several = floors.length > 1;
-      if (this.id("WaermeelementeAlle")) {  // the heating panels of all rooms at once, right above the rooms
-        const row = document.createElement("div"); row.className = "card allel";
-        row.innerHTML = `<span class="fn-icon" style="background: color-mix(in srgb, var(--flame) 14%, transparent)"><svg class="elem" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg></span>
-          <span class="fn-text"><div class="fn-title">${this.t.allEl}</div><div class="fn-detail" id="allel-sum"></div></span>
-          <button class="switch" role="switch" id="allel-sw" aria-label="${this.t.allEl}" aria-checked="false"></button><button class="ed-btn ed-eye" data-allel="1"></button>`;
-        box.appendChild(row);
-        row.querySelector("#allel-sw").addEventListener("click", () => this._allElements());
-      }
+      // the heating panels of all rooms at once: a switch in the rooms' heading, next to what it switches
+      const allel = this.id("WaermeelementeAlle") ? `<span class="allel"><button class="chip soft pill-switch pill-btn" id="allel-btn" aria-label="${this.t.allEl}">
+          <svg class="elem" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg><span class="pill-text">${this.t.allElShort}<small id="allel-sum"></small></span>
+          <span class="switch" role="switch" id="allel-sw" aria-checked="false"></span></button><button class="ed-btn ed-eye" data-allel="1"></button></span>` : "";
       for (const f of floors) {
         const sec = document.createElement("section"), first = f === floors[0]; sec.className = "floor";
-        sec.innerHTML = `<div class="floor-head"><h2>${several ? this.t.floors[String(f)] : this.t.rooms}</h2>${first ? `<button class="chip soft pill-btn rooms-hist" id="rooms-hist" aria-haspopup="dialog">${CHART}${this.t.roomsHist}</button>` : ""}</div><div class="rooms"></div>`;
+        sec.innerHTML = `<div class="floor-head"><h2>${several ? this.t.floors[String(f)] : this.t.rooms}</h2>${first ? `<span class="floor-acts">${allel}<button class="chip soft pill-btn rooms-hist" id="rooms-hist" aria-haspopup="dialog">${CHART}${this.t.roomsHist}</button></span>` : ""}</div><div class="rooms"></div>`;
         box.appendChild(sec);
+        if (first && allel) sec.querySelector("#allel-btn").addEventListener("click", () => this._allElements());
         if (first) sec.querySelector("#rooms-hist").addEventListener("click", e => this._sheetRooms(e.currentTarget));
         for (const r of rooms.filter(x => x.floor === f)) {
           if (!this.id(`NBE${r.n}Thermostat`)) continue;
