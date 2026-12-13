@@ -490,6 +490,8 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-table summary { cursor: pointer; font-size: .875rem; color: var(--fg-2); width: max-content; }
 .e-table .e-tw { overflow-x: auto; }
 #e-mon { overflow-x: auto; }
+/* a wide table (months) scrolls inside its card instead of widening the whole page on a phone */
+#v-energy { grid-template-columns: minmax(0, 1fr); } #v-energy > * { min-width: 0; }
 .e-tbl { width: 100%; border-collapse: collapse; font-size: .8125rem; margin-top: 8px; }
 .e-tbl th, .e-tbl td { padding: 7px 6px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 .e-tbl th { font-weight: 600; color: var(--fg-2); border-top: 0; }
@@ -1133,6 +1135,9 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .level-seg { display: grid; grid-template-columns: repeat(4, 1fr); margin: 6px 0 10px; }
 .level-seg button { padding: 10px 0; font-size: 1.0625rem; font-weight: 600; }
 .level-seg button:disabled { opacity: .45; cursor: default; }
+/* the running level stands out: filled with the accent colour, in every look and also while the unit chooses it itself */
+#level button[aria-pressed="true"] { background: var(--accent); color: var(--surface-solid); box-shadow: none; opacity: 1; }
+#level button[aria-pressed="true"]:disabled { opacity: .8; }
 .level-note { font-size: .8125rem; color: var(--fg-3); margin: 0 0 6px; }
 .link { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 14px 0 0; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; gap: 14px;
