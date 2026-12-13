@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.2.9:** contains everything from 1.2.9b1 and 1.2.9b2: window-open detection with an automation that locks the room's heating panel meanwhile (shown as a chip); running fan level highlighted and fan power per level; health check "Filters by fan speed"; calmer start page (air quality tile, COP beside the icing, operation and health in one chip, room icons only when they mean something, compressor in the heat pump tile on a phone); "dry air" notice removed; on an iPhone the start page and energy no longer jump back up at their end, energy fits the screen width; README: tested units and a link to Proxon FWT (Modbus) for the FWT 1.0.
+
 **New in 1.2.9b2 (beta):** Fixed: on an iPhone the start page jumped back up at its end (room tiles, icons and switches were rewritten on every update).
 
 **New in 1.2.9b1 (beta):** README: which units (Proxon app, tested with FWT 2 and T300); Proxon FWT (Modbus) for the FWT 1.0 with Modbus bridge linked. Ventilation sheet: the running level highlighted in colour, also while the unit chooses it. The "dry air" notice at the top removed; humidity stays in the health check. Window open detected when a room cools fast (about 1 K in 10 minutes): window icon at the room, binary sensor per room; automation "Window open: no heating" locks the room's heating panel meanwhile, shown as a chip at the top while on ("all closed" / "bathroom open"). Ventilation sheet: fan power per level (supply · extract, the unit's setting). Health check: "Filters by fan speed" - how much faster the fans turn at the most used level than in their best week. Calmer start page: CO₂ and humidity as one tile "Air quality"; COP next to the icing in the heat pump tile; operation and health check as one chip; at the rooms the lock only while locked and the radiator only when the panel is released; "Ice %" right of the evaporator; on a phone the compressor speed in the heat pump tile instead of a tile of its own. Fixed: on a phone the energy page reached past the screen (the months table now scrolls inside its card). Fixed: on an iPhone the energy page jumped back up at its end (it rewrote everything on every update).
@@ -293,6 +295,18 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 1.2.9
+
+Die volle Version mit allem aus 1.2.9b1 und 1.2.9b2 (Details im CHANGELOG):
+
+* **Fenster offen erkennen:** fällt die Temperatur eines Raums schnell, Fenster-Symbol am Raum und Binärsensor je Raum; Automatik „Fenster offen: Heizen sperren“ sperrt das Wärmeelement, solange das Fenster offen ist (als Chip oben).
+* **Lüftung:** laufende Stufe farbig hervorgehoben; Lüfterleistung je Stufe (Einstellung der Anlage).
+* **Gesundheitscheck:** „Filter laut Lüfterdrehzahl“.
+* **Startseite ruhiger:** Kachel „Luftqualität“ (CO₂ und Feuchte); COP neben der Vereisung; Betrieb und Gesundheitscheck als ein Chip; Raum-Symbole nur, wenn sie etwas bedeuten; auf dem Handy Kompressor in der Wärmepumpen-Kachel.
+* **Hinweis „Luft trocken“** entfernt; die Luftfeuchte steht im Gesundheitscheck.
+* **iPhone:** Startseite und Energie springen am Seitenende nicht mehr nach oben; Energie passt in die Bildschirmbreite.
+* **README:** getestete Anlagen; Verweis auf Proxon FWT (Modbus) für die FWT 1.0 mit Modbus Bridge.
 
 ### Neu in Version 1.2.9b2 (Beta)
 
