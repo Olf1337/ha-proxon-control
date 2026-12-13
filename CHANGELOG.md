@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed: on an iPhone the start page jumped back up at its end (room tiles, icons and switches were rewritten on every update).
+**New in 1.2.9b2 (beta):** Fixed: on an iPhone the start page jumped back up at its end (room tiles, icons and switches were rewritten on every update).
 
 **New in 1.2.9b1 (beta):** README: which units (Proxon app, tested with FWT 2 and T300); Proxon FWT (Modbus) for the FWT 1.0 with Modbus bridge linked. Ventilation sheet: the running level highlighted in colour, also while the unit chooses it. The "dry air" notice at the top removed; humidity stays in the health check. Window open detected when a room cools fast (about 1 K in 10 minutes): window icon at the room, binary sensor per room; automation "Window open: no heating" locks the room's heating panel meanwhile, shown as a chip at the top while on ("all closed" / "bathroom open"). Ventilation sheet: fan power per level (supply · extract, the unit's setting). Health check: "Filters by fan speed" - how much faster the fans turn at the most used level than in their best week. Calmer start page: CO₂ and humidity as one tile "Air quality"; COP next to the icing in the heat pump tile; operation and health check as one chip; at the rooms the lock only while locked and the radiator only when the panel is released; "Ice %" right of the evaporator; on a phone the compressor speed in the heat pump tile instead of a tile of its own. Fixed: on a phone the energy page reached past the screen (the months table now scrolls inside its card). Fixed: on an iPhone the energy page jumped back up at its end (it rewrote everything on every update).
 
@@ -294,7 +294,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.2.9b2 (Beta)
 
 - Behoben: Startseite sprang auf dem iPhone am Seitenende nach oben (Raum-Kacheln, Symbole und Schalter wurden bei jedem Update neu geschrieben)
 
