@@ -355,6 +355,12 @@ function loadTileFont(base) {
 // out again while it bounces at its end (the settings jumped back up)
 function setText(el, v) { const s = v == null ? "" : String(v); if (el && el.textContent !== s) el.textContent = s; }
 function setAttr(el, k, v) { const s = String(v); if (el && el.getAttribute(k) !== s) el.setAttribute(k, s); }
+function setHidden(el, v) { if (el && el.hidden !== !!v) el.hidden = !!v; }
+function setDisabled(el, v) { if (el && el.disabled !== !!v) el.disabled = !!v; }
+function setVar(el, k, v) { const s = String(v); if (el && el.style.getPropertyValue(k) !== s) el.style.setProperty(k, s); }
+// el.pxHtml = "...": writes innerHTML only when the markup changed (the browser's own serialisation differs from what was
+// written, e.g. &nbsp;, so the last written markup is kept and compared instead)
+Object.defineProperty(Element.prototype, "pxHtml", { configurable: true, set(v) { const s = v == null ? "" : String(v); if (this._pxHtml !== s) { this._pxHtml = s; this.innerHTML = s; } } });
 function setVal(el, v) { if (el && el.value !== v) el.value = v; }
 function tempTint(temp, dark) {
   if (typeof temp !== "number") return "";
@@ -2556,7 +2562,7 @@ class ProxonPanel extends HTMLElement {
     this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
-    this.$("v-energy").innerHTML = `<section class="card e-card" id="e-main">
+    this.$("v-energy").pxHtml = `<section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
             <div class="e-nav"><button id="e-cmp" aria-pressed="false" aria-label="${e.cmp}" title="${e.cmp}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-8M12 20V9M18 20v-5"/><path d="M3 6h18" stroke-dasharray="2 3"/></svg></button><button id="e-csv" aria-label="${e.csv}" title="${e.csv}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button id="e-prev" aria-label="${e.earlier}">‹</button><button id="e-next" aria-label="${e.later}">›</button></div></div></div>
@@ -2691,7 +2697,7 @@ class ProxonPanel extends HTMLElement {
       const vs = done.map(c => [val(c), c.d]), lo = vs.reduce((a, b) => (b[0] < a[0] ? b : a)), hi = vs.reduce((a, b) => (b[0] > a[0] ? b : a));
       return `<tr class="${cls}"><td>${color ? `<i style="background:var(${color})"></i>` : ""}${name}</td>${cell(sum)}${cell(vs.reduce((a, b) => a + b[0], 0) / vs.length)}${cell(lo[0], lo[1])}${cell(hi[0], hi[1])}</tr>`;
     };
-    this.$("e-table").innerHTML = `<table class="e-tbl"><thead><tr><th></th><th>${e.tSum}</th><th>${P.gran === "month" ? e.tAvgMonth : e.tAvgDay}</th><th>${e.tMin}</th><th>${e.tMax}</th></tr></thead><tbody>${
+    this.$("e-table").pxHtml = `<table class="e-tbl"><thead><tr><th></th><th>${e.tSum}</th><th>${P.gran === "month" ? e.tAvgMonth : e.tAvgDay}</th><th>${e.tMin}</th><th>${e.tMax}</th></tr></thead><tbody>${
       parts.map((p, j) => row(e[p.k], p.color, totals[j], c => c.values[j])).join("")}${
       row(e.tTotal, null, totals.reduce((a, b) => a + b, 0), c => c.total, "sum")}</tbody></table>`;
   }
@@ -2764,7 +2770,7 @@ class ProxonPanel extends HTMLElement {
         ds.length ? `${this.fmt(sum("thaw"), 0)} · ${this._kwh(sum("thaw_kwh"))} kWh` : "–", mean("rec") === null ? "–" : `${this.fmt(mean("rec"), 0)} %`]);
     }
     const html = rows.length ? `<table class="e-tbl"><thead><tr>${e.monHead.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
-    if (box.innerHTML !== html) box.innerHTML = html;
+    if (box.innerHTML !== html) box.pxHtml = html;
     const none = this.$("e-mon-none"); if (none.hidden !== !!rows.length) none.hidden = !!rows.length;
   }
   _updateRecovery(P) {
@@ -2786,8 +2792,8 @@ class ProxonPanel extends HTMLElement {
     const same = (a, b) => a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() && (P.gran === "month" || a.getUTCDate() === b.getUTCDate());
     const vals = P.cols.map(d => { const r = entry.rows.find(x => same(x.day, d)); return r ? r.mean : null; });
     const got = vals.filter(v => v !== null);
-    this.$("e-rec-none").hidden = !entry.done || got.length > 0;
-    if (!got.length) { setText(this.$("e-rec-avg"), "–"); setText(this.$("e-rec-sub"), ""); this.$("e-rec").innerHTML = ""; return; }
+    setHidden(this.$("e-rec-none"), !entry.done || got.length > 0);
+    if (!got.length) { setText(this.$("e-rec-avg"), "–"); setText(this.$("e-rec-sub"), ""); this.$("e-rec").pxHtml = ""; return; }
     const avg = got.reduce((a, b) => a + b, 0) / got.length, lo = Math.min(...got), hi = Math.max(...got);
     setText(this.$("e-rec-avg"), `Ø ${this.fmt(avg, 0)} %`);
     setText(this.$("e-rec-sub"), fill(e.recSpan, { a: this.fmt(lo, 0), b: this.fmt(hi, 0) }));
@@ -2797,7 +2803,7 @@ class ProxonPanel extends HTMLElement {
     vals.forEach((v, i) => { if (v === null) { pen = false; return; } path += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)} `; pen = true; });
     const dots = vals.map((v, i) => (v === null ? "" : `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"/>`)).join("");
     const svg = `<line class="e-rec-avg" x1="0" x2="600" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/><path class="e-rec-line" d="${path}"/><g class="e-rec-dot">${dots}</g>`;
-    if (this._recSvg !== svg) { this._recSvg = svg; this.$("e-rec").innerHTML = svg; }
+    if (this._recSvg !== svg) { this._recSvg = svg; this.$("e-rec").pxHtml = svg; }
   }
   // costs: what today, this week, month and year cost so far, and what the month and the year will probably cost
   // no price: the card goes and one line with a link to the options takes its place (not while the user hid the costs;
@@ -2810,18 +2816,18 @@ class ProxonPanel extends HTMLElement {
   }
   _updateCosts(parts) {
     const e = this.t.e, lang = this._hass.language || undefined, today = this._civil(new Date()).day, has = !!this.id("Stromkosten") || this._ePrice() !== null;
-    this.$("e-cost-none").hidden = has;
-    this.$("v-energy").querySelector(".e-cost-grid").hidden = !has;
+    setHidden(this.$("e-cost-none"), has);
+    setHidden(this.$("v-energy").querySelector(".e-cost-grid"), !has);
     this._costHas = has; this._costVis();
     if (!has) return;
     const waterKeys = ["EnergieWarmwasserWP", "EnergieHeizstab"].filter(k => this.id(k)), all = parts.flatMap(p => p.keys);
     const row = (label, cost, kwh) => `<div class="e-run"><span>${label}${kwh === null ? "" : `<small class="num">${this._kwh(kwh)} kWh</small>`}</span><b class="num">${this._money(cost) || "–"}</b></div>`;
     const month = today.toLocaleDateString(lang, { month: "long", timeZone: "UTC" }), year = String(today.getUTCFullYear());
-    this.$("e-cost-run").innerHTML = [["Heute", e.today], ["Woche", e.week], ["Monat", month], ["Jahr", year]].map(([sfx, label]) =>
+    this.$("e-cost-run").pxHtml = [["Heute", e.today], ["Woche", e.week], ["Monat", month], ["Jahr", year]].map(([sfx, label]) =>
       row(label, this._eCost(sfx, this._eSum(waterKeys, sfx) || 0), this._eSum(all, sfx))).join("");
     const fm = this._eForecast("Monat"), fy = this._eForecast("Jahr");
-    this.$("e-cost-fc-wrap").hidden = !fm && !fy;
-    this.$("e-cost-fc").innerHTML = [
+    setHidden(this.$("e-cost-fc-wrap"), !fm && !fy);
+    this.$("e-cost-fc").pxHtml = [
       fm ? row(fill(e.fc, { p: month }), fm.cost, fm.kwh) : "",
       fy ? row(fill(e.fc, { p: year }), fy.cost, fy.kwh) : "",
       fy && fy.cost !== null ? row(e.avgMonth, fy.cost / 12, null) : "",
@@ -2831,8 +2837,8 @@ class ProxonPanel extends HTMLElement {
   _updateEnergy() {
     if (!this._energyBuilt) return;
     const t = this.t, e = t.e, parts = this._eParts(), P = this._ePeriod();
-    this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === P.per));
-    this.$("e-next").disabled = P.current;
+    this.$("v-energy").querySelectorAll("#e-per button").forEach(b => setAttr(b, "aria-pressed", b.dataset.p === P.per));
+    setDisabled(this.$("e-next"), P.current);
     const stats = this._eFetch(`${P.per}${P.start.getTime()}${P.current ? `@${Math.floor(Date.now() / 3600000)}` : ""}`, P.start, P.end, P.gran);
     // a row belongs to the column of its day / month in Home Assistant's time zone
     const sameBucket = (a, b) => a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() && (P.gran === "month" || a.getUTCDate() === b.getUTCDate());
@@ -2847,8 +2853,8 @@ class ProxonPanel extends HTMLElement {
     });
     const hasRows = !!stats && parts.some(p => p.keys.some(k => (stats.rows[k] || []).length));
     const failed = !!stats && stats.failed, empty = !!stats && !failed && !P.current && !hasRows;
-    this.$("e-prev").disabled = empty || this._eOff <= -60;
-    this.$("e-empty").hidden = !empty; this.$("e-failed").hidden = !failed;
+    setDisabled(this.$("e-prev"), empty || this._eOff <= -60);
+    setHidden(this.$("e-empty"), !empty); setHidden(this.$("e-failed"), !failed);
     // the period's totals: live sensors for the running period, the statistics for earlier ones
     const suffix = { week: "Woche", month: "Monat", year: "Jahr" }[P.per];
     const totals = P.current ? parts.map(p => this._eSum(p.keys, suffix) || 0) : parts.map((p, i) => cols.reduce((a, c) => a + c.values[i], 0));
@@ -2869,7 +2875,7 @@ class ProxonPanel extends HTMLElement {
       }, null);
     }
     setText(this.$("e-title"), P.title);
-    this.$("e-total").innerHTML = empty || failed ? "" : `${this._kwh(sum)}<small>kWh</small>`;
+    this.$("e-total").pxHtml = empty || failed ? "" : `${this._kwh(sum)}<small>kWh</small>`;
     let fcText = "";
     if (P.current && P.per !== "week") {
       const f = this._eForecast(P.per === "month" ? "Monat" : "Jahr");
@@ -2877,7 +2883,7 @@ class ProxonPanel extends HTMLElement {
     }
     // the period before, column by column (same weekday / day of the month / month), to compare with: only finished
     // columns count for the difference, so a day that has only begun doesn't make this period look cheaper
-    this.$("e-cmp").setAttribute("aria-pressed", this._eCmp);
+    setAttr(this.$("e-cmp"), "aria-pressed", this._eCmp);
     let prev = null, vs = "";
     if (this._eCmp && !empty && !failed) {
       const Q = this._ePeriod(this._eOff - 1), ps = this._eFetch(`${Q.per}${Q.start.getTime()}`, Q.start, Q.end, Q.gran);
@@ -2911,35 +2917,35 @@ class ProxonPanel extends HTMLElement {
     const top = Math.max(...cols.map(c => c.total), ...(prev || []), 0);
     const step = top > 0 ? (() => { const raw = top / 2, mag = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw); })() : 1;
     const max = step * 2;
-    this.$("e-gridl").innerHTML = empty ? "" : [0, 1, 2].map(i => `<div class="e-grid-l" style="bottom:${(i / 2 * 100).toFixed(1)}%"><span>${this.fmt(step * i, Number.isInteger(step) ? 0 : 1)}</span></div>`).join("");
+    this.$("e-gridl").pxHtml = empty ? "" : [0, 1, 2].map(i => `<div class="e-grid-l" style="bottom:${(i / 2 * 100).toFixed(1)}%"><span>${this.fmt(step * i, Number.isInteger(step) ? 0 : 1)}</span></div>`).join("");
     const sel = this._eSel ?? cols.findIndex(c => c.live);
-    this.$("e-chart").style.setProperty("--gap", cols.length > 12 ? "2px" : "6px");
-    this.$("e-xl").style.setProperty("--gap", cols.length > 12 ? "2px" : "6px");
+    setVar(this.$("e-chart"), "--gap", cols.length > 12 ? "2px" : "6px");
+    setVar(this.$("e-xl"), "--gap", cols.length > 12 ? "2px" : "6px");
     const pv = i => (prev && i < prev.length && prev[i] > 0 ? prev[i] : null);
-    this.$("e-cols").innerHTML = empty ? "" : cols.map((c, i) => `<button class="e-col${i === sel ? " sel" : ""}${c.future ? " future" : ""}" data-i="${i}" aria-label="${P.name(c.d, P.gran === "month" ? { month: "long", year: "numeric" } : { day: "numeric", month: "numeric", year: "numeric" })}: ${this._kwh(c.total)} kWh${
+    this.$("e-cols").pxHtml = empty ? "" : cols.map((c, i) => `<button class="e-col${i === sel ? " sel" : ""}${c.future ? " future" : ""}" data-i="${i}" aria-label="${P.name(c.d, P.gran === "month" ? { month: "long", year: "numeric" } : { day: "numeric", month: "numeric", year: "numeric" })}: ${this._kwh(c.total)} kWh${
       pv(i) !== null ? ` (${e.prevName[P.per]} ${this._kwh(pv(i))} kWh)` : ""}">${pv(i) !== null ? `<i class="e-pm" style="bottom:${(pv(i) / max * 100).toFixed(2)}%"></i>` : ""}${
       parts.map((p, j) => (c.values[j] > 0 ? `<span style="height:${(c.values[j] / max * 100).toFixed(2)}%;background:var(${p.color})"></span>` : "")).join("")}</button>`).join("");
-    this.$("e-xl").innerHTML = empty ? "" : cols.map(c => `<span>${P.label(c.d)}</span>`).join("");
-    this.$("e-chart").setAttribute("aria-label", `${P.title}: ${this._kwh(sum)} kWh`);
+    this.$("e-xl").pxHtml = empty ? "" : cols.map(c => `<span>${P.label(c.d)}</span>`).join("");
+    setAttr(this.$("e-chart"), "aria-label", `${P.title}: ${this._kwh(sum)} kWh`);
     const s = cols[sel];
-    this.$("e-detail").innerHTML = !empty && s ? `${s.live ? (P.gran === "month" ? P.name(s.d, { month: "long" }) : e.today)
+    this.$("e-detail").pxHtml = !empty && s ? `${s.live ? (P.gran === "month" ? P.name(s.d, { month: "long" }) : e.today)
       : P.name(s.d, P.gran === "month" ? { month: "long" } : { weekday: "short", day: "numeric", month: "numeric" })}: <b>${this._kwh(s.total)} kWh</b>${
       s.total > 0 ? " · " + parts.map((p, j) => `${e[p.k].replace(/ \(.*\)$/, "")} ${this._kwh(s.values[j])}`).join(" · ") : ""}${
       pv(sel) !== null ? ` · ${e.prevName[P.per]} ${this._kwh(pv(sel))}` : ""}` : "";
-    this.$("e-key").innerHTML = empty ? "" : this._eKey(parts, totals);
+    this.$("e-key").pxHtml = empty ? "" : this._eKey(parts, totals);
     this._eTable(P, parts, cols, totals, empty || failed);
-    this._eLast = { P, parts, cols, empty, prev }; this.$("e-csv").disabled = empty || failed;
+    this._eLast = { P, parts, cols, empty, prev }; setDisabled(this.$("e-csv"), empty || failed);
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
     // now
     const power = parts.map(p => this._eSum(p.power));
-    this.$("e-now").innerHTML = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
-    this.$("e-now-key").innerHTML = this._eKey(parts, power, "W", v => (v === null ? "–" : this.fmt(v, 0)));
+    this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
+    this.$("e-now-key").pxHtml = this._eKey(parts, power, "W", v => (v === null ? "–" : this.fmt(v, 0)));
     // running time today
     const rows = RUNTIMES.filter(([, h]) => this.st(h));
-    this.$("e-run-card").hidden = !rows.length;
-    this.$("e-run").innerHTML = rows.map(([k, h, n]) => {
+    setHidden(this.$("e-run-card"), !rows.length);
+    this.$("e-run").pxHtml = rows.map(([k, h, n]) => {
       const starts = this.num(n);
       return `<div class="e-run"><span>${e[k]}</span><b class="num">${this.fmt(this.num(h) || 0, 1)} h${starts === null ? "" : ` · ${starts === 1 ? e.start : fill(e.starts, { n: this.fmt(starts, 0) })}`}</b></div>`;
     }).join("");

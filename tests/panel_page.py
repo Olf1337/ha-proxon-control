@@ -601,6 +601,17 @@ def check(page, data: dict) -> dict:
       window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
       setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
     r["seen"] = js("() => window.seenMut")
+    # the same on the energy tab (iOS jumped back up at the end of the page on every update)
+    js("() => window.panel._tab('energy')")
+    page.wait_for_timeout(1500)
+    r["quiet_energy"] = js(f"""() => new Promise(done => {{ const v = {root}.getElementById('v-energy'), seen = {{}}; let n = 0;
+      const key = m => `${{m.type}}:${{m.attributeName || ''}}:${{m.target.id || m.target.nodeName}}`;
+      const mo = new MutationObserver(list => {{ n += list.length; list.forEach(m => {{ seen[key(m)] = (seen[key(m)] || 0) + 1; }}); window.seenEnergy = seen; }});
+      mo.observe(v, {{ subtree: true, childList: true, characterData: true, attributes: true }});
+      window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
+      setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
+    r["seen_energy"] = js("() => window.seenEnergy")
+    js("() => window.panel._tab('settings')")
     r["auto_view"] = js(f"""() => {{ const p = window.panel, q = s => {root}.querySelector(s);
       const groups = [...{root}.querySelectorAll('#page-auto .auto-group')].map(h => h.textContent);
       const autos = [...{root}.querySelectorAll('#page-auto .auto-head')].map(h => h.id.slice(3));
