@@ -611,6 +611,17 @@ def check(page, data: dict) -> dict:
       window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
       setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
     r["seen_energy"] = js("() => window.seenEnergy")
+    # and on the start page (iOS jumped back up at its end on every update)
+    js("() => window.panel._tab('home')")
+    page.wait_for_timeout(1500)
+    r["quiet_home"] = js(f"""() => new Promise(done => {{ const v = {root}.getElementById('v-home'), seen = {{}}; let n = 0;
+      const key = m => `${{m.type}}:${{m.attributeName || ''}}:${{m.target.id || m.target.nodeName}}`;
+      const anim = m => ['transform', 'stroke-dashoffset', 'd'].includes(m.attributeName);  // fans, air flow, water wave: animated all the time
+      const mo = new MutationObserver(list => {{ list.filter(m => !anim(m)).forEach(m => {{ n += 1; seen[key(m)] = (seen[key(m)] || 0) + 1; }}); window.seenHome = seen; }});
+      mo.observe(v, {{ subtree: true, childList: true, characterData: true, attributes: true }});
+      window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
+      setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
+    r["seen_home"] = js("() => window.seenHome")
     js("() => window.panel._tab('settings')")
     r["auto_view"] = js(f"""() => {{ const p = window.panel, q = s => {root}.querySelector(s);
       const groups = [...{root}.querySelectorAll('#page-auto .auto-group')].map(h => h.textContent);
