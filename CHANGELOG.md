@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** README: which units (Proxon app, tested with FWT 2 and T300); Proxon FWT (Modbus) for the FWT 1.0 with Modbus bridge linked. Ventilation sheet: the running level highlighted in colour, also while the unit chooses it. Fixed: on a phone the energy page reached past the screen (the months table now scrolls inside its card).
+**Not released yet:** README: which units (Proxon app, tested with FWT 2 and T300); Proxon FWT (Modbus) for the FWT 1.0 with Modbus bridge linked. Ventilation sheet: the running level highlighted in colour, also while the unit chooses it. The "dry air" notice at the top removed; humidity stays in the health check. Fixed: on a phone the energy page reached past the screen (the months table now scrolls inside its card).
 
 **New in 1.2.8:** contains 1.2.8b1 (new logo, icing on the start page) and: defrosts per day over the outdoor temperature in the heat pump sheet, with the last week's average, energy and cost. Notices: dry air (below the unit's humidity limit, also when the unit lowers the fans because of it), heat recovery of the last week clearly below the unit's best week. Energy tab: "Months" with outdoor temperature, heat, COP, power, cost, defrosts and heat recovery per month. Control desk shows the icing. Blueprint "Heat pump looks unusual" (many defrosts, icing without defrost, many compressor starts). English README as its own file. Health check: the status chip ("All fine" / "2 points to check") opens a list with traffic lights for fault, filters, superheat, defrosting, icing, heat recovery, fans, compressor starts, humidity, legionella and clock; also in the control desk. Sensor "Since last legionella protection (unit)" from the hot-water module's own counter. Fixed: T300 compressor and heater hours (were far too high: the counter steps in 2 hours).
 
@@ -296,6 +296,7 @@ nobody home).
 
 - README: welche Anlagen (Proxon-App, getestet mit FWT 2 und T300); Proxon FWT (Modbus) für die FWT 1.0 mit Modbus Bridge verlinkt
 - Lüftungsblatt: die laufende Stufe farbig hervorgehoben, auch wenn die Anlage sie selbst wählt
+- Hinweis „Luft trocken“ oben entfernt; die Luftfeuchte steht im Gesundheitscheck
 - Behoben: Energie-Seite ragte auf dem Handy rechts über den Bildschirm (Monatstabelle scrollt jetzt in ihrer Karte)
 
 ### Neu in Version 1.2.8
