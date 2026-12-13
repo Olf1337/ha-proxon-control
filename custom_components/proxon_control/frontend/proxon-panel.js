@@ -527,6 +527,8 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
   /* the unit's picture shrinks with the screen: its small labels go, the four air temperatures stand large below it */
   svg.diagram .t-small, svg.diagram .dg-end, svg.diagram .f-cls, svg.diagram .dg-meas { display: none; }
+  .unit-chips #ch-comp { display: none; }
+  .unit-chips .hp-comp:not([hidden]) { display: block; }
   svg.diagram { width: 100%; margin: 2px 0 0; overflow: hidden; }
   :host .unit-temps { display: grid; }
 }
@@ -773,6 +775,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .hc-n { display: grid; gap: 2px; font-weight: 600; transition: color .16s ease; } .hc-n small { font-weight: 500; color: var(--fg-2); font-size: .78rem; }
 .hc-row b { font-weight: 600; white-space: nowrap; transition: color .16s ease; }
 .hp-ice { display: block; width: 100%; margin-top: 5px; } .hp-ice[hidden] { display: none; }
+.hp-comp { display: none; font-size: .72rem; font-weight: 500; color: var(--fg-2); }
 .hp-ice-row { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; font-weight: 500; color: var(--fg-2); }
 .hp-ice-bar { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: color-mix(in srgb, var(--fg-3) 25%, transparent); overflow: hidden; }
 .hp-ice-bar i { display: block; height: 100%; border-radius: 2px; background: var(--cold); transition: width .6s ease; }
@@ -1650,7 +1653,7 @@ class ProxonPanel extends HTMLElement {
               </div>
               </div>
               <div class="unit-chips">
-                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><span class="hp-ice" id="hp-ice" hidden><span class="hp-ice-row"><span class="num" id="hp-ice-l">${t.ice}</span><span class="num" id="hp-ice-v"></span></span><span class="hp-ice-bar"><i id="hp-ice-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><small class="num hp-comp" id="hp-crpm" hidden></small><span class="hp-ice" id="hp-ice" hidden><span class="hp-ice-row"><span class="num" id="hp-ice-l">${t.ice}</span><span class="num" id="hp-ice-v"></span></span><span class="hp-ice-bar"><i id="hp-ice-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor"><span class="cl">${t.compressor}</span><b class="num" id="comp">–</b></span>
                 <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden><span class="cl">${t.hotGas}</span><b class="num" id="hp-hot"></b></span>
                 <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T11Sauggas" hidden><span class="cl">${t.suction}</span><b class="num" id="hp-suc"></b></span>
@@ -2156,6 +2159,8 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min${ld !== null && ld > 0 ? ` · ${this.fmt(ld, 0)} %` : ""}` : "");
     this.$("ch-comp").hidden = comp === null || !runs;  // off: the heat pump's tile says so
     const load = this.num("KompressorLeistung");  // its load in % of its power
+    // on a phone the compressor's speed stands in the heat pump tile (no tile of its own: the row stays even)
+    setHidden(this.$("hp-crpm"), !runs || comp === null); setText(this.$("hp-crpm"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` · ${this.fmt(load, 0)}\u00a0%` : ""}` : "");
     setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
     // CO₂ and humidity in one tile ("air quality"); with only one of them it is named after that one
