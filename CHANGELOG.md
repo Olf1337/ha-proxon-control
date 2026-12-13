@@ -5,9 +5,11 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 1.3.0b1 (beta):** Clearer: on a phone the ventilation and hot-water buttons as one compact row; rooms with a light tint instead of an outline (heating / too cold); headings in normal case instead of capitals; "All heating panels" as a switch beside the rooms instead of a card of its own; status dots grey while all is fine; flatter shadows on the small tiles in the Soft look.
+
 **New in 1.2.9:** contains everything from 1.2.9b1 and 1.2.9b2: window-open detection with an automation that locks the room's heating panel meanwhile (shown as a chip); running fan level highlighted and fan power per level; health check "Filters by fan speed"; calmer start page (air quality tile, COP beside the icing, operation and health in one chip, room icons only when they mean something, compressor in the heat pump tile on a phone); "dry air" notice removed; on an iPhone the start page and energy no longer jump back up at their end, energy fits the screen width; README: tested units and a link to Proxon FWT (Modbus) for the FWT 1.0.
 
-**New in 1.2.9b2 (beta):** Fixed: on an iPhone the start page jumped back up at its end (room tiles, icons and switches were rewritten on every update). Clearer: on a phone the ventilation and hot-water buttons as one compact row; rooms with a light tint instead of an outline (heating / too cold); headings in normal case instead of capitals; "All heating panels" as a switch beside the rooms instead of a card of its own; status dots grey while all is fine; flatter shadows on the small tiles in the Soft look.
+**New in 1.2.9b2 (beta):** Fixed: on an iPhone the start page jumped back up at its end (room tiles, icons and switches were rewritten on every update).
 
 **New in 1.2.9b1 (beta):** README: which units (Proxon app, tested with FWT 2 and T300); Proxon FWT (Modbus) for the FWT 1.0 with Modbus bridge linked. Ventilation sheet: the running level highlighted in colour, also while the unit chooses it. The "dry air" notice at the top removed; humidity stays in the health check. Window open detected when a room cools fast (about 1 K in 10 minutes): window icon at the room, binary sensor per room; automation "Window open: no heating" locks the room's heating panel meanwhile, shown as a chip at the top while on ("all closed" / "bathroom open"). Ventilation sheet: fan power per level (supply · extract, the unit's setting). Health check: "Filters by fan speed" - how much faster the fans turn at the most used level than in their best week. Calmer start page: CO₂ and humidity as one tile "Air quality"; COP next to the icing in the heat pump tile; operation and health check as one chip; at the rooms the lock only while locked and the radiator only when the panel is released; "Ice %" right of the evaporator; on a phone the compressor speed in the heat pump tile instead of a tile of its own. Fixed: on a phone the energy page reached past the screen (the months table now scrolls inside its card). Fixed: on an iPhone the energy page jumped back up at its end (it rewrote everything on every update).
 
@@ -296,6 +298,10 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
+### Neu in Version 1.3.0b1 (Beta)
+
+- Übersichtlicher: auf dem Handy die Knöpfe von Lüftung und Warmwasser als eine kompakte Reihe; Räume mit leichter Farbe statt Rahmen (heizt / zu kalt); Überschriften in normaler Schreibung statt Großbuchstaben; „Alle Wärmeelemente“ als Schalter neben den Räumen statt eigener Karte; Status-Punkte grau, solange alles gut ist; flachere Schatten der kleinen Kacheln im Soft-Look
+
 ### Neu in Version 1.2.9
 
 Die volle Version mit allem aus 1.2.9b1 und 1.2.9b2 (Details im CHANGELOG):
@@ -311,7 +317,6 @@ Die volle Version mit allem aus 1.2.9b1 und 1.2.9b2 (Details im CHANGELOG):
 ### Neu in Version 1.2.9b2 (Beta)
 
 - Behoben: Startseite sprang auf dem iPhone am Seitenende nach oben (Raum-Kacheln, Symbole und Schalter wurden bei jedem Update neu geschrieben)
-- Übersichtlicher: auf dem Handy die Knöpfe von Lüftung und Warmwasser als eine kompakte Reihe; Räume mit leichter Farbe statt Rahmen (heizt / zu kalt); Überschriften in normaler Schreibung statt Großbuchstaben; „Alle Wärmeelemente“ als Schalter neben den Räumen statt eigener Karte; Status-Punkte grau, solange alles gut ist; flachere Schatten der kleinen Kacheln im Soft-Look
 
 ### Neu in Version 1.2.9b1 (Beta)
 
