@@ -96,6 +96,8 @@ Electricity price, polling interval, sensors for solar and price: *Configure*. P
 
 ## Requirements
 
+- A Proxon unit that works with the Proxon app (Device ID + password). Tested with FWT 2 and T300.
+  For the FWT 1.0 with Modbus bridge see [Other options](#notes).
 - Home Assistant **2026.3** or newer.
 - **Home network:** works everywhere, including Raspberry Pi. UDP port 5570 to the unit.
 - **Proxon server (fallback):** only Linux x86-64 (including Home Assistant OS on Intel/AMD) and macOS on Apple silicon – for it the
@@ -146,6 +148,6 @@ their service, the server path can stop working. Home network protocol after [ha
 
 **Other options:**
 - Listen on the HESP bus without a Modbus module: **PROXON HESP for Home Assistant** (DNier/proxon-hesp-homeassistant on GitHub).
-- With the FWT's Modbus module (Modbus TCP or RTU): **Proxon FWT (Modbus)** (bertel2020/HA-Proxon_FWT on GitHub).
+- **FWT 1.0 with Modbus bridge** (Modbus TCP or RTU): [Proxon FWT (Modbus)](https://github.com/bertel2020/HA-Proxon_FWT) by bertel2020.
 
 Changes: [CHANGELOG.md](CHANGELOG.md)

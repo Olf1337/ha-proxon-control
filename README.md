@@ -103,6 +103,8 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 
 ## Voraussetzungen
 
+- Eine Proxon-Anlage, die mit der Proxon-App läuft (Device ID + Passwort). Getestet mit FWT 2 und T300.
+  Für die FWT 1.0 mit Modbus Bridge siehe [Weitere Möglichkeiten](#hinweise).
 - Home Assistant **2026.3** oder neuer.
 - **Heimnetz:** überall, auch Raspberry Pi. UDP-Port 5570 zur Anlage.
 - **Proxon-Server (Ausweichweg):** nur Linux x86-64 (auch Home Assistant OS auf Intel/AMD) und macOS mit Apple-Chip –
@@ -153,7 +155,7 @@ kann der Server-Weg ausfallen. Heimnetz-Protokoll nach [ha-lan-proxon](https://g
 
 **Weitere Möglichkeiten:**
 - Ohne Modbus-Modul am HESP-Bus mitlesen: **PROXON HESP für Home Assistant** (DNier/proxon-hesp-homeassistant auf GitHub).
-- Mit dem Modbus-Modul der FWT (Modbus TCP oder RTU): **Proxon FWT (Modbus)** (bertel2020/HA-Proxon_FWT auf GitHub).
+- **FWT 1.0 mit Modbus Bridge** (Modbus TCP oder RTU): [Proxon FWT (Modbus)](https://github.com/bertel2020/HA-Proxon_FWT) von bertel2020.
 
 Änderungen: [CHANGELOG.md](CHANGELOG.md)
 
