@@ -248,7 +248,7 @@ class ProxonWindowLockSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
         await super().async_added_to_hass()
         if (last := await self.async_get_last_state()) is not None:
             self._attr_is_on = last.state == "on"
-        self.coordinator.window_lock = self._attr_is_on
+        self.coordinator.window_lock = bool(self._attr_is_on)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         self._attr_is_on = self.coordinator.window_lock = True
