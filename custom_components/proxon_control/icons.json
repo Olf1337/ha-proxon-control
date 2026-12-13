@@ -60,6 +60,9 @@
       },
       "preheater": {
         "default": "mdi:heat-wave"
+      },
+      "window_open": {
+        "default": "mdi:window-open-variant"
       }
     },
     "button": {
@@ -464,6 +467,33 @@
       },
       "legionella_counter": {
         "default": "mdi:bacteria-outline"
+      },
+      "fan_supply_level_1": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "fan_extract_level_1": {
+        "default": "mdi:fan-chevron-down"
+      },
+      "fan_supply_level_2": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "fan_extract_level_2": {
+        "default": "mdi:fan-chevron-down"
+      },
+      "fan_supply_level_3": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "fan_extract_level_3": {
+        "default": "mdi:fan-chevron-down"
+      },
+      "fan_supply_level_4": {
+        "default": "mdi:fan-chevron-up"
+      },
+      "fan_extract_level_4": {
+        "default": "mdi:fan-chevron-down"
+      },
+      "fan_rise": {
+        "default": "mdi:air-filter"
       }
     },
     "switch": {
@@ -532,6 +562,9 @@
         "state": {
           "off": "mdi:radiator"
         }
+      },
+      "window_lock": {
+        "default": "mdi:radiator-off"
       }
     },
     "time": {

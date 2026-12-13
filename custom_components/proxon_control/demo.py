@@ -121,7 +121,8 @@ class DemoUnit:
         settings: dict[str, float | str] = {
             "Betriebsart": R.MODE_WINTER,  # winter: the level can be chosen (in ECO comfort the unit chooses it)
              "GlobalKuehlungFreigabe": 0, "Luefterstufe": 2, "GrenzwertCO2": 1100,
-            "GrenzwertFeuchte": 60, "SollWassertemperatur": 47.0, "E-Heizstab": 0, "T300Betriebsart": 1,
+            "GrenzwertFeuchte": 60, "ZuluftStufe1": 35.0, "ZuluftStufe2": 50.0, "ZuluftStufe3": 70.0, "ZuluftStufe4": 90.0,
+            "AbluftStufe1": 33.0, "AbluftStufe2": 48.0, "AbluftStufe3": 68.0, "AbluftStufe4": 88.0, "SollWassertemperatur": 47.0, "E-Heizstab": 0, "T300Betriebsart": 1,
             "Soll-E-Heizstab-Temperatur": 60.0, "HasCO2": 1, "Intensivlueftung": 0, "IntensivlueftungsDauer": 30,
             "IntensivlueftungsRestDauer": 0, "FilterStandzeit": 6, "Legionellenfunktion": 0, "BedienpanelGesperrt": 0,
             "PVFreigabe": 0, "GeraeteTyp": 1, "PTCEinschaltSchwelle": 0, "PTCAusschaltSchwelle": 0,
@@ -199,6 +200,8 @@ class DemoUnit:
                 temp += 0.008 * minutes
             else:
                 temp -= 0.005 * minutes
+            if n == 2 and day_minute % 60 < 6:  # the bathroom window is opened for a few minutes every hour
+                temp -= 0.3 * minutes
             temp = min(max(temp, 15.0), target + 1.0)
             self.rooms[n] = temp
             if n == 0:
@@ -393,5 +396,7 @@ def demo_days(today) -> list[dict]:
         cop = round(max(2.2, 4.6 + 0.09 * t - 0.02 * thaw), 2)
         out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2), "kwh": round(42 - 1.6 * t, 1),
                     "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
-                    "rec": round(74 + 1.2 * math.sin(back / 5), 1)})
+                    "rec": round(74 + 1.2 * math.sin(back / 5), 1),
+                    # level 2 most of the time; the fans speed up slowly as the filters fill (about 9 % over ten weeks)
+                    "rpm": {"2": [round(1560 + (75 - back) * 1.9), round(1548 + (75 - back) * 1.9)]}})
     return out

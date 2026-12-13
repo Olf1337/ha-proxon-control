@@ -656,6 +656,33 @@
       },
       "legionella_counter": {
         "name": "Seit letztem Legionellenschutz (Anlage)"
+      },
+      "fan_supply_level_1": {
+        "name": "Zuluft Stufe 1 (Einstellung)"
+      },
+      "fan_extract_level_1": {
+        "name": "Abluft Stufe 1 (Einstellung)"
+      },
+      "fan_supply_level_2": {
+        "name": "Zuluft Stufe 2 (Einstellung)"
+      },
+      "fan_extract_level_2": {
+        "name": "Abluft Stufe 2 (Einstellung)"
+      },
+      "fan_supply_level_3": {
+        "name": "Zuluft Stufe 3 (Einstellung)"
+      },
+      "fan_extract_level_3": {
+        "name": "Abluft Stufe 3 (Einstellung)"
+      },
+      "fan_supply_level_4": {
+        "name": "Zuluft Stufe 4 (Einstellung)"
+      },
+      "fan_extract_level_4": {
+        "name": "Abluft Stufe 4 (Einstellung)"
+      },
+      "fan_rise": {
+        "name": "Lüfterdrehzahl-Anstieg"
       }
     },
     "select": {
@@ -931,6 +958,9 @@
             }
           }
         }
+      },
+      "window_lock": {
+        "name": "Wärmeelement bei offenem Fenster sperren"
       }
     },
     "binary_sensor": {
@@ -984,6 +1014,9 @@
       },
       "preheater": {
         "name": "Vorwärmung"
+      },
+      "window_open": {
+        "name": "Fenster offen (erkannt)"
       }
     },
     "climate": {

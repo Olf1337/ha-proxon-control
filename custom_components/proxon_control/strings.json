@@ -656,6 +656,33 @@
       },
       "legionella_counter": {
         "name": "Since last legionella protection (unit)"
+      },
+      "fan_supply_level_1": {
+        "name": "Supply level 1 (setting)"
+      },
+      "fan_extract_level_1": {
+        "name": "Extract level 1 (setting)"
+      },
+      "fan_supply_level_2": {
+        "name": "Supply level 2 (setting)"
+      },
+      "fan_extract_level_2": {
+        "name": "Extract level 2 (setting)"
+      },
+      "fan_supply_level_3": {
+        "name": "Supply level 3 (setting)"
+      },
+      "fan_extract_level_3": {
+        "name": "Extract level 3 (setting)"
+      },
+      "fan_supply_level_4": {
+        "name": "Supply level 4 (setting)"
+      },
+      "fan_extract_level_4": {
+        "name": "Extract level 4 (setting)"
+      },
+      "fan_rise": {
+        "name": "Fan speed rise"
       }
     },
     "select": {
@@ -931,6 +958,9 @@
             }
           }
         }
+      },
+      "window_lock": {
+        "name": "Lock heating panel while a window is open"
       }
     },
     "binary_sensor": {
@@ -984,6 +1014,9 @@
       },
       "preheater": {
         "name": "Preheater"
+      },
+      "window_open": {
+        "name": "Window open (detected)"
       }
     },
     "climate": {

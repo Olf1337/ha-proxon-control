@@ -72,6 +72,7 @@ class HeatDay:
     thaw_ct: float = 0.0  # what the defrosts' electricity cost today (with a price)
     rec_sum: float = 0.0  # heat recovery (%) added up while it can be measured, for the day's average
     rec_n: int = 0
+    rpm: dict | None = None  # per running level: supply and extract fan speed added up, for the day's average
     yesterday: dict | None = None
     days: list | None = None  # one entry per finished day: date, outdoor average, COP whole unit and heat pump, heat
 
@@ -99,6 +100,7 @@ class HeatTracker:
                 self._close_day()
             d.day, d.hp_wh, d.hx_wh, d.comp_wh, d.fan_wh, d.cost_ct, d.t_sum, d.t_n = day, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
             d.thaw_n, d.thaw_h, d.thaw_kwh, d.thaw_ct, d.rec_sum, d.rec_n = 0.0, 0.0, 0.0, 0.0, 0.0, 0
+            d.rpm = {}
             last = None  # the part before midnight is left out (a reading or two)
         if now_values:
             if last is not None and 0 < (now - last).total_seconds() <= max_gap:
@@ -112,6 +114,12 @@ class HeatTracker:
                     d.cost_ct += comp_wh / 1000 * price_ct
             if (outdoor := _num(values, "T3Frischluft")) is not None:
                 d.t_sum, d.t_n = d.t_sum + outdoor, d.t_n + 1
+            level, sup, ext = _num(values, "IstLuefterstufe"), _num(values, "DrehzahlZuluft"), _num(values, "DrehzahlAbluft")
+            if level is not None and int(level) in LEVELS and sup and ext and not values.get("Intensivlueftung"):
+                if d.rpm is None:
+                    d.rpm = {}
+                acc = d.rpm.setdefault(str(int(level)), [0.0, 0.0, 0])
+                acc[0], acc[1], acc[2] = acc[0] + sup, acc[1] + ext, acc[2] + 1
             if (rec := heat_recovery(values)) is not None:
                 d.rec_sum, d.rec_n = d.rec_sum + rec, d.rec_n + 1
             # the day's defrosts (counted elsewhere, reset at midnight): kept as last seen for the day's point
@@ -127,6 +135,7 @@ class HeatTracker:
         if d.yesterday:
             out.update({f"{k}Gestern": v for k, v in d.yesterday.items()})
         out.update(recovery_trend(self.days))
+        out.update(fan_trend(self.days))
         return out
 
     def _totals(self) -> dict[str, float | None]:
@@ -148,7 +157,8 @@ class HeatTracker:
                 "cop_hp": round(d.hp_wh / d.comp_wh, 2) if ran else None, "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1),
                 "thaw": int(d.thaw_n), "thaw_h": round(d.thaw_h, 2), "thaw_kwh": round(d.thaw_kwh, 2),
                 "thaw_ct": round(d.thaw_ct, 1) if d.thaw_ct else None,
-                "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None}
+                "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None,
+                "rpm": {k: [round(s / n), round(e / n)] for k, (s, e, n) in (d.rpm or {}).items() if n >= 30} or None}
 
     def _close_day(self) -> None:
         if (point := self.day_point()) is None:
@@ -170,3 +180,26 @@ def recovery_trend(days: list[dict]) -> dict[str, float | None]:
     before = recs[:-TREND_WEEK]
     weeks = [sum(before[i:i + TREND_WEEK]) / TREND_WEEK for i in range(len(before) - TREND_WEEK + 1)]
     return {"WaermerueckgewinnungWoche": round(sum(week) / len(week), 1), "WaermerueckgewinnungBest": round(max(weeks), 1) if weeks else None}
+
+
+FAN_RISE_LOOKBACK = 120
+
+
+def fan_trend(days: list[dict]) -> dict[str, float | None]:
+    """How much faster the fans turn now than at their best (lowest) week, at the level the unit runs most: the filters fill
+    up and the fans speed up to keep the air volume. Needs some weeks of days at that level."""
+    recent = [p for p in days[-FAN_RISE_LOOKBACK:] if isinstance(p, dict) and isinstance(p.get("rpm"), dict) and p["rpm"]]
+    counts: dict[str, int] = {}
+    for p in recent[-14:]:
+        for k in p["rpm"]:
+            counts[k] = counts.get(k, 0) + 1
+    if not counts:
+        return {"LuefterAnstieg": None, "LuefterAnstiegStufe": None}
+    level = max(counts, key=lambda k: (counts[k], k))
+    series = [sum(p["rpm"][level]) / 2 for p in recent if level in p["rpm"]]
+    week, before = series[-TREND_WEEK:], series[:-TREND_WEEK]
+    weeks = [sum(before[i:i + TREND_WEEK]) / TREND_WEEK for i in range(len(before) - TREND_WEEK + 1)]
+    if len(week) < TREND_MIN_DAYS or not weeks:
+        return {"LuefterAnstieg": None, "LuefterAnstiegStufe": float(level)}
+    best = min(weeks)
+    return {"LuefterAnstieg": round((sum(week) / len(week) - best) / best * 100, 1), "LuefterAnstiegStufe": float(level)}

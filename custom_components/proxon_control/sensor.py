@@ -151,6 +151,14 @@ SENSORS: list[ProxonSensorDescription] = [
     _temp("T6Verdampfer", "t6_evaporator", diag=True),
     _temp("T8NachVorwaerme", "t8_after_preheater", diag=True),
     *[ProxonSensorDescription(
+        key=f"{side}Stufe{i}", translation_key=f"fan_{tk}_level_{i}", native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=0, entity_category=EntityCategory.DIAGNOSTIC,
+    ) for side, tk in (("Zuluft", "supply"), ("Abluft", "extract")) for i in range(1, 5)],
+    ProxonSensorDescription(
+        key="LuefterAnstieg", translation_key="fan_rise", native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1, entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    *[ProxonSensorDescription(
         key=k, translation_key=tk, native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0, entity_category=EntityCategory.DIAGNOSTIC,
     ) for k, tk in (("WaermerueckgewinnungWoche", "heat_recovery_week"), ("WaermerueckgewinnungBest", "heat_recovery_best"))],

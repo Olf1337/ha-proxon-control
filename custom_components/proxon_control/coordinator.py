@@ -39,6 +39,7 @@ from .registers import ROOM_COUNT, SCHEDULE_KEYS, HeatingTracker, active_faults,
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
 from .trace import ChangeTrace
+from .windows import WindowWatch
 
 if TYPE_CHECKING:
     from .comfort_manager import ComfortManager
@@ -85,6 +86,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             if isinstance(w := entry.options.get(CONF_PANEL_POWER.format(i)), (int, float)) and w > 0}
         # today's heat of heat exchanger and heat pump (kept across restarts with the runtime counters)
         self.heat = HeatTracker()
+        # an open window seen from a room's falling temperature; optionally its heating panel locked meanwhile
+        self.windows = WindowWatch()
+        self.window_lock = False
+        self._window_locked: set[int] = set()
+        self._window_busy = False
         # below how many minutes of shower supply "hot water low" comes on (set by its number entity, restored at start)
         self.shower_low_limit = 10.0
         # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
@@ -113,12 +119,13 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self._runtime_store.async_load() or {}
         self.runtime.load(stored)
         self.heat.load(stored.get(HEAT_STORE_KEY) if isinstance(stored, dict) else None)
-        if self.entry.unique_id == "demo" and len(self.heat.d.days or []) < 14:  # the demo shows its curves and months at once
+        if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
             from .demo import demo_days
 
-            seen = {p.get("d") for p in self.heat.d.days or [] if isinstance(p, dict)}
-            self.heat.d.days = sorted([*(self.heat.d.days or []), *(p for p in demo_days(dt_util.now().date()) if p["d"] not in seen)],
-                                      key=lambda p: p["d"])
+            have = {p.get("d"): p for p in self.heat.d.days or [] if isinstance(p, dict)}
+            for p in demo_days(dt_util.now().date()):
+                have[p["d"]] = {**p, **{k: v for k, v in have.get(p["d"], {}).items() if v is not None}}
+            self.heat.d.days = sorted(have.values(), key=lambda p: p["d"])
         learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
         if isinstance(learned, dict):
             for key, (lo, hi) in WATER_LEARN_LIMITS.items():
@@ -243,6 +250,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             energy = getattr(self, "energy", None)  # the electricity price, for what the heat costs
             price = energy.price_ct() if energy is not None else None
             data.update(self.heat.update(now_heat, data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval), price))
+            data.update(self.windows.update(data, dt_util.now()))
+            if (self.window_lock or self._window_locked) and not self._window_busy:
+                self.hass.async_create_task(self._window_heaters(dict(data)))
             self._runtime_store.async_delay_save(self._runtime_dump, 120)
             if self.trace.update(data, dt_util.now()):
                 self._trace_store.async_delay_save(self.trace.dump, 300)
@@ -347,6 +357,28 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def read_only(self) -> bool:
         """Read-only mode (option): values are read as usual, but nothing is written to the unit."""
         return bool(self.entry.options.get(CONF_READ_ONLY))
+
+    async def _window_heaters(self, data: dict) -> None:
+        """While a window is open, the room's heating panel is locked (if wished); it is released again when the window
+        closes - only the rooms locked here, and only if nobody released or locked it in between."""
+        self._window_busy = True
+        try:
+            for n in range(ROOM_COUNT):
+                key = f"NBE{n}PTC"
+                if key not in data:
+                    continue
+                open_now = self.window_lock and self.windows.is_open(n)
+                if open_now and data.get(key) and n not in self._window_locked:
+                    await self.async_write(key, 0.0)
+                    self._window_locked.add(n)
+                elif not open_now and n in self._window_locked:
+                    self._window_locked.discard(n)
+                    if not data.get(key):
+                        await self.async_write(key, 1.0)
+        except HomeAssistantError as err:
+            _LOGGER.warning("Window: heating panel not switched: %s", err)
+        finally:
+            self._window_busy = False
 
     async def async_write(self, key: str, value: float) -> None:
         """Write a value and read it back from the unit. What the unit really reports is what is shown afterwards;

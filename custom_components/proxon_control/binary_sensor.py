@@ -66,6 +66,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     async_add_entities([ProxonKeyLock(coordinator, i) for i in sorted(present)])
     watch_new_rooms(entry, coordinator, async_add_entities, lock, present | {0})
 
+    # an open window per room, seen from its falling temperature (also the main room)
+    def window(values: dict, i: int) -> list:
+        return [ProxonWindow(coordinator, i)] if f"NBE{i}FensterOffen" in values else []
+
+    rooms = {i for i in range(ROOM_COUNT) if (i == 0 or room_connected(data, i)) and f"NBE{i}FensterOffen" in data}
+    async_add_entities([ProxonWindow(coordinator, i) for i in sorted(rooms)])
+    watch_new_rooms(entry, coordinator, async_add_entities, window, set(rooms))
+
 
 class ProxonHeatingElements(ProxonEntity, BinarySensorEntity):
     """Whether the electric heating elements of the rooms heat right now (relays K1-K10 of the heating module). Which relay
@@ -200,3 +208,21 @@ class ProxonKeyLock(ProxonEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return bool(self.raw_value) if self.raw_value is not None else None
+
+
+class ProxonWindow(ProxonEntity, BinarySensorEntity):
+    """A window open in the room, as far as its temperature tells (it falls fast); no window contact needed."""
+
+    _attr_device_class = BinarySensorDeviceClass.WINDOW
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}FensterOffen", "window_open", device=room_device(coordinator, room))
+        self._room = room
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {**self.coordinator.windows.details(self._room), "heating_locked": self._room in self.coordinator._window_locked}

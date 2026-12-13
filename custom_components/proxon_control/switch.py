@@ -43,6 +43,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities.append(ProxonHolidaySwitch(coordinator))
     if has_shower_target(data):
         entities.append(ProxonShowerModeSwitch(coordinator))
+    if any(f"NBE{i}PTC" in data for i in range(20)):
+        entities.append(ProxonWindowLockSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in house_rooms(data)):
         entities.append(ProxonAllElementsSwitch(coordinator))
     comfort = coordinator.comfort
@@ -226,3 +228,32 @@ class ProxonShowerModeSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
         self._attr_is_on = False
         self.async_write_ha_state()
 
+
+
+class ProxonWindowLockSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
+    """While a room's window is open (its temperature falls fast), its heating panel is locked and released again afterwards.
+    Off: the open window is only shown."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "FensterHeizsperre", "window_lock")
+        self._attr_is_on = False
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_state()) is not None:
+            self._attr_is_on = last.state == "on"
+        self.coordinator.window_lock = self._attr_is_on
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.window_lock = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.window_lock = False
+        self.async_write_ha_state()

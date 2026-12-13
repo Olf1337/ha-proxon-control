@@ -242,7 +242,10 @@ def _registers() -> list[Reg]:
         Reg("Schieberposition", False, (1, 9)),
         Reg("VentilHeizung", False, (1, 54)),
         Reg("VentilVorwaerme", False, (1, 55)),
-        Reg("T8NachVorwaerme", False, (1, 27), None, "div100"),  # 3x0177 fresh air after the preheater
+        Reg("T8NachVorwaerme", False, (1, 27), None, "div100"),
+        # the fans' setting per level (Modbus 4x0002-4x0009, % of their power), as the installer set them
+        *[Reg(f"ZuluftStufe{i}", True, (0, 1 + i), None, "div100") for i in range(1, 5)],
+        *[Reg(f"AbluftStufe{i}", True, (0, 5 + i), None, "div100") for i in range(1, 5)],  # 3x0177 fresh air after the preheater
         Reg("VorwaermeAktiv", False, (1, 74), None, "bool"),  # 3x0224 preheater valve on
         Reg("VentilKuehlung", False, (1, 53)),
         Reg("StatusKompressor", False, (1, 12)),
