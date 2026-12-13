@@ -37,7 +37,7 @@ const TEXT = {
     tl: { title: "Verlauf – alles", sub: "Luft, Kältekreis, Antriebe und Leistung auf einer Zeitachse", open: "Alle Verläufe",
       groups: { air: "Luft", circ: "Kältekreis", drive: "Antriebe", power: "Leistung" },
       s: { hot: "Heißgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
-    ice: "Vereisung", iceShort: "Eis {n} %",
+    ice: "Vereisung", iceShort: "Eis {n} %", airq: "Luftqualität",
     hc: { title: "Gesundheitscheck", sub: "Alles, was die Anlage gerade misst, in einem Blick", ok: "alles im grünen Bereich", warn: "{n} Punkte prüfen", warn1: "1 Punkt prüfen",
       off: "–", hint: "Grenzen sind Richtwerte aus Proxons Modbus-Liste und Erfahrung, keine Herstellerangaben. Ein Tipp öffnet den Verlauf.",
       fault: ["Störung", "keine", "Störung meldet die Anlage"], filter: ["Filter", "noch {n} Tage", "bald wechseln", "fällig – Abschaltung in {n} Tagen"],
@@ -155,7 +155,7 @@ const TEXT = {
     tl: { title: "History – everything", sub: "Air, refrigerant circuit, drives and power on one time axis", open: "All histories",
       groups: { air: "Air", circ: "Refrigerant circuit", drive: "Drives", power: "Power" },
       s: { hot: "Hot gas", pre: "before condenser", suc: "Suction gas", evap: "Evaporator", sup: "Supply", ext: "Extract", comp: "Compressor", all: "Total", vent: "Ventilation" } },
-    ice: "Icing", iceShort: "Ice {n} %",
+    ice: "Icing", iceShort: "Ice {n} %", airq: "Air quality",
     hc: { title: "Health check", sub: "Everything the unit measures right now, at a glance", ok: "all in the green", warn: "{n} points to check", warn1: "1 point to check",
       off: "–", hint: "Limits are guide values from Proxon's Modbus list and experience, not the maker's figures. A tap opens the history.",
       fault: ["Fault", "none", "the unit reports a fault"], filter: ["Filters", "{n} days left", "change soon", "due – shutdown in {n} days"],
@@ -757,10 +757,13 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
-.unit-chips .chip[data-k], .unit-chips #ch-hp { cursor: pointer; }
+.unit-chips .chip[data-k], .unit-chips #ch-hp, #air-wrap [data-k] { cursor: pointer; }
+#air-wrap [data-k] { transition: color .16s ease; }
+@media (hover: hover) { #air-wrap [data-k]:hover { color: var(--accent); } }
 .c-chip { cursor: pointer; font-family: inherit; }
-.c-chip b { transition: color .16s ease; }
-@media (hover: hover) { .c-chip:hover b { color: var(--accent); } .hc-row:hover b, .hc-row:hover .hc-n { color: var(--accent); } }
+.c-chip b, .c-chip #c-ok { transition: color .16s ease; }
+.c-chip #c-ok { color: var(--fg-2); font-weight: 500; } .c-chip #c-sep { color: var(--fg-3); }
+@media (hover: hover) { .c-chip:hover b, .c-chip:hover #c-ok { color: var(--accent); } .hc-row:hover b, .hc-row:hover .hc-n { color: var(--accent); } }
 .hc-list { display: grid; gap: 6px; margin-top: 10px; }
 .hc-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 14px;
   border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); color: var(--fg); font: inherit; cursor: pointer; }
@@ -1515,8 +1518,7 @@ class ProxonPanel extends HTMLElement {
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
         <div class="status" id="status">
           <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
-          <span class="chip" id="c-op-wrap">${t.op} <b id="c-op">–</b></span>
-          <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="dot" id="c-dot"></span><b id="c-ok">${t.ok}</b></button>
+          <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="dot" id="c-dot"></span><b id="c-op">–</b><span id="c-sep" aria-hidden="true">·</span><span id="c-ok">${t.ok}</span></button>
         </div>
         <section class="favs" id="favs" aria-label="${t.blocks.favs}"><div class="fav-list" id="fav-list"></div><p class="hint fav-none" id="fav-none">${t.favNone}</p></section>
         <div class="desk" id="desk" hidden>
@@ -1627,7 +1629,7 @@ class ProxonPanel extends HTMLElement {
                 <g transform="translate(528 254)" class="dg-coil" id="hp-exhaust" data-k="T11Sauggas DruckVerdampfer"><rect x="-11" y="-20" width="22" height="40" rx="4"/><rect class="dg-ice" id="hp-ice-fill" x="-9.5" y="18.5" width="19" height="0" rx="3"/><path d="M-6 -13 L6 -8 L-6 -3 L6 2 L-6 7 L6 12"/></g>
                 <text class="t-small dg-lbl" x="232" y="226" text-anchor="middle" id="hp-s-name">${t.condenser}</text>
                 <text class="t-small dg-lbl" x="528" y="226" text-anchor="middle" id="hp-e-name">${t.evaporator}</text>
-                <text class="t-small dg-ice-t" x="518" y="292" text-anchor="end" data-k="Vereisung" id="hp-ice-t"></text>
+                <text class="t-small dg-ice-t" x="538" y="290" data-k="Vereisung" id="hp-ice-t"></text>
                 <path class="dg-pipe" d="M232 274 V 302 H 362 M398 302 H 528 V 274"/>
                 <g transform="translate(380 302)" class="dg-comp" id="hp-comp" data-k="DrehzahlKompressor"><rect x="-16" y="-12" width="32" height="24" rx="8"/><circle r="5"/></g>
                 <text class="t-small dg-rpm num" id="hp-c-v" x="380" y="332" text-anchor="middle"></text>
@@ -1648,7 +1650,7 @@ class ProxonPanel extends HTMLElement {
               </div>
               </div>
               <div class="unit-chips">
-                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><span class="hp-ice" id="hp-ice" hidden><span class="hp-ice-row"><span>${t.ice}</span><span class="num" id="hp-ice-v"></span></span><span class="hp-ice-bar"><i id="hp-ice-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+                <span class="chip soft" id="ch-hp" role="button" tabindex="0" aria-haspopup="dialog"><span class="cl"><i class="cdot" id="hp-dot"></i><span id="hp-label">${t.heatPump}</span></span><b class="num" id="hp-step"></b><span class="hp-ice" id="hp-ice" hidden><span class="hp-ice-row"><span class="num" id="hp-ice-l">${t.ice}</span><span class="num" id="hp-ice-v"></span></span><span class="hp-ice-bar"><i id="hp-ice-bar"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 <span class="chip soft" id="ch-comp" data-k="DrehzahlKompressor"><span class="cl">${t.compressor}</span><b class="num" id="comp">–</b></span>
                 <span class="chip soft" id="ch-hot" data-k="T13Kompressor" hidden><span class="cl">${t.hotGas}</span><b class="num" id="hp-hot"></b></span>
                 <span class="chip soft" id="ch-suc" data-k="DruckVerdampfer T11Sauggas" hidden><span class="cl">${t.suction}</span><b class="num" id="hp-suc"></b></span>
@@ -1656,8 +1658,7 @@ class ProxonPanel extends HTMLElement {
                 <span class="chip soft" id="by-wrap" data-k="Bypass"><span class="cl">${t.bypass}</span><b id="by-v"></b></span>
                 <span class="chip soft" id="ch-flt" data-k="FilterRestStunden" hidden><span class="cl"><i class="cdot" id="f-dot"></i>${t.filterChip}</span><b class="num" id="f-left"></b></span>
                 <span class="chip soft" id="rec-wrap" data-k="Waermerueckgewinnung"><span class="cl">${t.recovery}</span><b class="num" id="rec">–</b></span>
-                <span class="chip soft" id="co2-wrap" data-k="CurrentCO2"><span class="cl">CO₂</span><b class="num" id="co2">–</b></span>
-                <span class="chip soft" id="hum-wrap" data-k="LuftfeuchteRel"><span class="cl">${t.humidity}</span><b class="num" id="hum">–</b></span>
+                <span class="chip soft" id="air-wrap"><span class="cl" id="air-l">${t.airq}</span><b class="num"><span data-k="CurrentCO2" id="co2-part"><span id="co2">–</span></span><span id="air-sep" aria-hidden="true"> · </span><span data-k="LuftfeuchteRel" id="hum-part"><span id="hum">–</span></span></b></span>
               </div>
             </button>
           </section>
@@ -2071,7 +2072,7 @@ class ProxonPanel extends HTMLElement {
     const deg = key => { const v = this.num(key); return v === null ? "–" : `${this.fmt(v)}°`; };
     setText(this.$("c-out"), this.num("T3Frischluft") === null ? "–" : `${this.fmt(this.num("T3Frischluft"))} °C`);  // small values: °C, large numbers: °
     const op = this.st("AktuellerBetrieb");
-    this.$("c-op-wrap").hidden = !op;
+    setHidden(this.$("c-op"), !op); setHidden(this.$("c-sep"), !op);
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
     const hcWarn = this._health().filter(c => c.lvl !== "ok" && c.lvl !== "off").length;  // the health check's points
@@ -2127,13 +2128,15 @@ class ProxonPanel extends HTMLElement {
     const t13 = this.num("T13Kompressor"), t14 = this.num("T11Sauggas"), p14 = this.num("DruckVerdampfer"), pw = this.num("LeistungKompressor");
     const thaw = runs && this.swOn("Abtauen");  // defrosting the evaporator: the supply air cools down for a few minutes
     const copNow = this.num("COPWaermepumpe");  // a value from its sheet, so the tile says there is more behind it
-    setText(this.$("hp-step"), thaw ? t.hpDefrost : runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}${!cooling && copNow !== null ? ` · COP ${this.fmt(copNow, 1)}` : ""}` : t.hpOff);
+    setText(this.$("hp-step"), thaw ? t.hpDefrost : runs ? `${cooling ? t.hpCoolsShort : t.hpHeatsShort}${t12 !== null && tZ !== null ? ` ${sgn(tZ - t12)}` : ""}${!cooling && copNow !== null && this.num("Vereisung") === null ? ` · COP ${this.fmt(copNow, 1)}` : ""}` : t.hpOff);
     this.$("hp-open").hidden = comp === null;
     this.$("hp-dot").style.background = thaw || (runs && cooling) ? "var(--cold)" : runs ? "var(--water-hot)" : "var(--fg-3)";
     // the evaporator's ice while heating: a bar in the heat pump tile and the coil filling up in the diagram
     const ice = this.num("Vereisung"), iceOn = runs && !cooling && (ice !== null || thaw);
     const ib = this.$("hp-ice"); if (ib.hidden !== !iceOn) ib.hidden = !iceOn;
-    setText(this.$("hp-ice-v"), thaw ? "" : ice === null ? "" : `${this.fmt(ice, 0)}\u00a0%`);
+    // the COP (moved from the line above) on the left, the ice on the right
+    setText(this.$("hp-ice-l"), copNow !== null && !thaw ? `COP ${this.fmt(copNow, 1)}` : t.ice);
+    setText(this.$("hp-ice-v"), thaw || ice === null ? "" : copNow !== null ? fill(t.iceShort, { n: this.fmt(ice, 0) }).replace(" ", "\u00a0") : `${this.fmt(ice, 0)}\u00a0%`);
     setAttr(this.$("hp-ice-bar"), "style", `width: ${thaw ? 100 : clamp(ice || 0, 0, 100)}%`);
     ib.classList.toggle("thaw", thaw); ib.classList.toggle("high", !thaw && (ice || 0) >= 80);
     const ih = iceOn ? (thaw ? 37 : clamp(ice || 0, 0, 100) / 100 * 37) : 0;
@@ -2155,8 +2158,11 @@ class ProxonPanel extends HTMLElement {
     const load = this.num("KompressorLeistung");  // its load in % of its power
     setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
-    this.$("co2-wrap").hidden = !co2; setText(this.$("co2"), `${this.fmt(co2, 0)} ppm`);
-    this.$("hum-wrap").hidden = hum === null; setText(this.$("hum"), `${this.fmt(hum, 0)} %`);
+    // CO₂ and humidity in one tile ("air quality"); with only one of them it is named after that one
+    setHidden(this.$("air-wrap"), !co2 && hum === null); setHidden(this.$("co2-part"), !co2); setHidden(this.$("hum-part"), hum === null);
+    setHidden(this.$("air-sep"), !co2 || hum === null);
+    setText(this.$("air-l"), co2 && hum !== null ? t.airq : co2 ? "CO₂" : t.humidity);
+    setText(this.$("co2"), `${this.fmt(co2, 0)}\u00a0ppm`); setText(this.$("hum"), `${this.fmt(hum, 0)}\u00a0%`);
     const boost = (this.st("Intensivlueftung") || {}).state === "on";
     this.$("boost").hidden = !this.st("Intensivlueftung");
     this.$("boost").setAttribute("aria-pressed", this.swOn("Intensivlueftung")); this.$("boost-sw").setAttribute("aria-checked", this.swOn("Intensivlueftung"));
@@ -2526,8 +2532,9 @@ class ProxonPanel extends HTMLElement {
       $(".icon").innerHTML = r.element === "heating" ? `<svg class="elem" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg>`
         : `<svg class="elem ${r.element === "off" ? "off" : ""}" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg>`;
       $(".icon").title = t.element[r.element] || "";
+      setHidden($(".icon"), r.element === "off");  // a panel not released: no symbol (released: grey, heating: flame)
       const lk = this.st(`NBE${n}Tastensperre`), lock = $(".lock");  // the panel's key lock: lit while locked
-      lock.hidden = !lk; lock.classList.toggle("on", !!lk && lk.state === "on"); lock.title = lk ? (lk.state === "on" ? t.keyLockOn : t.keyLockOff) : "";
+      lock.hidden = !lk || lk.state !== "on"; lock.classList.toggle("on", !!lk && lk.state === "on"); lock.title = lk ? (lk.state === "on" ? t.keyLockOn : t.keyLockOff) : "";
       const win = $(".win"), wOpen = this.swOn(`NBE${n}FensterOffen`);  // an open window, seen from the falling temperature
       if (win.hidden !== !wOpen) win.hidden = !wOpen; setAttr(win, "title", wOpen ? t.winOpen : "");
       $(".room-temp").innerHTML = r.temp === undefined || r.temp === null ? "–" : `${this.fmt(r.temp)}<small>°</small>`;
