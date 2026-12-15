@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
+**New in 1.3.0b3 (beta):** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
 
 **New in 1.3.0b2 (beta):** Sheets (ventilation, heat pump …) after Apple's motion rules: opening without a bounce (no gap at the bottom), a bounce only after a fling; dragging starts after 8 px; a pause before letting go is no fling; a sheet grabbed again while it closes stays fully usable; with "reduce motion" a short fade in and out.
 
@@ -302,7 +302,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 1.3.0b3 (Beta)
 
 - Behoben: „Warmwasser voll um“ rechnete nur mit der Mitte des Speichers
 - Bei Anlagen, deren Wärmepumpe abschaltet, wenn unten das Soll erreicht ist, kam die Zeit viel zu spät (z. B. 2 Stunden bei 49,9 von 50 °C unten)
