@@ -327,3 +327,68 @@ async def test_full_at_shortly_before_full(hass: HomeAssistant, device) -> None:
     out = coord.water_full({"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0, "WarmwasserIstTemperatur": 45.7,
                             "WarmwasserUntenTemperatur": 45.4}, now)
     assert coord.water_info["reason"] == "learned" and 45 < (out["WarmwasserVollUm"] - now).total_seconds() / 60 < 60
+
+
+async def test_full_at_follows_the_bottom_where_the_bottom_stops_the_heat_pump(hass: HomeAssistant, device) -> None:
+    """A user's unit (14 Dec): target 50 °C, the bottom 49.9 °C and rising, the middle 46.3 °C - the heat pump stops when the
+    bottom gets there. "Full at" showed 19:48 (the middle's way to 50 °C); it has to follow the warmer bottom."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    coord._water_low.clear()
+    coord.water_learned.pop("sensor", None)
+    now = dt_util.utcnow()
+    on = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 50.0}
+    out = {}
+    for m in range(30, -1, -5):  # bottom 49.3 -> 49.9 (0.02 K a minute), middle 45.7 -> 46.3
+        out = coord.water_full({**on, "WarmwasserIstTemperatur": 45.7 + (30 - m) * 0.02,
+                                "WarmwasserUntenTemperatur": 49.3 + (30 - m) * 0.02}, now - timedelta(minutes=m))
+    assert coord.water_info["reason"] == "ok" and coord.water_info["sensor"] == "bottom"
+    assert (out["WarmwasserVollUm"] - now).total_seconds() / 60 < 10  # 0.1 K at 0.02 K a minute: 5 minutes, not two hours
+    # at 50.0 °C it is full
+    assert coord.water_full({**on, "WarmwasserIstTemperatur": 46.4, "WarmwasserUntenTemperatur": 50.0}, now + timedelta(minutes=5)) == {}
+    assert coord.water_info["reason"] == "reached"
+    # the heat pump stops there: learned, and kept
+    coord.water_full({**on, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 46.4, "WarmwasserUntenTemperatur": 50.0},
+                     now + timedelta(minutes=6))
+    assert coord.water_learned["sensor"] == 1.0 and coord._runtime_dump()["_water"]["sensor"] == 1.0
+    # next time the bottom counts even while the middle is the warmer one (cold water came in after a shower)
+    coord._water_rise.clear()
+    coord._water_avg.clear()
+    coord._water_low.clear()
+    coord.water_full({**on, "WarmwasserIstTemperatur": 44.0, "WarmwasserUntenTemperatur": 30.0}, now + timedelta(hours=2))
+    assert coord.water_info["sensor"] == "bottom"
+
+
+async def test_the_middle_stays_where_the_middle_stops_the_heat_pump(hass: HomeAssistant, device) -> None:
+    """Our unit: the middle reaches 47 °C, the bottom is about 4 K below, the heat pump stops - the middle is learned; a stop
+    with neither (or both) at the target teaches nothing."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord.water_learned.pop("sensor", None)
+    now = dt_util.utcnow()
+    on = {"T300RelaisKompressor": 1.0, "SollWassertemperatur": 47.0}
+    off = {**on, "T300RelaisKompressor": 0.0}
+    coord.water_full({**on, "WarmwasserIstTemperatur": 44.0, "WarmwasserUntenTemperatur": 40.0}, now)
+    assert coord.water_info["sensor"] == "mid"
+    coord.water_full({**off, "WarmwasserIstTemperatur": 44.0, "WarmwasserUntenTemperatur": 40.0}, now + timedelta(minutes=1))
+    assert "sensor" not in coord.water_learned  # stopped early (by hand, the schedule): nothing learned
+    coord.water_full({**on, "WarmwasserIstTemperatur": 47.0, "WarmwasserUntenTemperatur": 47.0}, now + timedelta(minutes=2))
+    coord.water_full({**off, "WarmwasserIstTemperatur": 47.0, "WarmwasserUntenTemperatur": 47.0}, now + timedelta(minutes=3))
+    assert "sensor" not in coord.water_learned  # both there: can't tell
+    coord.water_full({**on, "WarmwasserIstTemperatur": 46.8, "WarmwasserUntenTemperatur": 43.0}, now + timedelta(minutes=4))
+    coord.water_full({**off, "WarmwasserIstTemperatur": 47.0, "WarmwasserUntenTemperatur": 43.0}, now + timedelta(minutes=5))
+    assert coord.water_learned["sensor"] == 0.0
+    # the immersion heater alone keeps the middle and its own target, and teaches nothing
+    coord.water_full({"T300RelaisHeizstab": 1.0, "Soll-E-Heizstab-Temperatur": 60.0, "WarmwasserIstTemperatur": 50.0,
+                      "WarmwasserUntenTemperatur": 55.0}, now + timedelta(minutes=6))
+    assert coord.water_info["sensor"] == "mid" and coord._water_last is None

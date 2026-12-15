@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
+
 **New in 1.3.0b2 (beta):** Sheets (ventilation, heat pump …) after Apple's motion rules: opening without a bounce (no gap at the bottom), a bounce only after a fling; dragging starts after 8 px; a pause before letting go is no fling; a sheet grabbed again while it closes stays fully usable; with "reduce motion" a short fade in and out.
 
 **New in 1.3.0b1 (beta):** Clearer: on a phone the ventilation and hot-water buttons as one compact row; rooms with a light tint instead of an outline (heating / too cold); headings in normal case instead of capitals; "All heating panels" as a switch beside the rooms instead of a card of its own; status dots grey while all is fine; flatter shadows on the small tiles in the Soft look.
@@ -299,6 +301,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Behoben: „Warmwasser voll um“ rechnete nur mit der Mitte des Speichers
+- Bei Anlagen, deren Wärmepumpe abschaltet, wenn unten das Soll erreicht ist, kam die Zeit viel zu spät (z. B. 2 Stunden bei 49,9 von 50 °C unten)
+- Jetzt zählt der Fühler, bei dem die Anlage zuletzt abgeschaltet hat; bis das gesehen ist, der wärmere von Mitte und unten
 
 ### Neu in Version 1.3.0b2 (Beta)
 
