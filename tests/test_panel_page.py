@@ -163,6 +163,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["call"][:2] == ["number", "set_value"] and c["call"][2]["entity_id"] == eid(hass, "number", "Luefterstufe"), f"{width}: {c}"
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
+        assert c["look"] == "glass" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
         assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card"], f"{width}: card picker {c}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 6 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"

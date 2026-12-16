@@ -799,6 +799,10 @@ def check_card(page, data: dict) -> dict:
       const big = mk({ show: ['aussen', 'zuluft', 'cop'] }), R = big.shadowRoot;
       res.tiles = [...R.querySelectorAll('.tv')].map(x => x.textContent);
       res.chip = R.getElementById('chip-t').textContent;
+      res.look = big.getAttribute('look');
+      const desk = mk({ show: ['zuluft'] }); desk.hass = { ...hass, themes: { darkMode: true }, panels: { proxon: { config: { ...config, look: 'desk' } } } };
+      res.desk = [desk.getAttribute('look'), desk.hasAttribute('dark'), getComputedStyle(desk.shadowRoot.querySelector('ha-card')).borderTopLeftRadius,
+        desk.style.getPropertyValue('--px-accent')]; desk.remove();
       res.water = R.getElementById('w-temp').textContent;
       res.fan = R.querySelectorAll('.fan button').length;
       window.calls = [];

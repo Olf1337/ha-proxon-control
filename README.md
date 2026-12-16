@@ -66,7 +66,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 
 - Karte „Proxon“ für eigene Dashboards: Dashboard bearbeiten → Karte hinzufügen → Proxon.
 - Zeigt Betrieb, wählbare Werte (Außen, Zuluft, Abluft, COP, CO₂, Feuchte, Leistung), Lüfterstufe 1–4 und Warmwasser.
-- Größe Normal oder Kompakt; kommt mit der Integration, keine Ressource nötig. Ein Tipp öffnet die Seite „Proxon“.
+- Größe Normal oder Kompakt, im Look der Seite (Liquid Glass, Soft, Leitstand, Kachelwand); kommt mit der Integration, keine Ressource nötig. Ein Tipp öffnet die Seite „Proxon“.
 
 ```yaml
 type: custom:proxon-card

@@ -29,8 +29,17 @@ const CARD_VALUES = {
   leistung: ["LeistungGesamt", "power", 0, null],
 };
 const CARD_DEFAULT_SHOW = ["aussen", "zuluft", "cop"];
-const CARD_ACCENT = { teal: ["#1d8a7a", "#3cc3ab"], amber: ["#a8620e", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#2e7d4f", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
+const CARD_ACCENT = { teal: ["#1d8a7a", "#3cc3ab"], desk: ["#0a7ea3", "#5cc8e8"], amber: ["#a8620e", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#2e7d4f", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
 
+// the tile wall's condensed face, served with the page (loaded once, like the page does)
+let cardFontDone = false;
+function cardFont(base) {
+  if (cardFontDone || !base || [...document.fonts].some(f => f.family.replace(/"/g, "") === "Antonio")) { cardFontDone = true; return; }
+  cardFontDone = true;
+  const st = document.createElement("style");
+  st.textContent = `@font-face { font-family: "Antonio"; font-weight: 400 700; font-display: swap; src: url("${base}/fonts/antonio-latin.woff2") format("woff2"); }`;
+  document.head.appendChild(st);
+}
 const cardFill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ""));
 const cardSet = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
 const cardAttr = (el, a, v) => { if (!el) return; const s = v === false || v === null || v === undefined ? null : String(v === true ? "" : v);
@@ -88,11 +97,12 @@ class ProxonCard extends HTMLElement {
 
   _update(show, hasFan, hasWater, compact) {
     const t = this.t, R = this.shadowRoot, $ = id => R.getElementById(id);
-    const look = (this._page.config || {}).look || "glass", acc = look === "tiles" ? ((this._page.config.tiles || {}).accent || "amber") : "teal";
+    const look = (this._page.config || {}).look || "glass", acc = look === "tiles" ? ((this._page.config.tiles || {}).accent || "amber") : look === "desk" ? "desk" : "teal";
     const dark = !!(this._hass.themes && this._hass.themes.darkMode);
     const color = (CARD_ACCENT[acc] || CARD_ACCENT.teal)[dark ? 1 : 0];
     if (this.style.getPropertyValue("--px-accent") !== color) this.style.setProperty("--px-accent", color);
-    cardAttr(this, "look", look);
+    cardAttr(this, "look", look); cardAttr(this, "dark", dark);
+    if (look === "tiles") cardFont((this._page.config || {}).static);
     const ref = this._st("T1Zuluft") || this._st("T3Frischluft"), offline = !ref || ref.state === "unavailable";
     const fault = this._on("Stoerung"), fw = this._st("FilterRestStunden_warning"), filter = (fw || {}).state === "on";
     const due = filter && (this._num("FilterRestStunden") === 0 || ((fw || {}).attributes || {}).unit_reports_due === true);
@@ -140,7 +150,7 @@ class ProxonCard extends HTMLElement {
 const CARD_CSS = `
 :host { --px-accent: #1d8a7a; display: block; }
 ha-card { padding: 14px 16px; display: grid; gap: 12px; height: 100%; box-sizing: border-box; }
-:host([look="glass"]) ha-card { backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+:host([look="glass"]) ha-card { backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
 :host([look="tiles"]) .name, :host([look="tiles"]) .tv, :host([look="tiles"]) #w-temp { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
 :host([look="tiles"]) .tv { font-size: 1.6rem; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
@@ -151,37 +161,77 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .name svg { color: var(--px-accent); }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; padding: 4px 10px; border-radius: 999px; min-width: 0;
   background: color-mix(in srgb, var(--px-accent) 14%, transparent); color: var(--px-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip #chip-t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.name { flex: none; }
 .chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
 .chip[data-s="warn"] { background: color-mix(in srgb, var(--warning-color, #c98a12) 16%, transparent); color: var(--warning-color, #a36b00); }
 .chip[data-s="bad"] { background: color-mix(in srgb, var(--error-color, #c0392b) 14%, transparent); color: var(--error-color, #c0392b); }
 .notice { font-size: .875rem; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--warning-color, #c98a12) 14%, transparent); }
 .tiles { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
-.tile { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--secondary-background-color, rgba(127,127,127,.1)); min-width: 0; }
-.tl { font-size: .75rem; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile { display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.1))); min-width: 0; }
+.tl { font-size: .75rem; color: var(--px-fg2, var(--secondary-text-color)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tv { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl { display: grid; gap: 6px; }
-.ll { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; color: var(--secondary-text-color); }
+.ll { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; color: var(--px-fg2, var(--secondary-text-color)); }
 .fan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.fan button { text-align: center; padding: 8px 0; border-radius: 10px; font-weight: 600; background: var(--secondary-background-color, rgba(127,127,127,.1)); transition: background .15s, color .15s; }
+.fan button { text-align: center; padding: 8px 0; border-radius: 10px; font-weight: 600; background: var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.1))); transition: background .15s, color .15s; }
 .fan button[aria-pressed="true"] { background: var(--px-accent); color: #fff; }
 .fan button:disabled { cursor: default; opacity: .55; }
-.water { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.2)); width: 100%; }
+.water { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--px-line, var(--divider-color, rgba(127,127,127,.2))); width: 100%; }
 .water > svg:first-child { color: #d9822b; }
 .wt { flex: 1; display: grid; gap: 6px; min-width: 0; font-size: .875rem; }
 .wt > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar { height: 5px; border-radius: 3px; background: var(--secondary-background-color, rgba(127,127,127,.15)); overflow: hidden; }
+.bar { height: 5px; border-radius: 3px; background: var(--px-track, var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.15)))); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 3px; background: #e0962f; transition: width .4s; }
-.go { color: var(--secondary-text-color); }
+.go { color: var(--px-fg2, var(--secondary-text-color)); }
 .rows { display: grid; gap: 4px; }
 .row { display: flex; justify-content: space-between; gap: 10px; font-size: .875rem; padding: 2px 0; }
-.row span { color: var(--secondary-text-color); }
+.row span { color: var(--px-fg2, var(--secondary-text-color)); }
 .row b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.miss { font-size: .875rem; color: var(--secondary-text-color); }
+.miss { font-size: .875rem; color: var(--px-fg2, var(--secondary-text-color)); }
 @media (hover: hover) {
   .name:hover, .tile:hover .tv, .row:hover b, .water:hover .go, .water:hover b { color: var(--px-accent); }
   .fan button:not(:disabled):not([aria-pressed="true"]):hover { color: var(--px-accent); }
 }
 @media (prefers-reduced-motion: reduce) { .fan button, .bar i { transition: none; } }
+/* the page's looks: the card takes the look chosen for the page "Proxon" (surfaces, corners, type), light and dark */
+:host([look]) ha-card { color: var(--px-fg); border: 0; position: relative; }
+:host([look="glass"]) { --px-track: rgba(20,32,45,.1); --px-fg: #14202d; --px-fg2: #586675; --px-tile: rgba(255,255,255,.55); --px-line: rgba(20,32,45,.08); }
+:host([look="glass"][dark]) { --px-track: rgba(255,255,255,.1); --px-fg: #eef2f5; --px-fg2: #a3afbb; --px-tile: rgba(255,255,255,.07); --px-line: rgba(255,255,255,.08); }
+:host([look="glass"]) ha-card { background: rgba(255,255,255,.55); border-radius: 28px; box-shadow: 0 1px 2px rgba(20,32,45,.06), 0 8px 24px rgba(20,32,45,.08); }
+:host([look="glass"][dark]) ha-card { background: rgba(28,35,43,.6); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+:host([look="glass"]) ha-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(20,32,45,.07) 40%, rgba(20,32,45,.07) 70%, rgba(255,255,255,.85));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+:host([look="glass"][dark]) ha-card::before { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.04) 40%, rgba(255,255,255,.04) 70%, rgba(255,255,255,.14)); }
+:host([look="glass"]) .tile, :host([look="glass"]) .fan button { border-radius: 16px; }
+:host([look="soft"]) { --px-fg: #14202d; --px-fg2: #586675; --px-bg: #e7ecf1; --px-hi: #ffffff; --px-lo: #c2cad3; --px-tile: var(--px-bg); --px-line: rgba(20,32,45,.08); }
+:host([look="soft"][dark]) { --px-fg: #eef2f5; --px-fg2: #a3afbb; --px-bg: #272e36; --px-hi: #343d47; --px-lo: #161a1f; --px-line: rgba(255,255,255,.06); }
+:host([look="soft"]) ha-card { background: var(--px-bg); border-radius: 28px; box-shadow: 6px 6px 14px var(--px-lo), -6px -6px 14px var(--px-hi); }
+:host([look="soft"]) .tile { border-radius: 16px; box-shadow: inset 3px 3px 7px var(--px-lo), inset -3px -3px 7px var(--px-hi); }
+:host([look="soft"]) .fan button { border-radius: 14px; box-shadow: 3px 3px 7px var(--px-lo), -3px -3px 7px var(--px-hi); }
+:host([look="soft"]) .fan button[aria-pressed="true"] { box-shadow: inset 2px 2px 5px rgba(0,0,0,.25), inset -2px -2px 5px rgba(255,255,255,.12); }
+:host([look="soft"]) .bar { box-shadow: inset 1px 1px 2px var(--px-lo), inset -1px -1px 2px var(--px-hi); }
+:host([look="soft"]) .chip { box-shadow: 1px 1px 3px var(--px-lo), -1px -1px 3px var(--px-hi); }
+:host([look="desk"]) { --px-track: var(--px-line); --px-fg: #111619; --px-fg2: #4b555d; --px-tile: transparent; --px-line: #c9d0d5; --px-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+:host([look="desk"][dark]) { --px-fg: #e8edf0; --px-fg2: #a3afb8; --px-line: #262d33; }
+:host([look="desk"]) ha-card { background: #f6f7f8; border: 1px solid var(--px-line); border-radius: 6px; box-shadow: none; }
+:host([look="desk"][dark]) ha-card { background: #12161a; }
+:host([look="desk"]) .name { font: 700 .875rem/1 var(--px-mono); letter-spacing: .18em; text-transform: uppercase; }
+:host([look="desk"]) .tl, :host([look="desk"]) .ll, :host([look="desk"]) .row span { font-family: var(--px-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+:host([look="desk"]) .tv, :host([look="desk"]) .row b, :host([look="desk"]) #w-temp { font-family: var(--px-mono); font-weight: 600; }
+:host([look="desk"]) .tile, :host([look="desk"]) .fan button { border: 1px solid var(--px-line); border-radius: 4px; }
+:host([look="desk"]) .fan button { font-family: var(--px-mono); }
+:host([look="desk"]) .chip, :host([look="desk"]) .notice { border-radius: 4px; font-family: var(--px-mono); font-size: .75rem; letter-spacing: .04em; }
+:host([look="desk"]) .bar, :host([look="desk"]) .bar i { border-radius: 0; }
+:host([look="tiles"]) { --px-fg: #12161c; --px-fg2: #3f4855; --px-tile: #eceef1; --px-line: rgba(18,22,28,.1); }
+:host([look="tiles"][dark]) { --px-fg: #e9edf2; --px-fg2: #c3cad4; --px-tile: #0c0f14; --px-line: #1f2836; }
+:host([look="tiles"]) ha-card { background: #ffffff; border: 1px solid var(--px-line); border-radius: 16px; box-shadow: none; }
+:host([look="tiles"][dark]) ha-card { background: #12171e; }
+:host([look="tiles"]) .name { text-transform: uppercase; letter-spacing: .08em; }
+:host([look="tiles"]) .tl, :host([look="tiles"]) .ll { text-transform: uppercase; letter-spacing: .14em; font-size: .6875rem; }
+:host([look="tiles"]) .tile, :host([look="tiles"]) .fan button { border-radius: 10px; }
+:host([look="tiles"]) .fan button { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; font-size: 1.05rem; }
 `;
 
 class ProxonCardEditor extends HTMLElement {

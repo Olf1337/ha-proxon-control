@@ -65,7 +65,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 
 - Card "Proxon" for your own dashboards: edit dashboard → add card → Proxon.
 - Shows operation, values to choose (outdoor, supply, extract, COP, CO₂, humidity, power), fan level 1–4 and hot water.
-- Size normal or compact; comes with the integration, no resource needed. A tap opens the "Proxon" page.
+- Size normal or compact, in the page's look (Liquid Glass, Soft, Control desk, Tile wall); comes with the integration, no resource needed. A tap opens the "Proxon" page.
 
 ```yaml
 type: custom:proxon-card
