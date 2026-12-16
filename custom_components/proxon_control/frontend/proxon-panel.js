@@ -73,7 +73,7 @@ const TEXT = {
       thaw: "Abtauen", thawN: "{n}×", thawSub: "abgetaut, {k} kWh Strom dafür", thawMax: "Die meisten am {d}: {n}×", thawNone: "Kein einziges Mal abgetaut.",
       comf: "Wohlfühlen", comfSub: "der Zeit nah am Soll (−0,5 bis +1 K)", comfWin: "Fenster offen: {h} h, am längsten {r}",
       rec: "Wärmerückgewinnung", recSub: "im Schnitt zurückgewonnen", recBest: "Beste Woche ab {d}: {v} %", recNone: "Noch keine Messung – sie läuft nur, solange die Wärmepumpe steht.",
-      save: "Als Bild speichern", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
+      save: "Als Bild speichern", pdf: "Alle Karten als PDF", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
       co2: "etwa {v} CO₂ weniger als mit Gas",
       powerEst: "Strom der Anlage, aus Wärme und COP gerechnet", mLabel: "Monatsrückblick", mTitle: "Dein {y}", mNoStats: "Strom und Kosten kommen aus den Statistiken von Home Assistant – für diesen Monat gibt es dort noch nichts.", mCop: "Monats-COP {c}", prevMonth: "Vormonat: COP {c} · {k} kWh Wärme", bestDay: "bester Tag: {d} mit COP {c}",
       mDays: "{n} von {o} Tagen", mSoFar: "bisher {n} von {o} Tagen", mNone: "Den Monatsrückblick gibt es, sobald ein Monat eine Woche hat.",
@@ -215,7 +215,7 @@ const TEXT = {
       thaw: "Defrosting", thawN: "{n}×", thawSub: "defrosted, {k} kWh of power for it", thawMax: "Most on {d}: {n}×", thawNone: "Not a single defrost.",
       comf: "Feeling at home", comfSub: "of the time near the target (−0.5 to +1 K)", comfWin: "Windows open: {h} h, longest in {r}",
       rec: "Heat recovery", recSub: "recovered on average", recBest: "Best week from {d}: {v} %", recNone: "Not measured yet – only while the heat pump stands.",
-      save: "Save as image", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
+      save: "Save as image", pdf: "All cards as PDF", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
       co2: "about {v} less CO₂ than with gas",
       powerEst: "Power of the unit, worked out from heat and COP", mLabel: "Month in review", mTitle: "Your {y}", mNoStats: "Power and cost come from Home Assistant's statistics – there's nothing there for this month yet.", mCop: "Month COP {c}", prevMonth: "Month before: COP {c} · {k} kWh of heat", bestDay: "best day: {d} with COP {c}",
       mDays: "{n} of {o} days", mSoFar: "so far {n} of {o} days", mNone: "The month in review is ready once a month has a week.",
@@ -550,8 +550,10 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .yr-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .yr-nav:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
 .yr-nav:disabled { opacity: .35; cursor: default; }
-:host .yr-save { display: grid; place-items: center; justify-self: end; padding: 0; }
-.yr-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:host .yr-save, :host .yr-pdf { display: grid; place-items: center; justify-self: end; padding: 0; }
+:host .yr-pdf { justify-self: start; }
+:host .yr-pdf:hover { color: var(--accent); border-color: var(--accent); }
+.yr-pdf svg, .yr-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .yr-navs { display: flex; align-items: center; gap: 12px; }
 .nw-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
 .nw-list li { display: grid; grid-template-columns: 10px 1fr; gap: 2px 12px; }
@@ -3115,7 +3117,7 @@ class ProxonPanel extends HTMLElement {
   _sheetYear(from, sel = null) {
     const Y = this.t.yr; this._yrSel = sel;
     this._openSheet(`<h3 id="yr-h"></h3><p class="sub num" id="yr-sub"></p><div class="yr-track" id="yr-track" tabindex="0"></div>
-      <div class="yr-bar"><span></span><div class="yr-navs"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
+      <div class="yr-bar"><button class="yr-nav yr-pdf" id="yr-pdf" aria-label="${Y.pdf}" title="${Y.pdf}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button><div class="yr-navs"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
       <button class="yr-nav yr-save" id="yr-save" aria-label="${Y.save}" title="${Y.save}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div><p class="hint">${Y.hint}</p>`, from, () => {
       this._yrOpen = true; this._yrHtml = null;
       const track = this.$("yr-track");
@@ -3125,6 +3127,7 @@ class ProxonPanel extends HTMLElement {
       track.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); go(ev.key === "ArrowLeft" ? -1 : 1); } });
       track.addEventListener("scroll", () => this._yrDots(), { passive: true });
       this.$("yr-save").addEventListener("click", () => this._yrSave());
+      this.$("yr-pdf").addEventListener("click", () => this._yrPdf());
     }, () => { if (this.$("yr-track")) this._yrDraw(); else this._yrOpen = false; });
   }
   _yrIdx() {
@@ -3151,6 +3154,50 @@ class ProxonPanel extends HTMLElement {
     this._yrDots();
   }
   // the card in the middle as a PNG (1080 × 1440): shared where the device can share files, else downloaded
+  // all cards of the review as a PDF, a page per card (written here: JPEG pictures in a minimal PDF, no library)
+  async _yrPdfBytes() {
+    const track = this.$("yr-track"), svgs = track ? [...track.querySelectorAll("svg")] : []; if (!svgs.length) return null;
+    const enc = new TextEncoder(), pics = [];
+    for (const svg of svgs) {
+      const img = new Image(); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+      try { await img.decode(); } catch (_) { return null; }
+      const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, 1080, 1440); g.drawImage(img, 0, 0, 1080, 1440);  // JPEG has no transparency: white corners
+      const b64 = c.toDataURL("image/jpeg", 0.9).split(",")[1], bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      pics.push(bytes);
+    }
+    const D = this._yearData(this._yrSel), title = fill(D.m !== null ? this.t.yr.mTitle : this.t.yr.title, { y: this._yrPeriod(D) });
+    const parts = [], offs = [], W = 540, H = 720; let len = 0;
+    const put = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put("\nendobj\n"); };
+    const n = pics.length, kids = pics.map((_, i) => `${4 + i * 3} 0 R`).join(" ");
+    // PDF strings: only ASCII here (umlauts as octal escapes of Latin-1), brackets and backslashes escaped
+    const pdfStr = v => String(v).replace(/[\\()]/g, m => `\\${m}`).replace(/[^\x20-\x7e]/g, ch => { const c = ch.charCodeAt(0); return c < 256 ? `\\${c.toString(8).padStart(3, "0")}` : "?"; });
+    put("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n");
+    obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
+    obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+    obj(3, () => put(`<< /Title (${pdfStr(title)}) /Producer (Proxon Control) >>`));
+    pics.forEach((pic, i) => {
+      const p = 4 + i * 3, content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+      obj(p, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p + 2} 0 R >> >> /Contents ${p + 1} 0 R >>`));
+      obj(p + 1, () => { put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`); });
+      obj(p + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width 1080 /Height 1440 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pic.length} >>\nstream\n`); put(pic); put("\nendstream"); });
+    });
+    const xref = len, count = 4 + n * 3;
+    put(`xref\n0 ${count}\n0000000000 65535 f \n${Array.from({ length: count - 1 }, (_, i) => `${String(offs[i + 1]).padStart(10, "0")} 00000 n \n`).join("")}`);
+    put(`trailer\n<< /Size ${count} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    const out = new Uint8Array(len); let at = 0; parts.forEach(b => { out.set(b, at); at += b.length; });
+    return out;
+  }
+  async _yrPdf() {
+    const bytes = await this._yrPdfBytes(); if (!bytes) return;
+    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}.pdf`;
+    const blob = new Blob([bytes], { type: "application/pdf" }), file = new File([blob], name, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
   async _yrSave() {
     const track = this.$("yr-track"), i = this._yrIdx(), svg = track && track.children[i] && track.children[i].querySelector("svg"); if (!svg) return;
     const src = new XMLSerializer().serializeToString(svg), img = new Image();

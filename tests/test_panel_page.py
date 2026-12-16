@@ -171,6 +171,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"
         yr = r["year"]
+        assert yr["pdf"] == ["%PDF-1.4", True, 7, 7], f"{width}: the cards as a PDF {yr.get('pdf')}"
         assert yr["enabled"] and yr["slides"] == 7 and yr["dots"] == 7 and yr["quiet"] == 0, f"{width}: year in review {yr}"
         assert r["quiet_energy"] == 0, f"{width}: energy {r['quiet_energy']} {r.get('seen_energy')}"
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"

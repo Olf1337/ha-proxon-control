@@ -49,7 +49,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   per day, operating hours.
 - **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
 - **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery,
-  comfort per room.
+  comfort per room. As pictures or all cards as a PDF.
   Save or share each card as an image.
 - **Week ahead** – power, heat, COP and defrosts of the next 7 days from the weather forecast and the unit's own days.
 - **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP

@@ -621,7 +621,10 @@ def check(page, data: dict) -> dict:
         let n = 0; const mo = new MutationObserver(l => {{ n += l.length; }});
         [t, R.getElementById('yr-dots'), R.getElementById('yr-h')].forEach(x => mo.observe(x, {{ subtree: true, childList: true, characterData: true, attributes: true }}));
         window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
-        setTimeout(() => {{ mo.disconnect(); res.quiet = n; window.panel._closeSheet(0); done(res); }}, 300); }}, 800); }})""")
+        setTimeout(async () => {{ mo.disconnect(); res.quiet = n;
+          const b = await window.panel._yrPdfBytes(), txt = new TextDecoder("latin1").decode(b);
+          res.pdf = [txt.slice(0, 8), txt.trimEnd().endsWith("%%EOF"), +(txt.match(/\/Count (\d+)/) || [])[1], (txt.match(/\/DCTDecode/g) || []).length];
+          window.panel._closeSheet(0); done(res); }}, 300); }}, 800); }})""")
     page.wait_for_timeout(600)
     # the month in review next to it: the same cards for one month
     r["month"] = js(f"""() => new Promise(done => {{ const R = {root}, b = R.getElementById('mo-open');
