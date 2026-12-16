@@ -15,6 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from .api import BridgeApi, HybridApi, connect
+from .assist import async_setup_assist
 from .comfort_manager import ComfortManager
 from .const import (
     CONF_CONNECTION,
@@ -187,6 +188,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     # the week ahead from the weather forecast, the monthly report on the 1st
     entry.async_on_unload(coordinator.outlook.async_start())
     entry.async_on_unload(coordinator.report.async_start())
+    # questions and the fan level by voice or chat (Assist)
+    entry.async_on_unload(async_setup_assist(hass, entry))
     # the "Proxon" page in the sidebar (our own interface)
     await async_register_panel(hass, entry)
     return True

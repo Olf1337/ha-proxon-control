@@ -74,6 +74,17 @@ size: normal        # or compact
 show: [aussen, zuluft, cop]
 ```
 
+## Assist (voice and chat)
+
+No YAML, German and English, for example:
+
+- "How long can I shower?"
+- "What was the COP yesterday?"
+- "How is the ventilation doing?"
+- "When is the filter change due?"
+- "Set the ventilation to level 3"
+- "How much power did the unit use today?" · "How will next week be?"
+
 ## Automations – built in, no YAML
 
 Switch them on and off under *Settings → Automations* on the page "Proxon":

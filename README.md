@@ -75,6 +75,17 @@ size: normal        # oder compact
 show: [aussen, zuluft, cop]
 ```
 
+## Assist (Sprache und Chat)
+
+Ohne YAML, deutsch und englisch, zum Beispiel:
+
+- „Wie lange kann ich noch duschen?“
+- „Wie war der COP gestern?“
+- „Wie geht es der Lüftungsanlage?“
+- „Wann muss der Filter gewechselt werden?“
+- „Stelle die Lüftung auf Stufe 3“
+- „Wie viel Strom hat die Anlage heute verbraucht?“ · „Wie wird die nächste Woche?“
+
 ## Automationen – eingebaut, ohne YAML
 
 Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und ausschalten:

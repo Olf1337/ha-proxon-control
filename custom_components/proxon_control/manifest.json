@@ -2,6 +2,7 @@
   "domain": "proxon_control",
   "name": "Proxon Control",
   "after_dependencies": [
+    "conversation",
     "frontend",
     "http",
     "lovelace",
