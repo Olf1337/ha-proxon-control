@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteNotAccepted
+from .comfort_days import ComfortDays
 from .const import (
     CONF_AIRFLOW,
     CONF_HEAT_COMPARE_PRICE,
@@ -114,6 +115,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.water_info: dict[str, Any] = {}
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
+        # comfort per room and day (too cold, too warm, window open) for the reviews
+        self.comfort_days = ComfortDays()
         # which rooms' heating elements heat, by the unit's thresholds (needs the previous state: switch-on/off gap)
         self.heating = HeatingTracker()
         # the last fault words the unit reported, and when (see faults())
@@ -128,6 +131,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         stored = await self._runtime_store.async_load() or {}
         self.runtime.load(stored)
         self.heat.load(stored.get(HEAT_STORE_KEY) if isinstance(stored, dict) else None)
+        self.comfort_days.load(stored.get(COMFORT_STORE_KEY) if isinstance(stored, dict) else None)
         if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
             from .demo import demo_days
 
@@ -135,6 +139,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for p in demo_days(dt_util.now().date()):
                 have[p["d"]] = {**p, **{k: v for k, v in have.get(p["d"], {}).items() if v is not None}}
             self.heat.d.days = sorted(have.values(), key=lambda p: p["d"])
+            from .demo import demo_comfort_days
+
+            had = {p["d"] for p in self.comfort_days.days}
+            self.comfort_days.days = sorted([*self.comfort_days.days, *(p for p in demo_comfort_days(dt_util.now().date()) if p["d"] not in had)],
+                                            key=lambda p: p["d"])
         learned = stored.get(WATER_STORE_KEY) if isinstance(stored, dict) else None
         if isinstance(learned, dict):
             for key, (lo, hi) in WATER_LEARN_LIMITS.items():
@@ -142,7 +151,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self.water_learned[key] = float(learned[key])
 
     def _runtime_dump(self) -> dict:
-        return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump()}
+        return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
+                COMFORT_STORE_KEY: self.comfort_days.dump()}
 
     @property
     def heat_compare_price(self) -> float | None:
@@ -260,6 +270,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             price = energy.price_ct() if energy is not None else None
             data.update(self.heat.update(now_heat, data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval), price))
             data.update(self.windows.update(data, dt_util.now()))
+            rooms = [n for n in range(ROOM_COUNT) if isinstance(data.get(f"NBE{n}Temperatur"), (int, float))]
+            self.comfort_days.update(data, rooms, {n for n in rooms if self.windows.is_open(n)}, dt_util.now(),
+                                     max(MAX_GAP_SECONDS, 3 * interval))
             if (self.window_lock or self._window_locked) and not self._window_busy:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             self._runtime_store.async_delay_save(self._runtime_dump, 120)
@@ -477,6 +490,7 @@ WATER_AVG_LAG = 2.0
 WATER_LEARN_LIMITS = {"rate": (0.005 / 60, 0.3 / 60), "lag": (0.0, 10.0), "sensor": (0.0, 1.0)}
 WATER_AT_TARGET = 0.3  # K: this close below the target counts as there when the heat pump stops
 WATER_STORE_KEY = "_water"  # kept with the runtime counters
+COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
 HEAT_STORE_KEY = "_heat"  # today's heat, kept with the runtime counters
 
 

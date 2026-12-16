@@ -383,6 +383,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
             # the same energy for today / this week / this month / this year
             periods[key] = _periods(coordinator, total, tk)
             entities += [total, *periods[key].values()]
+    # comfort per room and day, for the reviews
+    if any(isinstance(data.get(f"NBE{n}Temperatur"), (int, float)) for n in range(ROOM_COUNT)):
+        entities.append(ProxonComfort(coordinator))
     # the week ahead from the weather forecast and the unit's own days
     if "T3Frischluft" in data:
         entities.append(ProxonOutlook(coordinator))
@@ -1246,3 +1249,28 @@ class ProxonOutlook(ProxonEntity, SensorEntity):
         return {"days": o.days, "heat": round(sum(d["heat"] for d in o.days), 1) if o.days else None,
                 "cost": round(sum(costs), 2) if costs and len(costs) == len(o.days) else None,
                 "weather_entity": o.weather, "learned_days": (o.model or {}).get("n")}
+
+
+class ProxonComfort(ProxonEntity, SensorEntity):
+    """How much of yesterday all rooms were within their comfort range (not more than 0.5 K under, 1 K over the target);
+    every day per room (average, hours too cold, too warm, window open) as the attribute "days" for the reviews."""
+
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"days"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "KomfortGestern", "comfort_yesterday")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.comfort_days.yesterday_share()
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        c = self.coordinator.comfort_days
+        return {"days": c.days, "today": c.point()}

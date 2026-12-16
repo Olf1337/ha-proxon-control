@@ -157,6 +157,7 @@
   "sensor.HeizstabStartsHeute",
   "sensor.IntensivlueftungsRestDauer",
   "sensor.IstLuefterstufe",
+  "sensor.KomfortGestern",
   "sensor.KompressorLaufzeitHeute",
   "sensor.KompressorLeistung",
   "sensor.KompressorMaxLeistung",

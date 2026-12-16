@@ -698,6 +698,9 @@
       },
       "outlook_power": {
         "name": "Strom nächste 7 Tage"
+      },
+      "comfort_yesterday": {
+        "name": "Komfort gestern"
       }
     },
     "select": {

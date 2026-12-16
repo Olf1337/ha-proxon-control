@@ -500,6 +500,9 @@
       },
       "outlook_power": {
         "default": "mdi:weather-partly-snowy-rainy"
+      },
+      "comfort_yesterday": {
+        "default": "mdi:sofa-outline"
       }
     },
     "switch": {

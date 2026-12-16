@@ -48,6 +48,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 40.0, "thaw": b % 4, "thaw_kwh": 0.2,
              "rec": 75.0} for b in range(30, 0, -1)]
     states[eid(hass, "sensor", "COPWaermepumpeHeute")]["attributes"]["days"] = days
+    # comfort per room for the same days: a seventh card in the reviews
+    states[eid(hass, "sensor", "KomfortGestern")]["attributes"]["days"] = [{"d": p["d"], "r": {"0": [21.2, 1.0, 0.0, 0.5, 24.0], "1": [19.0, 0.0, 2.0, 1.0, 24.0]}} for p in days]
     data = json.loads(json.dumps({"config": config, "states": states, "script": str(P.FRONTEND_DIR / "proxon-panel.js"),
                                  "card": str(P.FRONTEND_DIR / "proxon-card.js")}, default=str))
     result = await hass.async_add_executor_job(_browse, data, tmp_path)
@@ -166,10 +168,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["look"] == "glass" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
         assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card"], f"{width}: card picker {c}"
         mo = r["month"]
-        assert mo["enabled"] and mo["slides"] == 6 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
+        assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"
         yr = r["year"]
-        assert yr["enabled"] and yr["slides"] == 6 and yr["dots"] == 6 and yr["quiet"] == 0, f"{width}: year in review {yr}"
+        assert yr["enabled"] and yr["slides"] == 7 and yr["dots"] == 7 and yr["quiet"] == 0, f"{width}: year in review {yr}"
         assert r["quiet_energy"] == 0, f"{width}: energy {r['quiet_energy']} {r.get('seen_energy')}"
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
         av = r["auto_view"]

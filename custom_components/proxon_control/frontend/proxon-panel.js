@@ -71,6 +71,7 @@ const TEXT = {
       noStats: "Strom und Kosten kommen aus den Statistiken von Home Assistant – für dieses Jahr gibt es dort noch nichts.",
       cold: "Der kälteste Tag", coldSub: "{d}, im Schnitt draußen", coldCop: "COP an dem Tag: {c} · Wärme {k} kWh", warm: "Wärmster Tag: {d} mit {t}",
       thaw: "Abtauen", thawN: "{n}×", thawSub: "abgetaut, {k} kWh Strom dafür", thawMax: "Die meisten am {d}: {n}×", thawNone: "Kein einziges Mal abgetaut.",
+      comf: "Wohlfühlen", comfSub: "der Zeit nah am Soll (−0,5 bis +1 K)", comfWin: "Fenster offen: {h} h, am längsten {r}",
       rec: "Wärmerückgewinnung", recSub: "im Schnitt zurückgewonnen", recBest: "Beste Woche ab {d}: {v} %", recNone: "Noch keine Messung – sie läuft nur, solange die Wärmepumpe steht.",
       save: "Als Bild speichern", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
       co2: "etwa {v} CO₂ weniger als mit Gas",
@@ -212,6 +213,7 @@ const TEXT = {
       noStats: "Power and cost come from Home Assistant's statistics – there is nothing for this year yet.",
       cold: "The coldest day", coldSub: "{d}, outside on average", coldCop: "COP that day: {c} · heat {k} kWh", warm: "Warmest day: {d} at {t}",
       thaw: "Defrosting", thawN: "{n}×", thawSub: "defrosted, {k} kWh of power for it", thawMax: "Most on {d}: {n}×", thawNone: "Not a single defrost.",
+      comf: "Feeling at home", comfSub: "of the time near the target (−0.5 to +1 K)", comfWin: "Windows open: {h} h, longest in {r}",
       rec: "Heat recovery", recSub: "recovered on average", recBest: "Best week from {d}: {v} %", recNone: "Not measured yet – only while the heat pump stands.",
       save: "Save as image", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
       co2: "about {v} less CO₂ than with gas",
@@ -2984,6 +2986,16 @@ class ProxonPanel extends HTMLElement {
     D.powerEst = (D.power === null || late) && elec > 0;
     if (D.powerEst) { D.power = elec; D.statsFrom = null; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
+    // comfort per room (sensor "comfort yesterday"): the share of the time in the wanted range, average, windows open
+    const ca = (this.st("KomfortGestern") || {}).attributes || {}, pre = sel ? mk(sel.y, sel.m) : `${y}-`;
+    const cd = [...(Array.isArray(ca.days) ? ca.days : []), ...(ca.today ? [ca.today] : [])].filter(p => p && typeof p.d === "string" && p.d.startsWith(pre) && p.r);
+    const per = {};
+    cd.forEach(p => Object.entries(p.r).forEach(([n, v]) => { if (!Array.isArray(v) || !(v[4] > 0)) return; const a = per[n] || (per[n] = [0, 0, 0, 0, 0, 0]);
+      a[0] += v[0] * v[4]; a[1] += v[1]; a[2] += v[2]; a[3] += v[3]; a[4] += v[4]; }));
+    const rooms = Object.entries(per).map(([n, a]) => ({ n: +n, name: (this._room(+n) || {}).name || `#${+n + 1}`, avg: a[0] / a[4], share: 100 * (1 - (a[1] + a[2]) / a[4]), win: a[3] }));
+    const tot = Object.values(per).reduce((s, a) => s + a[4], 0), bad = Object.values(per).reduce((s, a) => s + a[1] + a[2], 0);
+    D.comfort = rooms.length && tot > 0 ? { share: 100 * (1 - bad / tot), rooms: rooms.sort((a, b) => a.share - b.share), win: rooms.reduce((s, r) => s + r.win, 0),
+      winRoom: rooms.reduce((a, r) => (r.win > a.win ? r : a), rooms[0]) } : null;
     return D;
   }
   // the week ahead (sensor "power next 7 days" from the weather forecast and the unit's own days): a column per day
@@ -3065,6 +3077,14 @@ class ProxonPanel extends HTMLElement {
     const line = wv.length > 1 ? `<path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".9"/>` : "";
     out.push(card(5, "#7b4bd1", "#2a1d5c", Y.rec, D.rec !== null ? `${big(`${f(D.rec)} %`, 170, 96)}${lines(Y.recSub, 206, 17, 0.9)}
       ${D.recBest ? lines(fill(Y.recBest, { d: this._yrDay(D.recBest.d), v: f(D.recBest.v) }), 262, 16) : ""}${line}` : lines(Y.recNone, 150, 20, 0.95, 28, 700)));
+    if (D.comfort) {  // per room: name, average and share in the wanted range, with a thin bar; the least comfortable first
+      const C = D.comfort, list = C.rooms.slice(0, 5).map((r, i) => { const yy = 250 + i * 30;
+        return `<text x="28" y="${yy}" font-size="15" font-weight="600">${x(r.name.length > 18 ? `${r.name.slice(0, 17)}…` : r.name)}</text>
+          <text x="332" y="${yy}" font-size="15" text-anchor="end" fill-opacity=".9">${x(`${f(r.avg, 1)}° · ${f(r.share)} %`)}</text>
+          <rect x="28" y="${yy + 7}" width="304" height="3" rx="1.5" fill="#fff" fill-opacity=".18"/><rect x="28" y="${yy + 7}" width="${(304 * clamp(r.share, 0, 100) / 100).toFixed(1)}" height="3" rx="1.5" fill="#fff" fill-opacity=".85"/>`; }).join("");
+      out.push(card(6, "#d4566b", "#4b1b4a", Y.comf, `${big(`${f(C.share)} %`, 150, 88)}${lines(Y.comfSub, 186, 15, 0.9, 40)}${list}
+        ${C.win >= 1 ? lines(fill(Y.comfWin, { h: f(C.win), r: C.winRoom.name }), 412, 14, 0.8, 42) : ""}`));
+    }
     return out;
   }
   // "New in version X": once per Home Assistant user after an update that brings something worth telling (not in the demo,

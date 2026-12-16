@@ -410,3 +410,21 @@ def demo_days(today) -> list[dict]:
                     # level 2 most of the time; the fans speed up slowly as the filters fill (about 9 % over ten weeks)
                     "rpm": {"2": [round(1560 + (75 - back) * 1.9), round(1548 + (75 - back) * 1.9)]}})
     return out
+
+
+def demo_comfort_days(today) -> list[dict]:
+    """A year of comfort per room for the demo's reviews: the bath cooler on cold days, the bedroom warm in summer, windows
+    open now and then (room -> [average, h below, h above, h window open, h counted])."""
+    from datetime import timedelta
+
+    out = []
+    for back in range(380, 0, -1):
+        day = today - timedelta(days=back)
+        season = math.cos(2 * math.pi * (day.timetuple().tm_yday - 20) / 365)  # 1 in winter, -1 in summer
+        wave = math.sin(back / 2.3)
+        out.append({"d": day.isoformat(), "r": {
+            "0": [round(21.4 + 0.3 * wave, 1), round(max(0, 0.6 * season + 0.4 * wave), 1), round(max(0, -1.2 * season), 1), round(0.3 + 0.3 * (back % 3 == 0), 1), 24.0],
+            "1": [round(19.2 - 0.8 * season + 0.3 * wave, 1), round(max(0, 0.4 * wave), 1), round(max(0, -3.5 * season + wave), 1), round(0.8 + 0.6 * (back % 2 == 0), 1), 24.0],
+            "4": [round(22.6 - 0.9 * season + 0.4 * wave, 1), round(max(0, 2.4 * season + wave), 1), round(max(0, -0.6 * season), 1), round(0.2 * (back % 4 == 0), 1), 24.0],
+        }})
+    return out
