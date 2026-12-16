@@ -1207,4 +1207,6 @@ class ProxonWaterFullAt(ProxonEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return dict(self.coordinator.water_info)  # why it is empty, and what was seen (minutes, rise per minute)
+        # why it is empty, what was seen (minutes, rise per minute), and which temperature stops the heat pump (learned)
+        learned = self.coordinator.water_learned.get("sensor")
+        return {**self.coordinator.water_info, "stop_sensor": None if learned is None else ("bottom" if learned == 1 else "mid")}

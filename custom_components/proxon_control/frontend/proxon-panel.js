@@ -54,6 +54,9 @@ const TEXT = {
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", settings: "Einstellungen", status: "Status",
+    stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
+    stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
+    stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
     yr: { label: "Jahresrückblick", title: "Dein Jahr {y}", open: "Ansehen", since: "seit {d} · {n} Tage", none: "Der Rückblick füllt sich mit jedem Tag – ab einer Woche gibt es ihn.",
       cover: "mit deiner Proxon", heat: "Wärme ins Haus", gasEq: "so viel wie etwa {g} m³ Erdgas", cop: "Jahres-COP {c}", copSub: "aus 1 kWh Strom wurden {c} kWh Wärme",
       bestMonth: "bester Monat: {m} mit COP {c}", money: "Strom und Kosten", power: "Strom der Anlage", from: "ab {m}", cost: "Stromkosten {v}",
@@ -63,7 +66,8 @@ const TEXT = {
       thaw: "Abtauen", thawN: "{n}×", thawSub: "abgetaut, {k} kWh Strom dafür", thawMax: "Die meisten am {d}: {n}×", thawNone: "Kein einziges Mal abgetaut.",
       rec: "Wärmerückgewinnung", recSub: "im Schnitt zurückgewonnen", recBest: "Beste Woche ab {d}: {v} %", recNone: "Noch keine Messung – sie läuft nur, solange die Wärmepumpe steht.",
       save: "Als Bild speichern", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
-      hint: "Aus den Tageswerten der Integration; Strom und Kosten aus den Statistiken von Home Assistant." },
+      co2: "etwa {v} CO₂ weniger als mit Gas",
+      hint: "Aus den Tageswerten der Integration; Strom und Kosten aus den Statistiken von Home Assistant. CO₂: Erdgas 0,201 kg, Strommix 0,363 kg je kWh (Umweltbundesamt)." },
     e: { months: "Monate", monHead: ["Monat", "Außen", "Wärme", "COP", "Strom", "Kosten", "Abtauen", "WRG"],
       monNone: "Füllt sich mit jedem Tag (ab Version 1.2.8).", monHint: "Wärme, COP, Abtauen und Wärmerückgewinnung zählt die Integration je Tag; Strom und Kosten aus den Statistiken von Home Assistant.",
       usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", recovery: "Wärmerückgewinnung", recSpan: "niedrigster Tag {a} %, höchster {b} %", recNone: "Für diesen Zeitraum gibt es noch keine Werte.", recHint: "Gemessen nur, solange die Wärmepumpe steht und der Bypass zu ist. Sinkt der Wert über Wochen, lohnt ein Blick auf die Filter.", per: { week: "Woche", month: "Monat", year: "Jahr" },
@@ -182,6 +186,9 @@ const TEXT = {
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", settings: "Settings", status: "Status",
+    stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
+    stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
+    stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
     yr: { label: "Year in review", title: "Your {y}", open: "View", since: "since {d} · {n} days", none: "The review fills up day by day – it is ready after a week.",
       cover: "with your Proxon", heat: "Heat for the house", gasEq: "about as much as {g} m³ of natural gas", cop: "Year COP {c}", copSub: "1 kWh of power became {c} kWh of heat",
       bestMonth: "Best month: {m} with COP {c}", money: "Power and cost", power: "Power of the unit", from: "from {m}", cost: "Power cost {v}",
@@ -191,7 +198,8 @@ const TEXT = {
       thaw: "Defrosting", thawN: "{n}×", thawSub: "defrosted, {k} kWh of power for it", thawMax: "Most on {d}: {n}×", thawNone: "Not a single defrost.",
       rec: "Heat recovery", recSub: "recovered on average", recBest: "Best week from {d}: {v} %", recNone: "Not measured yet – only while the heat pump stands.",
       save: "Save as image", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
-      hint: "From the integration's daily values; power and cost from Home Assistant's statistics." },
+      co2: "about {v} less CO₂ than with gas",
+      hint: "From the integration's daily values; power and cost from Home Assistant's statistics. CO₂: natural gas 0.201 kg, German power mix 0.363 kg per kWh (Umweltbundesamt)." },
     e: { months: "Months", monHead: ["Month", "Outside", "Heat", "COP", "Power", "Cost", "Defrost", "Recovery"],
       monNone: "Fills with every day (from version 1.2.8).", monHint: "Heat, COP, defrosts and heat recovery are counted by the integration per day; power and cost from Home Assistant's statistics.",
       usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", recovery: "Heat recovery", recSpan: "lowest day {a} %, highest {b} %", recNone: "No values for this period yet.", recHint: "Measured only while the heat pump stands and the bypass is closed. If it drops over weeks, check the filters.", per: { week: "Week", month: "Month", year: "Year" },
@@ -426,6 +434,7 @@ class Spring {
 }
 const project = (v, d = 0.998) => (v / 1000) * d / (1 - d);  // Apple's momentum projection
 const rubber = (over, dim, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
+const CO2_GAS = 0.201, CO2_POWER = 0.363;  // kg CO₂ per kWh: natural gas, Germany's power mix (Umweltbundesamt)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const STYLE = `
@@ -2873,6 +2882,8 @@ class ProxonPanel extends HTMLElement {
     const run = ds.filter(p => Number.isFinite(p.cop) && p.cop > 0 && Number.isFinite(p.kwh) && p.kwh > 0);
     const elec = run.reduce((s, p) => s + p.kwh / p.cop, 0);
     D.cop = elec > 0 ? sum(run, "kwh") / elec : null;
+    // CO₂ against heating with gas: the heat of the days with a COP from gas, their power from the grid (rough factors, see the hint)
+    D.co2 = elec > 0 ? sum(run, "kwh") * CO2_GAS - elec * CO2_POWER : null;
     D.months = Array.from({ length: 12 }, (_, m) => {
       const key = `${y}-${String(m + 1).padStart(2, "0")}`, md = ds.filter(p => p.d.startsWith(key)), mr = run.filter(p => p.d.startsWith(key));
       const me = mr.reduce((s, p) => s + p.kwh / p.cop, 0);
@@ -2932,7 +2943,8 @@ class ProxonPanel extends HTMLElement {
     out.push(card(0, "#0f6e62", "#1d2b4a", Y.label, `${big(String(D.y), 190, 112)}${lines(Y.cover, 232, 22, 0.9)}${lines(fill(Y.since, { d: this._yrDay(D.first), n: D.n }), 262, 15, 0.7)}${bars}`));
     out.push(card(1, "#e0662a", "#8a1f3d", Y.heat, `${big(`${this._kwh(D.heat)} kWh`, 130)}${lines(fill(Y.gasEq, { g: f(D.heat / 10.4) }), 166, 16)}
       ${D.cop ? `${big(fill(Y.cop, { c: f(D.cop, 1) }), 268, 36)}${lines(fill(Y.copSub, { c: f(D.cop, 1) }), 298, 16)}` : ""}
-      ${D.best ? lines(fill(Y.bestMonth, { m: new Date(D.y, D.best.m, 15).toLocaleDateString(lang, { month: "long" }), c: f(D.best.cop, 1) }), 372, 16, 0.86) : ""}`));
+      ${D.best ? lines(fill(Y.bestMonth, { m: new Date(D.y, D.best.m, 15).toLocaleDateString(lang, { month: "long" }), c: f(D.best.cop, 1) }), 362, 16, 0.86) : ""}
+      ${D.co2 > 0 ? lines(fill(Y.co2, { v: D.co2 >= 1000 ? `${f(D.co2 / 1000, 1)} t` : `${f(D.co2)} kg` }), 400, 15, 0.95, 38, 650) : ""}`));
     const gasCost = D.cmp ? D.heat * D.cmp / 100 : null;
     const money = D.power === null ? lines(Y.noStats, 120, 17, 0.9)
       : `${big(`${this._kwh(D.power)} kWh`, 130)}${lines(D.statsFrom ? `${Y.power} ${fill(Y.from, { m: D.statsFrom })}` : Y.power, 160, 16)}${D.cost !== null ? big(fill(Y.cost, { v: this._money(D.cost) }), 226, 30) : ""}
@@ -4252,7 +4264,7 @@ class ProxonPanel extends HTMLElement {
   }
   _sheetWater(from) {
     const t = this.t, n = this.st("SollWassertemperatur");
-    this._openSheet(`<h3>${t.water}</h3><p class="sub" id="w-sub"></p>
+    this._openSheet(`<h3>${t.water}</h3><p class="sub" id="w-sub"></p><p class="hint" id="w-stop" hidden></p>
       ${n ? `<div class="row"><span class="row-label">${t.waterTarget}</span><div class="stepper"><button id="wt-dn" aria-label="${t.colder}">−</button><output class="num" id="wt-out"></output><button id="wt-up" aria-label="${t.warmer}">+</button></div></div>` : ""}
       ${this.id("T300Betriebsart") ? this._sw("s-pump", t.pump, t.pumpSub) : ""}${this.id("E-Heizstab") ? this._sw("s-heater", t.heater, t.heaterSub) : ""}
       ${this.st("T300Verdampfer") ? `<button class="day jump" id="w-t3"><span>${t.t3.title}</span><span class="num" id="w-t3-st"></span></button>` : ""}
@@ -4263,6 +4275,10 @@ class ProxonPanel extends HTMLElement {
       this.$("w-more").addEventListener("click", () => this._sheetAll("water", from));
     }, () => {
       setText(this.$("w-sub"), `${this.$("w-temp").textContent} · ${t.bottom} ${this.$("w-bottom").textContent}`);
+      // which temperature stops the heat pump on this unit (learned when it stops; "full at" follows it)
+      const full = this.st("WarmwasserVollUm"), stop = full ? (full.attributes || {}).stop_sensor : undefined, has = !!full && !!this.st("WarmwasserUntenTemperatur");
+      setHidden(this.$("w-stop"), !has || stop === undefined);
+      setText(this.$("w-stop"), stop === "bottom" ? t.stopBottom : stop === "mid" ? t.stopMid : t.stopUnknown);
       if (this.$("w-t3-st")) setText(this.$("w-t3-st"), this._t3State());
       (this._sheetCtl || []).forEach(c => c.sync());
       [["s-pump", "T300Betriebsart"], ["s-heater", "E-Heizstab"]].forEach(([id, k]) => this._swDraw(id, k));

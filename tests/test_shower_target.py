@@ -357,6 +357,9 @@ async def test_full_at_follows_the_bottom_where_the_bottom_stops_the_heat_pump(h
     coord.water_full({**on, "T300RelaisKompressor": 0.0, "WarmwasserIstTemperatur": 46.4, "WarmwasserUntenTemperatur": 50.0},
                      now + timedelta(minutes=6))
     assert coord.water_learned["sensor"] == 1.0 and coord._runtime_dump()["_water"]["sensor"] == 1.0
+    coord.async_update_listeners()  # the sensor says it (the hot-water sheet shows it)
+    await hass.async_block_till_done()
+    assert hass.states.get(eid(hass, "sensor", "WarmwasserVollUm")).attributes["stop_sensor"] == "bottom"
     # next time the bottom counts even while the middle is the warmer one (cold water came in after a shower)
     coord._water_rise.clear()
     coord._water_avg.clear()
