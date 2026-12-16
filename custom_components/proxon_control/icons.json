@@ -74,6 +74,9 @@
       },
       "holiday_plan_clear": {
         "default": "mdi:calendar-remove-outline"
+      },
+      "monthly_report_send": {
+        "default": "mdi:calendar-month-outline"
       }
     },
     "datetime": {

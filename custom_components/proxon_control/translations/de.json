@@ -1100,6 +1100,9 @@
       },
       "holiday_plan_clear": {
         "name": "Urlaubsplan löschen"
+      },
+      "monthly_report_send": {
+        "name": "Monatsbericht senden"
       }
     },
     "datetime": {
@@ -1186,6 +1189,9 @@
     },
     "pv_cooling_needs_sensor": {
       "message": "Für „Kühlen mit PV-Überschuss“ fehlt der Sensor für den Überschuss (Einspeisung). Wähle ihn unter Einstellungen → Geräte & Dienste → Proxon Control → Konfigurieren, dann lässt sich die Funktion einschalten."
+    },
+    "report_no_days": {
+      "message": "Für den letzten Monat gibt es weniger als 7 aufgezeichnete Tage – noch kein Bericht."
     }
   },
   "options": {
@@ -1208,7 +1214,9 @@
           "hot_water_pump_power": "Leistung der Warmwasser-Wärmepumpe",
           "hot_water_heater_power": "Leistung des Heizstabs",
           "shower_temperature": "Duschtemperatur",
-          "shower_flow": "Durchfluss der Dusche"
+          "shower_flow": "Durchfluss der Dusche",
+          "monthly_report": "Monatsbericht",
+          "report_notify": "Zusätzlich senden an (Benachrichtigungs-Aktion)"
         },
         "data_description": {
           "mode": "Heimnetz zuerst: am schnellsten, der Proxon-Server wird nur genutzt, wenn die Anlage direkt nicht erreichbar ist.",
@@ -1225,7 +1233,9 @@
           "hot_water_pump_power": "Für den geschätzten Warmwasser-Verbrauch (die Anlage misst ihn nicht): die Nennleistung, solange die Wärmepumpe läuft. Datenblatt PROXON T300: 430 W.",
           "hot_water_heater_power": "Die Nennleistung, solange der Heizstab läuft. T300: 1500 W; mit der Option BOOST 4500 oder 9000 W.",
           "shower_temperature": "Wie warm das Wasser hier aus der Dusche kommt. Danach rechnen der Duschvorrat und sein Sollwert (üblich: 40 °C).",
-          "shower_flow": "Wie viel Wasser der Duschkopf durchlässt (ein normaler: 8 l/min, ein Sparduschkopf: etwa 6)."
+          "shower_flow": "Wie viel Wasser der Duschkopf durchlässt (ein normaler: 8 l/min, ein Sparduschkopf: etwa 6).",
+          "monthly_report": "Am 1. jedes Monats eine Benachrichtigung mit Wärme, Strom, COP und Kosten des Vormonats (alle Karten im Monatsrückblick auf der Proxon-Seite).",
+          "report_notify": "Optional: eine Benachrichtigungs-Aktion, z. B. mobile_app_dein_handy, um den Bericht auch aufs Handy zu bekommen. Leer: nur unter Benachrichtigungen."
         }
       }
     },

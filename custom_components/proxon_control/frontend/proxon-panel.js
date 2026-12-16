@@ -72,6 +72,8 @@ const TEXT = {
       rec: "Wärmerückgewinnung", recSub: "im Schnitt zurückgewonnen", recBest: "Beste Woche ab {d}: {v} %", recNone: "Noch keine Messung – sie läuft nur, solange die Wärmepumpe steht.",
       save: "Als Bild speichern", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
       co2: "etwa {v} CO₂ weniger als mit Gas",
+      powerEst: "Strom der Anlage, aus Wärme und COP gerechnet", mLabel: "Monatsrückblick", mTitle: "Dein {y}", mNoStats: "Strom und Kosten kommen aus den Statistiken von Home Assistant – für diesen Monat gibt es dort noch nichts.", mCop: "Monats-COP {c}", prevMonth: "Vormonat: COP {c} · {k} kWh Wärme", bestDay: "bester Tag: {d} mit COP {c}",
+      mDays: "{n} von {o} Tagen", mSoFar: "bisher {n} von {o} Tagen", mNone: "Den Monatsrückblick gibt es, sobald ein Monat eine Woche hat.",
       hint: "Aus den Tageswerten der Integration; Strom und Kosten aus den Statistiken von Home Assistant. CO₂: Erdgas 0,201 kg, Strommix 0,363 kg je kWh (Umweltbundesamt)." },
     e: { months: "Monate", monHead: ["Monat", "Außen", "Wärme", "COP", "Strom", "Kosten", "Abtauen", "WRG"],
       monNone: "Füllt sich mit jedem Tag (ab Version 1.2.8).", monHint: "Wärme, COP, Abtauen und Wärmerückgewinnung zählt die Integration je Tag; Strom und Kosten aus den Statistiken von Home Assistant.",
@@ -209,6 +211,8 @@ const TEXT = {
       rec: "Heat recovery", recSub: "recovered on average", recBest: "Best week from {d}: {v} %", recNone: "Not measured yet – only while the heat pump stands.",
       save: "Save as image", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
       co2: "about {v} less CO₂ than with gas",
+      powerEst: "Power of the unit, worked out from heat and COP", mLabel: "Month in review", mTitle: "Your {y}", mNoStats: "Power and cost come from Home Assistant's statistics – there's nothing there for this month yet.", mCop: "Month COP {c}", prevMonth: "Month before: COP {c} · {k} kWh of heat", bestDay: "best day: {d} with COP {c}",
+      mDays: "{n} of {o} days", mSoFar: "so far {n} of {o} days", mNone: "The month in review is ready once a month has a week.",
       hint: "From the integration's daily values; power and cost from Home Assistant's statistics. CO₂: natural gas 0.201 kg, German power mix 0.363 kg per kWh (Umweltbundesamt)." },
     e: { months: "Months", monHead: ["Month", "Outside", "Heat", "COP", "Power", "Cost", "Defrost", "Recovery"],
       monNone: "Fills with every day (from version 1.2.8).", monHint: "Heat, COP, defrosts and heat recovery are counted by the integration per day; power and cost from Home Assistant's statistics.",
@@ -509,6 +513,8 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-card { display: grid; gap: 10px; align-content: start; }
 .yr-teaser { display: grid; gap: 6px; justify-items: start; text-align: left; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .yr-teaser:disabled { cursor: default; }
+.yr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px 32px; }
+.yr-one { display: grid; gap: 6px; align-content: start; }
 .yr-t { font: 700 1.9rem/1.05 var(--font-display); letter-spacing: -.03em; }
 .yr-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--fg-2); }
 .yr-stats b { color: var(--fg); font-size: 1.15rem; }
@@ -2674,9 +2680,12 @@ class ProxonPanel extends HTMLElement {
     this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
-    this.$("v-energy").pxHtml = `<section class="card e-card yr-card" id="e-yr-card"><button class="yr-teaser" id="yr-open" disabled>
+    this.$("v-energy").pxHtml = `<section class="card e-card yr-card" id="e-yr-card"><div class="yr-pair"><div class="yr-one"><button class="yr-teaser" id="yr-open" disabled>
         <span class="label">${t.yr.label}</span><span class="yr-t" id="yr-title"></span><span class="sub num" id="yr-since"></span>
-        <span class="yr-stats num" id="yr-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="yr-none" hidden>${t.yr.none}</p></section>
+        <span class="yr-stats num" id="yr-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="yr-none" hidden>${t.yr.none}</p></div>
+        <div class="yr-one"><button class="yr-teaser" id="mo-open" disabled>
+        <span class="label">${t.yr.mLabel}</span><span class="yr-t" id="mo-title"></span><span class="sub num" id="mo-since"></span>
+        <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div></div></section>
       <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
@@ -2706,6 +2715,7 @@ class ProxonPanel extends HTMLElement {
     this.$("e-prev").addEventListener("click", () => { this._eOff -= 1; this._eSel = null; this._updateEnergy(); });
     this.$("e-csv").addEventListener("click", () => this._eCsv());
     this.$("yr-open").addEventListener("click", ev => this._sheetYear(ev.currentTarget));
+    this.$("mo-open").addEventListener("click", ev => this._sheetYear(ev.currentTarget, this._monthSel()));
     this.$("e-cost-link").addEventListener("click", ev => {  // to the integration's page, where "Configure" sets the price (inside Home Assistant)
       ev.preventDefault(); history.pushState(null, "", ev.currentTarget.getAttribute("href"));
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
@@ -2891,13 +2901,25 @@ class ProxonPanel extends HTMLElement {
   }
   // ---------- the year in review: the integration's day points of one year (heat, COP, coldest day, defrosts, heat
   // recovery) and Home Assistant's monthly statistics of power and cost. In January the year before, while it has days. ----------
-  _yearData() {
+  _yrDays() {
     const attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
-    const all = [...(Array.isArray(attrs.days) ? attrs.days : []), ...(attrs.today ? [attrs.today] : [])].filter(p => p && typeof p.d === "string");
+    return [...(Array.isArray(attrs.days) ? attrs.days : []), ...(attrs.today ? [attrs.today] : [])].filter(p => p && typeof p.d === "string");
+  }
+  // the month in review: the last finished month with a week of days, else this month so far
+  _monthSel() {
+    const all = this._yrDays(), today = this._civil(new Date()).day, y = today.getUTCFullYear(), m = today.getUTCMonth();
+    const key = (yy, mm) => `${yy}-${String(mm + 1).padStart(2, "0")}-`, py = m ? y : y - 1, pm = m ? m - 1 : 11;
+    return all.filter(p => p.d.startsWith(key(py, pm))).length >= 7 ? { y: py, m: pm, soFar: false } : { y, m, soFar: true };
+  }
+  // the year in review, or with sel ({y, m}) the month in review: the same figures over a month's days
+  _yearData(sel = null) {
+    const all = this._yrDays(), sum = (a, k) => a.reduce((s, p) => s + p[k], 0);
     const today = this._civil(new Date()).day, of = y => all.filter(p => p.d.startsWith(`${y}-`));
-    let y = today.getUTCFullYear(); if (today.getUTCMonth() === 0 && of(y - 1).length >= 14) y -= 1;
-    const ds = of(y), fin = k => ds.filter(p => Number.isFinite(p[k])), sum = (a, k) => a.reduce((s, p) => s + p[k], 0);
-    const D = { y, n: ds.length, first: ds.length ? ds[0].d : null };
+    const mk = (yy, mm) => `${yy}-${String(mm + 1).padStart(2, "0")}-`;
+    let y = today.getUTCFullYear(); if (!sel && today.getUTCMonth() === 0 && of(y - 1).length >= 14) y -= 1;
+    if (sel) y = sel.y;
+    const ds = sel ? all.filter(p => p.d.startsWith(mk(sel.y, sel.m))) : of(y), fin = k => ds.filter(p => Number.isFinite(p[k]));
+    const D = { y, m: sel ? sel.m : null, soFar: !!(sel && sel.soFar), of: sel ? new Date(Date.UTC(sel.y, sel.m + 1, 0)).getUTCDate() : null, n: ds.length, first: ds.length ? ds[0].d : null };
     D.heat = sum(fin("kwh"), "kwh");
     const run = ds.filter(p => Number.isFinite(p.cop) && p.cop > 0 && Number.isFinite(p.kwh) && p.kwh > 0);
     const elec = run.reduce((s, p) => s + p.kwh / p.cop, 0);
@@ -2909,7 +2931,14 @@ class ProxonPanel extends HTMLElement {
       const me = mr.reduce((s, p) => s + p.kwh / p.cop, 0);
       return { m, heat: sum(md.filter(p => Number.isFinite(p.kwh)), "kwh"), cop: me > 0 && mr.length >= 5 ? sum(mr, "kwh") / me : null, n: md.length };
     });
-    D.best = D.months.filter(m => m.cop !== null).sort((a, b) => b.cop - a.cop)[0] || null;
+    D.best = sel ? null : D.months.filter(m => m.cop !== null).sort((a, b) => b.cop - a.cop)[0] || null;
+    if (sel) {  // the month: a bar per day, its best day, and the month before to compare
+      D.bars = Array.from({ length: D.of }, (_, i) => { const p = ds.find(q => q.d === `${mk(sel.y, sel.m)}${String(i + 1).padStart(2, "0")}`); return { heat: p && Number.isFinite(p.kwh) ? p.kwh : 0, n: p ? 1 : 0 }; });
+      D.bestDay = run.filter(p => p.kwh >= 5).reduce((a, p) => (!a || p.cop > a.cop ? p : a), null);
+      const py = sel.m ? sel.y : sel.y - 1, pm = sel.m ? sel.m - 1 : 11, pr = all.filter(p => p.d.startsWith(mk(py, pm)) && Number.isFinite(p.cop) && p.cop > 0 && Number.isFinite(p.kwh) && p.kwh > 0);
+      const pe = pr.reduce((s, p) => s + p.kwh / p.cop, 0);
+      D.prev = pr.length >= 7 && pe > 0 ? { cop: sum(pr, "kwh") / pe, heat: sum(pr, "kwh") } : null;
+    }
     const temps = fin("t");
     D.cold = temps.length ? temps.reduce((a, p) => (p.t < a.t ? p : a)) : null;
     D.warm = temps.length ? temps.reduce((a, p) => (p.t > a.t ? p : a)) : null;
@@ -2922,13 +2951,19 @@ class ProxonPanel extends HTMLElement {
       const w = ds.slice(i, i + 7).filter(p => Number.isFinite(p.rec));
       if (w.length >= 4) { const v = sum(w, "rec") / w.length; if (!D.recBest || v > D.recBest.v) D.recBest = { d: ds[i].d, v }; }
     }
-    D.weeks = [];  // the heat recovery week by week, for its little line
-    for (let i = 0; i < ds.length; i += 7) { const w = ds.slice(i, i + 7).filter(p => Number.isFinite(p.rec)); D.weeks.push(w.length ? sum(w, "rec") / w.length : null); }
-    const stats = this._energyBuilt && this._eFetch(`yr|${y}`, new Date(y, 0, 1), new Date(y + 1, 0, 1), "month");
+    D.weeks = [];  // the heat recovery week by week (a month: day by day), for its little line
+    const step = sel ? 1 : 7;
+    for (let i = 0; i < ds.length; i += step) { const w = ds.slice(i, i + step).filter(p => Number.isFinite(p.rec)); D.weeks.push(w.length ? sum(w, "rec") / w.length : null); }
+    const stats = this._energyBuilt && (sel ? this._eFetch(`mo|${sel.y}-${sel.m}`, new Date(sel.y, sel.m, 1), new Date(sel.y, sel.m + 1, 1), "day")
+      : this._eFetch(`yr|${y}`, new Date(y, 0, 1), new Date(y + 1, 0, 1), "month"));
     const total = k => { const r = stats && stats.rows[k]; return r && r.length ? r.reduce((s, x) => s + x.change, 0) : null; };
     D.power = total("EnergieGesamt"); D.cost = total("Stromkosten"); D.statsDone = !!stats;
+    // no statistics (yet): the unit's power worked out from the days' heat and COP, its cost with a fixed tariff
+    D.powerEst = D.power === null && elec > 0;
+    if (D.powerEst) { D.power = elec; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const firstRow = ((stats && stats.rows.EnergieGesamt) || []).find(r => r.change > 0);  // the statistics may start later than January
-    D.statsFrom = firstRow && firstRow.start.getMonth() > 0 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { month: "long" }) : null;
+    D.statsFrom = !firstRow ? null : sel ? (firstRow.start.getDate() > 1 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "long" }) : null)
+      : firstRow.start.getMonth() > 0 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { month: "long" }) : null;
     const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
     return D;
   }
@@ -2940,6 +2975,11 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("yr-since"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
     const stats = ok ? `<span><b>${this._kwh(D.heat)}</b> kWh</span>${D.cop ? `<span>COP <b>${this.fmt(D.cop, 1)}</b></span>` : ""}${D.cold ? `<span><b>${this.fmt(D.cold.t, 1)}</b>°</span>` : ""}` : "";
     this.$("yr-stats").pxHtml = stats;
+    const M = this._yearData(this._monthSel()), mok = M.n >= 7;
+    setDisabled(this.$("mo-open"), !mok); setHidden(this.$("mo-none"), mok);
+    setText(this.$("mo-title"), this._yrPeriod(M));
+    setText(this.$("mo-since"), M.n ? fill(M.soFar ? Y.mSoFar : Y.mDays, { n: M.n, o: M.of }) : "");
+    this.$("mo-stats").pxHtml = mok ? `<span><b>${this._kwh(M.heat)}</b> kWh</span>${M.cop ? `<span>COP <b>${this.fmt(M.cop, 1)}</b></span>` : ""}${M.cold ? `<span><b>${this.fmt(M.cold.t, 1)}</b>°</span>` : ""}` : "";
     if (this._yrOpen) this._yrDraw();
   }
   _yrDay(d, opt = { day: "numeric", month: "long" }) { return new Date(`${d}T12:00:00`).toLocaleDateString(this._hass.language || undefined, opt); }
@@ -2952,22 +2992,28 @@ class ProxonPanel extends HTMLElement {
       <defs><linearGradient id="yrg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
       <rect width="360" height="480" rx="28" fill="url(#yrg${i})"/><circle cx="330" cy="40" r="120" fill="#fff" fill-opacity=".07"/><circle cx="20" cy="470" r="90" fill="#000" fill-opacity=".08"/>
       <text x="28" y="50" font-size="15" font-weight="650" fill-opacity=".8">${x(label)}</text>${body}
-      <text x="28" y="452" font-size="12" font-weight="600" fill-opacity=".6">${x(fill(Y.foot, { y: D.y }))}</text></svg>`;
+      <text x="28" y="452" font-size="12" font-weight="600" fill-opacity=".6">${x(fill(Y.foot, { y: this._yrPeriod(D) }))}</text></svg>`;
     // large numbers: smaller when they would not fit the card's width (about 0.6 em a character)
     const big = (s, y, size = 64) => { const z = Math.min(size, 304 / (String(s).length * 0.6)); return `<text x="26" y="${y}" font-size="${z.toFixed(1)}" font-weight="800" letter-spacing="${z > 50 ? -2 : -1}">${x(s)}</text>`; };
     const mon = m => new Date(D.y, m, 15).toLocaleDateString(lang, { month: "narrow" });
-    const top = Math.max(1, ...D.months.map(m => m.heat));
-    const bars = D.months.map(m => { const h = Math.max(m.n ? 3 : 0, (m.heat / top) * 92), bx = 28 + m.m * 26.4;
+    const isM = D.m !== null, top = Math.max(1, ...(isM ? D.bars : D.months).map(m => m.heat));
+    const bars = isM ? D.bars.map((b, i) => { const h = Math.max(b.n ? 3 : 0, (b.heat / top) * 92), w = 304 / D.of, bx = 28 + i * w;
+        return `<rect x="${bx.toFixed(1)}" y="${(398 - h).toFixed(1)}" width="${(w * 0.68).toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="#fff" fill-opacity="${b.n ? 0.9 : 0.18}"/>${i === 0 || (i + 1) % 5 === 0 ? `<text x="${(bx + w * 0.34).toFixed(1)}" y="418" font-size="11" text-anchor="middle" fill-opacity=".7">${i + 1}</text>` : ""}`; }).join("")
+      : D.months.map(m => { const h = Math.max(m.n ? 3 : 0, (m.heat / top) * 92), bx = 28 + m.m * 26.4;
       return `<rect x="${bx.toFixed(1)}" y="${(398 - h).toFixed(1)}" width="18" height="${h.toFixed(1)}" rx="5" fill="#fff" fill-opacity="${m.n ? 0.9 : 0.18}"/><text x="${(bx + 9).toFixed(1)}" y="418" font-size="11" text-anchor="middle" fill-opacity=".7">${x(mon(m.m))}</text>`; }).join("");
     const out = [];
-    out.push(card(0, "#0f6e62", "#1d2b4a", Y.label, `${big(String(D.y), 190, 112)}${lines(Y.cover, 232, 22, 0.9)}${lines(fill(Y.since, { d: this._yrDay(D.first), n: D.n }), 262, 15, 0.7)}${bars}`));
+    const monthName = isM ? new Date(D.y, D.m, 15).toLocaleDateString(lang, { month: "long" }) : "";
+    out.push(card(0, "#0f6e62", "#1d2b4a", isM ? Y.mLabel : Y.label, isM
+      ? `${lines(String(D.y), 118, 22, 0.75, 34, 650)}${big(monthName, 190, 84)}${lines(Y.cover, 232, 22, 0.9)}${lines(fill(D.soFar ? Y.mSoFar : Y.mDays, { n: D.n, o: D.of }), 262, 15, 0.7)}${bars}`
+      : `${big(String(D.y), 190, 112)}${lines(Y.cover, 232, 22, 0.9)}${lines(fill(Y.since, { d: this._yrDay(D.first), n: D.n }), 262, 15, 0.7)}${bars}`));
     out.push(card(1, "#e0662a", "#8a1f3d", Y.heat, `${big(`${this._kwh(D.heat)} kWh`, 130)}${lines(fill(Y.gasEq, { g: f(D.heat / 10.4) }), 166, 16)}
-      ${D.cop ? `${big(fill(Y.cop, { c: f(D.cop, 1) }), 268, 36)}${lines(fill(Y.copSub, { c: f(D.cop, 1) }), 298, 16)}` : ""}
+      ${D.cop ? `${big(fill(isM ? Y.mCop : Y.cop, { c: f(D.cop, 1) }), 268, 36)}${lines(fill(Y.copSub, { c: f(D.cop, 1) }), 298, 16)}` : ""}
       ${D.best ? lines(fill(Y.bestMonth, { m: new Date(D.y, D.best.m, 15).toLocaleDateString(lang, { month: "long" }), c: f(D.best.cop, 1) }), 362, 16, 0.86) : ""}
+      ${isM && D.prev ? lines(fill(Y.prevMonth, { c: f(D.prev.cop, 1), k: this._kwh(D.prev.heat) }), 362, 16, 0.86) : isM && D.bestDay ? lines(fill(Y.bestDay, { d: this._yrDay(D.bestDay.d), c: f(D.bestDay.cop, 1) }), 362, 16, 0.86) : ""}
       ${D.co2 > 0 ? lines(fill(Y.co2, { v: D.co2 >= 1000 ? `${f(D.co2 / 1000, 1)} t` : `${f(D.co2)} kg` }), 400, 15, 0.95, 38, 650) : ""}`));
     const gasCost = D.cmp ? D.heat * D.cmp / 100 : null;
-    const money = D.power === null ? lines(Y.noStats, 120, 17, 0.9)
-      : `${big(`${this._kwh(D.power)} kWh`, 130)}${lines(D.statsFrom ? `${Y.power} ${fill(Y.from, { m: D.statsFrom })}` : Y.power, 160, 16)}${D.cost !== null ? big(fill(Y.cost, { v: this._money(D.cost) }), 226, 30) : ""}
+    const money = D.power === null ? lines(isM ? Y.mNoStats : Y.noStats, 120, 17, 0.9)
+      : `${big(`${this._kwh(D.power)} kWh`, 130)}${lines(D.powerEst ? Y.powerEst : D.statsFrom ? `${Y.power} ${fill(Y.from, { m: D.statsFrom })}` : Y.power, 160, 16)}${D.cost !== null ? big(fill(Y.cost, { v: this._money(D.cost) }), 226, 30) : ""}
         ${gasCost !== null ? `${lines(fill(Y.gas, { p: f(D.cmp, 1), v: this._money(gasCost) }), 300, 16, 0.9, 36)}${D.cost !== null && gasCost > D.cost ? big(fill(Y.less, { v: this._money(gasCost - D.cost) }), 410, 34) : ""}`
         : lines(Y.noCmp, 300, 15, 0.75, 38)}`;
     out.push(card(2, "#1f8a4c", "#0d3b4f", Y.money, money));
@@ -3008,8 +3054,10 @@ class ProxonPanel extends HTMLElement {
       const y = this.$("nw-year"); if (y) y.addEventListener("click", () => this._sheetYear(null));
     });
   }
-  _sheetYear(from) {
-    const Y = this.t.yr;
+  // "2026", or "November 2026" for a month
+  _yrPeriod(D) { return D.m === null ? String(D.y) : new Date(D.y, D.m, 15).toLocaleDateString(this._hass.language || undefined, { month: "long", year: "numeric" }); }
+  _sheetYear(from, sel = null) {
+    const Y = this.t.yr; this._yrSel = sel;
     this._openSheet(`<h3 id="yr-h"></h3><p class="sub num" id="yr-sub"></p><div class="yr-track" id="yr-track" tabindex="0"></div>
       <div class="yr-bar"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
       <button class="chip soft yr-save" id="yr-save">${Y.save}</button><p class="hint">${Y.hint}</p>`, from, () => {
@@ -3035,9 +3083,9 @@ class ProxonPanel extends HTMLElement {
     setDisabled(this.$("yr-prev"), i === 0); setDisabled(this.$("yr-next"), i === box.children.length - 1);
   }
   _yrDraw() {
-    const Y = this.t.yr, D = this._yearData(), track = this.$("yr-track"); if (!track) return;
-    setText(this.$("yr-h"), fill(Y.title, { y: D.y }));
-    setText(this.$("yr-sub"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
+    const Y = this.t.yr, D = this._yearData(this._yrSel), track = this.$("yr-track"); if (!track) return;
+    setText(this.$("yr-h"), fill(D.m !== null ? Y.mTitle : Y.title, { y: this._yrPeriod(D) }));
+    setText(this.$("yr-sub"), D.m !== null ? fill(D.soFar ? Y.mSoFar : Y.mDays, { n: D.n, o: D.of }) : D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
     const slides = D.n ? this._yrSlides(D) : [];
     const html = slides.map((svg, i) => `<figure class="yr-slide" aria-label="${esc(fill(Y.slide, { n: i + 1, m: slides.length }))}">${svg}</figure>`).join("");
     if (this._yrHtml === html) return;
@@ -3054,7 +3102,7 @@ class ProxonPanel extends HTMLElement {
     try { await img.decode(); } catch (_) { return; }
     const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; c.getContext("2d").drawImage(img, 0, 0, 1080, 1440);
     const blob = await new Promise(r => c.toBlob(r, "image/png")); if (!blob) return;
-    const name = `proxon-${this._yearData().y}-${i + 1}.png`, file = new File([blob], name, { type: "image/png" });
+    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}-${i + 1}.png`, file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);

@@ -47,6 +47,7 @@ from .panel import async_register as async_register_panel
 from .panel import async_unregister as async_unregister_panel
 from .registers import ROOM_COUNT, room_connected
 from .repairs_watch import remove_issues, update_issues
+from .report import MonthlyReport
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -179,6 +180,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     # summer night cooling and hot-water boost
     coordinator.comfort.async_start()
     entry.async_on_unload(coordinator.comfort.async_stop)
+    # the monthly report on the 1st
+    coordinator.report = MonthlyReport(hass, coordinator, entry)
+    await coordinator.report.async_load()
+    entry.async_on_unload(coordinator.report.async_start())
     # the "Proxon" page in the sidebar (our own interface)
     await async_register_panel(hass, entry)
     return True

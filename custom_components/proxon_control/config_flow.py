@@ -35,10 +35,12 @@ from .const import (
     CONF_HOUSE_PHOTO,
     CONF_LOCAL_HOST,
     CONF_MODE,
+    CONF_MONTHLY_REPORT,
     CONF_PASSWORD,
     CONF_PORT,
     CONF_PRICE_SENSOR,
     CONF_READ_ONLY,
+    CONF_REPORT_NOTIFY,
     CONF_SCAN_INTERVAL,
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
@@ -111,6 +113,10 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                     chosen = sorted(set(user_input[key]) & set(rooms), key=int)
                     if chosen != self._guess(rooms, floor):
                         data[key] = chosen
+            if user_input.get(CONF_MONTHLY_REPORT, True) is False:
+                data[CONF_MONTHLY_REPORT] = False
+            if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
+                data[CONF_REPORT_NOTIFY] = target.removeprefix("notify.")
             if photo := (user_input.get(CONF_HOUSE_PHOTO) or "").strip():
                 if not photo.startswith(("/", "http://", "https://")):
                     errors = {CONF_HOUSE_PHOTO: "photo_path"}
@@ -174,6 +180,11 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 vol.Optional(CONF_SHOWER_FLOW, default=DEFAULT_SHOWER_FLOW): NumberSelector(
                     NumberSelectorConfig(min=5, max=12, step=0.5, unit_of_measurement="l/min", mode=NumberSelectorMode.BOX)
                 ),
+                # the monthly report on the 1st, and a notify action to send it to as well
+                vol.Optional(CONF_MONTHLY_REPORT, default=True): BooleanSelector(),
+                vol.Optional(CONF_REPORT_NOTIFY): SelectSelector(SelectSelectorConfig(
+                    options=sorted(self.hass.services.async_services_for_domain("notify")), custom_value=True, mode=SelectSelectorMode.DROPDOWN,
+                )),
                 **house,
             }
         )

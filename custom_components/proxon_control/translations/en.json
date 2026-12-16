@@ -1100,6 +1100,9 @@
       },
       "holiday_plan_clear": {
         "name": "Clear holiday plan"
+      },
+      "monthly_report_send": {
+        "name": "Send monthly report"
       }
     },
     "datetime": {
@@ -1186,6 +1189,9 @@
     },
     "pv_cooling_needs_sensor": {
       "message": "Cooling with solar surplus needs the sensor for the surplus (feed-in). Choose it under Settings → Devices & services → Proxon Control → Configure, then the function can be switched on."
+    },
+    "report_no_days": {
+      "message": "There are fewer than 7 recorded days for last month, so there is no report yet."
     }
   },
   "options": {
@@ -1208,7 +1214,9 @@
           "hot_water_pump_power": "Power of the hot-water heat pump",
           "hot_water_heater_power": "Power of the immersion heater",
           "shower_temperature": "Shower temperature",
-          "shower_flow": "Shower flow"
+          "shower_flow": "Shower flow",
+          "monthly_report": "Monthly report",
+          "report_notify": "Also send it to (notify action)"
         },
         "data_description": {
           "mode": "Home network first: fastest, the Proxon server is only used when the unit can't be reached directly.",
@@ -1225,7 +1233,9 @@
           "hot_water_pump_power": "For the estimated hot-water consumption (the unit doesn't measure it): the rated power while the heat pump runs. PROXON T300 datasheet: 430 W.",
           "hot_water_heater_power": "The rated power while the heater runs. T300: 1500 W; with the BOOST option 4500 or 9000 W.",
           "shower_temperature": "How warm the water comes out of the shower here. The shower supply and its target count with it (usual: 40 °C).",
-          "shower_flow": "How much water the shower head lets through (an ordinary one: 8 l/min, an economy one: about 6)."
+          "shower_flow": "How much water the shower head lets through (an ordinary one: 8 l/min, an economy one: about 6).",
+          "monthly_report": "On the 1st of each month a notification with last month's heat, power, COP and costs (the month in review on the Proxon page has all the cards).",
+          "report_notify": "Optional: a notify action, e.g. mobile_app_your_phone, to get the report on your phone too. Empty: only under Notifications."
         }
       }
     },

@@ -623,6 +623,13 @@ def check(page, data: dict) -> dict:
         window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
         setTimeout(() => {{ mo.disconnect(); res.quiet = n; window.panel._closeSheet(0); done(res); }}, 300); }}, 800); }})""")
     page.wait_for_timeout(600)
+    # the month in review next to it: the same cards for one month
+    r["month"] = js(f"""() => new Promise(done => {{ const R = {root}, b = R.getElementById('mo-open');
+      const res = {{ enabled: !b.disabled, title: R.getElementById('mo-title').textContent, since: R.getElementById('mo-since').textContent }};
+      b.click();
+      setTimeout(() => {{ const t = R.getElementById('yr-track'); res.slides = t ? t.children.length : 0; res.head = R.getElementById('yr-h').textContent;
+        res.cover = t && t.children[0] ? t.children[0].textContent : ''; window.panel._closeSheet(0); done(res); }}, 800); }})""")
+    page.wait_for_timeout(600)
     # and on the start page (iOS jumped back up at its end on every update)
     js("() => window.panel._tab('home')")
     page.wait_for_timeout(1500)

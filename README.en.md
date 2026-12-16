@@ -50,6 +50,8 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
 - **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery.
   Save or share each card as an image.
+- **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP
+  and cost, to your phone if you like (options: Monthly report, Also send it to).
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
 - **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
   Control desk, Tile wall), light and dark, phone to desktop.
