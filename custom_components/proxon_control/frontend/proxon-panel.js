@@ -126,7 +126,7 @@ const TEXT = {
     s: {
       auto: "Automatiken", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
-      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
+      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
       IntensivlueftungsDauer: "Dauer der Intensivlüftung", VergleichspreisWaerme: "Vergleichspreis Wärme", LuftmengeStufe1: "Luftmenge Stufe 1", LuftmengeStufe2: "Luftmenge Stufe 2", LuftmengeStufe3: "Luftmenge Stufe 3", LuftmengeStufe4: "Luftmenge Stufe 4", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
@@ -152,9 +152,10 @@ const TEXT = {
       season: ["Sommer/Winter automatisch"],
       window: ["Fenster offen: Heizen sperren", "offen: {r} – Wärmeelement gesperrt, bis es wieder wärmer wird", "alle Fenster zu"],
       heatlock: ["Elektrisch heizen gesperrt"],
+      party: ["Partymodus", "Intensivlüftung, alle Räume 1 °C wärmer", "bis {d}, dann zurück"],
       coolrel: ["Kühlung", "kühlt jetzt", "freigegeben"],
       pvcool: ["Kühlen mit PV-Überschuss"],
-    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt – kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s} · nächster Lauf {d}",
+    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", party: "Party", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt – kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s} · nächster Lauf {d}",
     chip: { winOpen: "{r} offen", winClosed: "alle zu", holiday: "Urlaub", season: "Sommer/Winter", heat: "heizt auf {t}°", boost: "heizt bis {t}°", cool: "kühlt, Stufe {l}", hot: "heizt auf 60°", from: "ab {d}", until: "bis {d}" },
   },
   en: {
@@ -278,7 +279,7 @@ const TEXT = {
     s: {
       auto: "Automations", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
-      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", FensterHeizsperre: "Lock the heating panel while a window is open",
+      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
       IntensivlueftungsDauer: "Boost duration", VergleichspreisWaerme: "Heat price to compare", LuftmengeStufe1: "Air volume level 1", LuftmengeStufe2: "Air volume level 2", LuftmengeStufe3: "Air volume level 3", LuftmengeStufe4: "Air volume level 4", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
@@ -304,9 +305,10 @@ const TEXT = {
       season: ["Summer/winter automatically"],
       window: ["Window open: no heating", "open: {r} – heating panel locked until it warms up", "all windows closed"],
       heatlock: ["No electric heating"],
+      party: ["Party mode", "boost ventilation, every room 1 °C warmer", "until {d}, then back"],
       coolrel: ["Cooling", "cooling now", "released"],
       pvcool: ["Cooling with solar surplus"],
-    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s} · next run {d}",
+    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", party: "Party", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s} · next run {d}",
     chip: { winOpen: "{r} open", winClosed: "all closed", holiday: "Holiday", season: "Summer/winter", heat: "heating to {t}°", boost: "heating up to {t}°", cool: "cooling, level {l}", hot: "heating to 60°", from: "from {d}", until: "until {d}" },
   },
 };
@@ -331,6 +333,7 @@ const FUNCS = [
     icon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" },
   { k: "window", on: ["FensterHeizsperre"], sec: "window", run: (st, p) => p._openWindows().length > 0, tint: "--cold",
     icon: "M4 3h16v18H4zM12 3v18M4 12h16" },
+  { k: "party", on: ["Partymodus"], sec: "party", run: st => st.state === "on", tint: "--extract", icon: "M4 20l5-14 9 9zM9 6l9 9M14 4l1 2M19 9l2 1M17 3l-1 3M21 6l-3 1" },
   { k: "heatlock", on: ["HeizenSperren"], sec: "heatlock", run: () => true, tint: "--warm",
     icon: "M5 8h14v12H5zM9 8v12M15 8v12M3 3l18 18" },
   { k: "coolrel", on: ["GlobalKuehlungFreigabe"], sec: "coolrel", run: (st, p) => p.num("AktuellerBetrieb") === 2, tint: "--cold",
@@ -383,6 +386,7 @@ const ICONS = {
   cooling: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   season: "M12 3v18M4 7l16 10M20 7L4 17",
   heatlock: "M5 8h14v12H5zM9 8v12M15 8v12M3 3l18 18",
+  party: "M4 20l5-14 9 9zM9 6l9 9M14 4l1 2M19 9l2 1M17 3l-1 3M21 6l-3 1",
   window: "M4 3h16v18H4zM12 3v18M4 12h16",
   coolrel: "M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 2 3-2M9 20l3-2 3 2",
   pvcool: "M7 3v2M2 8h2M3.5 4.5l1.4 1.4M10 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM16 10v12M11.5 13l9 6M11.5 19l9-6",
@@ -402,6 +406,7 @@ const SETTINGS = [
   { id: "legsun", auto: true, group: "water", color: "#c26d7e", main: "LegionellenSonne", status: "LegionellenStatus", rows: [["switch", "LegionellenSonne"], ["time", "LegionellenZeit"]] },
   { id: "legplan", auto: true, group: "water", color: "#a8566a", main: "LegionellenGeplant", status: "LegionellenStatus", rows: [["switch", "LegionellenGeplant"], ["select", "LegionellenTag"], ["time", "LegionellenPlanZeit"]] },
   { id: "window", auto: true, group: "climate", color: "#4aa3b8", main: "FensterHeizsperre", rows: [["switch", "FensterHeizsperre"]] },
+  { id: "party", auto: true, group: "climate", color: "#d4566b", main: "Partymodus", rows: [["switch", "Partymodus"]] },
   { id: "heatlock", auto: true, group: "climate", color: "#c2553a", main: "HeizenSperren", rows: [["switch", "HeizenSperren"]] },
   { id: "pvcool", auto: true, group: "climate", color: "#3b9ad6", main: "PVKuehlung", status: "PVKuehlStatus", rows: [["switch", "PVKuehlung"], ["num", "PVKuehlSchwelle"], ["num", "PVKuehlWunsch"]] },
   { id: "cooling", auto: true, group: "climate", color: "#5aa0e6", main: "Nachtkuehlung", status: "NachtkuehlungStatus", rows: [["switch", "Nachtkuehlung"], ["num", "KuehlWunsch"], ["num", "KuehlStufe"]] },
@@ -2562,6 +2567,9 @@ class ProxonPanel extends HTMLElement {
       if (planned) { full = fill(t.fnPlanned, { d: when(a.plan_on_at) }); short = fill(c.from, { d: soon(a.plan_on_at) }); }
       else if (a.plan_off_at) { full = fill(words[2], { d: when(a.plan_off_at) }); short = fill(c.until, { d: soon(a.plan_off_at) }); }
       else full = short = words[1];
+    } else if (f.k === "party") {  // until when, then everything back
+      const until = ((this.st("Partymodus") || {}).attributes || {}).until;
+      full = until ? `${words[1]} · ${fill(words[2], { d: when(until) })}` : words[1]; short = until ? fill(c.until, { d: soon(until) }) : t.fnOn;
     } else if (f.k === "window") {  // the rooms whose window is open now, their heating panels locked meanwhile
       const rooms = this._openWindows().join(", ");
       full = rooms ? fill(words[1], { r: rooms }) : words[2]; short = rooms ? fill(c.winOpen, { r: rooms }) : c.winClosed;

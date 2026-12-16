@@ -41,6 +41,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         if key in data and not (key == "GlobalKuehlungFreigabe" and data.get("GeraeteTyp") == 0)
     ]
     entities.append(ProxonHolidaySwitch(coordinator))
+    if "Intensivlueftung" in (coordinator.data or {}):
+        entities.append(ProxonPartySwitch(coordinator))
     if has_shower_target(data):
         entities.append(ProxonShowerModeSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in range(20)):
@@ -257,3 +259,39 @@ class ProxonWindowLockSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         self._attr_is_on = self.coordinator.window_lock = False
         self.async_write_ha_state()
+
+
+class ProxonPartySwitch(ProxonEntity, SwitchEntity):
+    """Party mode: boost ventilation and every room 1 °C warmer for three hours, then back by itself (party.py)."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Partymodus", "party")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.party.active
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.party.add_listener(self.async_write_ha_state))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        until = self.coordinator.party.until
+        return {"until": dt_util.as_local(until).isoformat() if until else None}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        try:
+            await self.coordinator.party.async_turn_on()
+        finally:
+            self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        try:
+            await self.coordinator.party.async_turn_off()
+        finally:
+            self.async_write_ha_state()

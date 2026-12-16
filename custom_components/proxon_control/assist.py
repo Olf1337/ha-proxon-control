@@ -38,6 +38,8 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
                   "stromverbrauch [der] (proxon|anlage) heute"],
         "week": ["wie viel strom (braucht|verbraucht) die (proxon|anlage|wärmepumpe) [in] (dieser|der nächsten|nächste|diese) woche",
                  "wie wird die nächste woche"],
+        "party_on": ["(starte|start|beginne|aktiviere) [den] partymodus", "partymodus (an|ein|starten)", "(wir|ich) (feiern|feiere) [jetzt]"],
+        "party_off": ["(beende|stoppe|stopp|deaktiviere) [den] partymodus", "partymodus (aus|beenden)"],
     },
     "en": {
         "shower": ["how long can I [still] shower", "how much hot water (do I have|is there|is left)", "is there enough hot water [for a shower]",
@@ -50,6 +52,8 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
         "level": ["set [the] ventilation to level {level}", "ventilation [to] level {level}", "fan level {level}"],
         "power": ["how much (power|electricity) did the (proxon|unit|heat pump) use today", "(proxon|unit) power today"],
         "week": ["how much (power|electricity) will the (proxon|unit|heat pump) use (this|next) week", "how will next week be"],
+        "party_on": ["(start|begin|activate) [the] party mode", "party mode on", "(we are|let's) party[ing]"],
+        "party_off": ["(end|stop|deactivate) [the] party mode", "party mode off"],
     },
 }
 
@@ -65,6 +69,8 @@ ANSWERS: dict[str, dict[str, str]] = {
         "power": "Heute bisher {k} Kilowattstunden Strom.", "week": "In den nächsten 7 Tagen etwa {k} Kilowattstunden Strom, am meisten am {d} mit {m} Kilowattstunden.",
         "week_none": "Für einen Ausblick fehlen mir noch Tage oder eine Wettervorhersage.", "none": "Den Wert habe ich gerade nicht.",
         "days": "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag",
+        "party_on": "Partymodus an: Intensivlüftung und alle Räume 1 Grad wärmer bis {t} Uhr.", "party_off": "Partymodus beendet, alles wieder wie vorher.",
+        "party_none": "Der Partymodus ist gerade nicht an.",
     },
     "en": {
         "shower": "The hot water is at {t} degrees, enough for about {m} minutes of showering.", "shower_t": "The hot water is at {t} degrees.",
@@ -77,6 +83,8 @@ ANSWERS: dict[str, dict[str, str]] = {
         "power": "{k} kilowatt hours of power so far today.", "week": "About {k} kilowatt hours of power in the next 7 days, the most on {d} with {m} kilowatt hours.",
         "week_none": "For an outlook I still need more days or a weather forecast.", "none": "I don't have that value right now.",
         "days": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
+        "party_on": "Party mode on: boost ventilation and every room 1 degree warmer until {t}.", "party_off": "Party mode ended, everything back as before.",
+        "party_none": "Party mode isn't on right now.",
     },
 }
 
@@ -169,6 +177,30 @@ class Assist:
         except Exception as err:  # noqa: BLE001 - say what went wrong instead of failing silently
             return str(err)
         return self.say["level"].format(l=level)
+
+    async def _party(self, on: bool) -> str:
+        coordinator = getattr(self.entry, "runtime_data", None)
+        if coordinator is None:
+            return self.say["none"]
+        party = coordinator.party
+        if not on and not party.active:
+            return self.say["party_none"]
+        try:
+            await (party.async_turn_on() if on else party.async_turn_off())
+        except Exception as err:  # noqa: BLE001 - say why (read only, holiday mode, a write refused)
+            return str(err) or self.say["none"]
+        if not on:
+            return self.say["party_off"]
+        from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+        until = party.until
+        return self.say["party_on"].format(t=dt_util.as_local(until).strftime("%H:%M") if until else "–")
+
+    async def _party_on(self, _slots: dict) -> str:
+        return await self._party(True)
+
+    async def _party_off(self, _slots: dict) -> str:
+        return await self._party(False)
 
     async def _power(self, _slots: dict) -> str:
         k = self._num("EnergieGesamtHeute")

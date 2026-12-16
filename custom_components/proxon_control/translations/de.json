@@ -982,6 +982,9 @@
       },
       "window_lock": {
         "name": "Wärmeelement bei offenem Fenster sperren"
+      },
+      "party": {
+        "name": "Partymodus"
       }
     },
     "binary_sensor": {
@@ -1201,6 +1204,12 @@
     },
     "report_no_days": {
       "message": "Für den letzten Monat gibt es weniger als 7 aufgezeichnete Tage – noch kein Bericht."
+    },
+    "party_read_only": {
+      "message": "Nur-Lesen-Modus: der Partymodus ändert nichts."
+    },
+    "party_holiday": {
+      "message": "Während des Urlaubsmodus geht kein Partymodus."
     }
   },
   "options": {

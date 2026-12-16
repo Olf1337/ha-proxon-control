@@ -87,6 +87,7 @@ Ohne YAML, deutsch und englisch, zum Beispiel:
 - „Wann muss der Filter gewechselt werden?“
 - „Stelle die Lüftung auf Stufe 3“
 - „Wie viel Strom hat die Anlage heute verbraucht?“ · „Wie wird die nächste Woche?“
+- „Starte den Partymodus“ · „Partymodus aus“
 
 ## Automationen – eingebaut, ohne YAML
 
@@ -122,6 +123,7 @@ nach `/config/custom_components/` kopieren, neu starten.
 
 <img src="docs/setup-2-choose.png" width="520" alt="Auswahl: Device ID und Passwort, Bridge-Add-on oder Demo">
 
+- **Partymodus** – Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück.
 - **Mit Device ID + Passwort** – die Daten aus der Proxon-App eintragen, fertig. Die Anlage wird im Heimnetz automatisch gefunden.
 - **Demo** – simulierte Anlage zum Ausprobieren, ohne Netzwerk. Später unter *⋮ → Neu konfigurieren* die echte Anlage verbinden;
   die Demo wird dabei vollständig entfernt.

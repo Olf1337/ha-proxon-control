@@ -87,6 +87,7 @@ No YAML, German and English, for example:
 - "When is the filter change due?"
 - "Set the ventilation to level 3"
 - "How much power did the unit use today?" · "How will next week be?"
+- "Start the party mode" · "Party mode off"
 
 ## Automations – built in, no YAML
 
@@ -120,6 +121,7 @@ to `/config/custom_components/`, restart.
 
 *Settings → Devices & services → Add integration → **Proxon Control***
 
+- **Party mode** – boost ventilation and every room 1 °C warmer for 3 hours, then back by itself.
 - **With Device ID + password** – enter the data from the Proxon app, done. The unit is found in the home network automatically.
 - **Demo** – a simulated unit to try everything, without a network. Connect the real unit later under *⋮ → Reconfigure*; the demo
   is then removed completely.

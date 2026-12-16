@@ -577,6 +577,9 @@
       },
       "window_lock": {
         "default": "mdi:radiator-off"
+      },
+      "party": {
+        "default": "mdi:party-popper"
       }
     },
     "time": {

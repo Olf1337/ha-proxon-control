@@ -85,3 +85,15 @@ async def test_fan_level_by_voice(hass: HomeAssistant, device) -> None:
         assert call.call_args.args[:3] == ("number", "set_value", {"entity_id": level, "value": 3})
     hass.states.async_set(eid(hass, "select", "Betriebsart"), "eco_comfort")
     assert (await ask(manager, de["level"][0], "2")).startswith("Im Betrieb ECO Komfort")
+
+
+async def test_party_by_voice(hass: HomeAssistant, device) -> None:
+    manager = FakeManager()
+    hass.config.components.add("conversation")
+    with agent(manager):
+        await setup(hass)
+    de = A.SENTENCES["de"]
+    assert await ask(manager, de["party_off"][0]) == "Der Partymodus ist gerade nicht an."
+    assert (await ask(manager, de["party_on"][0])).startswith("Partymodus an: Intensivlüftung und alle Räume 1 Grad wärmer bis ")
+    assert hass.states.get(eid(hass, "switch", "Partymodus")).state == "on"
+    assert await ask(manager, de["party_off"][0]) == "Partymodus beendet, alles wieder wie vorher."

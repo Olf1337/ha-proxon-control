@@ -982,6 +982,9 @@
       },
       "window_lock": {
         "name": "Lock heating panel while a window is open"
+      },
+      "party": {
+        "name": "Party mode"
       }
     },
     "binary_sensor": {
@@ -1201,6 +1204,12 @@
     },
     "report_no_days": {
       "message": "There are fewer than 7 recorded days for last month, so there is no report yet."
+    },
+    "party_read_only": {
+      "message": "Read-only mode: party mode changes nothing."
+    },
+    "party_holiday": {
+      "message": "Party mode isn't possible during holiday mode."
     }
   },
   "options": {
