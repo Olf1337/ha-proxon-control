@@ -89,3 +89,16 @@ async def test_heat_compare_price(hass: HomeAssistant, device) -> None:
     assert entry.options["heat_compare_price"] == 12.0 and entry.runtime_data.heat_compare_price == 12.0
     await call(hass, "number", "set_value", entity_id=number, value=0)
     assert "heat_compare_price" not in entry.options
+
+
+async def test_cop_today_keeps_the_days_while_the_compressor_has_not_run(hass: HomeAssistant, device) -> None:
+    """Before the compressor has run 100 Wh today (after midnight, warm days) the COP is unknown - the sensor must stay
+    available, or the days it carries (COP curve, months, defrosts, year in review) vanish from the page."""
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    coord.heat.d.days = [{"d": "2026-12-01", "t": 2.0, "cop": 3.5, "kwh": 40.0}]
+    coord.heat.d.comp_wh = 0.0
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    st = hass.states.get(eid(hass, "sensor", "COPWaermepumpeHeute"))
+    assert st.state == "unknown" and st.attributes["days"][0]["d"] == "2026-12-01"

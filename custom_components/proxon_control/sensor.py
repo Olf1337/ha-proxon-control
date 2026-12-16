@@ -463,6 +463,10 @@ class ProxonSensor(ProxonEntity, SensorEntity):
         # the days until the filter shutdown: unknown (not unavailable) while no change is due
         if self._key == "FilterAbschaltungTage":
             return self.coordinator.last_update_success and "LaufzeitFilter" in (self.coordinator.data or {})
+        # today's COP carries the days (COP curve, months, defrosts, year in review): unknown, not unavailable, until the
+        # compressor has run a while today - unavailable would drop the days with it
+        if self._key == "COPWaermepumpeHeute":
+            return self.coordinator.last_update_success
         return super().available
 
     @property

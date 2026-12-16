@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
+**Not released yet:** Fixed: COP curve, months, defrosts per day stayed empty until the compressor had run a while that day ("COP heat pump today" was unavailable, its days with it). No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
 
 **New in 1.3.0b3 (beta):** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
 
@@ -306,6 +306,7 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Behoben: COP-Kennlinie, Monate und Abtauen je Tag blieben leer, bis der Kompressor an dem Tag eine Weile gelaufen war („COP Wärmepumpe heute“ war nicht verfügbar und mit ihm die Tage)
 - Keine Verbindung: die Fehlermeldung nennt den Grund fürs Heimnetz und für den Proxon-Server (vorher nur „Firewall prüfen“ vom Server)
 
 ### Neu in Version 1.3.0b3 (Beta)
