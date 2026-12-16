@@ -521,12 +521,12 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .yr-go { font-weight: 650; color: var(--fg-2); transition: color .15s; }
 .yr-teaser:not(:disabled):hover .yr-go, .yr-teaser:not(:disabled):hover .yr-t { color: var(--accent); }
 .yr-teaser:disabled .yr-go, .yr-teaser:disabled .yr-stats { display: none; }
-.yr-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 340px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y;
+.yr-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 340px, max(190px, calc((86dvh - 330px) * .75))); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y;
   overscroll-behavior-x: contain; scrollbar-width: none; margin: 14px -20px 0; padding: 0 20px 4px; scroll-padding: 0 20px; outline: none; }
 .yr-track::-webkit-scrollbar { display: none; }
 .yr-slide { margin: 0; scroll-snap-align: center; }
 .yr-slide svg { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.yr-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 4px; }
+.yr-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 12px 0 4px; }
 .yr-dots { display: flex; gap: 2px; }
 .yr-dots button { width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .yr-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fg-3); opacity: .45; transition: opacity .15s, transform .15s, background .15s; }
@@ -535,7 +535,9 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .yr-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .yr-nav:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
 .yr-nav:disabled { opacity: .35; cursor: default; }
-:host .yr-save { display: flex; width: fit-content; margin: 8px auto 0; }
+:host .yr-save { display: grid; place-items: center; justify-self: end; padding: 0; }
+.yr-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.yr-navs { display: flex; align-items: center; gap: 12px; }
 .nw-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
 .nw-list li { display: grid; grid-template-columns: 10px 1fr; gap: 2px 12px; }
 .nw-list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; grid-row: span 2; }
@@ -2958,12 +2960,14 @@ class ProxonPanel extends HTMLElement {
       : this._eFetch(`yr|${y}`, new Date(y, 0, 1), new Date(y + 1, 0, 1), "month"));
     const total = k => { const r = stats && stats.rows[k]; return r && r.length ? r.reduce((s, x) => s + x.change, 0) : null; };
     D.power = total("EnergieGesamt"); D.cost = total("Stromkosten"); D.statsDone = !!stats;
-    // no statistics (yet): the unit's power worked out from the days' heat and COP, its cost with a fixed tariff
-    D.powerEst = D.power === null && elec > 0;
-    if (D.powerEst) { D.power = elec; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const firstRow = ((stats && stats.rows.EnergieGesamt) || []).find(r => r.change > 0);  // the statistics may start later than January
     D.statsFrom = !firstRow ? null : sel ? (firstRow.start.getDate() > 1 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "long" }) : null)
       : firstRow.start.getMonth() > 0 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { month: "long" }) : null;
+    // no statistics (yet), or statistics that start more than a week after the first day (the days came from elsewhere): the
+    // unit's power worked out from the days' heat and COP, its cost with a fixed tariff
+    const late = !!(firstRow && D.first && firstRow.start - new Date(`${D.first}T00:00:00`) > 7 * 864e5);
+    D.powerEst = (D.power === null || late) && elec > 0;
+    if (D.powerEst) { D.power = elec; D.statsFrom = null; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
     return D;
   }
@@ -3059,8 +3063,8 @@ class ProxonPanel extends HTMLElement {
   _sheetYear(from, sel = null) {
     const Y = this.t.yr; this._yrSel = sel;
     this._openSheet(`<h3 id="yr-h"></h3><p class="sub num" id="yr-sub"></p><div class="yr-track" id="yr-track" tabindex="0"></div>
-      <div class="yr-bar"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
-      <button class="chip soft yr-save" id="yr-save">${Y.save}</button><p class="hint">${Y.hint}</p>`, from, () => {
+      <div class="yr-bar"><span></span><div class="yr-navs"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
+      <button class="yr-nav yr-save" id="yr-save" aria-label="${Y.save}" title="${Y.save}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button></div><p class="hint">${Y.hint}</p>`, from, () => {
       this._yrOpen = true; this._yrHtml = null;
       const track = this.$("yr-track");
       const go = d => { const s = track.children[clamp(this._yrIdx() + d, 0, track.children.length - 1)]; if (s) track.scrollTo({ left: s.offsetLeft - track.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: reduceMotion.matches ? "auto" : "smooth" }); };
