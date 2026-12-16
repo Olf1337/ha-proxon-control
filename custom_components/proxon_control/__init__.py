@@ -43,6 +43,7 @@ from .energy_manager import EnergyManager
 from .entity import room_identifier, room_name, unit_name
 from .holiday import HolidayMode
 from .look import async_setup_look
+from .milestones import Milestones
 from .nabto import library_supported
 from .outlook import Outlook
 from .panel import async_register as async_register_panel
@@ -153,6 +154,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     coordinator.outlook = Outlook(hass, coordinator, entry)  # before the platforms: their entities listen to them
     coordinator.report = MonthlyReport(hass, coordinator, entry)
     await coordinator.report.async_load()
+    coordinator.milestones = Milestones(hass, coordinator, entry)
+    await coordinator.milestones.async_load()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     # notices under Settings -> Repairs (filter change soon, fault of the unit)
@@ -188,6 +191,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     # the week ahead from the weather forecast, the monthly report on the 1st
     entry.async_on_unload(coordinator.outlook.async_start())
     entry.async_on_unload(coordinator.report.async_start())
+    entry.async_on_unload(coordinator.milestones.async_start())
     # questions and the fan level by voice or chat (Assist)
     entry.async_on_unload(async_setup_assist(hass, entry))
     # the "Proxon" page in the sidebar (our own interface)

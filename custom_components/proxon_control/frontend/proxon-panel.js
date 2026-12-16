@@ -57,6 +57,8 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
+      cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
       hint: "Geschätzt aus der Wettervorhersage ({w}) und {n} eigenen Tagen unter 16 °C.", demo: "simuliert" },
     nw: { title: "Neu in Version {v}", sub: "Einmal kurz, was dazugekommen ist.", year: "Jahresrückblick ansehen", ok: "Verstanden", notes: "Alle Änderungen",
@@ -199,6 +201,8 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
+      cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
       hint: "Estimated from the weather forecast ({w}) and {n} of your own days below 16 °C.", demo: "simulated" },
     nw: { title: "New in version {v}", sub: "A quick look at what's new.", year: "View the year in review", ok: "Got it", notes: "All changes",
@@ -519,6 +523,14 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-card { display: grid; gap: 10px; align-content: start; }
 .yr-teaser { display: grid; gap: 6px; justify-items: start; text-align: left; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .yr-teaser:disabled { cursor: default; }
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
+.ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+.ms-tile b { font-size: .9375rem; line-height: 1.25; } .ms-tile span { font-size: .8125rem; color: var(--fg-2); }
+.ms-tile[data-kind="cold"] svg { stroke: var(--cold); } .ms-tile[data-kind="heat"] svg { stroke: var(--warm); }
+.ms-next { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: .875rem; color: var(--fg-2); margin-top: 4px; }
+.ms-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.ms-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .ol-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .ol-day { display: grid; justify-items: center; gap: 3px; font-size: .8125rem; color: var(--fg-2); }
 .ol-day b { color: var(--fg); font-size: .9375rem; }
@@ -1532,7 +1544,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["yr", "out", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
@@ -2119,7 +2131,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2707,6 +2719,8 @@ class ProxonPanel extends HTMLElement {
         <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div></div></section>
       <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
         <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
+      <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
+        <div class="ms-grid" id="ms-grid"></div><div class="ms-next" id="ms-next"></div></section>
       <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
@@ -2748,8 +2762,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, out: t.ol.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -2999,6 +3013,30 @@ class ProxonPanel extends HTMLElement {
     D.comfort = rooms.length && tot > 0 ? { share: 100 * (1 - bad / tot), rooms: rooms.sort((a, b) => a.share - b.share), win: rooms.reduce((s, r) => s + r.win, 0),
       winRoom: rooms.reduce((a, r) => (r.win > a.win ? r : a), rooms[0]) } : null;
     return D;
+  }
+  // milestones (sensor "milestones"): the latest first as tiles with their day, the next one with its progress
+  _msLabel(m) {
+    const M = this.t.ms, f = v => this.fmt(v, 0);
+    const v = m.kind === "co2" ? (m.v >= 1000 ? `${this.fmt(m.v / 1000, m.v % 1000 ? 1 : 0)} t` : `${f(m.v)} kg`)
+      : m.kind === "cop" ? this.fmt(m.v, 1) : m.kind === "comfort" ? new Date(`${m.v}-15T12:00:00`).toLocaleDateString(this._hass.language || undefined, { month: "long", year: "numeric" })
+      : f(m.v);
+    return fill(M[m.kind] || "{v}", { v });
+  }
+  _updateMilestones() {
+    const card = this.$("e-ms-card"); if (!card) return;
+    const a = (this.st("Meilensteine") || {}).attributes || {}, list = Array.isArray(a.reached) ? a.reached : [], M = this.t.ms;
+    setHidden(card, !list.length && !a.next); if (!list.length && !a.next) return;
+    setText(this.$("ms-count"), fill(M.count, { n: list.length }));
+    const icon = { heat: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 2 3 1-2 1-4 1-7z"/>', co2: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7"/>',
+      days: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', cold: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/>',
+      cop: '<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>', comfort: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+      calm: '<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/><path d="m9 12 2 2 4-4"/>' };
+    const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[k] || icon.days}</svg>`;
+    this.$("ms-grid").pxHtml = [...list].reverse().map(m => `<div class="ms-tile" data-kind="${esc(m.kind)}">${svg(m.kind)}<b>${esc(this._msLabel(m))}</b>
+      <span>${esc(this._yrDay(m.d, { day: "numeric", month: "short", year: "numeric" }))}</span></div>`).join("");
+    const n = a.next;
+    this.$("ms-next").pxHtml = n ? `<span>${esc(fill(M.next, { l: this._msLabel(n) }))}</span><span class="num">${this.fmt(100 * n.p, 0)} %</span>
+      <i class="ms-bar"><i style="width:${(100 * n.p).toFixed(1)}%"></i></i>` : "";
   }
   // the week ahead (sensor "power next 7 days" from the weather forecast and the unit's own days): a column per day
   _updateOutlook() {
@@ -3375,7 +3413,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear(); this._updateOutlook();
+    this._updateYear(); this._updateOutlook(); this._updateMilestones();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

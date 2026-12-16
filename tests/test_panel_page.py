@@ -48,6 +48,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 40.0, "thaw": b % 4, "thaw_kwh": 0.2,
              "rec": 75.0} for b in range(30, 0, -1)]
     states[eid(hass, "sensor", "COPWaermepumpeHeute")]["attributes"]["days"] = days
+    states[eid(hass, "sensor", "Meilensteine")]["attributes"].update({"reached": [{"id": "heat_1000", "kind": "heat", "v": 1000, "d": "2026-01-25"},
+        {"id": "co2_1000", "kind": "co2", "v": 1000, "d": "2026-03-02"}], "next": {"id": "heat_5000", "kind": "heat", "v": 5000, "p": 0.42}})
     # comfort per room for the same days: a seventh card in the reviews
     states[eid(hass, "sensor", "KomfortGestern")]["attributes"]["days"] = [{"d": p["d"], "r": {"0": [21.2, 1.0, 0.0, 0.5, 24.0], "1": [19.0, 0.0, 2.0, 1.0, 24.0]}} for p in days]
     data = json.loads(json.dumps({"config": config, "states": states, "script": str(P.FRONTEND_DIR / "proxon-panel.js"),
@@ -157,6 +159,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
+        hidden, tiles, nxt = r["milestones"]
+        assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         nw = r["whats_new"]
         assert nw == {"open": True, "items": 4, "saved": "1.3", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
         c = r["card"]

@@ -383,6 +383,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
             # the same energy for today / this week / this month / this year
             periods[key] = _periods(coordinator, total, tk)
             entities += [total, *periods[key].values()]
+    # milestones (heat, CO₂, days, cold days, best COP, comfort, calm days)
+    entities.append(ProxonMilestones(coordinator))
     # comfort per room and day, for the reviews
     if any(isinstance(data.get(f"NBE{n}Temperatur"), (int, float)) for n in range(ROOM_COUNT)):
         entities.append(ProxonComfort(coordinator))
@@ -1274,3 +1276,29 @@ class ProxonComfort(ProxonEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         c = self.coordinator.comfort_days
         return {"days": c.days, "today": c.point()}
+
+
+class ProxonMilestones(ProxonEntity, SensorEntity):
+    """How many milestones were reached; each (kind, value, day) and the next one with its progress as attributes."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Meilensteine", "milestones")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.milestones.add_listener(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> int:
+        return len(self.coordinator.milestones.items)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        m = self.coordinator.milestones
+        return {"reached": m.items, "next": m.next}

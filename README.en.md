@@ -51,6 +51,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery,
   comfort per room. As pictures or all cards as a PDF.
   Save or share each card as an image.
+- **Milestones** – heat, CO₂ saved, cold days, best COP, days without a fault; new ones as a notification.
 - **Week ahead** – power, heat, COP and defrosts of the next 7 days from the weather forecast and the unit's own days.
 - **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP
   and cost, to your phone if you like (options: Monthly report, Also send it to).

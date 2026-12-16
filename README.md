@@ -51,6 +51,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Monatsübersicht mit COP und Abtauen.
 - **Jahresrückblick** – das Jahr als Karten zum Wischen: Wärme, Jahres-COP, CO₂ gegenüber Gas, Kosten, kältester Tag, Abtauen,
   Wärmerückgewinnung, Wohlfühlen je Raum. Als Bild oder alle Karten als PDF. Jede Karte als Bild speichern oder teilen.
+- **Meilensteine** – Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung; neue als Benachrichtigung.
 - **Wochen-Ausblick** – Strom, Wärme, COP und Abtauen der nächsten 7 Tage aus Wettervorhersage und eigenen Tagen.
 - **Monatsrückblick und Monatsbericht** – dieselben Karten für jeden Monat; am 1. eine Benachrichtigung mit Wärme, Strom, COP
   und Kosten, auf Wunsch aufs Handy (Optionen: Monatsbericht, Zusätzlich senden an).

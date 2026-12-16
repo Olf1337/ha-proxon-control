@@ -43,7 +43,7 @@ def test_report_text_with_costs_gas_and_last_year() -> None:
 async def test_sent_once_on_the_first_and_to_the_phone(hass: HomeAssistant, device, freezer) -> None:
     freezer.move_to("2026-11-20 12:00:00+01:00")
     sent: list[ServiceCall] = []
-    hass.services.async_register("notify", "phone", lambda call: sent.append(call))
+    hass.services.async_register("notify", "phone", lambda call: sent.append(call) if "November" in call.data["title"] else None)  # milestones too
     entry = await setup(hass)
     hass.config_entries.async_update_entry(entry, options={**entry.options, "report_notify": "phone"})
     await hass.async_block_till_done()

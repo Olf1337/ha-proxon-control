@@ -701,6 +701,9 @@
       },
       "comfort_yesterday": {
         "name": "Komfort gestern"
+      },
+      "milestones": {
+        "name": "Meilensteine"
       }
     },
     "select": {

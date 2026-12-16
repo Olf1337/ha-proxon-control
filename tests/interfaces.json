@@ -175,6 +175,7 @@
   "sensor.LuefterAnstieg",
   "sensor.LuftfeuchteRel",
   "sensor.LuftmengeAktuell",
+  "sensor.Meilensteine",
   "sensor.NBE0HeizpanelLaufzeitHeute",
   "sensor.NBE0Temperatur",
   "sensor.NBE0Waermeelement",

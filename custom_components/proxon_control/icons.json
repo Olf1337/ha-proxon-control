@@ -503,6 +503,9 @@
       },
       "comfort_yesterday": {
         "default": "mdi:sofa-outline"
+      },
+      "milestones": {
+        "default": "mdi:flag-checkered"
       }
     },
     "switch": {
