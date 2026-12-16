@@ -579,7 +579,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .rp-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
 .rp-k { min-width: 56px; color: var(--fg-2); font-weight: 600; } .rp-p { display: inline-flex; align-items: center; gap: 4px; }
 .rp-p .tin { width: 92px; }
-.simple-fan, .simple-exit { display: none; }
+:host(:not([simple])) .simple-fan, :host(:not([simple])) .simple-exit { display: none !important; }  /* only in the simple view (.card would show it) */
 :host([simple]) .simple-fan { display: grid; gap: 10px; } :host([simple]) .simple-exit { display: block; text-align: center; margin: 8px 0 0; order: 999; }
 :host([simple]) .tabs, :host([simple]) #edit-btn, :host([simple]) #unit-card, :host([simple]) #favs, :host([simple]) .hero { display: none !important; }
 .sf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

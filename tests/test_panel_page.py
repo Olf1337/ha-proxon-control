@@ -160,6 +160,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
         si = r["simple"]
+        assert not si["before"], f"{width}: the simple view's parts show in the normal view {si}"
         assert si["on"] and si["tabs"] == "none" and not si["unit"] and si["fan"] and si["saved"] is True and si["off"], f"{width}: simple view {si}"
         assert si.get("call") is None or si["call"][:2] == ["number", "set_value"], f"{width}: simple fan level {si}"
         sv = r["savings"]

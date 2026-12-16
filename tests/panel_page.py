@@ -621,14 +621,15 @@ def check(page, data: dict) -> dict:
       for (let k = 0; k < 4; k++) q('sv-dn').click();
       return out; }}""")
     # the simple view: only status, fan level, rooms and hot water; the level as an action; left again by its link
-    r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id => getComputedStyle(R.getElementById(id)).display !== 'none';
-      p._tab('home'); R.getElementById('edit-btn').click(); R.getElementById('ed-simple').click(); await new Promise(z => setTimeout(z, 200));
-      const res = {{ on: p.hasAttribute('simple'), tabs: getComputedStyle(R.querySelector('.tabs')).display, unit: shown('unit-card'), fan: shown('simple-fan'),
+    r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id => getComputedStyle(id === 'simple-exit' ? R.querySelector('p.simple-exit') : R.getElementById(id)).display !== 'none';
+      p._tab('home'); const before = shown('simple-fan') || shown('simple-exit');
+      R.getElementById('edit-btn').click(); R.getElementById('ed-simple').click(); await new Promise(z => setTimeout(z, 200));
+      const res = {{ before, on: p.hasAttribute('simple'), tabs: getComputedStyle(R.querySelector('.tabs')).display, unit: shown('unit-card'), fan: shown('simple-fan'),
         saved: (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_layout').pop() || {{ value: {{}} }}).value.simple }};
       window.calls = []; const b = [...R.querySelectorAll('.sf-lv button')].find(x => x.getAttribute('aria-pressed') === 'false' && !x.disabled);
       if (b) {{ b.click(); res.call = window.calls[0]; }}
       R.getElementById('simple-exit').click(); await new Promise(z => setTimeout(z, 200));
-      res.off = !p.hasAttribute('simple') && shown('unit-card'); return res; }}""")
+      res.off = !p.hasAttribute('simple') && shown('unit-card') && !shown('simple-fan') && !shown('simple-exit'); return res; }}""")
     r["milestones"] = js(f"""() => {{ const R = {root}; return [R.getElementById('e-ms-card').hidden, [...R.querySelectorAll('#ms-grid .ms-tile b')].map(b => b.textContent),
       R.getElementById('ms-next').textContent.replace(/\\s+/g, ' ').trim()]; }}""")
     # the year in review: the teaser opens the sheet with its cards, and an update without new values rewrites none of them
