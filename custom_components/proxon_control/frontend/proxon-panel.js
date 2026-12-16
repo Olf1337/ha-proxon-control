@@ -57,6 +57,11 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    nw: { title: "Neu in Version {v}", sub: "Einmal kurz, was dazugekommen ist.", year: "Jahresrückblick ansehen", ok: "Verstanden", notes: "Alle Änderungen",
+      items: [["Jahresrückblick", "Dein Jahr in Karten: Wärme, COP, Strom und Kosten, kältester Tag, Abtauen, CO₂ gegenüber Gas – als Bild teilen. Unter Energie."],
+        ["Dashboard-Karte", "„Proxon“ für eigene Dashboards: Betrieb, Temperaturen, Lüfterstufe, Warmwasser. Dashboard bearbeiten → Karte hinzufügen → Proxon."],
+        ["Verbindung prüfen", "Prüft Heimnetz und Proxon-Server einzeln, mit Tipps. Geräte & Dienste → Proxon Control → Neu konfigurieren."],
+        ["Warmwasser", "Das Blatt sagt, bei welchem Fühler die Wärmepumpe abschaltet; „voll um“ rechnet damit."]] },
     yr: { label: "Jahresrückblick", title: "Dein Jahr {y}", open: "Ansehen", since: "seit {d} · {n} Tage", none: "Der Rückblick füllt sich mit jedem Tag – ab einer Woche gibt es ihn.",
       cover: "mit deiner Proxon", heat: "Wärme ins Haus", gasEq: "so viel wie etwa {g} m³ Erdgas", cop: "Jahres-COP {c}", copSub: "aus 1 kWh Strom wurden {c} kWh Wärme",
       bestMonth: "bester Monat: {m} mit COP {c}", money: "Strom und Kosten", power: "Strom der Anlage", from: "ab {m}", cost: "Stromkosten {v}",
@@ -189,6 +194,11 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    nw: { title: "New in version {v}", sub: "A quick look at what's new.", year: "View the year in review", ok: "Got it", notes: "All changes",
+      items: [["Year in review", "Your year as cards: heat, COP, power and cost, coldest day, defrosts, CO₂ against gas – share it as a picture. Under Energy."],
+        ["Dashboard card", "“Proxon” for your own dashboards: operation, temperatures, fan level, hot water. Edit dashboard → Add card → Proxon."],
+        ["Check the connection", "Tests the home network and the Proxon server one by one, with tips. Devices & services → Proxon Control → Reconfigure."],
+        ["Hot water", "The sheet says which sensor stops the heat pump; “full at” counts with it."]] },
     yr: { label: "Year in review", title: "Your {y}", open: "View", since: "since {d} · {n} days", none: "The review fills up day by day – it is ready after a week.",
       cover: "with your Proxon", heat: "Heat for the house", gasEq: "about as much as {g} m³ of natural gas", cop: "Year COP {c}", copSub: "1 kWh of power became {c} kWh of heat",
       bestMonth: "Best month: {m} with COP {c}", money: "Power and cost", power: "Power of the unit", from: "from {m}", cost: "Power cost {v}",
@@ -520,6 +530,13 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .yr-nav:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
 .yr-nav:disabled { opacity: .35; cursor: default; }
 :host .yr-save { display: flex; width: fit-content; margin: 8px auto 0; }
+.nw-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
+.nw-list li { display: grid; grid-template-columns: 10px 1fr; gap: 2px 12px; }
+.nw-list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; grid-row: span 2; }
+.nw-list b { font-weight: 600; } .nw-list span { color: var(--fg-2); font-size: .9375rem; line-height: 1.45; }
+.nw-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+:host .nw-acts .chip:hover, :host .nw-link:hover { color: var(--accent); border-color: var(--accent); }
+.nw-link { color: var(--fg-2); font-size: .875rem; align-self: center; }
 :host .yr-save:hover { color: var(--accent); border-color: var(--accent); }
 .e-big { font: 700 2.6rem/1 var(--font-display); letter-spacing: -.03em; }
 .e-big small, .e-mid small { font-size: 1.05rem; color: var(--fg-2); font-weight: 600; margin-left: 4px; letter-spacing: 0; }
@@ -1492,6 +1509,8 @@ const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" st
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const E_BLOCKS = ["yr", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
+const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
+const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
@@ -2122,6 +2141,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- live values ----------
   _update() {
     if (!this._built || !this._hass) return;
+    if (!this._nwChecked) { this._nwChecked = true; this._whatsNew(); }
     this._updateOffline();
     const t = this.t, dark = this._hass.themes && this._hass.themes.darkMode;
     this.toggleAttribute("dark", !!dark);
@@ -2964,6 +2984,29 @@ class ProxonPanel extends HTMLElement {
     out.push(card(5, "#7b4bd1", "#2a1d5c", Y.rec, D.rec !== null ? `${big(`${f(D.rec)} %`, 170, 96)}${lines(Y.recSub, 206, 17, 0.9)}
       ${D.recBest ? lines(fill(Y.recBest, { d: this._yrDay(D.recBest.d), v: f(D.recBest.v) }), 262, 16) : ""}${line}` : lines(Y.recNone, 150, 20, 0.95, 28, 700)));
     return out;
+  }
+  // "New in version X": once per Home Assistant user after an update that brings something worth telling (not in the demo,
+  // which is new anyway); remembered with the user's frontend data, like the page's layout
+  async _whatsNew(force) {
+    const v = String((this._config || {}).version || ""), minor = (v.match(/^(\d+\.\d+)/) || [])[1];
+    if (!minor || !WHATS_NEW.includes(minor) || (!force && (this._config || {}).demo)) return;
+    if (!force) {
+      try {
+        const r = await this._hass.callWS({ type: "frontend/get_user_data", key: SEEN_KEY });
+        if (r && r.value === minor) return;
+      } catch (_) { return; }  // no user data: better not at all than every time
+    }
+    if (!this._built || !this.$("sheet").hidden) return;  // never over a sheet the user opened
+    const N = this.t.nw, yearOk = this._yearData().n >= 7;
+    const seen = () => Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: SEEN_KEY, value: minor })).catch(() => {});
+    this._openSheet(`<h3>${fill(N.title, { v: minor })}</h3><p class="sub">${N.sub}</p>
+      <ul class="nw-list">${N.items.map(([h, x]) => `<li><b>${esc(h)}</b><span>${esc(x)}</span></li>`).join("")}</ul>
+      <div class="nw-acts">${yearOk ? `<button class="chip soft" id="nw-year">${N.year}</button>` : ""}<button class="chip soft" id="nw-ok">${N.ok}</button>
+      <a class="nw-link" href="https://github.com/Olf1337/ha-proxon-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${N.notes}</a></div>`, null, () => {
+      seen();
+      this.$("nw-ok").addEventListener("click", () => this._closeSheet());
+      const y = this.$("nw-year"); if (y) y.addEventListener("click", () => this._sheetYear(null));
+    });
   }
   _sheetYear(from) {
     const Y = this.t.yr;
