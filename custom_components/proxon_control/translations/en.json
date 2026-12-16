@@ -55,18 +55,6 @@
           "password": "Password"
         }
       },
-      "reconfigure": {
-        "title": "Change the connection",
-        "description": "Device ID {device_id} stays; its entities and history stay too. Leave the password empty to keep the saved one. The connection is tested before it is saved.",
-        "data": {
-          "password": "Password (empty: keep)",
-          "mode": "Connection",
-          "local_host": "IP address of the unit (optional)"
-        },
-        "data_description": {
-          "local_host": "Empty: the unit is found automatically in the home network."
-        }
-      },
       "reconfigure_bridge": {
         "title": "Change the bridge connection",
         "description": "Address, port and access key of the Proxon bridge. The connection is tested before it is saved.",
@@ -87,6 +75,30 @@
           "direct": "Log in with Device ID + password (home network and/or Proxon server)",
           "bridge": "Through the Proxon Bridge add-on"
         }
+      },
+      "reconfigure": {
+        "title": "Connection",
+        "description": "Device ID {device_id}.",
+        "menu_options": {
+          "reconfigure_login": "Change the connection (password, connection, IP address)",
+          "check": "Check the connection"
+        }
+      },
+      "reconfigure_login": {
+        "title": "Change the connection",
+        "description": "Device ID {device_id} stays; its entities and history stay too. Leave the password empty to keep the saved one. The connection is tested before it is saved.",
+        "data": {
+          "password": "Password (empty: keep)",
+          "mode": "Connection",
+          "local_host": "IP address of the unit (optional)"
+        },
+        "data_description": {
+          "local_host": "Empty: the unit is found automatically in the home network."
+        }
+      },
+      "check": {
+        "title": "Connection check",
+        "description": "{result}\n\nSubmit to go back."
       }
     },
     "error": {
@@ -1362,6 +1374,10 @@
     "filter_overdue": {
       "title": "Proxon: filter overdue",
       "description": "The unit reports that its filters are due. Without a change it switches itself off about 21 days after the reminder (users' experience), about {days} days from now. After the change reset the filter runtime at the unit or in the Proxon app; this notice then goes away by itself."
+    },
+    "unreachable": {
+      "title": "Proxon: the unit doesn't answer",
+      "description": "{name} has not answered for {hours} h. Last error: {error}\n\nTo find out why: Settings → Devices & services → Proxon Control → ⋮ → Reconfigure → **Check the connection**. It checks the search in the home network, the certificate, the home network connection and the Proxon server one by one.\n\nIf the Proxon app doesn't work either, it is mostly the unit itself: switch it off for a few minutes (fuse), check its network cable or Wi-Fi and the router's device list.\n\nThe notice goes by itself as soon as the unit answers again."
     }
   }
 }

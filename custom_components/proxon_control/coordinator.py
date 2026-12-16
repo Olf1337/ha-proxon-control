@@ -36,6 +36,7 @@ from .const import (
 )
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
 from .registers import ROOM_COUNT, SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
+from .repairs_watch import note_reachable
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
 from .trace import ChangeTrace
@@ -269,10 +270,14 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     {k: data.get(k) for k in sorted(data) if k.endswith("name")},
                 )
             self.last_success = dt_util.utcnow()
+            if self.config_entry is not None:
+                note_reachable(self.hass, self.config_entry, self.last_success)
             return data
         except AuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProxonError as err:
+            if self.config_entry is not None:  # an hour without an answer: a notice under Repairs with what to check
+                note_reachable(self.hass, self.config_entry, dt_util.utcnow(), str(err))
             raise UpdateFailed(str(err)) from err
 
     def water_full(self, data: dict[str, Any], now: datetime) -> dict[str, Any]:

@@ -336,3 +336,37 @@ async def test_heat_pump_watch_blueprint(hass: HomeAssistant, device, blueprints
     hass.states.async_set(starts, "40")  # back after a dropout: not a real crossing
     await hass.async_block_till_done()
     assert len(calls) == 1
+
+
+async def test_unreachable_for_an_hour_is_a_notice_that_goes_by_itself(hass: HomeAssistant, device, freezer) -> None:
+    """charma's case (Dec 2026): the unit stops answering. After an hour a notice under Repairs says what to check (the
+    connection check); it goes once the unit answers again."""
+    from unittest.mock import patch
+
+    from custom_components.proxon_control.api import ProxonError
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    issue_id = f"unreachable_{entry.entry_id}"
+    reg = ir.async_get(hass)
+
+    def down(self, fn):
+        raise ProxonError("Our servers could not be reached")
+    with patch("custom_components.proxon_control.api.DirectApi._call", down):
+        await coord.async_refresh()
+        freezer.tick(timedelta(minutes=50))
+        await coord.async_refresh()
+        assert reg.async_get_issue(DOMAIN, issue_id) is None  # not yet: a short outage is no notice
+        freezer.tick(timedelta(minutes=15))
+        await coord.async_refresh()
+    issue = reg.async_get_issue(DOMAIN, issue_id)
+    assert issue is not None and issue.translation_key == "unreachable"
+    assert issue.translation_placeholders["hours"] == "1" and "could not be reached" in issue.translation_placeholders["error"]
+    await coord.async_refresh()  # answers again
+    assert reg.async_get_issue(DOMAIN, issue_id) is None
+    # removing the entry removes the notice and what was noted
+    with patch("custom_components.proxon_control.api.DirectApi._call", down):
+        await coord.async_refresh()
+    assert hass.data["proxon_control_unreachable_since"]
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert entry.entry_id not in hass.data["proxon_control_unreachable_since"]

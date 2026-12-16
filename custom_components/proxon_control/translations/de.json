@@ -55,18 +55,6 @@
           "password": "Passwort"
         }
       },
-      "reconfigure": {
-        "title": "Verbindung ändern",
-        "description": "Die Device ID {device_id} bleibt, und damit auch ihre Entitäten und der Verlauf. Passwort leer lassen, um das gespeicherte zu behalten. Die Verbindung wird vor dem Speichern getestet.",
-        "data": {
-          "password": "Passwort (leer: behalten)",
-          "mode": "Verbindung",
-          "local_host": "IP-Adresse der Anlage (optional)"
-        },
-        "data_description": {
-          "local_host": "Leer: Die Anlage wird im Heimnetz automatisch gesucht."
-        }
-      },
       "reconfigure_bridge": {
         "title": "Bridge-Verbindung ändern",
         "description": "Adresse, Port und Zugangsschlüssel der Proxon-Bridge. Die Verbindung wird vor dem Speichern getestet.",
@@ -87,6 +75,30 @@
           "direct": "Mit Device ID + Passwort anmelden (Heimnetz und/oder Proxon-Server)",
           "bridge": "Über das Proxon-Bridge-Add-on"
         }
+      },
+      "reconfigure": {
+        "title": "Verbindung",
+        "description": "Device ID {device_id}.",
+        "menu_options": {
+          "reconfigure_login": "Verbindung ändern (Passwort, Verbindungsart, IP-Adresse)",
+          "check": "Verbindung prüfen"
+        }
+      },
+      "reconfigure_login": {
+        "title": "Verbindung ändern",
+        "description": "Die Device ID {device_id} bleibt, und damit auch ihre Entitäten und der Verlauf. Passwort leer lassen, um das gespeicherte zu behalten. Die Verbindung wird vor dem Speichern getestet.",
+        "data": {
+          "password": "Passwort (leer: behalten)",
+          "mode": "Verbindung",
+          "local_host": "IP-Adresse der Anlage (optional)"
+        },
+        "data_description": {
+          "local_host": "Leer: Die Anlage wird im Heimnetz automatisch gesucht."
+        }
+      },
+      "check": {
+        "title": "Verbindung prüfen",
+        "description": "{result}\n\nMit „Absenden“ geht es zurück."
       }
     },
     "error": {
@@ -1362,6 +1374,10 @@
     "filter_overdue": {
       "title": "Proxon: Filter überfällig",
       "description": "Die Anlage meldet den Filterwechsel. Ohne Wechsel schaltet sie sich nach Erfahrung anderer Nutzer etwa 21 Tage nach der Meldung ab, noch etwa {days} Tage. Nach dem Wechsel die Filterlaufzeit an der Anlage oder in der Proxon-App zurücksetzen; dieser Hinweis verschwindet dann von selbst."
+    },
+    "unreachable": {
+      "title": "Proxon: Die Anlage antwortet nicht",
+      "description": "{name} antwortet seit {hours} h nicht. Letzter Fehler: {error}\n\nSo findest du die Ursache: Einstellungen → Geräte & Dienste → Proxon Control → ⋮ → Neu konfigurieren → **Verbindung prüfen**. Das prüft Suche im Heimnetz, Zertifikat, Verbindung im Heimnetz und Proxon-Server einzeln.\n\nGeht auch die Proxon-App nicht, liegt es meist an der Anlage selbst: einmal stromlos machen (Sicherung ein paar Minuten aus), Netzwerkkabel bzw. WLAN und die Geräteliste des Routers prüfen.\n\nDer Hinweis verschwindet von selbst, sobald die Anlage wieder antwortet."
     }
   }
 }

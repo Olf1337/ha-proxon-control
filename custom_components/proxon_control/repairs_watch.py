@@ -4,6 +4,8 @@ They appear and disappear by themselves with the unit's values; there is nothing
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
@@ -19,6 +21,9 @@ FILTER_SHUTDOWN_ERROR_DAYS = 7
 CLOCK_WARN_MINUTES = 10
 # a compressor starting this often a day is short-cycling (an inverter heat pump normally runs long and steadily)
 CYCLING_STARTS_PER_DAY = 30
+# the unit not answering this long (also while the integration keeps trying to start): a notice with what to check
+UNREACHABLE_AFTER = timedelta(hours=1)
+UNREACHABLE_KEY = f"{DOMAIN}_unreachable_since"  # in hass.data: kept across the retries of a setup that fails
 
 
 def _issue_ids(entry: ConfigEntry) -> tuple[str, str, str, str]:
@@ -85,6 +90,25 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
 
 
 @callback
+def note_reachable(hass: HomeAssistant, entry: ConfigEntry, now: datetime, error: str | None = None) -> None:
+    """After each reading: without an error the notice goes; with errors for UNREACHABLE_AFTER it comes, with the last error."""
+    since: dict[str, datetime] = hass.data.setdefault(UNREACHABLE_KEY, {})
+    issue_id = f"unreachable_{entry.entry_id}"
+    if error is None:
+        if since.pop(entry.entry_id, None) is not None:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+        return
+    first = since.setdefault(entry.entry_id, now)
+    if now - first >= UNREACHABLE_AFTER:
+        ir.async_create_issue(
+            hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
+            translation_key="unreachable",
+            translation_placeholders={"name": entry.title, "hours": str(int((now - first) / timedelta(hours=1))), "error": error[:300]},
+        )
+
+
+@callback
 def remove_issues(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    for issue_id in _issue_ids(entry):
+    for issue_id in (*_issue_ids(entry), f"unreachable_{entry.entry_id}"):
         ir.async_delete_issue(hass, DOMAIN, issue_id)
+    hass.data.get(UNREACHABLE_KEY, {}).pop(entry.entry_id, None)

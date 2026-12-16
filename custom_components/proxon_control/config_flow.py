@@ -23,6 +23,7 @@ from homeassistant.helpers.selector import (
 import voluptuous as vol
 
 from .api import MODE_LOCAL, AuthError, BridgeApi, HybridApi, ProxonError, TokenError, connect
+from .check import render, run_check
 from .const import (
     AIRFLOW_OPTIONS,
     CONF_BASEMENT,
@@ -311,6 +312,30 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_reconfigure_demo()
         if entry.data.get(CONF_CONNECTION) == CONNECTION_BRIDGE:
             return await self.async_step_reconfigure_bridge(user_input)
+        # Device ID + password: change the connection, or check it (also while the integration doesn't load)
+        return self.async_show_menu(step_id="reconfigure", menu_options=["reconfigure_login", "check"],
+                                    description_placeholders={"device_id": entry.data.get(CONF_DEVICE_ID, "")})
+
+    async def async_step_check(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Each way to the unit on its own (home network search, certificate, portal, home network, Proxon server), with tips."""
+        if user_input is not None:
+            return await self.async_step_reconfigure()  # back to the menu
+        entry = self._get_reconfigure_entry()
+        current = {**entry.data, **entry.options}
+        api = self._login_api(entry.data[CONF_DEVICE_ID], entry.data[CONF_PASSWORD], current.get(CONF_MODE) or DEFAULT_MODE,
+                              current.get(CONF_LOCAL_HOST))
+        lang = self.hass.config.language or "en"
+        try:
+            steps, closing = await self.hass.async_add_executor_job(
+                run_check, api, entry.data[CONF_DEVICE_ID], self.hass.config.path(DOMAIN), lang)
+        finally:
+            await self.hass.async_add_executor_job(api.close)
+        return self.async_show_form(step_id="check", data_schema=vol.Schema({}),
+                                    description_placeholders={"result": render(steps, closing, lang)})
+
+    async def async_step_reconfigure_login(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Password, connection and IP address of a Device ID login; tested before saving."""
+        entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         cloud_possible = library_supported()
         current = {**entry.data, **entry.options}
@@ -336,7 +361,7 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         fields[vol.Optional(CONF_LOCAL_HOST)] = str
         suggested = user_input or {CONF_LOCAL_HOST: current.get(CONF_LOCAL_HOST, "")}
         return self.async_show_form(
-            step_id="reconfigure",
+            step_id="reconfigure_login",
             data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), suggested),
             description_placeholders={"device_id": entry.data.get(CONF_DEVICE_ID, "")},
             errors=errors,
