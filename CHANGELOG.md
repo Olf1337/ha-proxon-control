@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Switch "Hot water heat pump" renamed "T300 running": off stops the whole hot-water module, the immersion heater too.
+**Not released yet:** Hot-water boost: while it heats, hot-water and heater target at 50 °C (the T300 lets its heater in only then), put back afterwards; a change made meanwhile stays. Switch "Hot water heat pump" renamed "T300 running": off stops the whole hot-water module, the immersion heater too.
 
 **New in 2.0.2:** Fixed: hot-water boost showed "Heater on" while the immersion heater's release had been taken back elsewhere (Proxon app, unit); it now sets the release again while the water is below its limit (at most every 10 minutes).
 
@@ -316,6 +316,7 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Warmwasser-Boost: solange er heizt, Warmwasser- und Heizstab-Soll auf 50 °C (erst dann nimmt die T300 den Heizstab dazu), danach zurück; Änderungen in der Zeit bleiben
 - Schalter „Warmwasser-Wärmepumpe“ heißt jetzt „T300 in Betrieb“: aus stoppt das ganze Warmwasser-Modul, auch den Heizstab
 
 ### Neu in Version 2.0.2

@@ -99,7 +99,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 |---|---|
 | Warmwasser mit PV-Überschuss | lädt den Speicher höher, solange Solarstrom übrig ist |
 | Warmwasser mit günstigem Strom | lädt bei niedrigem Strompreis (dynamischer Tarif) |
-| Warmwasser-Boost | Heizstab springt ein, wenn das Warmwasser unter eine Grenze fällt |
+| Warmwasser-Boost | Heizstab springt ein, wenn das Warmwasser unter eine Grenze fällt (Warmwasser- und Heizstab-Soll solange auf 50 °C) |
 | Duschvorrat statt Temperatur | Soll in Minuten Duschen statt in Grad |
 | Legionellenschutz mit Sonne / geplant | 60 °C bevorzugt mit Solarstrom oder zu festem Termin |
 | Kühlen mit PV-Überschuss | gibt die Kühlung frei, wenn Solarstrom übrig und es zu warm ist |

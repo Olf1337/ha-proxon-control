@@ -10,6 +10,8 @@ Summer night cooling (operating mode "Summer" only):
 Hot-water boost: hot water below the limit -> immersion heater on, until the limit is reached again -> off.
 Only switched off again if the boost switched it on; at least MIN_RUN on and MIN_PAUSE off. Not during holiday mode.
 A release taken back elsewhere while the water is still below the limit is set again (at most every MIN_PAUSE).
+While it heats, the hot-water and heater targets are raised to BOOST_TARGET (the T300 lets its heater in only then, seen on a
+real unit) and put back afterwards - each only if nobody changed it meanwhile.
 """
 from __future__ import annotations
 
@@ -251,6 +253,8 @@ def decide_heat_lock(s: HeatLockSettings, st: HeatLockState, released: dict[int,
 
 # ---------------- hot-water boost ----------------
 MIN_RUN = timedelta(minutes=10)
+BOOST_TARGET = 50.0  # hot-water and heater target while the boost heats (never lowered)
+BOOST_TARGET_KEYS = ("SollWassertemperatur", "Soll-E-Heizstab-Temperatur")
 MIN_PAUSE = timedelta(minutes=10)
 B_OFF = "off"
 B_IDLE = "idle"  # hot water warm enough
@@ -271,17 +275,44 @@ class BoostState:
     active: bool = False  # the boost switched the immersion heater on
     since: datetime | None = None
     last_stop: datetime | None = None
+    saved: dict[str, float] = field(default_factory=dict)  # the targets before the boost raised them
+    raised: dict[str, float] = field(default_factory=dict)  # ... and what it set them to
 
     def to_dict(self) -> dict:
         def iso(v):
             return v.isoformat() if v else None
-        return {"active": self.active, "since": iso(self.since), "last_stop": iso(self.last_stop)}
+        return {"active": self.active, "since": iso(self.since), "last_stop": iso(self.last_stop), "saved": dict(self.saved),
+                "raised": dict(self.raised)}
 
     @classmethod
     def from_dict(cls, d: dict) -> BoostState:
         def dt(v):
             return datetime.fromisoformat(v) if v else None
-        return cls(active=bool(d.get("active")), since=dt(d.get("since")), last_stop=dt(d.get("last_stop")))
+
+        def nums(v):
+            return {k: float(x) for k, x in (v or {}).items() if isinstance(x, (int, float))} if isinstance(v, dict) else {}
+        return cls(active=bool(d.get("active")), since=dt(d.get("since")), last_stop=dt(d.get("last_stop")),
+                   saved=nums(d.get("saved")), raised=nums(d.get("raised")))
+
+
+def boost_raise(st: BoostState, targets: dict[str, float | None]) -> dict[str, float]:
+    """The targets to raise now (not raised yet, below BOOST_TARGET); remembers what they were."""
+    out = {}
+    for key in BOOST_TARGET_KEYS:
+        now = targets.get(key)
+        if key in st.raised or now is None or now >= BOOST_TARGET:
+            continue
+        st.saved[key], st.raised[key] = now, BOOST_TARGET
+        out[key] = BOOST_TARGET
+    return out
+
+
+def boost_restore(st: BoostState, targets: dict[str, float | None]) -> dict[str, float]:
+    """The targets to put back: only those still at what the boost set (a change made meanwhile stays). Forgets them all."""
+    out = {key: st.saved[key] for key, value in st.raised.items()
+           if key in st.saved and targets.get(key) is not None and abs(float(targets[key]) - value) < 0.05}  # type: ignore[arg-type]
+    st.saved, st.raised = {}, {}
+    return out
 
 
 def decide_boost(now: datetime, s: BoostSettings, st: BoostState, *, water: float | None, heater_on: bool | None, holiday: bool) -> tuple[str | None, str]:

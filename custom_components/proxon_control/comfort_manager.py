@@ -172,15 +172,24 @@ class ComfortManager:
                     heater_on=None if heater is None else bool(heater), holiday=self._holiday(),
                 )
                 self.boost.status = status
-                self.boost.details = {"water": num("WarmwasserIstTemperatur"), "heater_target": num("Soll-E-Heizstab-Temperatur")}
+                self.boost.details = {"water": num("WarmwasserIstTemperatur"), "heater_target": num("Soll-E-Heizstab-Temperatur"),
+                                      "targets_before": dict(self.boost.state.saved) or None}
+                targets = {k: num(k) for k in C.BOOST_TARGET_KEYS}
                 if action == "on":
                     self.boost.state.active, self.boost.state.since = True, now
                     changed = True
-                    await self.async_save()  # saved first: after a restart it still knows it switched the heater on
+                    raise_to = C.boost_raise(self.boost.state, targets)
+                    await self.async_save()  # saved first: after a restart it still knows what to put back
+                    for key, value in raise_to.items():
+                        await self._write(key, value, f"hot-water boost: {key} {value:g} °C")
                     await self._write("E-Heizstab", 1, "hot-water boost: immersion heater on")
                 elif action == "off":
                     self.boost.state.active, self.boost.state.since, self.boost.state.last_stop = False, None, now
                     changed = True
+                    back = C.boost_restore(self.boost.state, targets)
+                    await self.async_save()
+                    for key, value in back.items():
+                        await self._write(key, value, f"hot-water boost: {key} back to {value:g} °C")
                     energy = getattr(self.coordinator, "energy", None)
                     if energy and energy.legionella.state.active:  # legionella protection heats on: it switches off itself
                         _LOGGER.debug("Hot-water boost done; the immersion heater stays on for the legionella protection")
