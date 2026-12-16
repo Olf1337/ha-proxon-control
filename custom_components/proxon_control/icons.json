@@ -497,6 +497,9 @@
       },
       "fan_rise": {
         "default": "mdi:air-filter"
+      },
+      "outlook_power": {
+        "default": "mdi:weather-partly-snowy-rainy"
       }
     },
     "switch": {

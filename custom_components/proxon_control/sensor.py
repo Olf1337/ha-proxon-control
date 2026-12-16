@@ -383,6 +383,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
             # the same energy for today / this week / this month / this year
             periods[key] = _periods(coordinator, total, tk)
             entities += [total, *periods[key].values()]
+    # the week ahead from the weather forecast and the unit's own days
+    if "T3Frischluft" in data:
+        entities.append(ProxonOutlook(coordinator))
     # what this month and year will probably come to: the whole unit (the year by the season)
     energy_year: ProxonForecast | None = None
     if whole := periods.get("EnergieGesamt"):
@@ -1210,3 +1213,36 @@ class ProxonWaterFullAt(ProxonEntity, SensorEntity):
         # why it is empty, what was seen (minutes, rise per minute), and which temperature stops the heat pump (learned)
         learned = self.coordinator.water_learned.get("sensor")
         return {**self.coordinator.water_info, "stop_sensor": None if learned is None else ("bottom" if learned == 1 else "mid")}
+
+
+class ProxonOutlook(ProxonEntity, SensorEntity):
+    """The unit's power for the next 7 days, expected from the weather forecast and its own days (outlook.py); each day's
+    temperature, heat, COP, power, cost and defrosts as the attribute "days"."""
+
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "AusblickStrom", "outlook_power")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.outlook.add_listener(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float | None:
+        days = self.coordinator.outlook.days
+        return round(sum(d["power"] for d in days), 1) if days else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        o = self.coordinator.outlook
+        costs = [d["cost"] for d in o.days if d.get("cost") is not None]
+        return {"days": o.days, "heat": round(sum(d["heat"] for d in o.days), 1) if o.days else None,
+                "cost": round(sum(costs), 2) if costs and len(costs) == len(o.days) else None,
+                "weather_entity": o.weather, "learned_days": (o.model or {}).get("n")}

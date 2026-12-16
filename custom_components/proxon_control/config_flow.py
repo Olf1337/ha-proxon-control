@@ -49,6 +49,7 @@ from .const import (
     CONF_UPPER_FLOOR,
     CONF_WATER_HEATER_POWER,
     CONF_WATER_PUMP_POWER,
+    CONF_WEATHER_ENTITY,
     CONNECTION_BRIDGE,
     CONNECTION_DEMO,
     CONNECTION_DIRECT,
@@ -115,6 +116,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                         data[key] = chosen
             if user_input.get(CONF_MONTHLY_REPORT, True) is False:
                 data[CONF_MONTHLY_REPORT] = False
+            if user_input.get(CONF_WEATHER_ENTITY):
+                data[CONF_WEATHER_ENTITY] = user_input[CONF_WEATHER_ENTITY]
             if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
                 data[CONF_REPORT_NOTIFY] = target.removeprefix("notify.")
             if photo := (user_input.get(CONF_HOUSE_PHOTO) or "").strip():
@@ -180,6 +183,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 vol.Optional(CONF_SHOWER_FLOW, default=DEFAULT_SHOWER_FLOW): NumberSelector(
                     NumberSelectorConfig(min=5, max=12, step=0.5, unit_of_measurement="l/min", mode=NumberSelectorMode.BOX)
                 ),
+                # the weather forecast for the week ahead (empty: the first weather entity there is)
+                vol.Optional(CONF_WEATHER_ENTITY): EntitySelector(EntitySelectorConfig(domain="weather")),
                 # the monthly report on the 1st, and a notify action to send it to as well
                 vol.Optional(CONF_MONTHLY_REPORT, default=True): BooleanSelector(),
                 vol.Optional(CONF_REPORT_NOTIFY): SelectSelector(SelectSelectorConfig(

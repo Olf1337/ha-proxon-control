@@ -107,6 +107,7 @@
   "sensor.AnteilWaermetauscher",
   "sensor.Antwortzeit",
   "sensor.Antwortzeit_path",
+  "sensor.AusblickStrom",
   "sensor.Betriebsstundenzaehler",
   "sensor.BoostStatus",
   "sensor.COPGesamt",
@@ -367,7 +368,8 @@
   "tiles_layout",
   "tiles_size",
   "token",
-  "upper_floor_rooms"
+  "upper_floor_rooms",
+  "weather_entity"
  ],
  "blueprints": [
   "blueprints/automation/proxon_control/away_holiday.yaml",

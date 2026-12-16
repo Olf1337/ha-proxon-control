@@ -61,6 +61,8 @@ CONF_PANEL_POWER = "panel_power_{}"
 AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE, *(CONF_PANEL_POWER.format(i) for i in range(21)))  # 21 = ROOM_COUNT
 # the monthly report on the 1st (on unless switched off) and where else it goes (a notify action, e.g. the companion app)
 CONF_MONTHLY_REPORT = "monthly_report"
+# the weather entity for the week ahead (empty: the first one there is)
+CONF_WEATHER_ENTITY = "weather_entity"
 CONF_REPORT_NOTIFY = "report_notify"
 CONF_SHOWER_TEMP = "shower_temperature"
 CONF_SHOWER_FLOW = "shower_flow"

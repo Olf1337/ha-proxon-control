@@ -695,6 +695,9 @@
       },
       "fan_rise": {
         "name": "Lüfterdrehzahl-Anstieg"
+      },
+      "outlook_power": {
+        "name": "Strom nächste 7 Tage"
       }
     },
     "select": {
@@ -1216,7 +1219,8 @@
           "shower_temperature": "Duschtemperatur",
           "shower_flow": "Durchfluss der Dusche",
           "monthly_report": "Monatsbericht",
-          "report_notify": "Zusätzlich senden an (Benachrichtigungs-Aktion)"
+          "report_notify": "Zusätzlich senden an (Benachrichtigungs-Aktion)",
+          "weather_entity": "Wetter für den Wochen-Ausblick"
         },
         "data_description": {
           "mode": "Heimnetz zuerst: am schnellsten, der Proxon-Server wird nur genutzt, wenn die Anlage direkt nicht erreichbar ist.",
@@ -1235,7 +1239,8 @@
           "shower_temperature": "Wie warm das Wasser hier aus der Dusche kommt. Danach rechnen der Duschvorrat und sein Sollwert (üblich: 40 °C).",
           "shower_flow": "Wie viel Wasser der Duschkopf durchlässt (ein normaler: 8 l/min, ein Sparduschkopf: etwa 6).",
           "monthly_report": "Am 1. jedes Monats eine Benachrichtigung mit Wärme, Strom, COP und Kosten des Vormonats (alle Karten im Monatsrückblick auf der Proxon-Seite).",
-          "report_notify": "Optional: eine Benachrichtigungs-Aktion, z. B. mobile_app_dein_handy, um den Bericht auch aufs Handy zu bekommen. Leer: nur unter Benachrichtigungen."
+          "report_notify": "Optional: eine Benachrichtigungs-Aktion, z. B. mobile_app_dein_handy, um den Bericht auch aufs Handy zu bekommen. Leer: nur unter Benachrichtigungen.",
+          "weather_entity": "Die Tagesvorhersage für Strom, Wärme und Kosten der nächsten 7 Tage. Leer: die erste Wetter-Entität, die es gibt."
         }
       }
     },

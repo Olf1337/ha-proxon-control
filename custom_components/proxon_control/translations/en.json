@@ -695,6 +695,9 @@
       },
       "fan_rise": {
         "name": "Fan speed rise"
+      },
+      "outlook_power": {
+        "name": "Power next 7 days"
       }
     },
     "select": {
@@ -1216,7 +1219,8 @@
           "shower_temperature": "Shower temperature",
           "shower_flow": "Shower flow",
           "monthly_report": "Monthly report",
-          "report_notify": "Also send it to (notify action)"
+          "report_notify": "Also send it to (notify action)",
+          "weather_entity": "Weather for the week ahead"
         },
         "data_description": {
           "mode": "Home network first: fastest, the Proxon server is only used when the unit can't be reached directly.",
@@ -1235,7 +1239,8 @@
           "shower_temperature": "How warm the water comes out of the shower here. The shower supply and its target count with it (usual: 40 °C).",
           "shower_flow": "How much water the shower head lets through (an ordinary one: 8 l/min, an economy one: about 6).",
           "monthly_report": "On the 1st of each month a notification with last month's heat, power, COP and costs (the month in review on the Proxon page has all the cards).",
-          "report_notify": "Optional: a notify action, e.g. mobile_app_your_phone, to get the report on your phone too. Empty: only under Notifications."
+          "report_notify": "Optional: a notify action, e.g. mobile_app_your_phone, to get the report on your phone too. Empty: only under Notifications.",
+          "weather_entity": "The daily forecast for the expected power, heat and cost of the next 7 days. Empty: the first weather entity there is."
         }
       }
     },

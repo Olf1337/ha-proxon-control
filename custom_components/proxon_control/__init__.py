@@ -43,6 +43,7 @@ from .entity import room_identifier, room_name, unit_name
 from .holiday import HolidayMode
 from .look import async_setup_look
 from .nabto import library_supported
+from .outlook import Outlook
 from .panel import async_register as async_register_panel
 from .panel import async_unregister as async_unregister_panel
 from .registers import ROOM_COUNT, room_connected
@@ -148,6 +149,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     coordinator.comfort = ComfortManager(hass, coordinator, entry)
     await coordinator.comfort.async_load()
     await coordinator.async_load_runtime()
+    coordinator.outlook = Outlook(hass, coordinator, entry)  # before the platforms: their entities listen to them
+    coordinator.report = MonthlyReport(hass, coordinator, entry)
+    await coordinator.report.async_load()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     # notices under Settings -> Repairs (filter change soon, fault of the unit)
@@ -180,9 +184,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     # summer night cooling and hot-water boost
     coordinator.comfort.async_start()
     entry.async_on_unload(coordinator.comfort.async_stop)
-    # the monthly report on the 1st
-    coordinator.report = MonthlyReport(hass, coordinator, entry)
-    await coordinator.report.async_load()
+    # the week ahead from the weather forecast, the monthly report on the 1st
+    entry.async_on_unload(coordinator.outlook.async_start())
     entry.async_on_unload(coordinator.report.async_start())
     # the "Proxon" page in the sidebar (our own interface)
     await async_register_panel(hass, entry)

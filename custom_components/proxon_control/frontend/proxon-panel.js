@@ -57,6 +57,8 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
+      hint: "Geschätzt aus der Wettervorhersage ({w}) und {n} eigenen Tagen unter 16 °C.", demo: "simuliert" },
     nw: { title: "Neu in Version {v}", sub: "Einmal kurz, was dazugekommen ist.", year: "Jahresrückblick ansehen", ok: "Verstanden", notes: "Alle Änderungen",
       items: [["Jahres- und Monatsrückblick", "Dein Jahr und jeder Monat in Karten: Wärme, COP, Strom und Kosten, kältester Tag, Abtauen, CO₂ gegenüber Gas – als Bild teilen. Unter Energie. Am 1. kommt der Monatsbericht als Benachrichtigung."],
         ["Dashboard-Karte", "„Proxon“ für eigene Dashboards: Betrieb, Temperaturen, Lüfterstufe, Warmwasser. Dashboard bearbeiten → Karte hinzufügen → Proxon."],
@@ -196,6 +198,8 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
+      hint: "Estimated from the weather forecast ({w}) and {n} of your own days below 16 °C.", demo: "simulated" },
     nw: { title: "New in version {v}", sub: "A quick look at what's new.", year: "View the year in review", ok: "Got it", notes: "All changes",
       items: [["Year and month in review", "Your year and every month as cards: heat, COP, power and cost, coldest day, defrosts, CO₂ against gas – share them as pictures. Under Energy. On the 1st the monthly report comes as a notification."],
         ["Dashboard card", "“Proxon” for your own dashboards: operation, temperatures, fan level, hot water. Edit dashboard → Add card → Proxon."],
@@ -513,6 +517,15 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-card { display: grid; gap: 10px; align-content: start; }
 .yr-teaser { display: grid; gap: 6px; justify-items: start; text-align: left; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .yr-teaser:disabled { cursor: default; }
+.ol-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.ol-day { display: grid; justify-items: center; gap: 3px; font-size: .8125rem; color: var(--fg-2); }
+.ol-day b { color: var(--fg); font-size: .9375rem; }
+.ol-wd { font-weight: 600; } .ol-t { color: var(--fg); }
+.ol-bar { display: flex; align-items: flex-end; height: 66px; } .ol-bar i { width: 14px; border-radius: 5px; background: var(--accent); opacity: .85; }
+.ol-day.frost .ol-t { color: var(--cold); font-weight: 700; }
+.ol-thaw { display: inline-flex; align-items: center; gap: 2px; font-size: .6875rem; color: var(--cold); }
+.ol-thaw svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ol-cop { font-size: .6875rem; }
 .yr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px 32px; }
 .yr-one { display: grid; gap: 6px; align-content: start; }
 .yr-t { font: 700 1.9rem/1.05 var(--font-display); letter-spacing: -.03em; }
@@ -1515,7 +1528,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["yr", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
@@ -2102,7 +2115,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2688,6 +2701,8 @@ class ProxonPanel extends HTMLElement {
         <div class="yr-one"><button class="yr-teaser" id="mo-open" disabled>
         <span class="label">${t.yr.mLabel}</span><span class="yr-t" id="mo-title"></span><span class="sub num" id="mo-since"></span>
         <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div></div></section>
+      <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
+        <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
       <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
@@ -2729,8 +2744,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -2970,6 +2985,23 @@ class ProxonPanel extends HTMLElement {
     if (D.powerEst) { D.power = elec; D.statsFrom = null; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
     return D;
+  }
+  // the week ahead (sensor "power next 7 days" from the weather forecast and the unit's own days): a column per day
+  _updateOutlook() {
+    const card = this.$("e-out-card"); if (!card) return;
+    const st = this.st("AusblickStrom"), a = (st || {}).attributes || {}, days = Array.isArray(a.days) ? a.days : [], O = this.t.ol;
+    setHidden(card, !days.length); if (!days.length) return;
+    const total = days.reduce((s, d) => s + (d.power || 0), 0), top = Math.max(0.1, ...days.map(d => d.power || 0)), lang = this._hass.language || undefined;
+    setText(this.$("ol-total"), fill(O.total, { v: this._kwh(total) }));
+    setText(this.$("ol-sub"), [fill(O.heat, { v: this._kwh(a.heat ?? 0) }), a.cost != null ? fill(O.cost, { v: this._money(a.cost) }) : null].filter(Boolean).join(" · "));
+    const name = a.weather_entity ? ((this._hass.states[a.weather_entity] || {}).attributes || {}).friendly_name || a.weather_entity : O.demo;
+    setText(this.$("ol-hint"), fill(O.hint, { w: name, n: a.learned_days ?? "–" }));
+    const flake = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
+    this.$("ol-days").pxHtml = days.map(d => { const day = new Date(`${d.d}T12:00:00`), h = Math.round(((d.power || 0) / top) * 64), t = Math.round(d.t) || 0;
+      return `<div class="ol-day${t <= 0 ? " frost" : ""}"><span class="ol-wd">${esc(day.toLocaleDateString(lang, { weekday: "short" }))}</span>
+        <span class="ol-t">${this.fmt(t, 0)}°</span><span class="ol-bar"><i style="height:${Math.max(3, h)}px"></i></span>
+        <b>${this.fmt(d.power || 0, 1)}</b>${d.cop ? `<span class="ol-cop">COP ${this.fmt(d.cop, 1)}</span>` : ""}
+        ${d.thaw >= 1 ? `<span class="ol-thaw" title="${esc(fill(O.thaw, { n: d.thaw }))}">${flake}${this.fmt(d.thaw, 0)}</span>` : ""}</div>`; }).join("");
   }
   _updateYear() {
     const btn = this.$("yr-open"); if (!btn) return;
@@ -3276,7 +3308,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear();
+    this._updateYear(); this._updateOutlook();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

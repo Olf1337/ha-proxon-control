@@ -47,6 +47,7 @@ if TYPE_CHECKING:
     from .demo import DemoApi
     from .energy_manager import EnergyManager
     from .holiday import HolidayMode
+    from .outlook import Outlook
     from .report import MonthlyReport
 
 _LOGGER = logging.getLogger(__name__)
@@ -66,6 +67,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     energy: EnergyManager
     comfort: ComfortManager
     report: MonthlyReport
+    outlook: Outlook
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi | DemoApi) -> None:
         seconds = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
