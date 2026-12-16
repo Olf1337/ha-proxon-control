@@ -28,7 +28,8 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None
     hass.config.components.add("frontend")
     with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()) as register, \
          patch("homeassistant.components.frontend.async_remove_panel") as remove, \
-         patch.object(P, "_async_serve_files", new=AsyncMock()) as serve, patch.object(hass, "http", MagicMock()):
+         patch.object(P, "_async_serve_files", new=AsyncMock()) as serve, patch.object(hass, "http", MagicMock()), \
+         patch("homeassistant.components.frontend.add_extra_js_url") as extra:
         entry = await setup(hass)
         register.assert_awaited_once()
         kwargs = register.await_args.kwargs
@@ -37,11 +38,15 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None
         assert kwargs["module_url"].startswith("/proxon_control_static/proxon-panel.js?v=")
         assert kwargs["module_url"].endswith(P._fingerprint()) and len(P._fingerprint()) == 10  # changes with the script
         assert kwargs["config"]["version"]
+        # the dashboard card: one script for every page, once per run
+        extra.assert_called_once()
+        assert extra.call_args.args[1].startswith("/proxon_control_static/proxon-card.js?v=")
+        assert extra.call_args.args[1].endswith(P._fingerprint("proxon-card"))
         assert kwargs["config"]["entities"]["T3Frischluft"] == eid(hass, "sensor", "T3Frischluft")
         serve.assert_awaited_once()
         # the page is refreshed on a reload (entity IDs may change), the files are served once
         assert await hass.config_entries.async_reload(entry.entry_id)
-        assert register.await_count == 2 and serve.await_count == 1
+        assert register.await_count == 2 and serve.await_count == 1 and extra.call_count == 1
         remove.reset_mock()
         assert await hass.config_entries.async_unload(entry.entry_id)
         remove.assert_called_with(hass, "proxon", warn_if_unknown=False)

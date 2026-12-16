@@ -50,6 +50,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
 - **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery.
   Save or share each card as an image.
+- **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
 - **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
   Control desk, Tile wall), light and dark, phone to desktop.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
@@ -57,6 +58,18 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Every change is read back** – what you see is what the unit actually took over.
 
 <p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Year in review: cards for the year, heat, coldest day and heat recovery"></p>
+
+## Dashboard card
+
+- Card "Proxon" for your own dashboards: edit dashboard → add card → Proxon.
+- Shows operation, values to choose (outdoor, supply, extract, COP, CO₂, humidity, power), fan level 1–4 and hot water.
+- Size normal or compact; comes with the integration, no resource needed. A tap opens the "Proxon" page.
+
+```yaml
+type: custom:proxon-card
+size: normal        # or compact
+show: [aussen, zuluft, cop]
+```
 
 ## Automations – built in, no YAML
 

@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** "Check the connection" under Reconfigure: home network search, certificate, portal, home network and Proxon server one by one, with tips - also while the integration doesn't start. Notice under Repairs when the unit hasn't answered for an hour. Year in review: CO₂ compared with gas on the heat card. Hot-water sheet: which temperature stops the heat pump (learned). Year in review in the energy tab: "Your 2026" as swipeable cards - heat and year COP, power and cost (with a heat price to compare: what gas would have cost), the coldest day, defrosts, heat recovery with its best week; each card can be saved or shared as an image. Demo with a whole year of days. Fixed: COP curve, months, defrosts per day stayed empty until the compressor had run a while that day ("COP heat pump today" was unavailable, its days with it). No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
+**Not released yet:** Dashboard card "Proxon" for your own dashboards: operation, values to choose, fan level 1–4, hot water; normal or compact, with an editor, no extra resource. "New in version 1.3": a short sheet with what's new, once per user after the update. "Check the connection" under Reconfigure: home network search, certificate, portal, home network and Proxon server one by one, with tips - also while the integration doesn't start. Notice under Repairs when the unit hasn't answered for an hour. Year in review: CO₂ compared with gas on the heat card. Hot-water sheet: which temperature stops the heat pump (learned). Year in review in the energy tab: "Your 2026" as swipeable cards - heat and year COP, power and cost (with a heat price to compare: what gas would have cost), the coldest day, defrosts, heat recovery with its best week; each card can be saved or shared as an image. Demo with a whole year of days. Fixed: COP curve, months, defrosts per day stayed empty until the compressor had run a while that day ("COP heat pump today" was unavailable, its days with it). No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
 
 **New in 1.3.0b3 (beta):** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
 
@@ -306,6 +306,8 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Dashboard-Karte „Proxon“ für eigene Dashboards: Betrieb, wählbare Werte, Lüfterstufe 1–4, Warmwasser; normal oder kompakt, mit Editor, ohne extra Ressource
+- „Neu in Version 1.3“: einmal je Benutzer nach dem Update ein kurzes Blatt mit den Neuerungen
 - „Verbindung prüfen“ unter Neu konfigurieren: Suche im Heimnetz, Zertifikat, Portal, Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet
 - Hinweis unter Reparaturen, wenn die Anlage eine Stunde nicht antwortet (mit dem Weg zur Verbindungsprüfung)
 - Jahresrückblick: CO₂ gegenüber Gas auf der Wärme-Karte (Faktoren des Umweltbundesamts)

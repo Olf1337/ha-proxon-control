@@ -51,6 +51,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Monatsübersicht mit COP und Abtauen.
 - **Jahresrückblick** – das Jahr als Karten zum Wischen: Wärme, Jahres-COP, CO₂ gegenüber Gas, Kosten, kältester Tag, Abtauen,
   Wärmerückgewinnung. Jede Karte als Bild speichern oder teilen.
+- **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.
 - **Eigene Seite „Proxon“** – Anlage als animiertes Schaubild, Warmwasser, Räume, Energie, Einstellungen. Vier Designs
   (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
@@ -58,6 +59,18 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Jede Änderung wird zurückgelesen** – angezeigt wird, was die Anlage wirklich übernommen hat.
 
 <p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Jahresrückblick: Karten zu Jahr, Wärme, kältestem Tag und Wärmerückgewinnung"></p>
+
+## Dashboard-Karte
+
+- Karte „Proxon“ für eigene Dashboards: Dashboard bearbeiten → Karte hinzufügen → Proxon.
+- Zeigt Betrieb, wählbare Werte (Außen, Zuluft, Abluft, COP, CO₂, Feuchte, Leistung), Lüfterstufe 1–4 und Warmwasser.
+- Größe Normal oder Kompakt; kommt mit der Integration, keine Ressource nötig. Ein Tipp öffnet die Seite „Proxon“.
+
+```yaml
+type: custom:proxon-card
+size: normal        # oder compact
+show: [aussen, zuluft, cop]
+```
 
 ## Automationen – eingebaut, ohne YAML
 

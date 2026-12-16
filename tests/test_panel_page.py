@@ -48,7 +48,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 40.0, "thaw": b % 4, "thaw_kwh": 0.2,
              "rec": 75.0} for b in range(30, 0, -1)]
     states[eid(hass, "sensor", "COPWaermepumpeHeute")]["attributes"]["days"] = days
-    data = json.loads(json.dumps({"config": config, "states": states, "script": str(P.FRONTEND_DIR / "proxon-panel.js")}, default=str))
+    data = json.loads(json.dumps({"config": config, "states": states, "script": str(P.FRONTEND_DIR / "proxon-panel.js"),
+                                 "card": str(P.FRONTEND_DIR / "proxon-card.js")}, default=str))
     result = await hass.async_add_executor_job(_browse, data, tmp_path)
 
     for width, r in result.items():
@@ -154,6 +155,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
+        nw = r["whats_new"]
+        assert nw == {"open": True, "items": 4, "saved": "1.3", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
+        c = r["card"]
+        assert [v.endswith("°") for v in c["tiles"][:2]] == [True, True] and len(c["tiles"]) == 3, f"{width}: card values {c}"
+        assert c["chip"] != "–" and c["water"].endswith("°") and c["fan"] == 4, f"{width}: card {c}"
+        assert c["call"][:2] == ["number", "set_value"] and c["call"][2]["entity_id"] == eid(hass, "number", "Luefterstufe"), f"{width}: {c}"
+        assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
+        assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card"], f"{width}: card picker {c}"
         yr = r["year"]
         assert yr["enabled"] and yr["slides"] == 6 and yr["dots"] == 6 and yr["quiet"] == 0, f"{width}: year in review {yr}"
         assert r["quiet_energy"] == 0, f"{width}: energy {r['quiet_energy']} {r.get('seen_energy')}"

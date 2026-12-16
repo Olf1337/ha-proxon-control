@@ -1,5 +1,6 @@
 """The "Proxon" page in the sidebar: our own interface (frontend/proxon-panel.js), drawn in the browser from the live
-entities, with the unit's air paths, hot water and every room. Registered when the integration starts, refreshed on every
+entities, with the unit's air paths, hot water and every room. Also the card "Proxon" for one's own dashboards
+(frontend/proxon-card.js), which reads its entity IDs from this page's configuration. Registered when the integration starts, refreshed on every
 start (entity IDs and rooms may have changed), removed when the unit's entry goes away. One page for the first unit; a
 second unit keeps its ready-made dashboard.
 
@@ -40,9 +41,11 @@ _LOGGER = logging.getLogger(__name__)
 PANEL_PATH = "proxon"
 STATIC_URL = "/proxon_control_static"
 COMPONENT = "proxon-panel"
+CARD = "proxon-card"  # the card for one's own dashboards, loaded on every page
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 _OWNER = f"{DOMAIN}_panel_owner"
 _STATIC = f"{DOMAIN}_panel_static"
+_CARD = f"{DOMAIN}_card_js"
 
 
 def look_config(entry: ConfigEntry) -> dict[str, Any]:
@@ -89,6 +92,10 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
     # the script's address carries a fingerprint of its content: after an update the browser loads the new script instead
     # of one it kept (the version alone isn't enough when files change without a new version, or a cache holds on)
     fingerprint = await hass.async_add_executor_job(_fingerprint)
+    if not hass.data.get(_CARD):  # the dashboard card: one extra script for every page (once per run of Home Assistant)
+        card = await hass.async_add_executor_job(_fingerprint, CARD)
+        frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD}.js?v={version}-{card}")
+        hass.data[_CARD] = True
     frontend.async_remove_panel(hass, PANEL_PATH, warn_if_unknown=False)
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL_PATH, webcomponent_name=COMPONENT, sidebar_title="Proxon",
@@ -134,8 +141,8 @@ def async_dashboard_notice(hass: HomeAssistant) -> None:
         ir.async_delete_issue(hass, DOMAIN, DEPRECATED_ISSUE)
 
 
-def _fingerprint() -> str:
-    return hashlib.sha256((FRONTEND_DIR / f"{COMPONENT}.js").read_bytes()).hexdigest()[:10]
+def _fingerprint(name: str = COMPONENT) -> str:
+    return hashlib.sha256((FRONTEND_DIR / f"{name}.js").read_bytes()).hexdigest()[:10]
 
 
 async def _async_serve_files(hass: HomeAssistant) -> None:

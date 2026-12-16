@@ -53,6 +53,8 @@ def run(data: dict) -> dict:
                 page.on("console", lambda m, errors=errors: errors.append(m.text) if m.type == "error" else None)
                 page.set_content(HARNESS)
                 page.add_script_tag(content=script)
+                if data.get("card"):
+                    page.add_script_tag(content=Path(data["card"]).read_text(encoding="utf-8"))
                 page.evaluate(BOOT, [data["config"], data["states"], narrow])
                 page.wait_for_timeout(300)
                 out[name] = check(page, data)
@@ -765,7 +767,47 @@ def check(page, data: dict) -> dict:
       const reset = [shown(s.getElementById('water')), shown(room), top('floors') > top('unit-card')];
       return {{ before, editing, sheet, collapsed, after, reset }};
     }}""")
+    # "New in version X": once after an update (remembered per user), never again once seen, never in the demo
+    r["whats_new"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}};
+      const conf = p._config; p._config = {{ ...conf, version: '1.3.0b4' }};
+      window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.2' }} : {{}};
+      await p._whatsNew(); res.open = !R.getElementById('sheet').hidden; res.items = R.querySelectorAll('.nw-list li').length;
+      res.saved = (window.ws.find(m => m.type === 'frontend/set_user_data') || {{}}).value;
+      R.getElementById('nw-ok').click(); await new Promise(z => setTimeout(z, 900)); res.closed = R.getElementById('sheet').hidden;
+      window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.3' }} : {{}};
+      await p._whatsNew(); res.again = !R.getElementById('sheet').hidden;
+      window.wsAnswer = null; p._config = {{ ...conf, version: '1.3.0', demo: true }};
+      await p._whatsNew(); res.demo = !R.getElementById('sheet').hidden;
+      p._config = conf; window.wsAnswer = null; return res; }}""")
+    if data.get("card"):
+        r["card"] = check_card(page, data)
     return r
+
+
+def check_card(page, data: dict) -> dict:
+    """The dashboard card: its values, the fan level as an action, the small size, quiet updates, and without the page."""
+    return page.evaluate("""async ([config]) => {
+      const hass = { ...window.hassFake, panels: { proxon: { config } } }, res = {};
+      const mk = c => { const e = document.createElement('proxon-card'); e.setConfig(c); e.hass = hass; document.body.appendChild(e); return e; };
+      const big = mk({ show: ['aussen', 'zuluft', 'cop'] }), R = big.shadowRoot;
+      res.tiles = [...R.querySelectorAll('.tv')].map(x => x.textContent);
+      res.chip = R.getElementById('chip-t').textContent;
+      res.water = R.getElementById('w-temp').textContent;
+      res.fan = R.querySelectorAll('.fan button').length;
+      window.calls = [];
+      const off = [...R.querySelectorAll('.fan button')].find(b => b.getAttribute('aria-pressed') === 'false');
+      off.click(); res.call = window.calls[0]; res.pressed = off.getAttribute('aria-pressed');
+      let n = 0; const mo = new MutationObserver(l => { n += l.length; }); mo.observe(R, { subtree: true, childList: true, characterData: true, attributes: true });
+      big.hass = { ...hass }; big.hass = { ...hass }; await new Promise(z => setTimeout(z, 100)); mo.disconnect(); res.quiet = n;
+      const small = mk({ size: 'compact', show: ['zuluft'] });
+      res.rows = [...small.shadowRoot.querySelectorAll('.row span')].map(x => x.textContent);
+      res.smallFan = small.shadowRoot.querySelectorAll('.fan button').length;
+      const lost = document.createElement('proxon-card'); lost.setConfig({}); lost.hass = { ...window.hassFake, panels: {} }; document.body.appendChild(lost);
+      res.missing = !!lost.shadowRoot.querySelector('.miss');
+      res.stub = customElements.get('proxon-card').getStubConfig();
+      res.picker = (window.customCards || []).map(c => c.type);
+      [big, small, lost].forEach(e => e.remove());
+      return res; }""", [data["config"]])
 
 
 if __name__ == "__main__":
