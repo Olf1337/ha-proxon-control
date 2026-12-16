@@ -22,6 +22,19 @@ ATTR_CONFIG_ENTRY = "config_entry_id"
 SERVICE_SET_PHASE = "set_schedule_phase"
 SERVICE_COPY_DAY = "copy_schedule_day"
 SERVICE_DASHBOARD = "create_dashboard"
+SERVICE_ROOM_PLAN = "set_room_plan"
+PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
+ROOM_PLAN_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+        vol.Required("room"): vol.All(vol.Coerce(int), vol.Range(min=0, max=20)),
+        vol.Optional("on"): cv.boolean,
+        vol.Optional("comfort"): vol.All(vol.Coerce(float), vol.Range(min=10, max=28)),
+        vol.Optional("eco"): vol.All(vol.Coerce(float), vol.Range(min=10, max=28)),
+        vol.Optional("weekdays"): vol.All(cv.ensure_list, [PERIOD], vol.Length(max=2)),
+        vol.Optional("weekend"): vol.All(cv.ensure_list, [PERIOD], vol.Length(max=2)),
+    }
+)
 DASHBOARD_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 ATTR_PASTE_ONLY = "paste_only"
 CREATE_DASHBOARD_SCHEMA = DASHBOARD_SCHEMA.extend({vol.Optional(ATTR_PASTE_ONLY, default=False): cv.boolean})
@@ -185,3 +198,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(DOMAIN, SERVICE_SET_PHASE, set_schedule_phase, schema=SET_PHASE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_COPY_DAY, copy_schedule_day, schema=COPY_DAY_SCHEMA)
+
+    async def set_room_plan(call: ServiceCall) -> None:
+        coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
+        plan: dict = {k: call.data[k] for k in ("on", "comfort", "eco") if k in call.data}
+        for key, short in (("weekdays", "wd"), ("weekend", "we")):
+            if key in call.data:
+                plan[short] = [p.split("-") for p in call.data[key]]
+        await coordinator.room_plan.async_set_room(call.data["room"], plan)
+
+    hass.services.async_register(DOMAIN, SERVICE_ROOM_PLAN, set_room_plan, schema=ROOM_PLAN_SCHEMA)

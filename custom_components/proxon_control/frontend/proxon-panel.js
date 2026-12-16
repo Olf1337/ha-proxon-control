@@ -57,6 +57,8 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    rp: { comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
+      hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -130,7 +132,7 @@ const TEXT = {
     s: {
       auto: "Automatiken", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
-      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
+      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
       IntensivlueftungsDauer: "Dauer der Intensivlüftung", VergleichspreisWaerme: "Vergleichspreis Wärme", LuftmengeStufe1: "Luftmenge Stufe 1", LuftmengeStufe2: "Luftmenge Stufe 2", LuftmengeStufe3: "Luftmenge Stufe 3", LuftmengeStufe4: "Luftmenge Stufe 4", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
@@ -159,7 +161,7 @@ const TEXT = {
       party: ["Partymodus", "Intensivlüftung, alle Räume 1 °C wärmer", "bis {d}, dann zurück"],
       coolrel: ["Kühlung", "kühlt jetzt", "freigegeben"],
       pvcool: ["Kühlen mit PV-Überschuss"],
-    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", party: "Party", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt – kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s} · nächster Lauf {d}",
+    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", party: "Party", rplan: "Raumplan", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt – kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s} · nächster Lauf {d}",
     chip: { winOpen: "{r} offen", winClosed: "alle zu", holiday: "Urlaub", season: "Sommer/Winter", heat: "heizt auf {t}°", boost: "heizt bis {t}°", cool: "kühlt, Stufe {l}", hot: "heizt auf 60°", from: "ab {d}", until: "bis {d}" },
   },
   en: {
@@ -214,6 +216,8 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    rp: { comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
+      hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -287,7 +291,7 @@ const TEXT = {
     s: {
       auto: "Automations", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
-      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", FensterHeizsperre: "Lock the heating panel while a window is open",
+      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
       IntensivlueftungsDauer: "Boost duration", VergleichspreisWaerme: "Heat price to compare", LuftmengeStufe1: "Air volume level 1", LuftmengeStufe2: "Air volume level 2", LuftmengeStufe3: "Air volume level 3", LuftmengeStufe4: "Air volume level 4", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
@@ -316,7 +320,7 @@ const TEXT = {
       party: ["Party mode", "boost ventilation, every room 1 °C warmer", "until {d}, then back"],
       coolrel: ["Cooling", "cooling now", "released"],
       pvcool: ["Cooling with solar surplus"],
-    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", party: "Party", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s} · next run {d}",
+    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", party: "Party", rplan: "Room schedule", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s} · next run {d}",
     chip: { winOpen: "{r} open", winClosed: "all closed", holiday: "Holiday", season: "Summer/winter", heat: "heating to {t}°", boost: "heating up to {t}°", cool: "cooling, level {l}", hot: "heating to 60°", from: "from {d}", until: "until {d}" },
   },
 };
@@ -394,6 +398,7 @@ const ICONS = {
   cooling: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   season: "M12 3v18M4 7l16 10M20 7L4 17",
   heatlock: "M5 8h14v12H5zM9 8v12M15 8v12M3 3l18 18",
+  rplan: "M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M12 13v3l2 1",
   party: "M4 20l5-14 9 9zM9 6l9 9M14 4l1 2M19 9l2 1M17 3l-1 3M21 6l-3 1",
   window: "M4 3h16v18H4zM12 3v18M4 12h16",
   coolrel: "M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7M9 4l3 2 3-2M9 20l3-2 3 2",
@@ -414,6 +419,7 @@ const SETTINGS = [
   { id: "legsun", auto: true, group: "water", color: "#c26d7e", main: "LegionellenSonne", status: "LegionellenStatus", rows: [["switch", "LegionellenSonne"], ["time", "LegionellenZeit"]] },
   { id: "legplan", auto: true, group: "water", color: "#a8566a", main: "LegionellenGeplant", status: "LegionellenStatus", rows: [["switch", "LegionellenGeplant"], ["select", "LegionellenTag"], ["time", "LegionellenPlanZeit"]] },
   { id: "window", auto: true, group: "climate", color: "#4aa3b8", main: "FensterHeizsperre", rows: [["switch", "FensterHeizsperre"]] },
+  { id: "rplan", auto: true, group: "climate", color: "#5b8def", main: "RaumWochenplan", rows: [["switch", "RaumWochenplan"], ["rplan", "RaumWochenplan"]] },
   { id: "party", auto: true, group: "climate", color: "#d4566b", main: "Partymodus", rows: [["switch", "Partymodus"]] },
   { id: "heatlock", auto: true, group: "climate", color: "#c2553a", main: "HeizenSperren", rows: [["switch", "HeizenSperren"]] },
   { id: "pvcool", auto: true, group: "climate", color: "#3b9ad6", main: "PVKuehlung", status: "PVKuehlStatus", rows: [["switch", "PVKuehlung"], ["num", "PVKuehlSchwelle"], ["num", "PVKuehlWunsch"]] },
@@ -566,6 +572,11 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .sv-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
 .sv-row output { min-width: 58px; text-align: center; font-weight: 650; } .sv-w { color: var(--fg-2); }
 .sv-one .stepper button { width: 34px; height: 34px; } .sv-one .hint { margin: 2px 0 0; font-size: .8125rem; }
+.rp { display: grid; gap: 4px; } .rp-room { border-top: 1px solid var(--line); padding-top: 4px; } .rp-room:first-child { border-top: 0; }
+.rp-body { display: grid; gap: 2px; padding: 0 0 10px; } .rp-body[hidden] { display: none; }
+.rp-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
+.rp-k { min-width: 56px; color: var(--fg-2); font-weight: 600; } .rp-p { display: inline-flex; align-items: center; gap: 4px; }
+.rp-p .tin { width: 92px; }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
 .ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
@@ -3589,6 +3600,7 @@ class ProxonPanel extends HTMLElement {
       if (kind === "datetime") return `<div class="row"><span class="row-label">${this._label(key)}</span><input class="tin num" type="datetime-local" id="dt-${key}" aria-label="${this._label(key)}"></div>`;
       if (kind === "button") return `<button class="textbtn warn" id="btn-${key}">${this._label(key)}</button>`;
       if (kind === "val") return `<button class="row val-row" data-k="${key}"><span class="row-label">${this._label(key)}</span><span class="num row-val" id="val-${key}"></span></button>`;
+      if (kind === "rplan") return `<div class="rp" id="rplan"></div><p class="hint">${t.rp.hint}</p>`;
       if (kind === "jump") return `<button class="day jump" data-open="${arg}"><span>${t.s[arg]}</span><span class="num" id="jump-${arg}"></span></button>`;
       return t.days.map((name, d) => `<button class="day sched" id="day-${d}"><span>${name}</span><span class="num" id="day-sum-${d}"></span></button>`).join("");
     }).join("");
@@ -3611,7 +3623,7 @@ class ProxonPanel extends HTMLElement {
           <span class="auto-l">${t.s[sec.id]}<small id="foot-${sec.id}"></small></span>
           ${main ? `<button class="switch" role="switch" id="set-${main}" aria-label="${this._label(main)}" aria-checked="false"></button>` : `<span class="tag" id="tag-${sec.id}"></span>`}
           <span class="disc" aria-hidden="true">›</span></div>
-        <div class="auto-more" id="am-${sec.id}" inert><div>${rows.some(r => r[1] !== main) ? body(rows.filter(r => r[1] !== main))
+        <div class="auto-more" id="am-${sec.id}" inert><div>${rows.some(r => r[0] === "rplan" || r[1] !== main) ? body(rows.filter(r => r[0] === "rplan" || r[1] !== main))
           : (t.hint || {})[main] ? `<p class="hint">${fill(t.hint[main], this._shower())}</p>` : ""}</div></div></div>`);
     }
     const auto = pages.find(p => p.id === "auto");
@@ -3820,8 +3832,50 @@ class ProxonPanel extends HTMLElement {
       setTimeout(() => { if (armed && Date.now() - armed >= 4000) { armed = 0; setText(btn, label); } }, 4100);
     });
   }
+  // the room schedule's editor: per room on/off, comfort and setback, up to two periods for weekdays and the weekend; a change is
+  // sent (debounced) with the action proxon_control.set_room_plan; built once per set of rooms, values written only when changed
+  _drawRoomPlan() {
+    const box = this.$("rplan"); if (!box) return;
+    const T = this.t.rp, st = this.st("RaumWochenplan"), a = (st || {}).attributes || {}, plans = a.rooms || {};
+    const rooms = ((this._config || {}).rooms || []).map(r => r.n), sig = rooms.join(",");
+    const DEF = { on: false, comfort: 21, eco: 18, wd: [["06:00", "08:00"], ["17:00", "22:00"]], we: [["08:00", "22:00"]] };
+    const plan = n => this._rpEdit && this._rpEdit[n] ? this._rpEdit[n] : { ...DEF, ...(plans[String(n)] || {}) };
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig; this._rpEdit = {};
+      const times = (n, k) => `<div class="rp-times" data-n="${n}" data-k="${k}"><span class="rp-k">${T[k]}</span>${[0, 1].map(i => `<span class="rp-p"><input class="tin num" type="time" step="900" data-i="${i}" data-e="0" aria-label="${T[k]} ${i + 1}"><span>–</span><input class="tin num" type="time" step="900" data-i="${i}" data-e="1" aria-label="${T[k]} ${i + 1}"></span>`).join("")}</div>`;
+      const step = (n, k) => `<div class="row stepped"><span class="row-label">${T[k]}</span><div class="stepper"><button data-n="${n}" data-k="${k}" data-d="-1" aria-label="−">−</button><output class="num" id="rp-${k}-${n}"></output><button data-n="${n}" data-k="${k}" data-d="1" aria-label="+">+</button></div></div>`;
+      box.innerHTML = rooms.map(n => `<div class="rp-room" data-n="${n}">${this._sw(`rp-on-${n}`, esc((this._room(n) || {}).name || `#${n + 1}`))}
+        <div class="rp-body" id="rp-body-${n}">${step(n, "comfort")}${step(n, "eco")}${times(n, "wd")}${times(n, "we")}</div></div>`).join("");
+      const send = n => { clearTimeout(this._rpTimer); this._rpTimer = setTimeout(() => {
+        const p = this._rpEdit[n]; if (!p) return;
+        const per = list => list.filter(x => x[0] && x[1] && x[0] < x[1]).map(x => `${x[0]}-${x[1]}`);
+        this.call("proxon_control", "set_room_plan", { room: n, on: p.on, comfort: p.comfort, eco: p.eco, weekdays: per(p.wd), weekend: per(p.we) })
+          .then(() => { delete this._rpEdit[n]; }).catch(() => { delete this._rpEdit[n]; this._drawRoomPlan(); });
+      }, 700); };
+      const edit = n => (this._rpEdit[n] = this._rpEdit[n] || JSON.parse(JSON.stringify(plan(n))));
+      rooms.forEach(n => this.$(`rp-on-${n}`).addEventListener("click", () => { const p = edit(n); p.on = !p.on; this._drawRoomPlan(); send(n); }));
+      box.querySelectorAll(".stepper button").forEach(b => b.addEventListener("click", () => {
+        const n = +b.dataset.n, p = edit(n), st = n === 0 ? 0.5 : 1;
+        p[b.dataset.k] = clamp(Math.round((p[b.dataset.k] + st * +b.dataset.d) / st) * st, 10, 28); this._drawRoomPlan(); send(n); }));
+      box.querySelectorAll(".rp-times input").forEach(inp => inp.addEventListener("change", () => {
+        const w = inp.closest(".rp-times"), n = +w.dataset.n, p = edit(n), list = p[w.dataset.k];
+        while (list.length <= +inp.dataset.i) list.push(["", ""]);
+        list[+inp.dataset.i][+inp.dataset.e] = inp.value; send(n); }));
+    }
+    const focused = this.shadowRoot.activeElement;
+    rooms.forEach(n => {
+      const p = plan(n);
+      setAttr(this.$(`rp-on-${n}`), "aria-checked", !!p.on);
+      setHidden(this.$(`rp-body-${n}`), !p.on);
+      for (const k of ["comfort", "eco"]) setText(this.$(`rp-${k}-${n}`), `${this.fmt(p[k], n === 0 ? 1 : 0)} °C`);
+      box.querySelectorAll(`.rp-times[data-n="${n}"]`).forEach(w => w.querySelectorAll("input").forEach(inp => {
+        const v = ((p[w.dataset.k] || [])[+inp.dataset.i] || [])[+inp.dataset.e] || "";
+        if (inp !== focused && inp.value !== v) inp.value = v; }));
+    });
+  }
   _updateSettings() {
     const v = this.$("v-settings"); if (!v) return;
+    this._drawRoomPlan();
     this._drawLook();
     v.querySelectorAll(".val-row").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : st ? st.state : "–"); });
     const focused = this.shadowRoot.activeElement;

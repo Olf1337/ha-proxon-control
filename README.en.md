@@ -106,6 +106,7 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Summer/winter automatically | switches the operating mode by outdoor temperature |
 | Block electric heating | no room heats electrically; afterwards the old releases apply again |
 | Holiday with a plan | departure and return; everything is restored afterwards |
+| Room schedule | per room comfort and setback times (Mon–Fri, Sat–Sun); changes by hand stay until the next switch |
 | Party mode | boost ventilation and every room 1 °C warmer for 3 hours, then back by itself |
 
 Plus **blueprints**: report a fault, unit offline, filter reminder, heat pump looks unusual, shower/humidity boost, nobody home,

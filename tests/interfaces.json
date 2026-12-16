@@ -267,6 +267,7 @@
   "switch.PVKuehlung",
   "switch.Partymodus",
   "switch.PreisWarmwasser",
+  "switch.RaumWochenplan",
   "switch.SaisonAutomatik",
   "switch.SolarWarmwasser",
   "switch.T300Betriebsart",
@@ -331,6 +332,15 @@
   "create_dashboard": [
    "config_entry_id",
    "paste_only"
+  ],
+  "set_room_plan": [
+   "comfort",
+   "config_entry_id",
+   "eco",
+   "on",
+   "room",
+   "weekdays",
+   "weekend"
   ],
   "set_schedule_phase": [
    "config_entry_id",

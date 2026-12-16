@@ -985,6 +985,9 @@
       },
       "party": {
         "name": "Partymodus"
+      },
+      "room_plan": {
+        "name": "Raum-Wochenplan"
       }
     },
     "binary_sensor": {
@@ -1210,6 +1213,12 @@
     },
     "party_holiday": {
       "message": "Während des Urlaubsmodus geht kein Partymodus."
+    },
+    "room_plan_read_only": {
+      "message": "Nur-Lesen-Modus: der Raum-Wochenplan ändert nichts."
+    },
+    "room_plan_invalid": {
+      "message": "Der Raum-Wochenplan passt nicht: {error}"
     }
   },
   "options": {
@@ -1323,6 +1332,40 @@
         "paste_only": {
           "name": "Nur zum Einfügen",
           "description": "Kein Dashboard anlegen, sondern es nur als Antwort liefern (beginnt mit views:), zum Einfügen im Raw-Konfigurationseditor eines eigenen Dashboards."
+        }
+      }
+    },
+    "set_room_plan": {
+      "name": "Raum-Wochenplan setzen",
+      "description": "Setzt für einen Raum Komfort- und Absenktemperatur und die Komfortzeiten (Montag bis Freitag, Wochenende). Dazwischen gilt die Absenktemperatur.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig, wenn mehr als eine Proxon-Anlage eingerichtet ist."
+        },
+        "room": {
+          "name": "Raum",
+          "description": "Raumnummer (0 = Wohnzimmer)."
+        },
+        "on": {
+          "name": "An",
+          "description": "Plan für diesen Raum an oder aus."
+        },
+        "comfort": {
+          "name": "Komfort",
+          "description": "Temperatur in den Zeiten."
+        },
+        "eco": {
+          "name": "Absenkung",
+          "description": "Temperatur außerhalb der Zeiten."
+        },
+        "weekdays": {
+          "name": "Montag bis Freitag",
+          "description": "Bis zu zwei Zeiten, z. B. 06:00-08:00."
+        },
+        "weekend": {
+          "name": "Wochenende",
+          "description": "Bis zu zwei Zeiten, z. B. 08:00-22:00."
         }
       }
     }

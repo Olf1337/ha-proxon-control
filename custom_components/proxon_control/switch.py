@@ -43,6 +43,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities.append(ProxonHolidaySwitch(coordinator))
     if "Intensivlueftung" in (coordinator.data or {}):
         entities.append(ProxonPartySwitch(coordinator))
+    if house_rooms(coordinator.data or {}):
+        entities.append(ProxonRoomPlanSwitch(coordinator))
     if has_shower_target(data):
         entities.append(ProxonShowerModeSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in range(20)):
@@ -295,3 +297,34 @@ class ProxonPartySwitch(ProxonEntity, SwitchEntity):
             await self.coordinator.party.async_turn_off()
         finally:
             self.async_write_ha_state()
+
+
+class ProxonRoomPlanSwitch(ProxonEntity, SwitchEntity):
+    """Room schedule: each room's comfort and setback times (room_plan.py); the plans as attributes, set with the action
+    proxon_control.set_room_plan (or on the page)."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "RaumWochenplan", "room_plan")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.room_plan.on
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.room_plan.add_listener(self.async_write_ha_state))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        p = self.coordinator.room_plan
+        return {"rooms": p.rooms, "applied": p.applied, "paused": p.paused}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.room_plan.async_set_on(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.room_plan.async_set_on(False)

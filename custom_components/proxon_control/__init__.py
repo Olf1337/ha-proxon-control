@@ -52,6 +52,7 @@ from .party import PartyMode
 from .registers import ROOM_COUNT, room_connected
 from .repairs_watch import remove_issues, update_issues
 from .report import MonthlyReport
+from .room_plan import RoomPlan
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -149,6 +150,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     await coordinator.holiday.async_load()
     coordinator.party = PartyMode(hass, coordinator, entry.entry_id)
     await coordinator.party.async_load()
+    coordinator.room_plan = RoomPlan(hass, coordinator, entry.entry_id)
+    await coordinator.room_plan.async_load()
     coordinator.energy = EnergyManager(hass, coordinator, entry)
     await coordinator.energy.async_load()
     coordinator.comfort = ComfortManager(hass, coordinator, entry)
@@ -190,6 +193,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     entry.async_on_unload(coordinator.holiday.async_start())
     # party mode: back by itself after its hours
     entry.async_on_unload(coordinator.party.async_start())
+    # each room's own comfort and setback times
+    entry.async_on_unload(coordinator.room_plan.async_start())
     # summer night cooling and hot-water boost
     coordinator.comfort.async_start()
     entry.async_on_unload(coordinator.comfort.async_stop)

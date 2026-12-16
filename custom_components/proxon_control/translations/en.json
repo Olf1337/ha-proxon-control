@@ -985,6 +985,9 @@
       },
       "party": {
         "name": "Party mode"
+      },
+      "room_plan": {
+        "name": "Room schedule"
       }
     },
     "binary_sensor": {
@@ -1210,6 +1213,12 @@
     },
     "party_holiday": {
       "message": "Party mode isn't possible during holiday mode."
+    },
+    "room_plan_read_only": {
+      "message": "Read-only mode: the room schedule changes nothing."
+    },
+    "room_plan_invalid": {
+      "message": "The room schedule doesn't fit: {error}"
     }
   },
   "options": {
@@ -1323,6 +1332,40 @@
         "paste_only": {
           "name": "Paste only",
           "description": "Don't create a dashboard, just return it (starting with views:), to paste into the raw configuration editor of a dashboard of your own."
+        }
+      }
+    },
+    "set_room_plan": {
+      "name": "Set room schedule",
+      "description": "Sets one room's comfort and setback temperatures and its comfort periods (Monday to Friday, weekend). Between the periods the room is at its setback temperature.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed if more than one Proxon unit is set up."
+        },
+        "room": {
+          "name": "Room",
+          "description": "Room number (0 = living room)."
+        },
+        "on": {
+          "name": "On",
+          "description": "The plan for this room on or off."
+        },
+        "comfort": {
+          "name": "Comfort",
+          "description": "Temperature within the periods."
+        },
+        "eco": {
+          "name": "Setback",
+          "description": "Temperature outside the periods."
+        },
+        "weekdays": {
+          "name": "Monday to Friday",
+          "description": "Up to two periods, e.g. 06:00-08:00."
+        },
+        "weekend": {
+          "name": "Weekend",
+          "description": "Up to two periods, e.g. 08:00-22:00."
         }
       }
     }

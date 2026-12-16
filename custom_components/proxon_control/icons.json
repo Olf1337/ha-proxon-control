@@ -580,6 +580,9 @@
       },
       "party": {
         "default": "mdi:party-popper"
+      },
+      "room_plan": {
+        "default": "mdi:calendar-clock"
       }
     },
     "time": {
@@ -612,6 +615,9 @@
     },
     "create_dashboard": {
       "service": "mdi:view-dashboard-outline"
+    },
+    "set_room_plan": {
+      "service": "mdi:calendar-clock"
     }
   }
 }

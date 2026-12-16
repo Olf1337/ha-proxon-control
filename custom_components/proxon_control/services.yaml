@@ -68,3 +68,47 @@ create_dashboard:
       default: false
       selector:
         boolean:
+set_room_plan:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+    room:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 20
+          mode: box
+    "on":
+      required: false
+      selector:
+        boolean:
+    comfort:
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 28
+          step: 0.5
+          unit_of_measurement: "°C"
+    eco:
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 28
+          step: 0.5
+          unit_of_measurement: "°C"
+    weekdays:
+      required: false
+      example: '["06:00-08:00", "17:00-22:00"]'
+      selector:
+        object:
+    weekend:
+      required: false
+      example: '["08:00-22:00"]'
+      selector:
+        object:

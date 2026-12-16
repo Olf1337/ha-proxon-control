@@ -52,6 +52,7 @@ if TYPE_CHECKING:
     from .outlook import Outlook
     from .party import PartyMode
     from .report import MonthlyReport
+    from .room_plan import RoomPlan
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,6 +74,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     outlook: Outlook
     milestones: Milestones
     party: PartyMode
+    room_plan: RoomPlan
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi | DemoApi) -> None:
         seconds = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
