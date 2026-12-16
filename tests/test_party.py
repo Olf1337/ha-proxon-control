@@ -33,7 +33,7 @@ async def test_party_on_and_back_by_itself(hass: HomeAssistant, device, freezer)
     device.writes.clear()
     freezer.tick(timedelta(hours=3, minutes=1))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)  # the check runs as a background task of the time interval
     assert writes(device) == [(0, 150, 2000), (0, 436, 2), (0, 442, 65535), (0, 380, 0)]
     assert hass.states.get(party).state == "off"
 
