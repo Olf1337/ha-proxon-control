@@ -613,6 +613,13 @@ def check(page, data: dict) -> dict:
       window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
       setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
     r["seen_energy"] = js("() => window.seenEnergy")
+    r["savings"] = js(f"""() => {{ const R = {root}, q = id => R.getElementById(id), out = [q('e-sv-card').hidden, q('sv-d').textContent, q('sv-big').textContent];
+      for (let k = 0; k < 6; k++) q('sv-dn').click();  // 0.5 °C a step: down to -3
+      out.push(q('sv-d').textContent, q('sv-dn').disabled, q('sv-big').textContent);
+      for (let k = 0; k < 8; k++) q('sv-up').click();
+      out.push(q('sv-d').textContent, q('sv-big').textContent.startsWith('+'));
+      for (let k = 0; k < 4; k++) q('sv-dn').click();
+      return out; }}""")
     r["milestones"] = js(f"""() => {{ const R = {root}; return [R.getElementById('e-ms-card').hidden, [...R.querySelectorAll('#ms-grid .ms-tile b')].map(b => b.textContent),
       R.getElementById('ms-next').textContent.replace(/\\s+/g, ' ').trim()]; }}""")
     # the year in review: the teaser opens the sheet with its cards, and an update without new values rewrites none of them

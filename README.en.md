@@ -52,6 +52,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   comfort per room. As pictures or all cards as a PDF.
   Save or share each card as an image.
 - **Milestones** – heat, CO₂ saved, cold days, best COP, days without a fault; new ones as a notification.
+- **Savings calculator** – what 1 °C less (or more) changes in power and euros a year, from the unit's own heating days.
 - **Week ahead** – power, heat, COP and defrosts of the next 7 days from the weather forecast and the unit's own days.
 - **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP
   and cost, to your phone if you like (options: Monthly report, Also send it to).

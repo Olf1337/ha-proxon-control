@@ -45,7 +45,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     from datetime import date, timedelta
 
     from .test_integration import eid
-    days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 40.0, "thaw": b % 4, "thaw_kwh": 0.2,
+    days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 46.0 - 2 * (1 + b % 5), "thaw": b % 4, "thaw_kwh": 0.2,
              "rec": 75.0} for b in range(30, 0, -1)]
     states[eid(hass, "sensor", "COPWaermepumpeHeute")]["attributes"]["days"] = days
     states[eid(hass, "sensor", "Meilensteine")]["attributes"].update({"reached": [{"id": "heat_1000", "kind": "heat", "v": 1000, "d": "2026-01-25"},
@@ -159,6 +159,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
+        sv = r["savings"]
+        assert sv[:2] == [False, "−1 °C"] and sv[2].startswith("−") and sv[3:5] == ["−3 °C", True], f"{width}: savings {sv}"
+        assert float(sv[5].lstrip("−").replace(".", "").replace(",", ".")) > float(sv[2].lstrip("−").replace(".", "").replace(",", ".")), f"{width}: savings {sv}"
+        assert sv[6:] == ["+1 °C", True], f"{width}: savings warmer {sv}"
         hidden, tiles, nxt = r["milestones"]
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         nw = r["whats_new"]

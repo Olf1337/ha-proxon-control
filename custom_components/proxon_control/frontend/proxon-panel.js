@@ -65,6 +65,10 @@ const TEXT = {
         ["Energie", "Jahres- und Monatsrückblick, der Ausblick auf die nächste Woche, Meilensteine und der Verbrauch."],
         ["Einstellungen", "Automatiken, Warmwasser, Zeitplan, Urlaub und das Design der Seite."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben – gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
+    sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
+      saveW: "weniger", costW: "mehr", sub: "Wärme {h} kWh · Strom {p} kWh · {r} % {w} Strom", noPrice: "Mit einem Strompreis in den Optionen steht hier der Betrag in Euro.",
+      hint: "Gerechnet mit deinen {n} Heiztagen des letzten Jahres: je Grad Unterschied zwischen innen und außen etwa {k} kWh Wärme am Tag.",
+      none: "Der Rechner braucht zwei Wochen Heiztage – er füllt sich von selbst." },
     ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
@@ -218,6 +222,10 @@ const TEXT = {
         ["Energy", "Year and month in review, the week ahead, milestones and the consumption."],
         ["Settings", "Automations, hot water, schedule, holidays and the page's look."],
         ["Customise", "Show, hide and move sections – saved for your user. You find the tour again at the bottom of the settings."]] },
+    sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
+      saveW: "less", costW: "more", sub: "Heat {h} kWh · power {p} kWh · {r} % {w} power", noPrice: "With an electricity price in the options this shows the amount in euros.",
+      hint: "Worked out from your {n} heating days of the last year: per degree between inside and outside about {k} kWh of heat a day.",
+      none: "The calculator needs two weeks of heating days – it fills up by itself." },
     ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
@@ -554,6 +562,9 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .tour-next { border: 0; border-radius: 999px; padding: 9px 18px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
 .tour-next:hover { filter: brightness(1.1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-box { transition: none; } }
+.sv-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sv-u { color: var(--fg-2); font-weight: 600; }
+.sv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 6px; }
+.sv-row output { min-width: 64px; text-align: center; font-weight: 650; } .sv-w { color: var(--fg-2); }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
 .ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
@@ -1575,7 +1586,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "sv", "ms", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
@@ -2168,7 +2179,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["sv", "e-sv-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2759,6 +2770,9 @@ class ProxonPanel extends HTMLElement {
         <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div></div></section>
       <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
         <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
+      <section class="card e-card" id="e-sv-card" hidden><span class="label">${t.sv.title}</span>
+        <div class="sv-row"><span>${t.sv.ask}</span><div class="stepper"><button id="sv-dn" aria-label="${t.sv.less}">−</button><output class="num" id="sv-d"></output><button id="sv-up" aria-label="${t.sv.more}">+</button></div><span class="sv-w" id="sv-w"></span></div>
+        <div class="sv-big"><span class="e-big num" id="sv-big"></span><span class="sv-u" id="sv-u"></span></div><div class="sub num" id="sv-sub"></div><p class="hint" id="sv-hint"></p></section>
       <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
         <div class="ms-grid" id="ms-grid"></div><div class="ms-next" id="ms-next"></div></section>
       <section class="card e-card" id="e-main">
@@ -2802,8 +2816,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, sv: t.sv.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["sv", "e-sv-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -3053,6 +3067,43 @@ class ProxonPanel extends HTMLElement {
     D.comfort = rooms.length && tot > 0 ? { share: 100 * (1 - bad / tot), rooms: rooms.sort((a, b) => a.share - b.share), win: rooms.reduce((s, r) => s + r.win, 0),
       winRoom: rooms.reduce((a, r) => (r.win > a.win ? r : a), rooms[0]) } : null;
     return D;
+  }
+  // the savings calculator: what all rooms some degrees cooler (or warmer) would change over the last year, from the unit's own
+  // days - the heat per day falls by the slope of heat over outdoor temperature for each degree, its power by that day's COP
+  _svModel() {
+    const attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const since = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+    const days = (Array.isArray(attrs.days) ? attrs.days : []).filter(p => p && p.d >= since && Number.isFinite(p.t) && p.t <= 16 && Number.isFinite(p.kwh));
+    if (days.length < 14) return null;
+    const n = days.length, mx = days.reduce((a, p) => a + p.t, 0) / n, my = days.reduce((a, p) => a + p.kwh, 0) / n;
+    const sxx = days.reduce((a, p) => a + (p.t - mx) ** 2, 0); if (sxx < 1) return null;
+    const k = -days.reduce((a, p) => a + (p.t - mx) * (p.kwh - my), 0) / sxx;  // kWh of heat a day per degree
+    return k > 0 ? { days, k, n } : null;
+  }
+  _updateSavings() {
+    const card = this.$("e-sv-card"); if (!card) return;
+    const S = this.t.sv, m = this._svModel(); setHidden(card, !m); if (!m) return;
+    if (!this._svWired) {
+      this._svWired = true; this._svD = this._svD ?? -1;
+      this.$("sv-dn").addEventListener("click", () => { this._svD = Math.max(-3, this._svD - 0.5); this._updateSavings(); });
+      this.$("sv-up").addEventListener("click", () => { this._svD = Math.min(2, this._svD + 0.5); this._updateSavings(); });
+    }
+    const d = this._svD;
+    setDisabled(this.$("sv-dn"), d <= -3); setDisabled(this.$("sv-up"), d >= 2);
+    setText(this.$("sv-d"), `${d > 0 ? "+" : d < 0 ? "−" : "±"}${this.fmt(Math.abs(d), Number.isInteger(d) ? 0 : 1)} °C`);
+    setText(this.$("sv-w"), d < 0 ? S.less : d > 0 ? S.more : S.same);
+    let heat = 0, power = 0, base = 0;
+    for (const p of m.days) {
+      const dh = Math.max(-p.kwh, m.k * d), cop = Number.isFinite(p.cop) && p.cop > 0 ? p.cop : null;
+      heat += dh; if (cop) { power += dh / cop; base += p.kwh / cop; }
+    }
+    const price = (this._config || {}).price, money = price ? power * price / 100 : null, share = base > 0 ? Math.abs(power) / base * 100 : 0;
+    const word = power <= 0 ? S.saveW : S.costW;
+    setText(this.$("sv-big"), d === 0 ? "–" : `${power <= 0 ? "−" : "+"}${money !== null ? this._money(Math.abs(money)) : this._kwh(Math.abs(power))}`);
+    setText(this.$("sv-u"), d === 0 ? "" : money !== null ? S.year : S.kwh);
+    const sg = v => `${v <= 0 ? "−" : "+"}${this._kwh(Math.abs(v))}`;
+    setText(this.$("sv-sub"), d === 0 ? "" : fill(S.sub, { h: sg(heat), p: sg(power), r: this.fmt(share, 0), w: word }));
+    setText(this.$("sv-hint"), fill(S.hint, { n: m.n, k: this.fmt(m.k, 1) }) + (money === null ? ` ${S.noPrice}` : ""));
   }
   // milestones (sensor "milestones"): the latest first as tiles with their day, the next one with its progress
   _msLabel(m) {
@@ -3504,7 +3555,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear(); this._updateOutlook(); this._updateMilestones();
+    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
