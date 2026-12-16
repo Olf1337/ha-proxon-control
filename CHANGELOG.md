@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Hot-water boost: hot-water and heater target at their highest values while it heats (55 and 70 °C instead of 50 °C), put back afterwards as before.
+
 **New in 2.0.3:** Hot-water boost: while it heats, hot-water and heater target at 50 °C (the T300 lets its heater in only then), put back afterwards; a change made meanwhile stays. Switch "Hot water heat pump" renamed "T300 running": off stops the whole hot-water module, the immersion heater too.
 
 **New in 2.0.2:** Fixed: hot-water boost showed "Heater on" while the immersion heater's release had been taken back elsewhere (Proxon app, unit); it now sets the release again while the water is below its limit (at most every 10 minutes).
@@ -313,6 +315,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Warmwasser-Boost: Warmwasser- und Heizstab-Soll solange auf den Höchstwert (55 und 70 °C statt 50 °C), danach wie bisher zurück
 
 ### Neu in Version 2.0.3
 

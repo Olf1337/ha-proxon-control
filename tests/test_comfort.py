@@ -113,17 +113,17 @@ def test_boost_releases_the_heater_again_when_it_was_taken_back_elsewhere() -> N
 
 def test_boost_raises_the_targets_and_puts_back_what_nobody_changed() -> None:
     st = C.BoostState()
-    # water target 48 and heater 47 raised to 50, a heater already at 60 left alone
+    # water target 48 and heater 47 raised to their highest values, 55 and 70 °C
     assert C.boost_raise(st, {"SollWassertemperatur": 48.0, "Soll-E-Heizstab-Temperatur": 47.0}) == {
-        "SollWassertemperatur": 50.0, "Soll-E-Heizstab-Temperatur": 50.0}
-    assert C.boost_raise(st, {"SollWassertemperatur": 50.0, "Soll-E-Heizstab-Temperatur": 50.0}) == {}  # once only
+        "SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 70.0}
+    assert C.boost_raise(st, {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 70.0}) == {}  # once only
     assert C.BoostState.from_dict(st.to_dict()).saved == {"SollWassertemperatur": 48.0, "Soll-E-Heizstab-Temperatur": 47.0}
     # the heater target set to 55 by hand meanwhile: stays; the water target goes back to 48
-    assert C.boost_restore(st, {"SollWassertemperatur": 50.0, "Soll-E-Heizstab-Temperatur": 55.0}) == {"SollWassertemperatur": 48.0}
+    assert C.boost_restore(st, {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 60.0}) == {"SollWassertemperatur": 48.0}
     assert st.saved == {} and st.raised == {}
     st2 = C.BoostState()
-    assert C.boost_raise(st2, {"SollWassertemperatur": 52.0, "Soll-E-Heizstab-Temperatur": 60.0}) == {}  # never lowered
-    assert C.boost_restore(st2, {"SollWassertemperatur": 52.0}) == {}
+    assert C.boost_raise(st2, {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 70.0}) == {}  # never lowered
+    assert C.boost_restore(st2, {"SollWassertemperatur": 55.0}) == {}
 
 
 def test_boost_leaves_a_heater_switched_on_by_hand_alone() -> None:
@@ -181,8 +181,8 @@ async def test_hot_water_boost_in_home_assistant(hass: HomeAssistant, device) ->
     await call(hass, "switch", "turn_on", entity_id=eid(hass, "switch", "WarmwasserBoost"))
     await hass.async_block_till_done()
     assert device.writes[-1] == {"obj": 1, "address": 1, "value": 1}  # immersion heater on
-    assert {"obj": 1, "address": 0, "value": 500} in device.writes  # hot-water target 34 -> 50 °C (heater target 56 stays)
-    assert not [w for w in device.writes if (w["obj"], w["address"]) == (1, 3)]
+    assert {"obj": 1, "address": 0, "value": 550} in device.writes  # hot-water target 34 -> 55 °C
+    assert {"obj": 1, "address": 3, "value": 700} in device.writes  # heater target 56 -> 70 °C
     assert hass.states.get(eid(hass, "sensor", "BoostStatus")).state == "heating"
     # the release taken back in the Proxon app while still too cold: set again after the pause
     set_raw(device, **{"E-Heizstab": 0})
@@ -198,6 +198,7 @@ async def test_hot_water_boost_in_home_assistant(hass: HomeAssistant, device) ->
     await hass.async_block_till_done()
     assert device.writes[-1] == {"obj": 1, "address": 1, "value": 0}
     assert {"obj": 1, "address": 0, "value": 340} in device.writes  # hot-water target back to 34 °C
+    assert {"obj": 1, "address": 3, "value": 560} in device.writes  # heater target back to 56 °C
     assert hass.states.get(eid(hass, "sensor", "BoostStatus")).state == "idle"
 
 

@@ -10,8 +10,8 @@ Summer night cooling (operating mode "Summer" only):
 Hot-water boost: hot water below the limit -> immersion heater on, until the limit is reached again -> off.
 Only switched off again if the boost switched it on; at least MIN_RUN on and MIN_PAUSE off. Not during holiday mode.
 A release taken back elsewhere while the water is still below the limit is set again (at most every MIN_PAUSE).
-While it heats, the hot-water and heater targets are raised to BOOST_TARGET (the T300 lets its heater in only then, seen on a
-real unit) and put back afterwards - each only if nobody changed it meanwhile.
+While it heats, the hot-water and heater targets are raised to their highest values (BOOST_TARGETS; the T300 lets its heater in
+only with raised targets, seen on a real unit) and put back afterwards - each only if nobody changed it meanwhile.
 """
 from __future__ import annotations
 
@@ -253,8 +253,9 @@ def decide_heat_lock(s: HeatLockSettings, st: HeatLockState, released: dict[int,
 
 # ---------------- hot-water boost ----------------
 MIN_RUN = timedelta(minutes=10)
-BOOST_TARGET = 50.0  # hot-water and heater target while the boost heats (never lowered)
-BOOST_TARGET_KEYS = ("SollWassertemperatur", "Soll-E-Heizstab-Temperatur")
+# hot-water and heater target while the boost heats: the highest the unit takes (never lowered)
+BOOST_TARGETS = {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 70.0}
+BOOST_TARGET_KEYS = tuple(BOOST_TARGETS)
 MIN_PAUSE = timedelta(minutes=10)
 B_OFF = "off"
 B_IDLE = "idle"  # hot water warm enough
@@ -296,14 +297,14 @@ class BoostState:
 
 
 def boost_raise(st: BoostState, targets: dict[str, float | None]) -> dict[str, float]:
-    """The targets to raise now (not raised yet, below BOOST_TARGET); remembers what they were."""
+    """The targets to raise now (not raised yet, below their highest value); remembers what they were."""
     out = {}
-    for key in BOOST_TARGET_KEYS:
+    for key, top in BOOST_TARGETS.items():
         now = targets.get(key)
-        if key in st.raised or now is None or now >= BOOST_TARGET:
+        if key in st.raised or now is None or now >= top:
             continue
-        st.saved[key], st.raised[key] = now, BOOST_TARGET
-        out[key] = BOOST_TARGET
+        st.saved[key], st.raised[key] = now, top
+        out[key] = top
     return out
 
 
