@@ -57,6 +57,7 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    simple: { on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
@@ -216,6 +217,7 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    simple: { on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
@@ -577,6 +579,16 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .rp-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
 .rp-k { min-width: 56px; color: var(--fg-2); font-weight: 600; } .rp-p { display: inline-flex; align-items: center; gap: 4px; }
 .rp-p .tin { width: 92px; }
+.simple-fan, .simple-exit { display: none; }
+:host([simple]) .simple-fan { display: grid; gap: 10px; } :host([simple]) .simple-exit { display: block; text-align: center; margin: 8px 0 0; order: 999; }
+:host([simple]) .tabs, :host([simple]) #edit-btn, :host([simple]) #unit-card, :host([simple]) #favs, :host([simple]) .hero { display: none !important; }
+.sf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sf-lv { display: grid; grid-template-columns: repeat(4, 52px); gap: 8px; }
+.sf-lv button, .sf-boost { height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--glass-strong); color: var(--fg); font: 650 1.125rem var(--font); cursor: pointer; }
+.sf-boost { padding: 0 18px; font-size: 1rem; }
+.sf-lv button[aria-pressed="true"], .sf-boost[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sf-lv button:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) { :host .sf-lv button:not(:disabled):not([aria-pressed="true"]):hover, :host .sf-boost:not([aria-pressed="true"]):hover, :host #simple-exit:hover, :host #ed-simple:hover { color: var(--accent); border-color: var(--accent); } }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
 .ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
@@ -1619,6 +1631,7 @@ const normLayout = v => {
     roomOrder: [...new Set(list(o.roomOrder).filter(Number.isInteger))],
     favs: [...new Set(list(o.favs).filter(k => typeof k === "string"))],
     energy: list(o.energy).filter(b => E_BLOCKS.includes(b)),
+    simple: !!o.simple,  // the simple view: rooms, hot water and the fan level only
   };
 };
 // the rooms' lines in the room chart: told apart by colour (and named in the legend below it)
@@ -1690,7 +1703,7 @@ class ProxonPanel extends HTMLElement {
         <div class="offline" id="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/></svg><span id="offline-t"></span></div>
         <div class="view" id="v-home">
         <div class="ed-banner" id="ed-banner" role="region" aria-label="${t.edit}"><span id="ed-hint">${t.editHint}</span>
-          <span class="ed-banner-acts"><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
+          <span class="ed-banner-acts"><button class="link" id="ed-simple">${t.simple.on}</button><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
         <div class="alerts" id="alerts" role="region" aria-label="${t.al.label}" hidden></div>
         <div class="card ed-empty" id="ed-empty" hidden><span>${t.editEmpty}</span><button class="link" id="ed-empty-btn">${PENCIL}${t.edit}</button></div>
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
@@ -1698,6 +1711,9 @@ class ProxonPanel extends HTMLElement {
           <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
           <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="dot" id="c-dot"></span><b id="c-op">–</b><span id="c-sep" aria-hidden="true">·</span><span id="c-ok">${t.ok}</span></button>
         </div>
+        <section class="card simple-fan" id="simple-fan" aria-label="${t.simple.fan}"><span class="label">${t.simple.fan}</span>
+          <div class="sf-row"><div class="sf-lv" role="group" aria-label="${t.simple.fan}">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
+          <button class="sf-boost" id="sf-boost" aria-pressed="false">${t.simple.boost}</button></div><p class="hint" id="sf-auto" hidden>${t.simple.auto}</p></section>
         <section class="favs" id="favs" aria-label="${t.blocks.favs}"><div class="fav-list" id="fav-list"></div><p class="hint fav-none" id="fav-none">${t.favNone}</p></section>
         <div class="desk" id="desk" hidden>
           <div class="dk-f dk-bar" id="dk-bar">
@@ -1882,6 +1898,7 @@ class ProxonPanel extends HTMLElement {
           </div>
         </section>
         <div id="floors"></div>
+        <p class="simple-exit"><button class="link" id="simple-exit">${t.simple.off}</button></p>
         </div>
         <div class="view" id="v-energy" hidden></div>
         <div class="view" id="v-settings" hidden></div>
@@ -2056,6 +2073,14 @@ class ProxonPanel extends HTMLElement {
     this.$("edit-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-empty-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-done").addEventListener("click", () => this._edit(false));
+    this.$("ed-simple").addEventListener("click", () => { this._edit(false); this._setLayout({ ...this._layout, simple: true }); this._tab("home", true); });
+    this.$("simple-exit").addEventListener("click", () => this._setLayout({ ...this._layout, simple: false }));
+    this.$("simple-fan").querySelectorAll(".sf-lv button").forEach(b => b.addEventListener("click", () => {
+      const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
+      this._sfLevel = { n, at: Date.now() }; this._updateSimple();
+      this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => { this._sfLevel = null; this._updateSimple(); });
+    }));
+    this.$("sf-boost").addEventListener("click", () => this.call("switch", this.swOn("Intensivlueftung") ? "turn_off" : "turn_on", { entity_id: this.id("Intensivlueftung") }).catch(() => {}));
     this.$("ed-reset").addEventListener("click", () => {  // this tab's sections; the favourite values stay
       const before = this._layout, D = normLayout(null);
       this._setLayout(this._current === "energy" ? { ...before, energy: [] } : { ...D, favs: before.favs, energy: before.energy });
@@ -2170,8 +2195,23 @@ class ProxonPanel extends HTMLElement {
     this._applyLayout();
     if (on) this.$("ed-done").focus({ preventScroll: true }); else this.$("edit-btn").focus({ preventScroll: true });
   }
+  // the simple view's fan level: four buttons and boost ventilation (the level as sent until the unit reports it)
+  _updateSimple() {
+    const box = this.$("simple-fan"); if (!box || !this.hasAttribute("simple")) return;
+    const boost = this.swOn("Intensivlueftung"), fixed = (this.st("Betriebsart") || {}).state === "eco_comfort" || boost;
+    if (this._sfLevel && (this.num("Luefterstufe") === this._sfLevel.n || Date.now() - this._sfLevel.at > 8000)) this._sfLevel = null;
+    const lvl = this._sfLevel ? this._sfLevel.n : this.num("Luefterstufe");
+    box.querySelectorAll(".sf-lv button").forEach(b => { setAttr(b, "aria-pressed", !fixed && +b.dataset.n === lvl); setDisabled(b, fixed); });
+    setAttr(this.$("sf-boost"), "aria-pressed", boost); setHidden(this.$("sf-boost"), !this.id("Intensivlueftung"));
+    setHidden(this.$("sf-auto"), !fixed);
+  }
   _applyLayout() {
     if (!this._layout || !this._edBars) return;
+    if (this.hasAttribute("simple") !== !!this._layout.simple) {
+      this.toggleAttribute("simple", !!this._layout.simple);
+      if (this._layout.simple && (this._current || "home") !== "home") this._tab("home", true);
+      if (this._hass) this._update();
+    }
     const L = this._layout, t = this.t, $ = id => this.$(id), ed = this.hasAttribute("editing"), off = b => L.hide.includes(b);
     const tog = (el, cls, v) => { if (el && el.classList.contains(cls) !== !!v) el.classList.toggle(cls, !!v); };
     const icon = (btn, html) => { if (btn._html !== html) { btn.innerHTML = html; btn._html = html; } };
@@ -2245,8 +2285,10 @@ class ProxonPanel extends HTMLElement {
     const look = (this._config || {}).look;  // the look chosen in the options
     this.toggleAttribute("softui", look === "soft");
     this.toggleAttribute("tiles", look === "tiles");
-    this.toggleAttribute("desk", look === "desk");
-    this._deskPlace(look === "desk");
+    const desk = look === "desk" && !(this._layout || {}).simple;  // the simple view: the control desk's plain sections
+    this.toggleAttribute("desk", desk);
+    this._deskPlace(desk);
+    this._updateSimple();
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
