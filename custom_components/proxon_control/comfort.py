@@ -10,7 +10,7 @@ Summer night cooling (operating mode "Summer" only):
 Hot-water boost: hot water below the limit -> immersion heater on, until the limit is reached again -> off.
 Only switched off again if the boost switched it on; at least MIN_RUN on and MIN_PAUSE off. Not during holiday mode.
 A release taken back elsewhere while the water is still below the limit is set again (at most every MIN_PAUSE).
-While it heats, the hot-water and heater targets are raised to their highest values (BOOST_TARGETS; the T300 lets its heater in
+While it heats, the hot-water and heater targets are raised (BOOST_TARGETS: 55 and 60 °C; the T300 lets its heater in
 only with raised targets, seen on a real unit) and put back afterwards - each only if nobody changed it meanwhile.
 """
 from __future__ import annotations
@@ -253,8 +253,9 @@ def decide_heat_lock(s: HeatLockSettings, st: HeatLockState, released: dict[int,
 
 # ---------------- hot-water boost ----------------
 MIN_RUN = timedelta(minutes=10)
-# hot-water and heater target while the boost heats: the highest the unit takes (never lowered)
-BOOST_TARGETS = {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 70.0}
+# hot-water and heater target while the boost heats (never lowered): the highest hot-water target the unit takes; the heater
+# only to 60 °C (it could take 70) - hotter water scalds at the tap without a mixing valve
+BOOST_TARGETS = {"SollWassertemperatur": 55.0, "Soll-E-Heizstab-Temperatur": 60.0}
 BOOST_TARGET_KEYS = tuple(BOOST_TARGETS)
 MIN_PAUSE = timedelta(minutes=10)
 B_OFF = "off"
