@@ -104,6 +104,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Sommer-Nachtkühlung | lüftet stärker, wenn es draußen kühler ist; Hitzeschutz, wenn draußen wärmer |
 | Sommer/Winter automatisch | wechselt die Betriebsart nach Außentemperatur |
 | Elektrisches Heizen sperren | kein Raum heizt elektrisch; danach gelten die alten Freigaben wieder |
+| Partymodus | Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück |
 | Urlaub mit Plan | Abreise und Rückkehr; alles wird danach wiederhergestellt |
 
 Dazu **Vorlagen (Blueprints)**: Störung melden, Anlage offline, Filter erinnern, Wärmepumpe auffällig, Duschen/Feuchte-Boost,
@@ -123,7 +124,6 @@ nach `/config/custom_components/` kopieren, neu starten.
 
 <img src="docs/setup-2-choose.png" width="520" alt="Auswahl: Device ID und Passwort, Bridge-Add-on oder Demo">
 
-- **Partymodus** – Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück.
 - **Mit Device ID + Passwort** – die Daten aus der Proxon-App eintragen, fertig. Die Anlage wird im Heimnetz automatisch gefunden.
 - **Demo** – simulierte Anlage zum Ausprobieren, ohne Netzwerk. Später unter *⋮ → Neu konfigurieren* die echte Anlage verbinden;
   die Demo wird dabei vollständig entfernt.
