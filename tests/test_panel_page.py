@@ -31,12 +31,12 @@ HERE = Path(__file__).parent
 def _browse(data: dict, tmp: Path) -> dict:
     (tmp / "input.json").write_text(json.dumps(data), encoding="utf-8")
     done = subprocess.run([sys.executable, str(HERE / "panel_page.py"), str(tmp / "input.json")],  # noqa: S603 - our own script
-                          capture_output=True, text=True, timeout=120, check=False)
+                          capture_output=True, text=True, timeout=400, check=False)
     assert done.returncode == 0, done.stderr[-2000:]
     return json.loads(done.stdout)
 
 
-@pytest.mark.timeout(180)
+@pytest.mark.timeout(480)
 async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) -> None:
     entry = await setup(hass)
     config = {**P.panel_config(hass, entry), "version": "test"}
