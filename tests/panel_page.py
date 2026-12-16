@@ -613,7 +613,7 @@ def check(page, data: dict) -> dict:
       window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
       setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
     r["seen_energy"] = js("() => window.seenEnergy")
-    r["savings"] = js(f"""() => {{ const R = {root}, q = id => R.getElementById(id), out = [q('e-sv-card').hidden, q('sv-d').textContent, q('sv-big').textContent];
+    r["savings"] = js(f"""() => {{ const R = {root}, q = id => R.getElementById(id), out = [q('sv-one').hidden, q('sv-d').textContent, q('sv-big').textContent];
       for (let k = 0; k < 6; k++) q('sv-dn').click();  // 0.5 °C a step: down to -3
       out.push(q('sv-d').textContent, q('sv-dn').disabled, q('sv-big').textContent);
       for (let k = 0; k < 8; k++) q('sv-up').click();
