@@ -9,6 +9,7 @@ Summer night cooling (operating mode "Summer" only):
 
 Hot-water boost: hot water below the limit -> immersion heater on, until the limit is reached again -> off.
 Only switched off again if the boost switched it on; at least MIN_RUN on and MIN_PAUSE off. Not during holiday mode.
+A release taken back elsewhere while the water is still below the limit is set again (at most every MIN_PAUSE).
 """
 from __future__ import annotations
 
@@ -292,6 +293,10 @@ def decide_boost(now: datetime, s: BoostSettings, st: BoostState, *, water: floa
     if st.active:
         if water >= s.limit and st.since is not None and now - st.since >= MIN_RUN:
             return "off", B_IDLE
+        # the release was taken back elsewhere (the Proxon app, the unit, a lost write) while still below the limit:
+        # released again, at most every MIN_PAUSE
+        if not heater_on and water < s.limit and (st.since is None or now - st.since >= MIN_PAUSE):
+            return "on", B_HEATING
         return None, B_HEATING
     if water >= s.limit:
         return None, B_IDLE

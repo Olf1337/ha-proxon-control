@@ -101,6 +101,16 @@ def test_boost_switches_off_when_the_limit_is_reached_after_ten_minutes() -> Non
     assert C.decide_boost(T0 + timedelta(minutes=11), B_ON, st, water=40.5, heater_on=True, holiday=False) == ("off", C.B_IDLE)
 
 
+def test_boost_releases_the_heater_again_when_it_was_taken_back_elsewhere() -> None:
+    # seen on a real unit: status "heater on", but the release was off (Proxon app / unit) at 42.7 °C below a 43 °C limit
+    st = C.BoostState(active=True, since=T0)
+    assert C.decide_boost(T0 + timedelta(minutes=5), B_ON, st, water=38.0, heater_on=False, holiday=False) == (None, C.B_HEATING)
+    assert C.decide_boost(T0 + timedelta(minutes=10), B_ON, st, water=38.0, heater_on=False, holiday=False) == ("on", C.B_HEATING)
+    assert C.decide_boost(T0 + timedelta(minutes=30), B_ON, st, water=38.0, heater_on=True, holiday=False) == (None, C.B_HEATING)
+    # warm enough meanwhile: no new release, the boost ends
+    assert C.decide_boost(T0 + timedelta(minutes=30), B_ON, st, water=41.0, heater_on=False, holiday=False) == ("off", C.B_IDLE)
+
+
 def test_boost_leaves_a_heater_switched_on_by_hand_alone() -> None:
     st = C.BoostState()
     assert C.decide_boost(T0, B_ON, st, water=30.0, heater_on=True, holiday=False) == (None, C.B_ALREADY_ON)
@@ -157,10 +167,17 @@ async def test_hot_water_boost_in_home_assistant(hass: HomeAssistant, device) ->
     await hass.async_block_till_done()
     assert device.writes[-1] == {"obj": 1, "address": 1, "value": 1}  # immersion heater on
     assert hass.states.get(eid(hass, "sensor", "BoostStatus")).state == "heating"
+    # the release taken back in the Proxon app while still too cold: set again after the pause
+    set_raw(device, **{"E-Heizstab": 0})
+    await entry.runtime_data.async_refresh()
+    device.writes.clear()
+    await comfort.async_evaluate(dt_util.now() + timedelta(minutes=11))
+    await hass.async_block_till_done()
+    assert device.writes[-1] == {"obj": 1, "address": 1, "value": 1}
     # warm enough again, after the minimum run
     set_raw(device, WarmwasserIstTemperatur=1425)  # 42.5 °C
     await entry.runtime_data.async_refresh()
-    await comfort.async_evaluate(dt_util.now() + timedelta(minutes=11))
+    await comfort.async_evaluate(dt_util.now() + timedelta(minutes=22))
     await hass.async_block_till_done()
     assert device.writes[-1] == {"obj": 1, "address": 1, "value": 0}
     assert hass.states.get(eid(hass, "sensor", "BoostStatus")).state == "idle"

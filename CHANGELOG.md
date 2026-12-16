@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Fixed: hot-water boost showed "Heater on" while the immersion heater's release had been taken back elsewhere (Proxon app, unit); it now sets the release again while the water is below its limit (at most every 10 minutes).
+
 **New in 2.0.1:** Savings calculator: until there are 14 heating days it shows the days so far ("7 of 14 heating days") and why, instead of staying hidden.
 
 **New in 2.0.0:** contains everything from 1.3.0b1 to 1.3.0b3 and 2.0.0b1: the ready-made dashboard removed (breaking, see "Upgrading to 2.0"); year and month in review with PDF, monthly report, savings calculator, milestones, week ahead, comfort balance, Assist questions, dashboard card "Proxon", room schedule, party mode, simple view, guided tour, "New in 2.0" sheet, "Check the connection"; clearer start page, sheets after Apple's motion rules, "Hot water full at" after the stopping sensor.
@@ -309,6 +311,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Behoben: Warmwasser-Boost zeigte „Heizstab an“, obwohl die Freigabe woanders zurückgenommen war (Proxon-App, Anlage)
+- Jetzt gibt er den Heizstab wieder frei, solange das Wasser unter der Grenze ist (höchstens alle 10 Minuten)
 
 ### Neu in Version 2.0.1
 
