@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
+
 **New in 1.3.0b3 (beta):** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
 
 **New in 1.3.0b2 (beta):** Sheets (ventilation, heat pump …) after Apple's motion rules: opening without a bounce (no gap at the bottom), a bounce only after a fling; dragging starts after 8 px; a pause before letting go is no fling; a sheet grabbed again while it closes stays fully usable; with "reduce motion" a short fade in and out.
@@ -301,6 +303,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Keine Verbindung: die Fehlermeldung nennt den Grund fürs Heimnetz und für den Proxon-Server (vorher nur „Firewall prüfen“ vom Server)
 
 ### Neu in Version 1.3.0b3 (Beta)
 

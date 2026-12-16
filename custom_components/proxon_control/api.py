@@ -213,8 +213,10 @@ class HybridApi:
         return [self.cloud, self.local] if local_paused else [self.local, self.cloud]
 
     def _run(self, action) -> tuple:
-        """Try the ways in turn; returns (result, "local" / "cloud")."""
+        """Try the ways in turn; returns (result, "local" / "cloud"). When all fail, the error names each way's reason
+        (home network first) - the cloud's message alone ("check your firewall") hides why the home network failed."""
         last: ProxonError | None = None
+        failed: dict[str, ProxonError] = {}
         ways = self._ways()
         for api in ways:
             try:
@@ -225,6 +227,7 @@ class HybridApi:
                 if isinstance(err, AuthError) and api is ways[-1]:
                     raise  # Device ID / password wrong: Home Assistant asks to log in again
                 last = err
+                failed["local" if api is self.local else "cloud"] = err
                 if api is self.local and self.mode == MODE_AUTO and self.cloud is not None:
                     with self._state:
                         if self._local_failed_at is None:
@@ -239,6 +242,8 @@ class HybridApi:
                     self._local_failed_at = None
                 self.path = path
             return result, path
+        if len(failed) > 1:
+            raise ProxonError(f"Heimnetz: {failed['local']} · Proxon-Server: {failed['cloud']}") from last
         raise last or ProxonError("keine Verbindung")
 
     def test(self) -> dict[str, float]:

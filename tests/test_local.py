@@ -313,6 +313,17 @@ def test_auto_certificate_refused_but_cloud_works() -> None:
     assert api.read()[A.PATH_KEY] == "cloud"
 
 
+def test_both_ways_failing_name_both_reasons() -> None:
+    """A user's setup error (Dec 2026) showed only the cloud's "check your firewall" - the home network's reason was hidden."""
+    api = A.HybridApi(A.MODE_AUTO, Way("local", A.ProxonError("nicht gefunden (UDP-Port 5570)")), Way("cloud", A.ProxonError("servers could not be reached")))
+    with pytest.raises(A.ProxonError) as err:
+        api.read()
+    assert str(err.value) == "Heimnetz: nicht gefunden (UDP-Port 5570) · Proxon-Server: servers could not be reached"
+    with pytest.raises(A.ProxonError) as err:  # paused home network: cloud first, the message keeps the same order
+        api.read()
+    assert str(err.value).startswith("Heimnetz: nicht gefunden")
+
+
 def test_wrong_password_everywhere_asks_to_log_in_again() -> None:
     api = A.HybridApi(A.MODE_AUTO, Way("local", A.ProxonError("not found")), Way("cloud", A.AuthError("bad")))
     with pytest.raises(A.AuthError):
