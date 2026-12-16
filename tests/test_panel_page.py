@@ -167,6 +167,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert sv[:2] == [False, "−1 °C"] and sv[2].startswith("−") and sv[3:5] == ["−3 °C", True], f"{width}: savings {sv}"
         assert float(sv[5].lstrip("−").replace(".", "").replace(",", ".")) > float(sv[2].lstrip("−").replace(".", "").replace(",", ".")), f"{width}: savings {sv}"
         assert sv[6:] == ["+1 °C", True], f"{width}: savings warmer {sv}"
+        sw = r["savings_wait"]
+        assert sw[:3] == [False, True, "none"] and sw[3] == "7 von 14 Heiztagen" and "zwei Wochen" in sw[4], f"{width}: savings waiting {sw}"
+        assert sw[5:] == [False, True], f"{width}: savings back {sw}"
         hidden, tiles, nxt = r["milestones"]
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         nw = r["whats_new"]

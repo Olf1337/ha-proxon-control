@@ -620,6 +620,13 @@ def check(page, data: dict) -> dict:
       out.push(q('sv-d').textContent, q('sv-big').textContent.startsWith('+'));
       for (let k = 0; k < 4; k++) q('sv-dn').click();
       return out; }}""")
+    # with fewer than 14 heating days the calculator says why, with the days so far, instead of staying away
+    r["savings_wait"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('COPWaermepumpeHeute'),
+        st = window.hassFake.states[e], days = st.attributes.days.filter(d => d.t <= 16).slice(-7), tick = () => new Promise(z => setTimeout(z, 100));
+      p.hass = {{ ...window.hassFake, states: {{ ...window.hassFake.states, [e]: {{ ...st, attributes: {{ ...st.attributes, days }} }} }} }}; await tick();
+      const out = [q('sv-one').hidden, q('sv-row').hidden, getComputedStyle(q('sv-row')).display, q('sv-big').textContent + ' ' + q('sv-u').textContent, q('sv-hint').textContent];
+      p.hass = {{ ...window.hassFake }}; await tick();
+      out.push(q('sv-row').hidden, /^[−+–]/.test(q('sv-big').textContent)); return out; }}""")
     # the simple view: only status, fan level, rooms and hot water; the level as an action; left again by its link
     r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id =>
         getComputedStyle(id === 'simple-exit' ? R.querySelector('p.simple-exit') : R.getElementById(id)).display !== 'none';

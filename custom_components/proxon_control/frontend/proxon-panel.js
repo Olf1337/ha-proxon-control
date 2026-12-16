@@ -71,7 +71,8 @@ const TEXT = {
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
       saveW: "weniger", costW: "mehr", sub: "Wärme {h} kWh · Strom {p} kWh · {r} % {w} Strom", noPrice: "· mit Strompreis in Euro",
       hint: "aus {n} Heiztagen · {k} kWh Wärme je Grad und Tag",
-      none: "Der Rechner braucht zwei Wochen Heiztage – er füllt sich von selbst." },
+      none: "Der Rechner braucht zwei Wochen Heiztage – er füllt sich von selbst.", wait: "{n} von 14", waitU: "Heiztagen",
+      flat: "Die Heiztage waren bisher zu gleich – der Rechner braucht auch kältere oder mildere Tage." },
     ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
@@ -231,7 +232,8 @@ const TEXT = {
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
       saveW: "less", costW: "more", sub: "Heat {h} kWh · power {p} kWh · {r} % {w} power", noPrice: "· in euros with a power price",
       hint: "from {n} heating days · {k} kWh of heat per degree and day",
-      none: "The calculator needs two weeks of heating days – it fills up by itself." },
+      none: "The calculator needs two weeks of heating days – it fills up by itself.", wait: "{n} of 14", waitU: "heating days",
+      flat: "The heating days were too alike so far – the calculator needs colder or milder ones too." },
     ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
@@ -571,7 +573,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .tour-next:hover { filter: brightness(1.1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-box { transition: none; } }
 .sv-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sv-u { color: var(--fg-2); font-weight: 600; }
-.sv-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.sv-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; } .sv-row[hidden] { display: none; }
 .sv-row output { min-width: 58px; text-align: center; font-weight: 650; } .sv-w { color: var(--fg-2); }
 .sv-one .stepper button { width: 34px; height: 34px; } .sv-one .hint { margin: 2px 0 0; font-size: .8125rem; }
 .rp { display: grid; gap: 4px; } .rp-room { border-top: 1px solid var(--line); padding-top: 4px; } .rp-room:first-child { border-top: 0; }
@@ -2823,7 +2825,7 @@ class ProxonPanel extends HTMLElement {
         <span class="label">${t.yr.mLabel}</span><span class="yr-t" id="mo-title"></span><span class="sub num" id="mo-since"></span>
         <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div>
         <div class="yr-one sv-one" id="sv-one" hidden><span class="label">${t.sv.title}</span>
-          <div class="sv-row"><span>${t.sv.ask}</span><div class="stepper"><button id="sv-dn" aria-label="${t.sv.less}">−</button><output class="num" id="sv-d"></output><button id="sv-up" aria-label="${t.sv.more}">+</button></div></div>
+          <div class="sv-row" id="sv-row"><span>${t.sv.ask}</span><div class="stepper"><button id="sv-dn" aria-label="${t.sv.less}">−</button><output class="num" id="sv-d"></output><button id="sv-up" aria-label="${t.sv.more}">+</button></div></div>
           <div class="sv-big"><span class="yr-t num" id="sv-big"></span><span class="sv-u" id="sv-u"></span></div><span class="sub num" id="sv-sub"></span>
           <p class="hint" id="sv-hint"></p></div></div></section>
       <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
@@ -3125,19 +3127,27 @@ class ProxonPanel extends HTMLElement {
   }
   // the savings calculator: what all rooms some degrees cooler (or warmer) would change over the last year, from the unit's own
   // days - the heat per day falls by the slope of heat over outdoor temperature for each degree, its power by that day's COP
+  // until it can (fewer than 14 heating days, or days too alike) it says why, with the days so far; without the sensor it stays away
   _svModel() {
-    const attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const st = this.st("COPWaermepumpeHeute"); if (!st) return null;
+    const attrs = st.attributes || {};
     const since = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
     const days = (Array.isArray(attrs.days) ? attrs.days : []).filter(p => p && p.d >= since && Number.isFinite(p.t) && p.t <= 16 && Number.isFinite(p.kwh));
-    if (days.length < 14) return null;
-    const n = days.length, mx = days.reduce((a, p) => a + p.t, 0) / n, my = days.reduce((a, p) => a + p.kwh, 0) / n;
-    const sxx = days.reduce((a, p) => a + (p.t - mx) ** 2, 0); if (sxx < 1) return null;
+    const n = days.length, wait = { wait: true, n };
+    if (n < 14) return wait;
+    const mx = days.reduce((a, p) => a + p.t, 0) / n, my = days.reduce((a, p) => a + p.kwh, 0) / n;
+    const sxx = days.reduce((a, p) => a + (p.t - mx) ** 2, 0); if (sxx < 1) return wait;
     const k = -days.reduce((a, p) => a + (p.t - mx) * (p.kwh - my), 0) / sxx;  // kWh of heat a day per degree
-    return k > 0 ? { days, k, n } : null;
+    return k > 0 ? { days, k, n } : wait;
   }
   _updateSavings() {
     const card = this.$("sv-one"); if (!card) return;  // the third column of the reviews' row
     const S = this.t.sv, m = this._svModel(); setHidden(card, !m); if (!m) return;
+    setHidden(this.$("sv-row"), !!m.wait);
+    if (m.wait) {  // the days so far as the big number, why below
+      setText(this.$("sv-big"), fill(S.wait, { n: Math.min(m.n, 14) })); setText(this.$("sv-u"), S.waitU); setText(this.$("sv-sub"), "");
+      setText(this.$("sv-hint"), m.n < 14 ? S.none : S.flat); return;
+    }
     if (!this._svWired) {
       this._svWired = true; this._svD = this._svD ?? -1;
       this.$("sv-dn").addEventListener("click", () => { this._svD = Math.max(-3, this._svD - 0.5); this._updateSavings(); });
