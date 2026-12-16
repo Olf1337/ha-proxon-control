@@ -49,11 +49,15 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
   Vereisung und Abtauen je Tag, Betriebsstunden.
 - **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Monatsübersicht mit COP und Abtauen.
+- **Jahresrückblick** – das Jahr als Karten zum Wischen: Wärme, Jahres-COP, CO₂ gegenüber Gas, Kosten, kältester Tag, Abtauen,
+  Wärmerückgewinnung. Jede Karte als Bild speichern oder teilen.
 - **Eigene Seite „Proxon“** – Anlage als animiertes Schaubild, Warmwasser, Räume, Energie, Einstellungen. Vier Designs
   (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
   Anlage offline, trockene Luft, sinkende Wärmerückgewinnung.
 - **Jede Änderung wird zurückgelesen** – angezeigt wird, was die Anlage wirklich übernommen hat.
+
+<p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Jahresrückblick: Karten zu Jahr, Wärme, kältestem Tag und Wärmerückgewinnung"></p>
 
 ## Automationen – eingebaut, ohne YAML
 
@@ -135,11 +139,15 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
 
 ## Fehlersuche
 
+- **Verbindung prüfen:** *Proxon Control → ⋮ → Neu konfigurieren → Verbindung prüfen* testet Suche im Heimnetz, Zertifikat,
+  Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet. Nach einer Stunde ohne Antwort
+  steht ein Hinweis unter *Reparaturen*.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.
 - **Anmeldung schlägt fehl:** Grund steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
 - **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;
-  ohne Passwort und IP-Adresse).
+  ohne Passwort und IP-Adresse). Startet die Integration nicht, gibt es keine Diagnosedaten – dann das Debug-Protokoll
+  (*⋮ → Protokolle → Debug-Protokollierung aktivieren*, *Neu laden*, nach 1–2 Minuten wieder ausschalten).
 
 ## Entfernen
 

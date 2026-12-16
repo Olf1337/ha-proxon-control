@@ -48,11 +48,15 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
   per day, operating hours.
 - **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
+- **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery.
+  Save or share each card as an image.
 - **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
   Control desk, Tile wall), light and dark, phone to desktop.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
   unit offline, dry air, falling heat recovery.
 - **Every change is read back** – what you see is what the unit actually took over.
+
+<p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Year in review: cards for the year, heat, coldest day and heat recovery"></p>
 
 ## Automations – built in, no YAML
 
@@ -128,11 +132,15 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
 
 ## Troubleshooting
 
+- **Check the connection:** *Proxon Control → ⋮ → Reconfigure → Check the connection* tests the home network search, certificate,
+  home network and Proxon server one by one, with tips – also while the integration doesn't start. After an hour without an
+  answer, a notice shows under *Repairs*.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
 - **Login fails:** the reason is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
 - **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
-  without password and IP address).
+  without password and IP address). While the integration doesn't start there are no diagnostics – use the debug log
+  (*⋮ → Logs → Enable debug logging*, *Reload*, switch it off after 1–2 minutes).
 
 ## Removal
 
