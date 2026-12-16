@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed: COP curve, months, defrosts per day stayed empty until the compressor had run a while that day ("COP heat pump today" was unavailable, its days with it). No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
+**Not released yet:** Year in review in the energy tab: "Your 2026" as swipeable cards - heat and year COP, power and cost (with a heat price to compare: what gas would have cost), the coldest day, defrosts, heat recovery with its best week; each card can be saved or shared as an image. Demo with a whole year of days. Fixed: COP curve, months, defrosts per day stayed empty until the compressor had run a while that day ("COP heat pump today" was unavailable, its days with it). No connection: the error names the reason for the home network and for the Proxon server (before only the server's "check your firewall").
 
 **New in 1.3.0b3 (beta):** Fixed: "Hot water full at" followed only the middle of the tank. On units where the heat pump stops when the bottom reaches the target, it showed far too late (e.g. 2 hours with the bottom at 49.9 of 50 °C). It now follows the temperature at which this unit stopped before, until then the warmer of middle and bottom.
 
@@ -306,6 +306,10 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Jahresrückblick im Energie-Tab: „Dein Jahr 2026“ als Karten zum Wischen
+  - Wärme und Jahres-COP, Strom und Kosten (mit Vergleichspreis: was Gas gekostet hätte), kältester Tag, Abtauen, Wärmerückgewinnung mit bester Woche
+  - jede Karte als Bild speichern oder teilen
+- Demo mit einem ganzen Jahr an Tageswerten
 - Behoben: COP-Kennlinie, Monate und Abtauen je Tag blieben leer, bis der Kompressor an dem Tag eine Weile gelaufen war („COP Wärmepumpe heute“ war nicht verfügbar und mit ihm die Tage)
 - Keine Verbindung: die Fehlermeldung nennt den Grund fürs Heimnetz und für den Proxon-Server (vorher nur „Firewall prüfen“ vom Server)
 

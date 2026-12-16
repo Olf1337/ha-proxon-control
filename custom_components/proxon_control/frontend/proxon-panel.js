@@ -54,6 +54,16 @@ const TEXT = {
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", settings: "Einstellungen", status: "Status",
+    yr: { label: "Jahresrückblick", title: "Dein Jahr {y}", open: "Ansehen", since: "seit {d} · {n} Tage", none: "Der Rückblick füllt sich mit jedem Tag – ab einer Woche gibt es ihn.",
+      cover: "mit deiner Proxon", heat: "Wärme ins Haus", gasEq: "so viel wie etwa {g} m³ Erdgas", cop: "Jahres-COP {c}", copSub: "aus 1 kWh Strom wurden {c} kWh Wärme",
+      bestMonth: "bester Monat: {m} mit COP {c}", money: "Strom und Kosten", power: "Strom der Anlage", from: "ab {m}", cost: "Stromkosten {v}",
+      gas: "Mit Wärme zu {p} ct/kWh (Vergleichspreis) hätte das {v} gekostet", less: "{v} weniger", noCmp: "Mit einem Vergleichspreis Wärme in den Einstellungen steht hier der Vergleich, z. B. mit Gas.",
+      noStats: "Strom und Kosten kommen aus den Statistiken von Home Assistant – für dieses Jahr gibt es dort noch nichts.",
+      cold: "Der kälteste Tag", coldSub: "{d}, im Schnitt draußen", coldCop: "COP an dem Tag: {c} · Wärme {k} kWh", warm: "Wärmster Tag: {d} mit {t}",
+      thaw: "Abtauen", thawN: "{n}×", thawSub: "abgetaut, {k} kWh Strom dafür", thawMax: "Die meisten am {d}: {n}×", thawNone: "Kein einziges Mal abgetaut.",
+      rec: "Wärmerückgewinnung", recSub: "im Schnitt zurückgewonnen", recBest: "Beste Woche ab {d}: {v} %", recNone: "Noch keine Messung – sie läuft nur, solange die Wärmepumpe steht.",
+      save: "Als Bild speichern", prev: "Zurück", next: "Weiter", slide: "Karte {n} von {m}", foot: "Proxon Control · {y}",
+      hint: "Aus den Tageswerten der Integration; Strom und Kosten aus den Statistiken von Home Assistant." },
     e: { months: "Monate", monHead: ["Monat", "Außen", "Wärme", "COP", "Strom", "Kosten", "Abtauen", "WRG"],
       monNone: "Füllt sich mit jedem Tag (ab Version 1.2.8).", monHint: "Wärme, COP, Abtauen und Wärmerückgewinnung zählt die Integration je Tag; Strom und Kosten aus den Statistiken von Home Assistant.",
       usage: "Verbrauch", today: "Heute", week: "Diese Woche", runtime: "Laufzeit heute", recovery: "Wärmerückgewinnung", recSpan: "niedrigster Tag {a} %, höchster {b} %", recNone: "Für diesen Zeitraum gibt es noch keine Werte.", recHint: "Gemessen nur, solange die Wärmepumpe steht und der Bypass zu ist. Sinkt der Wert über Wochen, lohnt ein Blick auf die Filter.", per: { week: "Woche", month: "Monat", year: "Jahr" },
@@ -172,6 +182,16 @@ const TEXT = {
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", settings: "Settings", status: "Status",
+    yr: { label: "Year in review", title: "Your {y}", open: "View", since: "since {d} · {n} days", none: "The review fills up day by day – it is ready after a week.",
+      cover: "with your Proxon", heat: "Heat for the house", gasEq: "about as much as {g} m³ of natural gas", cop: "Year COP {c}", copSub: "1 kWh of power became {c} kWh of heat",
+      bestMonth: "Best month: {m} with COP {c}", money: "Power and cost", power: "Power of the unit", from: "from {m}", cost: "Power cost {v}",
+      gas: "Heat at {p} ct/kWh (compare price) would have cost {v}", less: "{v} less", noCmp: "With a heat price to compare in the settings, the comparison (e.g. with gas) shows here.",
+      noStats: "Power and cost come from Home Assistant's statistics – there is nothing for this year yet.",
+      cold: "The coldest day", coldSub: "{d}, outside on average", coldCop: "COP that day: {c} · heat {k} kWh", warm: "Warmest day: {d} at {t}",
+      thaw: "Defrosting", thawN: "{n}×", thawSub: "defrosted, {k} kWh of power for it", thawMax: "Most on {d}: {n}×", thawNone: "Not a single defrost.",
+      rec: "Heat recovery", recSub: "recovered on average", recBest: "Best week from {d}: {v} %", recNone: "Not measured yet – only while the heat pump stands.",
+      save: "Save as image", prev: "Back", next: "Next", slide: "Card {n} of {m}", foot: "Proxon Control · {y}",
+      hint: "From the integration's daily values; power and cost from Home Assistant's statistics." },
     e: { months: "Months", monHead: ["Month", "Outside", "Heat", "COP", "Power", "Cost", "Defrost", "Recovery"],
       monNone: "Fills with every day (from version 1.2.8).", monHint: "Heat, COP, defrosts and heat recovery are counted by the integration per day; power and cost from Home Assistant's statistics.",
       usage: "Consumption", today: "Today", week: "This week", runtime: "Running time today", recovery: "Heat recovery", recSpan: "lowest day {a} %, highest {b} %", recNone: "No values for this period yet.", recHint: "Measured only while the heat pump stands and the bypass is closed. If it drops over weeks, check the filters.", per: { week: "Week", month: "Month", year: "Year" },
@@ -468,6 +488,30 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-rec-dot circle { fill: var(--fine); } .e-rec-avg { stroke: var(--fg-3); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .e-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
 .e-card { display: grid; gap: 10px; align-content: start; }
+.yr-teaser { display: grid; gap: 6px; justify-items: start; text-align: left; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.yr-teaser:disabled { cursor: default; }
+.yr-t { font: 700 1.9rem/1.05 var(--font-display); letter-spacing: -.03em; }
+.yr-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--fg-2); }
+.yr-stats b { color: var(--fg); font-size: 1.15rem; }
+.yr-go { font-weight: 650; color: var(--fg-2); transition: color .15s; }
+.yr-teaser:not(:disabled):hover .yr-go, .yr-teaser:not(:disabled):hover .yr-t { color: var(--accent); }
+.yr-teaser:disabled .yr-go, .yr-teaser:disabled .yr-stats { display: none; }
+.yr-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 340px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain; scrollbar-width: none; margin: 14px -20px 0; padding: 0 20px 4px; scroll-padding: 0 20px; outline: none; }
+.yr-track::-webkit-scrollbar { display: none; }
+.yr-slide { margin: 0; scroll-snap-align: center; }
+.yr-slide svg { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.yr-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 4px; }
+.yr-dots { display: flex; gap: 2px; }
+.yr-dots button { width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.yr-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fg-3); opacity: .45; transition: opacity .15s, transform .15s, background .15s; }
+.yr-dots button[aria-current="true"]::before { opacity: 1; background: var(--fg); transform: scale(1.25); }
+.yr-dots button:hover::before { background: var(--accent); opacity: 1; }
+.yr-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--fg); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.yr-nav:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.yr-nav:disabled { opacity: .35; cursor: default; }
+:host .yr-save { display: flex; width: fit-content; margin: 8px auto 0; }
+:host .yr-save:hover { color: var(--accent); border-color: var(--accent); }
 .e-big { font: 700 2.6rem/1 var(--font-display); letter-spacing: -.03em; }
 .e-big small, .e-mid small { font-size: 1.05rem; color: var(--fg-2); font-weight: 600; margin-left: 4px; letter-spacing: 0; }
 .e-mid { font: 700 1.45rem/1.15 var(--font-display); letter-spacing: -.02em; }
@@ -1437,7 +1481,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
@@ -2022,7 +2066,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2601,7 +2645,10 @@ class ProxonPanel extends HTMLElement {
     this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
-    this.$("v-energy").pxHtml = `<section class="card e-card" id="e-main">
+    this.$("v-energy").pxHtml = `<section class="card e-card yr-card" id="e-yr-card"><button class="yr-teaser" id="yr-open" disabled>
+        <span class="label">${t.yr.label}</span><span class="yr-t" id="yr-title"></span><span class="sub num" id="yr-since"></span>
+        <span class="yr-stats num" id="yr-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="yr-none" hidden>${t.yr.none}</p></section>
+      <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
             <div class="e-nav"><button id="e-cmp" aria-pressed="false" aria-label="${e.cmp}" title="${e.cmp}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-8M12 20V9M18 20v-5"/><path d="M3 6h18" stroke-dasharray="2 3"/></svg></button><button id="e-csv" aria-label="${e.csv}" title="${e.csv}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button><button id="e-prev" aria-label="${e.earlier}">‹</button><button id="e-next" aria-label="${e.later}">›</button></div></div></div>
@@ -2629,6 +2676,7 @@ class ProxonPanel extends HTMLElement {
     }));
     this.$("e-prev").addEventListener("click", () => { this._eOff -= 1; this._eSel = null; this._updateEnergy(); });
     this.$("e-csv").addEventListener("click", () => this._eCsv());
+    this.$("yr-open").addEventListener("click", ev => this._sheetYear(ev.currentTarget));
     this.$("e-cost-link").addEventListener("click", ev => {  // to the integration's page, where "Configure" sets the price (inside Home Assistant)
       ev.preventDefault(); history.pushState(null, "", ev.currentTarget.getAttribute("href"));
       window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
@@ -2640,8 +2688,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -2812,6 +2860,150 @@ class ProxonPanel extends HTMLElement {
     if (box.innerHTML !== html) box.pxHtml = html;
     const none = this.$("e-mon-none"); if (none.hidden !== !!rows.length) setHidden(none, !!rows.length);
   }
+  // ---------- the year in review: the integration's day points of one year (heat, COP, coldest day, defrosts, heat
+  // recovery) and Home Assistant's monthly statistics of power and cost. In January the year before, while it has days. ----------
+  _yearData() {
+    const attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const all = [...(Array.isArray(attrs.days) ? attrs.days : []), ...(attrs.today ? [attrs.today] : [])].filter(p => p && typeof p.d === "string");
+    const today = this._civil(new Date()).day, of = y => all.filter(p => p.d.startsWith(`${y}-`));
+    let y = today.getUTCFullYear(); if (today.getUTCMonth() === 0 && of(y - 1).length >= 14) y -= 1;
+    const ds = of(y), fin = k => ds.filter(p => Number.isFinite(p[k])), sum = (a, k) => a.reduce((s, p) => s + p[k], 0);
+    const D = { y, n: ds.length, first: ds.length ? ds[0].d : null };
+    D.heat = sum(fin("kwh"), "kwh");
+    const run = ds.filter(p => Number.isFinite(p.cop) && p.cop > 0 && Number.isFinite(p.kwh) && p.kwh > 0);
+    const elec = run.reduce((s, p) => s + p.kwh / p.cop, 0);
+    D.cop = elec > 0 ? sum(run, "kwh") / elec : null;
+    D.months = Array.from({ length: 12 }, (_, m) => {
+      const key = `${y}-${String(m + 1).padStart(2, "0")}`, md = ds.filter(p => p.d.startsWith(key)), mr = run.filter(p => p.d.startsWith(key));
+      const me = mr.reduce((s, p) => s + p.kwh / p.cop, 0);
+      return { m, heat: sum(md.filter(p => Number.isFinite(p.kwh)), "kwh"), cop: me > 0 && mr.length >= 5 ? sum(mr, "kwh") / me : null, n: md.length };
+    });
+    D.best = D.months.filter(m => m.cop !== null).sort((a, b) => b.cop - a.cop)[0] || null;
+    const temps = fin("t");
+    D.cold = temps.length ? temps.reduce((a, p) => (p.t < a.t ? p : a)) : null;
+    D.warm = temps.length ? temps.reduce((a, p) => (p.t > a.t ? p : a)) : null;
+    const th = fin("thaw");
+    D.thaw = th.length ? sum(th, "thaw") : null; D.thawKwh = sum(fin("thaw_kwh"), "thaw_kwh");
+    D.thawMax = th.length ? th.reduce((a, p) => (p.thaw > a.thaw ? p : a)) : null;
+    const recs = fin("rec");
+    D.rec = recs.length ? sum(recs, "rec") / recs.length : null; D.recBest = null;
+    for (let i = 0; i + 7 <= ds.length; i++) {  // the best seven days in a row (at least four of them measured)
+      const w = ds.slice(i, i + 7).filter(p => Number.isFinite(p.rec));
+      if (w.length >= 4) { const v = sum(w, "rec") / w.length; if (!D.recBest || v > D.recBest.v) D.recBest = { d: ds[i].d, v }; }
+    }
+    D.weeks = [];  // the heat recovery week by week, for its little line
+    for (let i = 0; i < ds.length; i += 7) { const w = ds.slice(i, i + 7).filter(p => Number.isFinite(p.rec)); D.weeks.push(w.length ? sum(w, "rec") / w.length : null); }
+    const stats = this._energyBuilt && this._eFetch(`yr|${y}`, new Date(y, 0, 1), new Date(y + 1, 0, 1), "month");
+    const total = k => { const r = stats && stats.rows[k]; return r && r.length ? r.reduce((s, x) => s + x.change, 0) : null; };
+    D.power = total("EnergieGesamt"); D.cost = total("Stromkosten"); D.statsDone = !!stats;
+    const firstRow = ((stats && stats.rows.EnergieGesamt) || []).find(r => r.change > 0);  // the statistics may start later than January
+    D.statsFrom = firstRow && firstRow.start.getMonth() > 0 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { month: "long" }) : null;
+    const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
+    return D;
+  }
+  _updateYear() {
+    const btn = this.$("yr-open"); if (!btn) return;
+    const Y = this.t.yr, D = this._yearData(), ok = D.n >= 7;
+    setDisabled(btn, !ok); setHidden(this.$("yr-none"), ok);
+    setText(this.$("yr-title"), fill(Y.title, { y: D.y }));
+    setText(this.$("yr-since"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
+    const stats = ok ? `<span><b>${this._kwh(D.heat)}</b> kWh</span>${D.cop ? `<span>COP <b>${this.fmt(D.cop, 1)}</b></span>` : ""}${D.cold ? `<span><b>${this.fmt(D.cold.t, 1)}</b>°</span>` : ""}` : "";
+    this.$("yr-stats").pxHtml = stats;
+    if (this._yrOpen) this._yrDraw();
+  }
+  _yrDay(d, opt = { day: "numeric", month: "long" }) { return new Date(`${d}T12:00:00`).toLocaleDateString(this._hass.language || undefined, opt); }
+  // the cards as SVG (360 × 480): the same picture on the page and in the saved image, so colours are fixed, not the look's
+  _yrSlides(D) {
+    const Y = this.t.yr, lang = this._hass.language || undefined, f = (v, d = 0) => this.fmt(v, d), x = esc;
+    const wrap = (s, max) => { const out = []; let line = ""; for (const w of String(s).split(" ")) { if (line && (line + " " + w).length > max) { out.push(line); line = w; } else line = line ? `${line} ${w}` : w; } if (line) out.push(line); return out; };
+    const lines = (s, y, size, op = 0.86, max = 34, weight = 500) => wrap(s, max).map((l, i) => `<text x="28" y="${y + i * size * 1.3}" font-size="${size}" font-weight="${weight}" fill-opacity="${op}">${x(l)}</text>`).join("");
+    const card = (i, c1, c2, label, body) => `<svg viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${x(label)}" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif" fill="#fff">
+      <defs><linearGradient id="yrg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="360" height="480" rx="28" fill="url(#yrg${i})"/><circle cx="330" cy="40" r="120" fill="#fff" fill-opacity=".07"/><circle cx="20" cy="470" r="90" fill="#000" fill-opacity=".08"/>
+      <text x="28" y="50" font-size="15" font-weight="650" fill-opacity=".8">${x(label)}</text>${body}
+      <text x="28" y="452" font-size="12" font-weight="600" fill-opacity=".6">${x(fill(Y.foot, { y: D.y }))}</text></svg>`;
+    // large numbers: smaller when they would not fit the card's width (about 0.6 em a character)
+    const big = (s, y, size = 64) => { const z = Math.min(size, 304 / (String(s).length * 0.6)); return `<text x="26" y="${y}" font-size="${z.toFixed(1)}" font-weight="800" letter-spacing="${z > 50 ? -2 : -1}">${x(s)}</text>`; };
+    const mon = m => new Date(D.y, m, 15).toLocaleDateString(lang, { month: "narrow" });
+    const top = Math.max(1, ...D.months.map(m => m.heat));
+    const bars = D.months.map(m => { const h = Math.max(m.n ? 3 : 0, (m.heat / top) * 92), bx = 28 + m.m * 26.4;
+      return `<rect x="${bx.toFixed(1)}" y="${(398 - h).toFixed(1)}" width="18" height="${h.toFixed(1)}" rx="5" fill="#fff" fill-opacity="${m.n ? 0.9 : 0.18}"/><text x="${(bx + 9).toFixed(1)}" y="418" font-size="11" text-anchor="middle" fill-opacity=".7">${x(mon(m.m))}</text>`; }).join("");
+    const out = [];
+    out.push(card(0, "#0f6e62", "#1d2b4a", Y.label, `${big(String(D.y), 190, 112)}${lines(Y.cover, 232, 22, 0.9)}${lines(fill(Y.since, { d: this._yrDay(D.first), n: D.n }), 262, 15, 0.7)}${bars}`));
+    out.push(card(1, "#e0662a", "#8a1f3d", Y.heat, `${big(`${this._kwh(D.heat)} kWh`, 130)}${lines(fill(Y.gasEq, { g: f(D.heat / 10.4) }), 166, 16)}
+      ${D.cop ? `${big(fill(Y.cop, { c: f(D.cop, 1) }), 268, 36)}${lines(fill(Y.copSub, { c: f(D.cop, 1) }), 298, 16)}` : ""}
+      ${D.best ? lines(fill(Y.bestMonth, { m: new Date(D.y, D.best.m, 15).toLocaleDateString(lang, { month: "long" }), c: f(D.best.cop, 1) }), 372, 16, 0.86) : ""}`));
+    const gasCost = D.cmp ? D.heat * D.cmp / 100 : null;
+    const money = D.power === null ? lines(Y.noStats, 120, 17, 0.9)
+      : `${big(`${this._kwh(D.power)} kWh`, 130)}${lines(D.statsFrom ? `${Y.power} ${fill(Y.from, { m: D.statsFrom })}` : Y.power, 160, 16)}${D.cost !== null ? big(fill(Y.cost, { v: this._money(D.cost) }), 226, 30) : ""}
+        ${gasCost !== null ? `${lines(fill(Y.gas, { p: f(D.cmp, 1), v: this._money(gasCost) }), 300, 16, 0.9, 36)}${D.cost !== null && gasCost > D.cost ? big(fill(Y.less, { v: this._money(gasCost - D.cost) }), 410, 34) : ""}`
+        : lines(Y.noCmp, 300, 15, 0.75, 38)}`;
+    out.push(card(2, "#1f8a4c", "#0d3b4f", Y.money, money));
+    if (D.cold) out.push(card(3, "#2f6fd6", "#14244d", Y.cold, `${big(`${f(D.cold.t, 1)}°`, 170, 104)}${lines(fill(Y.coldSub, { d: this._yrDay(D.cold.d, { weekday: "long", day: "numeric", month: "long" }) }), 206, 17, 0.9)}
+      ${Number.isFinite(D.cold.cop) ? lines(fill(Y.coldCop, { c: f(D.cold.cop, 1), k: this._kwh(D.cold.kwh) }), 262, 16) : ""}
+      ${D.warm && D.warm !== D.cold ? lines(fill(Y.warm, { d: this._yrDay(D.warm.d), t: `${f(D.warm.t, 1)}°` }), 372, 15, 0.75) : ""}`));
+    if (D.thaw !== null) out.push(card(4, "#3aa6c9", "#1e3a6e", Y.thaw, D.thaw > 0 ? `${big(fill(Y.thawN, { n: f(D.thaw) }), 170, 96)}${lines(fill(Y.thawSub, { k: this._kwh(D.thawKwh) }), 206, 17, 0.9)}
+      ${D.thawMax && D.thawMax.thaw > 0 ? lines(fill(Y.thawMax, { d: this._yrDay(D.thawMax.d), n: f(D.thawMax.thaw) }), 262, 16) : ""}` : lines(Y.thawNone, 150, 22, 0.95, 26, 700)));
+    // week by week, from 10 % under the lowest week; broken where weeks were not measured (summer)
+    const wv = D.weeks.filter(v => v !== null), lo = Math.min(...wv, 100) - 10, span = Math.max(20, Math.max(...wv, 0) - lo), nW = D.weeks.length;
+    let path = "", pen = false;
+    D.weeks.forEach((v, i) => { if (v === null) { pen = false; return; } path += `${pen ? "L" : "M"}${(28 + (nW <= 1 ? 152 : i * 304 / (nW - 1))).toFixed(1)} ${(404 - ((v - lo) / span) * 80).toFixed(1)} `; pen = true; });
+    const line = wv.length > 1 ? `<path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".9"/>` : "";
+    out.push(card(5, "#7b4bd1", "#2a1d5c", Y.rec, D.rec !== null ? `${big(`${f(D.rec)} %`, 170, 96)}${lines(Y.recSub, 206, 17, 0.9)}
+      ${D.recBest ? lines(fill(Y.recBest, { d: this._yrDay(D.recBest.d), v: f(D.recBest.v) }), 262, 16) : ""}${line}` : lines(Y.recNone, 150, 20, 0.95, 28, 700)));
+    return out;
+  }
+  _sheetYear(from) {
+    const Y = this.t.yr;
+    this._openSheet(`<h3 id="yr-h"></h3><p class="sub num" id="yr-sub"></p><div class="yr-track" id="yr-track" tabindex="0"></div>
+      <div class="yr-bar"><button class="yr-nav" id="yr-prev" aria-label="${Y.prev}">‹</button><div class="yr-dots" id="yr-dots"></div><button class="yr-nav" id="yr-next" aria-label="${Y.next}">›</button></div>
+      <button class="chip soft yr-save" id="yr-save">${Y.save}</button><p class="hint">${Y.hint}</p>`, from, () => {
+      this._yrOpen = true; this._yrHtml = null;
+      const track = this.$("yr-track");
+      const go = d => { const s = track.children[clamp(this._yrIdx() + d, 0, track.children.length - 1)]; if (s) track.scrollTo({ left: s.offsetLeft - track.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: reduceMotion.matches ? "auto" : "smooth" }); };
+      this.$("yr-prev").addEventListener("click", () => go(-1)); this.$("yr-next").addEventListener("click", () => go(1));
+      this.$("yr-dots").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) go(+b.dataset.i - this._yrIdx()); });
+      track.addEventListener("keydown", ev => { if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); go(ev.key === "ArrowLeft" ? -1 : 1); } });
+      track.addEventListener("scroll", () => this._yrDots(), { passive: true });
+      this.$("yr-save").addEventListener("click", () => this._yrSave());
+    }, () => { if (this.$("yr-track")) this._yrDraw(); else this._yrOpen = false; });
+  }
+  _yrIdx() {
+    const track = this.$("yr-track"); if (!track || !track.children.length) return 0;
+    const mid = track.scrollLeft + track.clientWidth / 2; let best = 0, dist = Infinity;
+    [...track.children].forEach((s, i) => { const d = Math.abs(s.offsetLeft - track.offsetLeft + s.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    return best;
+  }
+  _yrDots() {
+    const box = this.$("yr-dots"); if (!box) return;
+    const i = this._yrIdx(); box.querySelectorAll("button").forEach((b, j) => { if (b.getAttribute("aria-current") !== String(i === j)) setAttr(b, "aria-current", i === j); });
+    setDisabled(this.$("yr-prev"), i === 0); setDisabled(this.$("yr-next"), i === box.children.length - 1);
+  }
+  _yrDraw() {
+    const Y = this.t.yr, D = this._yearData(), track = this.$("yr-track"); if (!track) return;
+    setText(this.$("yr-h"), fill(Y.title, { y: D.y }));
+    setText(this.$("yr-sub"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
+    const slides = D.n ? this._yrSlides(D) : [];
+    const html = slides.map((svg, i) => `<figure class="yr-slide" aria-label="${esc(fill(Y.slide, { n: i + 1, m: slides.length }))}">${svg}</figure>`).join("");
+    if (this._yrHtml === html) return;
+    const keep = track.scrollLeft; this._yrHtml = html; track.innerHTML = html; track.scrollLeft = keep;
+    const dots = slides.map((_, i) => `<button data-i="${i}" aria-label="${esc(fill(Y.slide, { n: i + 1, m: slides.length }))}"></button>`).join("");
+    if (this.$("yr-dots").innerHTML !== dots) this.$("yr-dots").innerHTML = dots;
+    this._yrDots();
+  }
+  // the card in the middle as a PNG (1080 × 1440): shared where the device can share files, else downloaded
+  async _yrSave() {
+    const track = this.$("yr-track"), i = this._yrIdx(), svg = track && track.children[i] && track.children[i].querySelector("svg"); if (!svg) return;
+    const src = new XMLSerializer().serializeToString(svg), img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(src)}`;
+    try { await img.decode(); } catch (_) { return; }
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; c.getContext("2d").drawImage(img, 0, 0, 1080, 1440);
+    const blob = await new Promise(r => c.toBlob(r, "image/png")); if (!blob) return;
+    const name = `proxon-${this._yearData().y}-${i + 1}.png`, file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
   _updateRecovery(P) {
     const card = this.$("e-rec-card"), id = this.id("Waermerueckgewinnung"), e = this.t.e;
     setHidden(card, !id); if (!id) return;
@@ -2977,6 +3169,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
+    this._updateYear();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
@@ -3382,13 +3575,14 @@ class ProxonPanel extends HTMLElement {
     sheet.addEventListener("touchstart", e => {
       td = e.touches.length === 1 && !e.target.closest("input") && sheet.scrollTop <= 0
         && (sheet.classList.contains("scrolls") || !e.target.closest("button, input"))
-        ? { y: e.touches[0].clientY, active: false } : null;
+        ? { y: e.touches[0].clientY, x: e.touches[0].clientX, active: false } : null;
     }, { passive: true });
     sheet.addEventListener("touchmove", e => {
       if (!td) return;
       const y = e.touches[0].clientY;
       if (!td.active) {
         if (y < td.y - DRAG_START || sheet.scrollTop > 0) { td = null; return; }  // up: the sheet scrolls
+        const dx = Math.abs(e.touches[0].clientX - td.x); if (dx > DRAG_START && dx > Math.abs(y - td.y)) { td = null; return; }  // sideways: the cards swipe
         if (y - td.y < DRAG_START) return;
         grab(); td.active = true; td.y0 = y; td.v = this._sheetY.x; td.h = sheet.offsetHeight; td.hist = [];
       }

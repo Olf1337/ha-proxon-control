@@ -41,6 +41,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     entry = await setup(hass)
     config = {**P.panel_config(hass, entry), "version": "test"}
     states = {s.entity_id: {"entity_id": s.entity_id, "state": s.state, "attributes": dict(s.attributes)} for s in hass.states.async_all()}
+    # a month of days for the year in review (COP curve, months)
+    from datetime import date, timedelta
+
+    from .test_integration import eid
+    days = [{"d": (date.today() - timedelta(days=b)).isoformat(), "t": 1.0 + b % 5, "cop": 3.8, "kwh": 40.0, "thaw": b % 4, "thaw_kwh": 0.2,
+             "rec": 75.0} for b in range(30, 0, -1)]
+    states[eid(hass, "sensor", "COPWaermepumpeHeute")]["attributes"]["days"] = days
     data = json.loads(json.dumps({"config": config, "states": states, "script": str(P.FRONTEND_DIR / "proxon-panel.js")}, default=str))
     result = await hass.async_add_executor_job(_browse, data, tmp_path)
 
@@ -147,6 +154,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         kl = r["key_lock"]
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
+        yr = r["year"]
+        assert yr["enabled"] and yr["slides"] == 6 and yr["dots"] == 6 and yr["quiet"] == 0, f"{width}: year in review {yr}"
         assert r["quiet_energy"] == 0, f"{width}: energy {r['quiet_energy']} {r.get('seen_energy')}"
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
         av = r["auto_view"]

@@ -198,7 +198,7 @@ def check(page, data: dict) -> dict:
     }}""")
     page.wait_for_timeout(400)
     r["energy_cmp"] = js(f"""() => ({{ pressed: {root}.getElementById('e-cmp').getAttribute('aria-pressed'), sub: {root}.getElementById('e-sub').textContent,
-      marks: {root}.querySelectorAll('.e-pm').length, head: [...{root}.querySelectorAll('.e-tbl th')].map(x => x.textContent),
+      marks: {root}.querySelectorAll('.e-pm').length, head: [...{root}.querySelectorAll('#e-table .e-tbl th')].map(x => x.textContent),
       total: [...{root}.querySelectorAll('.e-tbl tr.sum td')].map(x => [...x.childNodes].map(n => n.textContent).join(' ').trim()) }})""")
     r["energy_csv_cmp"] = js(f"""async () => {{
       let blob = null; const make = URL.createObjectURL, click = HTMLAnchorElement.prototype.click;
@@ -611,6 +611,16 @@ def check(page, data: dict) -> dict:
       window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
       setTimeout(() => {{ mo.disconnect(); done(n); }}, 300); }})""")
     r["seen_energy"] = js("() => window.seenEnergy")
+    # the year in review: the teaser opens the sheet with its cards, and an update without new values rewrites none of them
+    r["year"] = js(f"""() => new Promise(done => {{ const R = {root}, b = R.getElementById('yr-open');
+      const res = {{ enabled: !b.disabled, title: R.getElementById('yr-title').textContent }};
+      b.click();
+      setTimeout(() => {{ const t = R.getElementById('yr-track'); res.slides = t ? t.children.length : 0; res.dots = R.getElementById('yr-dots').children.length;
+        let n = 0; const mo = new MutationObserver(l => {{ n += l.length; }});
+        [t, R.getElementById('yr-dots'), R.getElementById('yr-h')].forEach(x => mo.observe(x, {{ subtree: true, childList: true, characterData: true, attributes: true }}));
+        window.panel.hass = {{ ...window.hassFake }}; window.panel.hass = {{ ...window.hassFake }};
+        setTimeout(() => {{ mo.disconnect(); res.quiet = n; window.panel._closeSheet(0); done(res); }}, 300); }}, 800); }})""")
+    page.wait_for_timeout(600)
     # and on the start page (iOS jumped back up at its end on every update)
     js("() => window.panel._tab('home')")
     page.wait_for_timeout(1500)

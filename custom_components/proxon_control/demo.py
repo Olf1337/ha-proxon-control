@@ -385,10 +385,20 @@ class DemoApi:
 
 
 def demo_days(today) -> list[dict]:
-    """About ten weeks of finished days for the curves and the months: a winter getting colder, defrosts below 7 °C."""
+    """A year of finished days for the curves, the months and the year in review: spring to autumn after the seasons (no
+    compressor on warm days), then ten weeks of a winter getting colder, defrosts below 7 °C."""
     from datetime import timedelta
 
     out = []
+    for back in range(380, 75, -1):
+        day = today - timedelta(days=back)
+        t = round(9.5 - 9.0 * math.cos(2 * math.pi * (day.timetuple().tm_yday - 20) / 365) + 2.2 * math.sin(back / 3.1), 1)
+        thaw = max(0, round((7.0 - t) * 1.6 + 1.5 * math.sin(back))) if t < 7 else 0
+        cop = round(max(2.2, 4.6 + 0.09 * t - 0.02 * thaw), 2) if t <= 14 else None
+        out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2) if cop else None,
+                    "kwh": round(max(1.5, 42 - 1.6 * t if t <= 14 else 30 - 1.6 * t), 1),
+                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
+                    "rec": round(74 + 1.2 * math.sin(back / 5), 1) if t <= 14 else None, "rpm": {"2": [1560, 1548]}})
     for back in range(75, 0, -1):
         day = today - timedelta(days=back)
         t = round(9.5 - (75 - back) * 0.11 + 2.2 * math.sin(back / 3.1), 1)
