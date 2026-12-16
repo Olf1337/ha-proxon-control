@@ -329,10 +329,6 @@
    "source_day",
    "target_days"
   ],
-  "create_dashboard": [
-   "config_entry_id",
-   "paste_only"
-  ],
   "set_room_plan": [
    "comfort",
    "config_entry_id",
@@ -362,7 +358,6 @@
   "host",
   "hot_water_heater_power",
   "hot_water_pump_power",
-  "house_photo",
   "local_host",
   "mode",
   "monthly_report",

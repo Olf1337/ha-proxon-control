@@ -621,7 +621,8 @@ def check(page, data: dict) -> dict:
       for (let k = 0; k < 4; k++) q('sv-dn').click();
       return out; }}""")
     # the simple view: only status, fan level, rooms and hot water; the level as an action; left again by its link
-    r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id => getComputedStyle(id === 'simple-exit' ? R.querySelector('p.simple-exit') : R.getElementById(id)).display !== 'none';
+    r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id =>
+        getComputedStyle(id === 'simple-exit' ? R.querySelector('p.simple-exit') : R.getElementById(id)).display !== 'none';
       p._tab('home'); const before = shown('simple-fan') || shown('simple-exit');
       R.getElementById('edit-btn').click(); R.getElementById('ed-simple').click(); await new Promise(z => setTimeout(z, 200));
       const res = {{ before, on: p.hasAttribute('simple'), tabs: getComputedStyle(R.querySelector('.tabs')).display, unit: shown('unit-card'), fan: shown('simple-fan'),
@@ -798,14 +799,14 @@ def check(page, data: dict) -> dict:
     }}""")
     # "New in version X": once after an update (remembered per user), never again once seen, never in the demo
     r["whats_new"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}};
-      const conf = p._config; p._config = {{ ...conf, version: '1.3.0b4' }};
-      window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.2' }} : {{}};
+      const conf = p._config; p._config = {{ ...conf, version: '2.0.0b2' }};
+      window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.3' }} : {{}};
       await p._whatsNew(); res.open = !R.getElementById('sheet').hidden; res.items = R.querySelectorAll('.nw-list li').length;
       res.saved = (window.ws.find(m => m.type === 'frontend/set_user_data') || {{}}).value;
       R.getElementById('nw-ok').click(); await new Promise(z => setTimeout(z, 900)); res.closed = R.getElementById('sheet').hidden;
-      window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.3' }} : {{}};
+      window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '2.0' }} : {{}};
       await p._whatsNew(); res.again = !R.getElementById('sheet').hidden;
-      window.wsAnswer = null; p._config = {{ ...conf, version: '1.3.0', demo: true }};
+      window.wsAnswer = null; p._config = {{ ...conf, version: '2.0.0', demo: true }};
       await p._whatsNew(); await new Promise(z => setTimeout(z, 300)); res.demo = !R.getElementById('sheet').hidden;
       // the demo: the tour instead, through all its stops (switching tabs), back home at the end, remembered
       const tour = R.getElementById('tour'), seen = []; res.tour = !tour.hidden;

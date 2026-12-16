@@ -613,9 +613,6 @@
     "copy_schedule_day": {
       "service": "mdi:content-copy"
     },
-    "create_dashboard": {
-      "service": "mdi:view-dashboard-outline"
-    },
     "set_room_plan": {
       "service": "mdi:calendar-clock"
     }

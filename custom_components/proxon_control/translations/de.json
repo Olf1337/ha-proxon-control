@@ -1237,7 +1237,6 @@
           "read_only": "Nur lesen",
           "upper_floor_rooms": "Räume im Obergeschoss",
           "basement_rooms": "Räume im Keller",
-          "house_photo": "Hausfoto (optional)",
           "hot_water_pump_power": "Leistung der Warmwasser-Wärmepumpe",
           "hot_water_heater_power": "Leistung des Heizstabs",
           "shower_temperature": "Duschtemperatur",
@@ -1255,9 +1254,8 @@
           "price_sensor": "Aktueller Preis eines dynamischen Tarifs (ct/kWh, €/kWh oder €/MWh), z. B. EPEX Spot, Tibber oder Nord Pool.",
           "fixed_price": "Für einen festen Tarif, in ct/kWh (z. B. 32,5). Ist er eingetragen, gilt er für alle Kosten, und ein Strompreis-Sensor wird nicht mehr beachtet (auch nicht für „Günstiger Strom“). Leer lassen bei einem dynamischen Tarif.",
           "read_only": "Alle Werte anzeigen, aber nichts an der Anlage über Home Assistant ändern. Bedienung über das Bedienteil oder die App.",
-          "upper_floor_rooms": "Diese Räume stehen im Dashboard unter „Obergeschoss“, die übrigen (ohne Keller) im Erdgeschoss. Vorausgewählt nach den Raumnamen (Schlaf-, Kinderzimmer …). Nichts auswählen bei einem Bungalow.",
-          "basement_rooms": "Diese Räume stehen im Dashboard unter „Keller“. Vorausgewählt nach den Raumnamen (Keller, UG, Hobbyraum, Werkstatt …). Nichts auswählen, wenn es keinen Keller gibt.",
-          "house_photo": "Ein eigenes Foto deines Hauses als Kopfbild der Startseite im fertigen Dashboard. Lege es z. B. unter /config/www/proxon/haus.jpg ab und trage /local/proxon/haus.jpg ein. Leer: kein Kopfbild.",
+          "upper_floor_rooms": "Diese Räume stehen auf der Seite „Proxon“ unter „Obergeschoss“, die übrigen (ohne Keller) im Erdgeschoss. Vorausgewählt nach den Raumnamen (Schlaf-, Kinderzimmer …). Nichts auswählen bei einem Bungalow.",
+          "basement_rooms": "Diese Räume stehen auf der Seite „Proxon“ unter „Keller“. Vorausgewählt nach den Raumnamen (Keller, UG, Hobbyraum, Werkstatt …). Nichts auswählen, wenn es keinen Keller gibt.",
           "hot_water_pump_power": "Für den geschätzten Warmwasser-Verbrauch (die Anlage misst ihn nicht): die Nennleistung, solange die Wärmepumpe läuft. Datenblatt PROXON T300: 430 W.",
           "hot_water_heater_power": "Die Nennleistung, solange der Heizstab läuft. T300: 1500 W; mit der Option BOOST 4500 oder 9000 W.",
           "shower_temperature": "Wie warm das Wasser hier aus der Dusche kommt. Danach rechnen der Duschvorrat und sein Sollwert (üblich: 40 °C).",
@@ -1267,9 +1265,6 @@
           "weather_entity": "Die Tagesvorhersage für Strom, Wärme und Kosten der nächsten 7 Tage. Leer: die erste Wetter-Entität, die es gibt."
         }
       }
-    },
-    "error": {
-      "photo_path": "Bitte einen Pfad wie /local/proxon/haus.jpg oder eine Adresse mit http(s):// eingeben."
     }
   },
   "services": {
@@ -1318,20 +1313,6 @@
         "target_days": {
           "name": "Kopieren nach",
           "description": "Tage, die dieselben Phasen bekommen."
-        }
-      }
-    },
-    "create_dashboard": {
-      "name": "Dashboard erstellen (abgekündigt)",
-      "description": "Abgekündigt: Die Seite „Proxon“ in der Seitenleiste ersetzt dieses Dashboard, die Aktion entfällt in Version 2.0. Legt das fertige Dashboard „Proxon Control“ in der Seitenleiste an (beim nächsten Mal wird es neu geschrieben; Änderungen von Hand darin werden ersetzt): Zuhause, Warmwasser, Optimierung, Strom, Einstellungen, mit den tatsächlichen Entitäts-IDs dieser Anlage.",
-      "fields": {
-        "config_entry_id": {
-          "name": "Anlage",
-          "description": "Nur nötig, wenn mehr als eine Proxon-Anlage eingerichtet ist."
-        },
-        "paste_only": {
-          "name": "Nur zum Einfügen",
-          "description": "Kein Dashboard anlegen, sondern es nur als Antwort liefern (beginnt mit views:), zum Einfügen im Raw-Konfigurationseditor eines eigenen Dashboards."
         }
       }
     },
@@ -1441,8 +1422,8 @@
       "description": "Das Warmwasser war seit {days} Tagen nicht mindestens {temperature} °C heiß, und kein Legionellenschutz ist eingeschaltet. Empfohlen ist, das Wasser regelmäßig (etwa einmal pro Woche) auf {temperature} °C aufzuheizen – besonders mit einer Zirkulationspumpe, weil lauwarmes Wasser in der Zirkulationsleitung Legionellen begünstigt. Schalte dazu „Legionellenschutz mit Sonne“ oder die Legionellenschaltung der Anlage ein. Der Hinweis verschwindet von selbst, sobald eine der beiden eingeschaltet ist oder das Wasser heiß genug war."
     },
     "dashboard_deprecated": {
-      "title": "Proxon: Das fertige Dashboard ist abgekündigt",
-      "description": "Das Dashboard unter {url} ist abgekündigt: Die Seite „Proxon“ in der Seitenleiste zeigt Anlage, Warmwasser und alle Räume und hat alle Einstellungen. Das Dashboard funktioniert bis Version 2.0 weiter, seit 1.0 ohne die Bilder von Anlage, Warmwasser und Haus (die Aktion „Dashboard erstellen“ noch einmal ausführen, um es ohne sie neu zu schreiben); danach legt die Integration es nicht mehr an und aktualisiert es nicht mehr. Lösche es unter Einstellungen → Dashboards, wenn du es nicht mehr brauchst; der Hinweis verschwindet dann beim nächsten Start von Home Assistant."
+      "title": "Proxon: Das alte fertige Dashboard wird nicht mehr aktualisiert",
+      "description": "Das Dashboard unter {url} stammt aus einer Version vor 2.0. Seit 2.0 legt die Integration es nicht mehr an und aktualisiert es nicht mehr: Die Seite „Proxon“ in der Seitenleiste zeigt Anlage, Warmwasser und alle Räume und hat alle Einstellungen. Lösche das Dashboard unter Einstellungen → Dashboards; der Hinweis verschwindet dann beim nächsten Start von Home Assistant."
     },
     "filter_overdue": {
       "title": "Proxon: Filter überfällig",

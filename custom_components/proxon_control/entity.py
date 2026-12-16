@@ -7,7 +7,8 @@ import re
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -195,3 +196,13 @@ def watch_new_rooms(
 def has_shower_target(data: dict) -> bool:
     """A hot-water module whose target can be set (the T300)."""
     return "SollWassertemperatur" in data and "WarmwasserIstTemperatur" in data
+
+
+def entity_ids(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
+    """unique-id suffix -> entity ID, for this unit's entities (left out when disabled)."""
+    base = f"{entry.unique_id or entry.entry_id}_"
+    out = {}
+    for ent in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id):
+        if ent.disabled_by is None and ent.unique_id.startswith(base):
+            out[ent.unique_id[len(base):]] = ent.entity_id
+    return out

@@ -121,6 +121,9 @@ away, stove mode, outdoor air.
 Without HACS: copy `custom_components/proxon_control` from the [latest release](https://github.com/Olf1337/ha-proxon-control/releases/latest)
 to `/config/custom_components/`, restart.
 
+**Updating to 2.0:** the ready-made dashboard and the action `proxon_control.create_dashboard` are gone – the page "Proxon"
+replaces them. Delete a dashboard made earlier under *Settings → Dashboards*.
+
 ## Setup
 
 *Settings → Devices & services → Add integration → **Proxon Control***

@@ -22,7 +22,7 @@ def test_icons_json_matches_the_translations_and_services() -> None:
 
 def test_entities_set_no_icon_in_code() -> None:
     for path in ROOT.glob("*.py"):
-        if path.name in ("dashboard.py", "dashboard_store.py", "panel.py"):  # dashboard cards and the sidebar entry name icons
+        if path.name == "panel.py":  # the sidebar entry names its icon
             continue
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"mdi:|_attr_icon|\bicon=", text), f"{path.name} sets an icon in code"

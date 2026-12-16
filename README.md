@@ -121,6 +121,9 @@ niemand zu Hause, Abwesenheit, Ofenbetrieb, Außenluft.
 Ohne HACS: `custom_components/proxon_control` aus dem [neuesten Release](https://github.com/Olf1337/ha-proxon-control/releases/latest)
 nach `/config/custom_components/` kopieren, neu starten.
 
+**Update auf 2.0:** Das fertige Dashboard und die Aktion `proxon_control.create_dashboard` gibt es nicht mehr – die Seite
+„Proxon“ ersetzt sie. Ein früher angelegtes Dashboard unter *Einstellungen → Dashboards* löschen.
+
 ## Einrichtung
 
 *Einstellungen → Geräte & Dienste → Integration hinzufügen → **Proxon Control***

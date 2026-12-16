@@ -1613,7 +1613,7 @@ const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
-const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
+const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
 const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];

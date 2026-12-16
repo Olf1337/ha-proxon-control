@@ -14,12 +14,12 @@ from homeassistant.core import HomeAssistant
 
 from . import ProxonConfigEntry
 from .api import ProxonError
-from .const import CONF_CONNECTION, CONF_DEVICE_ID, CONF_HOST, CONF_HOUSE_PHOTO, CONF_LOCAL_HOST, CONF_PASSWORD
+from .const import CONF_CONNECTION, CONF_DEVICE_ID, CONF_HOST, CONF_LOCAL_HOST, CONF_PASSWORD
 from .registers import scan_sessions
 
 REDACTED = "**REDACTED**"
 # the unit's address in the home network is in the setup data or (changed later) in the options
-TO_REDACT = {CONF_DEVICE_ID, CONF_PASSWORD, CONF_HOST, CONF_LOCAL_HOST, CONF_HOUSE_PHOTO}
+TO_REDACT = {CONF_DEVICE_ID, CONF_PASSWORD, CONF_HOST, CONF_LOCAL_HOST, "house_photo"}  # the house photo: an option before 2.0
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonConfigEntry) -> dict[str, Any]:

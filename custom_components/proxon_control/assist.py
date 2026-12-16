@@ -17,7 +17,7 @@ from homeassistant.const import EVENT_COMPONENT_LOADED
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.setup import ATTR_COMPONENT
 
-from .dashboard import entity_ids
+from .entity import entity_ids
 
 _LOGGER = logging.getLogger(__name__)
 

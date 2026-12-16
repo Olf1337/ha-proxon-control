@@ -18,7 +18,6 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
-    TextSelector,
 )
 import voluptuous as vol
 
@@ -32,7 +31,6 @@ from .const import (
     CONF_FEED_IN_NEGATIVE,
     CONF_FIXED_PRICE,
     CONF_HOST,
-    CONF_HOUSE_PHOTO,
     CONF_LOCAL_HOST,
     CONF_MODE,
     CONF_MONTHLY_REPORT,
@@ -120,11 +118,6 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 data[CONF_WEATHER_ENTITY] = user_input[CONF_WEATHER_ENTITY]
             if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
                 data[CONF_REPORT_NOTIFY] = target.removeprefix("notify.")
-            if photo := (user_input.get(CONF_HOUSE_PHOTO) or "").strip():
-                if not photo.startswith(("/", "http://", "https://")):
-                    errors = {CONF_HOUSE_PHOTO: "photo_path"}
-                    return self._form(user_input, errors)
-                data[CONF_HOUSE_PHOTO] = photo
             if self._login:  # kept only where it differs from the setup (an empty address: find the unit automatically)
                 setup = self.config_entry.data
                 mode, host = user_input.get(CONF_MODE, DEFAULT_MODE), (user_input.get(CONF_LOCAL_HOST) or "").strip()
@@ -146,13 +139,12 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
         )
         rooms = self._rooms()
         house: dict[Any, Any] = {}
-        if rooms:  # which rooms lie upstairs and in the basement (rooms on the dashboard)
+        if rooms:  # which rooms lie upstairs and in the basement (the rooms on the page "Proxon")
             for key in (CONF_UPPER_FLOOR, CONF_BASEMENT):
                 house[vol.Optional(key)] = SelectSelector(SelectSelectorConfig(
                     options=[SelectOptionDict(value=i, label=name) for i, name in rooms.items()], multiple=True,
                     mode=SelectSelectorMode.LIST,
                 ))
-        house[vol.Optional(CONF_HOUSE_PHOTO)] = TextSelector()
         schema = vol.Schema(
             {
                 **connection,

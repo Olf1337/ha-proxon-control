@@ -1,27 +1,22 @@
-"""Actions: set one phase of the weekly ventilation schedule, copy one day to other days, create the ready-made dashboard
-(put into Home Assistant, or returned to paste; admins only)."""
+"""Actions: set one phase of the weekly ventilation schedule, copy one day to other days, set a room's schedule."""
 from __future__ import annotations
 
 from datetime import time
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.service import async_register_admin_service
 import voluptuous as vol
 
 from .const import DOMAIN
 from .coordinator import ProxonCoordinator
-from .dashboard import build
-from .dashboard_store import OLD_TITLE, TITLE, DashboardStoreError, async_retitle, async_store_dashboard
 from .entity import schedule_device
 from .schedule import DAYS, ScheduleError, plan_day, read_day, set_phase, unit_clock
 
 ATTR_CONFIG_ENTRY = "config_entry_id"
 SERVICE_SET_PHASE = "set_schedule_phase"
 SERVICE_COPY_DAY = "copy_schedule_day"
-SERVICE_DASHBOARD = "create_dashboard"
 SERVICE_ROOM_PLAN = "set_room_plan"
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 ROOM_PLAN_SCHEMA = vol.Schema(
@@ -35,10 +30,6 @@ ROOM_PLAN_SCHEMA = vol.Schema(
         vol.Optional("weekend"): vol.All(cv.ensure_list, [PERIOD], vol.Length(max=2)),
     }
 )
-DASHBOARD_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
-ATTR_PASTE_ONLY = "paste_only"
-CREATE_DASHBOARD_SCHEMA = DASHBOARD_SCHEMA.extend({vol.Optional(ATTR_PASTE_ONLY, default=False): cv.boolean})
-DASHBOARD_URL = "proxon-dashboard"
 
 DAY_NAMES = {
     "de": ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"),
@@ -153,49 +144,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
         coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
         await async_copy_day(hass, coordinator, DAYS.index(call.data["source_day"]), [DAYS.index(d) for d in call.data["target_days"]])
 
-    async def create_dashboard(call: ServiceCall) -> ServiceResponse:
-        """Deprecated since 1.0 (the page "Proxon" replaces it; removed in 2.0). The ready-made dashboard, with this unit's real entity IDs: put into Home Assistant as the dashboard "Proxon Control"
-        (created on the first run, written anew on every further one). With "paste only" it is just returned (starting
-        with `views:`), to paste into the raw configuration editor of a dashboard of one's own."""
-        entry = _entry(hass, call.data.get(ATTR_CONFIG_ENTRY))
-        config = build(hass, entry)
-        if call.data.get(ATTR_PASTE_ONLY):
-            return config
-        german = (hass.config.language or "").startswith("de")
-        # a second unit gets a dashboard of its own
-        others = [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]
-        first = not others or entry.entry_id == sorted(e.entry_id for e in hass.config_entries.async_entries(DOMAIN))[0]
-        url = DASHBOARD_URL if first else f"{DASHBOARD_URL}-{entry.entry_id[-6:].lower()}"
-        try:
-            title, old = (TITLE, OLD_TITLE) if first else (f"{TITLE} {entry.title}", f"{OLD_TITLE} {entry.title}")
-            created = await async_store_dashboard(hass, url, title, config)
-            await async_retitle(hass, url, title, only_from=old)  # its title until 0.21
-        except DashboardStoreError as err:
-            if str(err) == "yaml":
-                reason = (f"Unter /{url} gibt es schon ein Dashboard aus der YAML-Konfiguration; das wird nicht überschrieben."
-                          if german else f"There is a dashboard from the YAML configuration at /{url}; it isn't written over.")
-            else:
-                reason = ("Diese Home-Assistant-Version lässt das Anlegen von Dashboards nicht zu."
-                          if german else "This version of Home Assistant doesn't let the dashboard be created.")
-            hint = (" Führe die Aktion mit „Nur zum Einfügen“ aus und füge die Antwort im Raw-Konfigurationseditor eines "
-                    "eigenen Dashboards ein." if german else
-                    " Run the action with \"paste only\" and paste the answer into the raw configuration editor of a dashboard.")
-            raise ServiceValidationError(reason + hint) from err
-        if german:
-            message = (f"Das Dashboard „Proxon“ ist angelegt: Seitenleiste oder /{url}." if created else
-                       f"Das Dashboard unter /{url} ist neu geschrieben. Änderungen, die dort von Hand gemacht wurden, sind ersetzt.")
-        else:
-            message = (f"The dashboard \"Proxon\" is created: sidebar or /{url}." if created else
-                       f"The dashboard at /{url} is written anew. Changes made there by hand are replaced.")
-        from .panel import async_dashboard_notice  # noqa: PLC0415 - the panel module imports this one
-
-        async_dashboard_notice(hass)  # the dashboard is deprecated: say so under Repairs
-        return {"url": f"/{url}", "created": created, "message": message}
-
-    # it writes a dashboard into Home Assistant: admins only
-    async_register_admin_service(
-        hass, DOMAIN, SERVICE_DASHBOARD, create_dashboard, schema=CREATE_DASHBOARD_SCHEMA, supports_response=SupportsResponse.OPTIONAL
-    )
     hass.services.async_register(DOMAIN, SERVICE_SET_PHASE, set_schedule_phase, schema=SET_PHASE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_COPY_DAY, copy_schedule_day, schema=COPY_DAY_SCHEMA)
 

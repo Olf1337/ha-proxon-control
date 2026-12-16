@@ -33,8 +33,7 @@ from .const import (
     RETIRED_LOOKS,
     TILES_DEFAULTS,
 )
-from .dashboard import entity_ids
-from .entity import house_rooms, room_floors
+from .entity import entity_ids, house_rooms, room_floors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -103,11 +102,6 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
         config={**panel_config(hass, entry), "version": version}, require_admin=False, handle_safe_area=True,
     )
     hass.data[_OWNER] = entry.entry_id
-    # the ready-made dashboard was called "Proxon" too: renamed, so the sidebar doesn't show the name twice
-    from .dashboard_store import OLD_TITLE, TITLE, async_retitle
-    from .services import DASHBOARD_URL
-
-    await async_retitle(hass, DASHBOARD_URL, TITLE, only_from=OLD_TITLE)
     async_dashboard_notice(hass)
 
 
@@ -125,12 +119,11 @@ DEPRECATED_ISSUE = "dashboard_deprecated"
 
 
 def async_dashboard_notice(hass: HomeAssistant) -> None:
-    """The ready-made dashboard is deprecated (the page "Proxon" replaces it; it goes in 2.0): a notice under Repairs while
-    one exists, gone when it was deleted."""
+    """The ready-made dashboard was removed in 2.0 (the page "Proxon" replaces it): a dashboard made by an earlier version
+    is no longer updated - a notice under Repairs while one exists, gone when it was deleted."""
     from homeassistant.helpers import issue_registry as ir
 
-    from .dashboard_store import stored_url_paths
-    from .services import DASHBOARD_URL
+    from .dashboard_store import DASHBOARD_URL, stored_url_paths
 
     urls = [u for u in stored_url_paths(hass) if u == DASHBOARD_URL or u.startswith(f"{DASHBOARD_URL}-")]
     if urls:
