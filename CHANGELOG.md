@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Switch "Hot water heat pump" renamed "T300 running": off stops the whole hot-water module, the immersion heater too.
+
 **New in 2.0.2:** Fixed: hot-water boost showed "Heater on" while the immersion heater's release had been taken back elsewhere (Proxon app, unit); it now sets the release again while the water is below its limit (at most every 10 minutes).
 
 **New in 2.0.1:** Savings calculator: until there are 14 heating days it shows the days so far ("7 of 14 heating days") and why, instead of staying hidden.
@@ -311,6 +313,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Schalter „Warmwasser-Wärmepumpe“ heißt jetzt „T300 in Betrieb“: aus stoppt das ganze Warmwasser-Modul, auch den Heizstab
 
 ### Neu in Version 2.0.2
 

@@ -835,7 +835,7 @@
         "name": "Cooling enabled"
       },
       "water_heat_pump": {
-        "name": "Hot water heat pump"
+        "name": "T300 running"
       },
       "immersion_heater": {
         "name": "Immersion heater enabled"
