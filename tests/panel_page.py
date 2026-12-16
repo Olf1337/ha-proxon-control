@@ -789,7 +789,12 @@ def check(page, data: dict) -> dict:
       window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '1.3' }} : {{}};
       await p._whatsNew(); res.again = !R.getElementById('sheet').hidden;
       window.wsAnswer = null; p._config = {{ ...conf, version: '1.3.0', demo: true }};
-      await p._whatsNew(); res.demo = !R.getElementById('sheet').hidden;
+      await p._whatsNew(); await new Promise(z => setTimeout(z, 300)); res.demo = !R.getElementById('sheet').hidden;
+      // the demo: the tour instead, through all its stops (switching tabs), back home at the end, remembered
+      const tour = R.getElementById('tour'), seen = []; res.tour = !tour.hidden;
+      for (let k = 0; k < 9 && !tour.hidden; k++) {{ seen.push([p._current || 'home', R.getElementById('tour-h').textContent]); R.getElementById('tour-next').click();
+        await new Promise(z => setTimeout(z, 150)); }}
+      res.tourSeen = seen; res.tourEnd = [tour.hidden, p._current || 'home', (window.ws.find(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_tour') || {{}}).value];
       p._config = conf; window.wsAnswer = null; return res; }}""")
     if data.get("card"):
         r["card"] = check_card(page, data)

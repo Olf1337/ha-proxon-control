@@ -162,7 +162,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         hidden, tiles, nxt = r["milestones"]
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         nw = r["whats_new"]
+        tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
         assert nw == {"open": True, "items": 4, "saved": "1.3", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
+        assert tour[0] and [t for t, _ in tour[1]][:5] == ["home", "home", "home", "home", "energy"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
+        assert tour[2] == [True, "home", True], f"{width}: tour end {tour}"
         c = r["card"]
         assert [v.endswith("°") for v in c["tiles"][:2]] == [True, True] and len(c["tiles"]) == 3, f"{width}: card values {c}"
         assert c["chip"] != "–" and c["water"].endswith("°") and c["fan"] == 4, f"{width}: card {c}"

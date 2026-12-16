@@ -56,6 +56,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP
   and cost, to your phone if you like (options: Monthly report, Also send it to).
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
+- **Guided tour** – explains the page step by step (bottom of the settings).
 - **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
   Control desk, Tile wall), light and dark, phone to desktop.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,

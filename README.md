@@ -56,6 +56,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Monatsrückblick und Monatsbericht** – dieselben Karten für jeden Monat; am 1. eine Benachrichtigung mit Wärme, Strom, COP
   und Kosten, auf Wunsch aufs Handy (Optionen: Monatsbericht, Zusätzlich senden an).
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.
+- **Geführte Tour** – erklärt die Seite Schritt für Schritt (Einstellungen ganz unten).
 - **Eigene Seite „Proxon“** – Anlage als animiertes Schaubild, Warmwasser, Räume, Energie, Einstellungen. Vier Designs
   (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,

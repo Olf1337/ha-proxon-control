@@ -57,6 +57,14 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
+    tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
+      steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
+        ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
+        ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
+        ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
+        ["Energie", "Jahres- und Monatsrückblick, der Ausblick auf die nächste Woche, Meilensteine und der Verbrauch."],
+        ["Einstellungen", "Automatiken, Warmwasser, Zeitplan, Urlaub und das Design der Seite."],
+        ["Anpassen", "Bereiche ein- und ausblenden und verschieben – gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
@@ -201,6 +209,14 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
+    tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
+      steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
+        ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
+        ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
+        ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
+        ["Energy", "Year and month in review, the week ahead, milestones and the consumption."],
+        ["Settings", "Automations, hot water, schedule, holidays and the page's look."],
+        ["Customise", "Show, hide and move sections – saved for your user. You find the tour again at the bottom of the settings."]] },
     ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
@@ -523,6 +539,16 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-card { display: grid; gap: 10px; align-content: start; }
 .yr-teaser { display: grid; gap: 6px; justify-items: start; text-align: left; width: 100%; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .yr-teaser:disabled { cursor: default; }
+.tour { position: fixed; inset: 0; z-index: 40; }
+.tour-hole { position: fixed; border-radius: 22px; box-shadow: 0 0 0 200vmax rgba(8,14,22,.55); pointer-events: none; transition: left .3s, top .3s, width .3s, height .3s; }
+.tour-box { position: fixed; display: grid; gap: 6px; padding: 18px 20px; border-radius: 22px; background: var(--surface-solid); color: var(--fg); box-shadow: 0 18px 50px rgba(0,0,0,.3); transition: left .3s, top .3s; }
+.tour-box h3 { margin: 0; font: 700 1.25rem/1.2 var(--font-display); } .tour-box p { margin: 0; color: var(--fg-2); line-height: 1.45; }
+.tour-acts { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .tour-acts .link { margin-right: auto; }
+:host .tour-acts .chip:not(:disabled):hover, :host .tour-acts .link:hover, :host #tour-start:hover { color: var(--accent); border-color: var(--accent); }
+.tour-acts .chip:disabled { opacity: .4; }
+.tour-next { border: 0; border-radius: 999px; padding: 9px 18px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.tour-next:hover { filter: brightness(1.1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .tour-hole, .tour-box { transition: none; } }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
 .ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
@@ -1548,6 +1574,9 @@ const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "now", "run", "rec", "mon"
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["1.3"];  // versions (major.minor) that tell what's new once
+const TOUR_KEY = "proxon_control_tour";  // the tour was taken (frontend/set_user_data)
+// the tour's stops: the tab and the section (left out when the look doesn't show it)
+const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
@@ -1828,6 +1857,9 @@ class ProxonPanel extends HTMLElement {
         </div>
         <div class="view" id="v-energy" hidden></div>
         <div class="view" id="v-settings" hidden></div>
+        <div class="tour" id="tour" hidden><div class="tour-hole" id="tour-hole"></div>
+          <div class="tour-box" id="tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-h"><span class="label num" id="tour-n"></span><h3 id="tour-h"></h3><p id="tour-t"></p>
+            <div class="tour-acts"><button class="link" id="tour-skip">${t.tour.skip}</button><button class="chip soft" id="tour-back">${t.tour.back}</button><button class="tour-next" id="tour-next">${t.tour.next}</button></div></div></div>
       </div>
       <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo">${t.undo}</button></div>
       <div class="scrim" id="scrim"></div>
@@ -3127,11 +3159,61 @@ class ProxonPanel extends HTMLElement {
     }
     return out;
   }
+  // the tour: a dimmed page with a hole around one section at a time and a card that says what it is; switches tabs itself
+  async _tourFirst() {
+    try { const r = await this._hass.callWS({ type: "frontend/get_user_data", key: TOUR_KEY }); if (r && r.value) return; } catch (_) { return; }
+    if (this.$("sheet").hidden) this._tour(0);
+  }
+  _tourTarget(i) {
+    const [tab, id] = TOUR[i]; if ((this._current || "home") !== tab) this._tab(tab, true);
+    const el = this.$(id); if (!el) return null;
+    const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none" ? el : null;
+  }
+  _tour(i, dir = 1) {
+    const T = this.t.tour, box = this.$("tour"); if (!box) return;
+    while (i >= 0 && i < TOUR.length && !this._tourTarget(i)) i += dir;  // a section this look doesn't show: on to the next
+    if (i < 0 || i >= TOUR.length) { this._tourEnd(); return; }
+    this._tourAt = i; this._tourEl = this.$(TOUR[i][1]);
+    if (box.hidden) {
+      if (box.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(box);  // fixed to the window, not to the page (a container)
+      setHidden(box, false);
+      this.$("tour-next").onclick = () => this._tour(this._tourAt + 1); this.$("tour-back").onclick = () => this._tour(this._tourAt - 1, -1);
+      this.$("tour-skip").onclick = () => this._tourEnd();
+      this._tourKey = ev => { if (ev.key === "Escape") this._tourEnd(); else if (ev.key === "ArrowRight") this._tour(this._tourAt + 1); else if (ev.key === "ArrowLeft") this._tour(this._tourAt - 1, -1); };
+      window.addEventListener("keydown", this._tourKey);
+      const follow = () => { if (this.$("tour").hidden) return; this._tourPlace(); this._tourRaf = requestAnimationFrame(follow); };
+      this._tourRaf = requestAnimationFrame(follow);
+    }
+    const [h, text] = T.steps[i];
+    setText(this.$("tour-n"), fill(T.step, { n: i + 1, m: TOUR.length })); setText(this.$("tour-h"), h); setText(this.$("tour-t"), text);
+    setDisabled(this.$("tour-back"), i === 0); setText(this.$("tour-next"), i === TOUR.length - 1 ? T.done : T.next);
+    this._tourEl.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
+    this.$("tour-next").focus({ preventScroll: true });
+  }
+  _tourPlace() {
+    const el = this._tourEl; if (!el) return;
+    const r = el.getBoundingClientRect(), pad = 8, hole = this.$("tour-hole"), card = this.$("tour-box"), vw = innerWidth, vh = innerHeight;
+    const st = `left:${Math.round(r.left - pad)}px;top:${Math.round(r.top - pad)}px;width:${Math.round(r.width + 2 * pad)}px;height:${Math.round(r.height + 2 * pad)}px`;
+    if (hole.getAttribute("style") !== st) hole.setAttribute("style", st);
+    const cw = Math.min(360, vw - 24), ch = card.offsetHeight || 180;
+    const below = r.bottom + pad + 12 + ch <= vh, above = r.top - pad - 12 - ch >= 0;
+    const top = below ? r.bottom + pad + 12 : above ? r.top - pad - 12 - ch : vh - ch - 16;  // a big section: at the bottom, over it
+    const left = clamp(r.left + r.width / 2 - cw / 2, 12, vw - cw - 12);
+    const cs = `left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(cw)}px`;
+    if (card.getAttribute("style") !== cs) card.setAttribute("style", cs);
+  }
+  _tourEnd() {
+    if (!this.$("tour") || this.$("tour").hidden) return;
+    setHidden(this.$("tour"), true); cancelAnimationFrame(this._tourRaf); window.removeEventListener("keydown", this._tourKey);
+    this._tourEl = null; this._tab("home", true);
+    Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: TOUR_KEY, value: true })).catch(() => {});
+  }
   // "New in version X": once per Home Assistant user after an update that brings something worth telling (not in the demo,
   // which is new anyway); remembered with the user's frontend data, like the page's layout
   async _whatsNew(force) {
     const v = String((this._config || {}).version || ""), minor = (v.match(/^(\d+\.\d+)/) || [])[1];
-    if (!minor || !WHATS_NEW.includes(minor) || (!force && (this._config || {}).demo)) return;
+    if (!force && (this._config || {}).demo) { this._tourFirst(); return; }  // the demo: the tour once instead
+    if (!minor || !WHATS_NEW.includes(minor)) return;
     if (!force) {
       try {
         const r = await this._hass.callWS({ type: "frontend/get_user_data", key: SEEN_KEY });
@@ -3143,10 +3225,11 @@ class ProxonPanel extends HTMLElement {
     const seen = () => Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: SEEN_KEY, value: minor })).catch(() => {});
     this._openSheet(`<h3>${fill(N.title, { v: minor })}</h3><p class="sub">${N.sub}</p>
       <ul class="nw-list">${N.items.map(([h, x]) => `<li><b>${esc(h)}</b><span>${esc(x)}</span></li>`).join("")}</ul>
-      <div class="nw-acts">${yearOk ? `<button class="chip soft" id="nw-year">${N.year}</button>` : ""}<button class="chip soft" id="nw-ok">${N.ok}</button>
+      <div class="nw-acts">${yearOk ? `<button class="chip soft" id="nw-year">${N.year}</button>` : ""}<button class="chip soft" id="nw-tour">${this.t.tour.start}</button><button class="chip soft" id="nw-ok">${N.ok}</button>
       <a class="nw-link" href="https://github.com/Olf1337/ha-proxon-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${N.notes}</a></div>`, null, () => {
       seen();
       this.$("nw-ok").addEventListener("click", () => this._closeSheet());
+      this.$("nw-tour").addEventListener("click", () => { this._closeSheet(); setTimeout(() => this._tour(0), 400); });
       const y = this.$("nw-year"); if (y) y.addEventListener("click", () => this._sheetYear(null));
     });
   }
@@ -3487,7 +3570,8 @@ class ProxonPanel extends HTMLElement {
           <span class="sa-t"><b>${t.s[p.id]}</b><small id="navsum-${p.id}"></small></span></button>`).join("")}</nav>
         <div class="sa-detail"><button class="sa-back" id="sa-back">‹ ${t.settings}</button>
           ${pages.map(p => `<section class="group sa-page" id="page-${p.id}" hidden><h2 class="sa-h">${icon(p.id, p.color)}${t.s[p.id]}</h2>${p.html}</section>`).join("")}</div>
-      </div>${ver ? `<p class="version num">Proxon Control ${ver}</p>` : ""}`;
+      </div><p class="version num">${ver ? `Proxon Control ${ver} · ` : ""}<button class="link" id="tour-start">${t.tour.start}</button></p>`;
+    this.$("tour-start").addEventListener("click", () => this._tour(0));
     const v = this.$("v-settings");
     for (const sec of SETTINGS) for (const [kind, key] of sec.rows) {
       if (kind === "switch" && v.querySelector(`#set-${CSS.escape(key)}`)) v.querySelector(`#set-${CSS.escape(key)}`).addEventListener("click", () => this._toggle(key));
