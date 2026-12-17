@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.util import dt as dt_util
 
 from custom_components.proxon_control import outlook as O
 
@@ -40,7 +41,7 @@ async def test_sensor_from_the_weather_forecast(hass: HomeAssistant, device) -> 
 
     async def forecasts(call: ServiceCall) -> ServiceResponse:
         calls.append(call)
-        start = date.today()
+        start = dt_util.now().date()
         return {"weather.home": {"forecast": [{"datetime": (start + timedelta(days=i)).isoformat(), "temperature": 4.0 - i, "templow": -i}
                                               for i in range(9)]}}
 
@@ -54,7 +55,7 @@ async def test_sensor_from_the_weather_forecast(hass: HomeAssistant, device) -> 
     await hass.async_block_till_done()
     state = hass.states.get(sensor)
     week = state.attributes["days"]
-    assert len(week) == 7 and week[0]["d"] == (date.today() + timedelta(days=1)).isoformat()  # today itself is not ahead
+    assert len(week) == 7 and week[0]["d"] == (dt_util.now().date() + timedelta(days=1)).isoformat()  # today itself is not ahead
     assert float(state.state) == round(sum(d["power"] for d in week), 1) and state.attributes["weather_entity"] == "weather.home"
     assert state.attributes["learned_days"] == 40 and state.attributes["heat"] > 0
     assert calls[-1].data == {"entity_id": "weather.home", "type": "daily"}
