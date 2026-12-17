@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.0.5:** contains everything from 2.0.5b1 and 2.0.5b2: wall tablet view (`/proxon?kiosk`); new tab "Review" (year and month in review, savings calculator, months, house check, milestones); energy tab tidied; room limits (lowest and highest target per room); heating panel check; mould watch with the automation "more ventilation"; warm at per room; what's new as a short tour after an update; an open page reloads itself after an update; new README screenshots. Fixed: entering a heating panel's power closed the page; the page a few pixels too wide on a phone.
+
 **New in 2.0.5b2 (beta):** Mould watch: per room the humidity at the coldest spot of its outside walls (DIN 4108-2, from the extract air's humidity and the outdoor temperature); 80 % or more for 6 hours: a notice on the page, sensor "Mould risk" per room, sensor "Indoor dew point"; automation "Mould watch: more ventilation" raises the fan level by one meanwhile and puts it back afterwards. Warm at per room: a room below its target and warming up shows when it will be there (tile "Target · 18:40", room sheet, wall tablet), from its rise now or, while its heating panel heats, from its own learned warm-up rate; sensor "Warm at" per room. Automation headings show the accent colour on hover. README: new screenshots, feature list up to date.
 
 **New in 2.0.5b1 (beta):** Wall tablet view: the page with `?kiosk` (e.g. `/proxon?kiosk`) shows a large clock, the date, the state in two lines, ventilation − / +, the immersion heater, boost and party mode, and the rooms with their target (a tap opens the room); no tabs or settings; full screen button (screen kept on); dimmed from 10 pm to 6 am, bright for a minute after a touch; link under Settings → Look. New tab "Review": year and month in review, savings calculator, the months table, house check and milestones (5 shown, "show all" for the rest). Energy tab tidied: now and running time on top, then the chart, heater and heat recovery side by side, the week ahead; the setup hints at the end. Fixed: on a phone the page was a few pixels wider than the screen after a tab slid in from the right (it could be pushed sideways). What's new as a short tour: after an update the page shows each new thing at its place once (next, or skip); remembered per user. After an update an open page reloads by itself (once, when nothing is open) - no more browser refresh. Heating panel check: a panel heating for over 3 hours while its room doesn't get warmer shows as a notice on the page and under Repairs, sensor "Heating panel without effect" per room. Room limits: lowest and highest target per room (admins, in the room's sheet or action `set_room_limits`), for the page, card, thermostat, room plan and party mode; a target set outside them elsewhere (room panel, Proxon app) is put back. Fixed: entering a room's heating panel power closed the open page (the integration reloaded); the energy sensor now comes without a reload.
@@ -319,6 +321,21 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.0.5
+
+Enthält alles aus 2.0.5b1 und 2.0.5b2:
+
+- Wand-Tablet-Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt
+- Neuer Tab „Rückblick“: Jahres- und Monatsrückblick, Spar-Rechner, Monate, Haus-Check, Meilensteine
+- Energie-Tab aufgeräumt: oben Jetzt und Laufzeit, Heizstab und Wärmerückgewinnung nebeneinander
+- Grenzen je Raum: niedrigstes und höchstes Soll (Admins), gilt überall
+- Wärmeelement-Check: Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird
+- Schimmel-Wächter: Feuchte an der kältesten Wandstelle je Raum, Automation „mehr lüften“
+- Warm um je Raum: an der Kachel „Soll · 18:40“, jeder Raum lernt sein Tempo
+- Neuigkeiten als kurze Tour nach einem Update; offene Seite lädt nach einem Update von selbst neu
+- README mit neuen Bildern
+- Behoben: Heizpanel-Leistung eintragen schloss die Seite; Seite am Handy ein paar Pixel zu breit
 
 ### Neu in Version 2.0.5b2 (Beta)
 
