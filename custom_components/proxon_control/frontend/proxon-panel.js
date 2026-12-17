@@ -587,6 +587,8 @@ button { font: inherit; color: inherit; }
 .tabs button { transition: color 160ms ease, background 160ms ease; }
 @media (hover: hover) { :host .tabs button:not([aria-selected="true"]):hover { color: var(--accent); } }
 /* energy: one colour per part of the consumption */
+/* the tabs slide in by 24 px: Chrome keeps that width as page width afterwards (a few px to scroll sideways on a phone) */
+:host { overflow-x: clip; }
 :host { --e-comp: #8e6fd6; --e-vent: #3b8fd9; --e-water: #f07a3a; }
 :host([dark]) { --e-comp: #a98cf0; --e-vent: #5aa8ec; --e-water: #f58a4c; }
 .e-rec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
