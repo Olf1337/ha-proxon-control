@@ -26,7 +26,7 @@ Your Proxon unit (fresh-air heat technology, T300 hot-water heat pump) fully in 
 Proxon app: **Device ID + password**. Local in the home network, Proxon's server as fallback.
 
 > **See it first, then decide – demo mode:** install, choose **"Demo"** in the setup dialog. A simulated unit shows every function
-> with live values: diagram, hot water, rooms, energy, automations, all looks. No unit, account or network needed. Connect your
+> with live values: diagram, hot water, rooms, energy, review, automations, all looks. No unit, account or network needed. Connect your
 > real unit later via *⋮ → Reconfigure* – the demo is removed without a trace.
 
 <p align="center">
@@ -36,33 +36,44 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 <p align="center">
   <img src="docs/panel-tiles-phone.png" width="24%" alt="Tile wall on a phone">
   <img src="docs/panel-soft-phone.png" width="24%" alt="Soft on a phone">
-  <img src="docs/panel-energy.png" width="49%" alt="Energy with costs and CSV download">
+  <img src="docs/panel-energy.png" width="49%" alt="Energy: now, running time and chart">
+</p>
+<p align="center">
+  <img src="docs/panel-review.png" width="49%" alt="Review: year, month, savings calculator and months">
+  <img src="docs/panel-kiosk.png" width="49%" alt="Wall tablet: clock, state, ventilation, hot water and rooms">
 </p>
 <p align="center"><sub>Taken with the built-in demo unit. The interface follows Home Assistant's language (German and English).</sub></p>
 
 ## Features
 
+- **Own page "Proxon"** – tabs Home, Energy, Review, Settings; the unit as an animated diagram.
+  Four looks (Liquid Glass, Soft, Control desk, Tile wall), light and dark, phone to desktop.
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
+- **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
+- **Window open** – seen from the falling temperature, sensor per room.
+- **Heating panel check** – a notice when a panel heats for over 3 h and the room doesn't get warmer.
 - **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
 - **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
+- **Heater balance** – the immersion heater's energy, cost, hours and boost share per month.
 - **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
   per day, operating hours.
-- **Energy and costs** – per day, week, month, year; forecast, comparison, CSV export, monthly overview with COP and defrosts.
-- **Year in review** – the year as swipeable cards: heat, year COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery,
-  comfort per room. As pictures or all cards as a PDF.
-  Save or share each card as an image.
-- **Milestones** – heat, CO₂ saved, cold days, best COP, days without a fault; new ones as a notification.
-- **Savings calculator** – what 1 °C less (or more) changes in power and euros a year, from the unit's own heating days.
-- **Week ahead** – power, heat, COP and defrosts of the next 7 days from the weather forecast and the unit's own days.
-- **Month in review and monthly report** – the same cards for every month; on the 1st a notification with heat, power, COP
-  and cost, to your phone if you like (options: Monthly report, Also send it to).
+- **Energy** – now and running time, per day, week, month, year; forecast, comparison, CSV export, costs, week ahead.
+- **Energy dashboard with one click** – adds the unit's electricity to Home Assistant's energy dashboard.
+- **Review** – its own tab:
+  - year and month in review as swipeable cards: heat, COP, CO₂ against gas, cost, coldest day, defrosts, heat recovery,
+    comfort per room; as pictures or a PDF
+  - savings calculator: what 1 °C less (or more) changes in power and euros a year
+  - months with COP, power, cost, defrosts and heat recovery
+  - house check: heat need per degree (W/K), heating limit, with the living area a rough class
+  - milestones: heat, CO₂ saved, cold days, best COP, days without a fault
+- **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
+- **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
-- **Guided tour** – explains the page step by step (bottom of the settings).
-- **Own page "Proxon"** – the unit as an animated diagram, hot water, rooms, energy, settings. Four looks (Liquid Glass, Soft,
-  Control desk, Tile wall), light and dark, phone to desktop.
+- **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
-  unit offline, dry air, falling heat recovery.
+  unit offline, heating panel without effect, falling heat recovery.
+- **Back up data** – the days as a file to download and play back, every Monday automatically into `proxon_control_backups`.
 - **Every change is read back** – what you see is what the unit actually took over.
 
 <p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Year in review: cards for the year, heat, coldest day and heat recovery"></p>
@@ -100,20 +111,12 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Hot water with solar surplus | heats the tank higher while there is solar power left |
 | Hot water with cheap power | heats at a low electricity price (dynamic tariff) |
 | Hot-water boost | the immersion heater helps when the hot water falls below a limit (hot-water target 55 °C and heater target 60 °C meanwhile) |
-| Heater balance | the immersion heater's energy, cost, hours and boost share per month, card in the energy tab, in the monthly report |
-| Wall tablet | its own view `/proxon?kiosk`: a large clock, the state, ventilation, heater, boost/party and the rooms; full screen, dimmed at night |
-| Review | its own tab: year and month in review, savings calculator, months table, house check, milestones |
-| Heating panel check | a notice when a panel heats for over 3 h and the room doesn't get warmer (page, Repairs, sensor per room) |
-| Room limits | lowest and highest target per room (admins); applies everywhere, a target outside them is put back |
-| House check | the house's heat need per degree (W/K), heating limit, heat a year; with the living area a rough class (passive house … unrenovated) |
-| Weekly report | every Monday a short notification about last week (can be switched off, optionally to a phone) |
-| Energy dashboard | one click in the energy tab adds the unit's electricity to Home Assistant's energy dashboard |
-| Back up data | the days as a file to download and play back (Settings → Back up data), every Monday automatically into `proxon_control_backups` |
 | Shower supply instead of temperature | target in minutes of showering instead of degrees |
 | Legionella protection with sun / planned | 60 °C, preferably with solar power or at a fixed time |
 | Cooling with solar surplus | releases cooling when there is solar power left and it is too warm |
 | Summer night cooling | ventilates more when it is cooler outside; heat protection when it is warmer outside |
 | Summer/winter automatically | switches the operating mode by outdoor temperature |
+| Window open: no heating | locks a room's heating panel while a window is open there |
 | Block electric heating | no room heats electrically; afterwards the old releases apply again |
 | Holiday with a plan | departure and return; everything is restored afterwards |
 | Room schedule | per room comfort and setback times (Mon–Fri, Sat–Sun); changes by hand stay until the next switch |

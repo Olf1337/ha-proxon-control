@@ -26,7 +26,7 @@ Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komple
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
 
 > **Erst ansehen, dann entscheiden – Demo-Modus:** Installieren, bei der Einrichtung **„Demo“** wählen. Eine simulierte Anlage
-> zeigt alle Funktionen mit lebendigen Werten: Schaubild, Warmwasser, Räume, Energie, Automationen, alle Designs. Keine Anlage,
+> zeigt alle Funktionen mit lebendigen Werten: Schaubild, Warmwasser, Räume, Energie, Rückblick, Automationen, alle Designs. Keine Anlage,
 > kein Konto, kein Netzwerk nötig. Später mit *⋮ → Neu konfigurieren* die echte Anlage verbinden – die Demo verschwindet spurlos.
 
 <p align="center">
@@ -36,33 +36,45 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 <p align="center">
   <img src="docs/panel-tiles-phone.png" width="24%" alt="Kachelwand auf dem Handy">
   <img src="docs/panel-soft-phone.png" width="24%" alt="Soft auf dem Handy">
-  <img src="docs/panel-energy.png" width="49%" alt="Energie mit Kosten und CSV-Download">
+  <img src="docs/panel-energy.png" width="49%" alt="Energie: Jetzt, Laufzeit und Diagramm">
+</p>
+<p align="center">
+  <img src="docs/panel-review.png" width="49%" alt="Rückblick: Jahr, Monat, Spar-Rechner und Monate">
+  <img src="docs/panel-kiosk.png" width="49%" alt="Wand-Tablet: Uhr, Zustand, Lüftung, Warmwasser und Räume">
 </p>
 <p align="center"><sub>Aufnahmen mit der eingebauten Demo-Anlage.</sub></p>
 
 
 ## Funktionen
 
+- **Eigene Seite „Proxon“** – Tabs Zuhause, Energie, Rückblick, Einstellungen; Anlage als animiertes Schaubild.
+  Vier Designs (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
+- **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
+- **Fenster offen** – erkannt am Temperaturabfall, Sensor je Raum.
+- **Wärmeelement-Check** – Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird.
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
+- **Heizstab-Bilanz** – Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat.
 - **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
   Vereisung und Abtauen je Tag, Betriebsstunden.
-- **Energie und Kosten** – je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Monatsübersicht mit COP und Abtauen.
-- **Jahresrückblick** – das Jahr als Karten zum Wischen: Wärme, Jahres-COP, CO₂ gegenüber Gas, Kosten, kältester Tag, Abtauen,
-  Wärmerückgewinnung, Wohlfühlen je Raum. Als Bild oder alle Karten als PDF. Jede Karte als Bild speichern oder teilen.
-- **Meilensteine** – Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung; neue als Benachrichtigung.
-- **Spar-Rechner** – was 1 °C weniger (oder mehr) im Jahr an Strom und Euro ändert, aus den eigenen Heiztagen.
-- **Wochen-Ausblick** – Strom, Wärme, COP und Abtauen der nächsten 7 Tage aus Wettervorhersage und eigenen Tagen.
-- **Monatsrückblick und Monatsbericht** – dieselben Karten für jeden Monat; am 1. eine Benachrichtigung mit Wärme, Strom, COP
-  und Kosten, auf Wunsch aufs Handy (Optionen: Monatsbericht, Zusätzlich senden an).
+- **Energie** – Jetzt und Laufzeit, je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Kosten, Wochen-Ausblick.
+- **Energie-Dashboard per Klick** – trägt den Strom der Anlage ins Energie-Dashboard von Home Assistant ein.
+- **Rückblick** – eigener Tab:
+  - Jahres- und Monatsrückblick als Karten zum Wischen: Wärme, COP, CO₂ gegenüber Gas, Kosten, kältester Tag, Abtauen,
+    Wärmerückgewinnung, Wohlfühlen je Raum; als Bild oder PDF
+  - Spar-Rechner: was 1 °C weniger (oder mehr) im Jahr an Strom und Euro ändert
+  - Monate mit COP, Strom, Kosten, Abtauen und Wärmerückgewinnung
+  - Haus-Check: Wärmebedarf je Grad (W/K), Heizgrenze, mit Wohnfläche eine grobe Einordnung
+  - Meilensteine: Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung
+- **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
+- **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
-- **Geführte Tour** – erklärt die Seite Schritt für Schritt (Einstellungen ganz unten).
-- **Eigene Seite „Proxon“** – Anlage als animiertes Schaubild, Warmwasser, Räume, Energie, Einstellungen. Vier Designs
-  (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
+- **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
-  Anlage offline, trockene Luft, sinkende Wärmerückgewinnung.
+  Anlage offline, Wärmeelement ohne Wirkung, sinkende Wärmerückgewinnung.
+- **Daten sichern** – Tageswerte als Datei herunterladen und einspielen, jeden Montag automatisch in `proxon_control_backups`.
 - **Jede Änderung wird zurückgelesen** – angezeigt wird, was die Anlage wirklich übernommen hat.
 
 <p align="center"><img src="docs/jahresrueckblick.png" width="100%" alt="Jahresrückblick: Karten zu Jahr, Wärme, kältestem Tag und Wärmerückgewinnung"></p>
@@ -100,20 +112,12 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Warmwasser mit PV-Überschuss | lädt den Speicher höher, solange Solarstrom übrig ist |
 | Warmwasser mit günstigem Strom | lädt bei niedrigem Strompreis (dynamischer Tarif) |
 | Warmwasser-Boost | Heizstab springt ein, wenn das Warmwasser unter eine Grenze fällt (Warmwasser-Soll solange auf 55 °C, Heizstab-Soll auf 60 °C) |
-| Heizstab-Bilanz | Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat, Karte im Energie-Tab, im Monatsbericht |
-| Wand-Tablet | eigene Ansicht `/proxon?kiosk`: große Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party und die Räume; Vollbild, nachts gedimmt |
-| Rückblick | eigener Tab: Jahres- und Monatsrückblick, Spar-Rechner, Monatstabelle, Haus-Check, Meilensteine |
-| Wärmeelement-Check | Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird (Panel, Reparaturen, Sensor je Raum) |
-| Grenzen je Raum | niedrigstes und höchstes Soll je Raum (Admins); gilt überall, ein Soll außerhalb wird zurückgesetzt |
-| Haus-Check | Wärmebedarf des Hauses je Grad (W/K), Heizgrenze, Heizwärme im Jahr; mit der Wohnfläche eine grobe Einordnung (Passivhaus … unsaniert) |
-| Wochenbericht | jeden Montag eine kurze Benachrichtigung zur Vorwoche (abschaltbar, optional aufs Handy) |
-| Energie-Dashboard | ein Klick im Energie-Tab trägt den Strom der Anlage ins Energie-Dashboard von Home Assistant ein |
-| Daten sichern | Tageswerte als Datei herunterladen und einspielen (Einstellungen → Daten sichern), jeden Montag automatisch in `proxon_control_backups` |
 | Duschvorrat statt Temperatur | Soll in Minuten Duschen statt in Grad |
 | Legionellenschutz mit Sonne / geplant | 60 °C bevorzugt mit Solarstrom oder zu festem Termin |
 | Kühlen mit PV-Überschuss | gibt die Kühlung frei, wenn Solarstrom übrig und es zu warm ist |
 | Sommer-Nachtkühlung | lüftet stärker, wenn es draußen kühler ist; Hitzeschutz, wenn draußen wärmer |
 | Sommer/Winter automatisch | wechselt die Betriebsart nach Außentemperatur |
+| Fenster offen: Heizen sperren | sperrt das Wärmeelement eines Raums, solange dort ein Fenster offen ist |
 | Elektrisches Heizen sperren | kein Raum heizt elektrisch; danach gelten die alten Freigaben wieder |
 | Raum-Wochenplan | je Raum Komfort- und Absenkzeiten (Mo–Fr, Sa–So); Handänderungen bleiben bis zum nächsten Wechsel |
 | Partymodus | Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück |
