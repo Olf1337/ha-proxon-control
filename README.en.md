@@ -102,7 +102,7 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Hot-water boost | the immersion heater helps when the hot water falls below a limit (hot-water target 55 °C and heater target 60 °C meanwhile) |
 | Heater balance | the immersion heater's energy, cost, hours and boost share per month, card in the energy tab, in the monthly report |
 | Wall tablet | its own view `/proxon?kiosk`: a large clock, the state, ventilation, heater, boost/party and the rooms; full screen, dimmed at night |
-| Review | its own tab: year and month in review, savings calculator, house check, milestones |
+| Review | its own tab: year and month in review, savings calculator, months table, house check, milestones |
 | House check | the house's heat need per degree (W/K), heating limit, heat a year; with the living area a rough class (passive house … unrenovated) |
 | Weekly report | every Monday a short notification about last week (can be switched off, optionally to a phone) |
 | Energy dashboard | one click in the energy tab adds the unit's electricity to Home Assistant's energy dashboard |

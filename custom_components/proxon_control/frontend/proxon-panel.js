@@ -3035,7 +3035,7 @@ class ProxonPanel extends HTMLElement {
         <div class="ms-grid" id="ms-grid"></div><button class="link ms-all" id="ms-all" hidden></button><div class="ms-next" id="ms-next"></div></section>
       <div class="e-foot"><p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp} →</a></p><p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go} →</button></p>
       <p class="e-note">${e.note}</p></div>`;
-    this.$("v-review").append(...["e-yr-card", "e-house-card", "e-ms-card"].map(id => this.$(id)));  // the looks back: their own tab
+    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"].map(id => this.$(id)));  // the looks back: their own tab
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
     }));

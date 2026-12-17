@@ -188,8 +188,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         eo = r["energy_order"]
         assert eo["ids"][:3] == ["e-grid", "e-main", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
-        assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
-        assert eo["review"] == ["e-yr-card", "e-house-card", "e-ms-card"], f"{width}: review tab {eo}"
+        assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
+        assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
