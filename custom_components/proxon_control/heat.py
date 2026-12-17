@@ -70,6 +70,12 @@ class HeatDay:
     thaw_h: float = 0.0
     thaw_kwh: float = 0.0
     thaw_ct: float = 0.0  # what the defrosts' electricity cost today (with a price)
+    rod_wh: float = 0.0  # the immersion heater today: energy (its rated power while its relay is on), cost, starts, hours,
+    rod_ct: float = 0.0  # hours while the hot-water boost had released it
+    rod_n: float = 0.0
+    rod_h: float = 0.0
+    rod_boost_h: float = 0.0
+    rod_seen: bool = False  # the unit reports a heater (hot-water module): its fields go into the day points
     rec_sum: float = 0.0  # heat recovery (%) added up while it can be measured, for the day's average
     rec_n: int = 0
     rpm: dict | None = None  # per running level: supply and extract fan speed added up, for the day's average
@@ -100,6 +106,7 @@ class HeatTracker:
                 self._close_day()
             d.day, d.hp_wh, d.hx_wh, d.comp_wh, d.fan_wh, d.cost_ct, d.t_sum, d.t_n = day, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
             d.thaw_n, d.thaw_h, d.thaw_kwh, d.thaw_ct, d.rec_sum, d.rec_n = 0.0, 0.0, 0.0, 0.0, 0.0, 0
+            d.rod_wh, d.rod_ct, d.rod_n, d.rod_h, d.rod_boost_h = 0.0, 0.0, 0.0, 0.0, 0.0
             d.rpm = {}
             last = None  # the part before midnight is left out (a reading or two)
         if now_values:
@@ -112,6 +119,11 @@ class HeatTracker:
                 d.fan_wh += max(0.0, _num(values, "LeistungLueftung") or 0.0) * hours
                 if price_ct is not None:
                     d.cost_ct += comp_wh / 1000 * price_ct
+                if values.get("T300RelaisHeizstab"):
+                    rod_wh = max(0.0, _num(values, "LeistungHeizstab") or 0.0) * hours
+                    d.rod_wh += rod_wh
+                    if price_ct is not None:
+                        d.rod_ct += rod_wh / 1000 * price_ct
             if (outdoor := _num(values, "T3Frischluft")) is not None:
                 d.t_sum, d.t_n = d.t_sum + outdoor, d.t_n + 1
             level, sup, ext = _num(values, "IstLuefterstufe"), _num(values, "DrehzahlZuluft"), _num(values, "DrehzahlAbluft")
@@ -123,6 +135,11 @@ class HeatTracker:
             if (rec := heat_recovery(values)) is not None:
                 d.rec_sum, d.rec_n = d.rec_sum + rec, d.rec_n + 1
             # the day's defrosts (counted elsewhere, reset at midnight): kept as last seen for the day's point
+            for key, field in (("HeizstabStartsHeute", "rod_n"), ("HeizstabLaufzeitHeute", "rod_h"),
+                               ("HeizstabBoostLaufzeitHeute", "rod_boost_h")):
+                if (v := _num(values, key)) is not None:
+                    setattr(d, field, v)
+                    d.rod_seen = True
             for key, field in (("AbtauenStartsHeute", "thaw_n"), ("AbtauenLaufzeitHeute", "thaw_h"), ("AbtauenEnergieHeute", "thaw_kwh")):
                 if (v := _num(values, key)) is not None:
                     if field == "thaw_kwh" and price_ct is not None and v > d.thaw_kwh:
@@ -158,6 +175,9 @@ class HeatTracker:
                 "thaw": int(d.thaw_n), "thaw_h": round(d.thaw_h, 2), "thaw_kwh": round(d.thaw_kwh, 2),
                 "thaw_ct": round(d.thaw_ct, 1) if d.thaw_ct else None,
                 "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None,
+                **({"rod": int(d.rod_n), "rod_h": round(d.rod_h, 2), "rod_kwh": round(d.rod_wh / 1000, 2),
+                    "rod_ct": round(d.rod_ct, 1) if d.rod_ct else None, "rod_boost_h": round(d.rod_boost_h, 2)}
+                   if d.rod_seen else {}),
                 "rpm": {k: [round(s / n), round(e / n)] for k, (s, e, n) in (d.rpm or {}).items() if n >= 30} or None}
 
     def _close_day(self) -> None:

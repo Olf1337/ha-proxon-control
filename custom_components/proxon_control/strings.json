@@ -699,6 +699,9 @@
       "outlook_power": {
         "name": "Power next 7 days"
       },
+      "heater_month": {
+        "name": "Immersion heater this month"
+      },
       "comfort_yesterday": {
         "name": "Comfort yesterday"
       },
@@ -1130,6 +1133,9 @@
     }
   },
   "exceptions": {
+    "backup_invalid": {
+      "message": "The file is not a matching Proxon Control backup ({reason})."
+    },
     "level_locked": {
       "message": "In ECO Comfort mode and during boost ventilation the unit sets the level itself."
     },
@@ -1347,6 +1353,30 @@
         "weekend": {
           "name": "Weekend",
           "description": "Up to two periods, e.g. 08:00-22:00."
+        }
+      }
+    },
+    "export_data": {
+      "name": "Export data",
+      "description": "Returns the collected days (heat, COP, defrosts, immersion heater), the comfort days and the learned hot-water values as a backup – without login data.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        }
+      }
+    },
+    "import_data": {
+      "name": "Import data",
+      "description": "Adds days and learned values from a backup. Days already there stay as they are.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "data": {
+          "name": "Backup",
+          "description": "Content of the backup file (JSON)."
         }
       }
     }

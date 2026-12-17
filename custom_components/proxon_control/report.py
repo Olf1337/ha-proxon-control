@@ -19,6 +19,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import rod as ROD
 from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +34,7 @@ TEXT: dict[str, dict[str, Any]] = {
         "title": "Proxon – {month}", "heat": "Wärme: **{v} kWh**", "power": "Strom: **{v} kWh**", "cop": "COP **{v}**",
         "cost": "Kosten: **{v} €**", "saved": "{v} € weniger als mit Gas", "more": "{v} € mehr als mit Gas",
         "outside": "Außen Ø **{v} °C**", "cold": "kältester Tag {v} °C am {d}", "thaw": "Abtauen: {n}-mal",
+        "rod": "Heizstab: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "davon Boost {h} h",
         "last_year": "Vorjahresmonat: COP {cop}, {heat} kWh Wärme", "days": "aus {n} von {of} Tagen",
         "page": "Alle Karten zum Monat: Seite Proxon → Energie → Monatsrückblick.",
     },
@@ -41,6 +43,7 @@ TEXT: dict[str, dict[str, Any]] = {
         "title": "Proxon – {month}", "heat": "Heat: **{v} kWh**", "power": "Power: **{v} kWh**", "cop": "COP **{v}**",
         "cost": "Cost: **{v} €**", "saved": "{v} € less than with gas", "more": "{v} € more than with gas",
         "outside": "Outdoor avg. **{v} °C**", "cold": "coldest day {v} °C on {d}", "thaw": "Defrosts: {n}",
+        "rod": "Immersion heater: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "boost {h} h of it",
         "last_year": "Same month last year: COP {cop}, {heat} kWh of heat", "days": "from {n} of {of} days",
         "page": "All cards of the month: Proxon page → Energy → Month in review.",
     },
@@ -83,6 +86,7 @@ def summary(days: list[dict], year: int, month: int) -> dict[str, Any] | None:
         "t": round(sum(t for t, _ in temps) / len(temps), 1) if temps else None,
         "cold": {"t": cold[0], "d": cold[1]} if cold else None,
         "thaw": int(sum(int(p.get("thaw") or 0) for p in month_days)),
+        "rod": ROD.month_balance(month_days, prefix),
     }
 
 
@@ -117,6 +121,13 @@ def render(days: list[dict], year: int, month: int, language: str, price_ct: flo
                      + t["cold"].format(v=_num(s["cold"]["t"], 1, lang), d=d.strftime("%d.%m." if lang == "de" else "%b %d")))
     if s["thaw"]:
         lines.append(f"- {t['thaw'].format(n=s['thaw'])}")
+    if (rod := s.get("rod")) and rod["hours"] > 0:
+        parts = [t["rod"].format(kwh=_num(rod["kwh"], 1, lang), h=_num(rod["hours"], 1, lang))]
+        if rod["cost"] is not None:
+            parts.append(t["rod_cost"].format(v=_num(rod["cost"], 2, lang)))
+        if rod["boost_hours"] > 0:
+            parts.append(t["rod_boost"].format(h=_num(rod["boost_hours"], 1, lang)))
+        lines.append(f"- {' · '.join(parts)}")
     if (before := summary(days, year - 1, month)) and before["cop"]:
         lines.append(f"- {t['last_year'].format(cop=_num(before['cop'], 1, lang), heat=_num(before['heat'], 0, lang))}")
     lines.append(f"\n_{t['days'].format(n=s['n'], of=s['of'])}_ · {t['page']}")

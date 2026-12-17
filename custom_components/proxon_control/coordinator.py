@@ -44,6 +44,7 @@ from .trace import ChangeTrace
 from .windows import WindowWatch
 
 if TYPE_CHECKING:
+    from .backup import AutoBackup
     from .comfort_manager import ComfortManager
     from .demo import DemoApi
     from .energy_manager import EnergyManager
@@ -75,6 +76,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     report: MonthlyReport
     outlook: Outlook
     milestones: Milestones
+    backup: AutoBackup
     party: PartyMode
     room_plan: RoomPlan
 
@@ -289,6 +291,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["WarmwasserDuschminuten"] = minutes
                 data["WarmwasserHeissLiter"] = hot_liters(data, self.shower[0])
             interval = self.update_interval.total_seconds() if self.update_interval else 0
+            comfort = getattr(self, "comfort", None)
+            if comfort is not None and "T300RelaisHeizstab" in data:  # for the heater's balance: how much the boost caused
+                data["HeizstabBoostAktiv"] = 1.0 if comfort.boost.state.active else 0.0
             data.update(self.runtime.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval)))
             data.update(self.panel_energy(data))
             now_heat = heat_now(data, self.airflow)

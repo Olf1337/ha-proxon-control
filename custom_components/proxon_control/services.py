@@ -4,11 +4,12 @@ from __future__ import annotations
 from datetime import time
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
+from .backup import BackupError, async_import, export
 from .const import DOMAIN
 from .coordinator import ProxonCoordinator
 from .entity import schedule_device
@@ -18,6 +19,10 @@ ATTR_CONFIG_ENTRY = "config_entry_id"
 SERVICE_SET_PHASE = "set_schedule_phase"
 SERVICE_COPY_DAY = "copy_schedule_day"
 SERVICE_ROOM_PLAN = "set_room_plan"
+SERVICE_EXPORT = "export_data"
+SERVICE_IMPORT = "import_data"
+EXPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
+IMPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("data"): dict})
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 ROOM_PLAN_SCHEMA = vol.Schema(
     {
@@ -156,3 +161,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
         await coordinator.room_plan.async_set_room(call.data["room"], plan)
 
     hass.services.async_register(DOMAIN, SERVICE_ROOM_PLAN, set_room_plan, schema=ROOM_PLAN_SCHEMA)
+
+    async def export_data(call: ServiceCall) -> ServiceResponse:
+        return export(_coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)))
+
+    async def import_data(call: ServiceCall) -> ServiceResponse:
+        coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
+        try:
+            return dict(await async_import(coordinator, call.data["data"]))
+        except BackupError as err:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="backup_invalid",
+                                         translation_placeholders={"reason": str(err)}) from err
+
+    hass.services.async_register(DOMAIN, SERVICE_EXPORT, export_data, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN, SERVICE_IMPORT, import_data, schema=IMPORT_SCHEMA, supports_response=SupportsResponse.OPTIONAL)

@@ -342,7 +342,7 @@ def check(page, data: dict) -> dict:
         r["settings"][sec] = js(f"""() => {{
           const r = {root}, list = r.querySelector('.sa-list').getBoundingClientRect(), page = r.getElementById('page-' + window.panel._section);
           const items = [...r.querySelectorAll('.sa-item')].map(i => i.getBoundingClientRect()).filter(b => b.width);
-          const rows = [...page.querySelectorAll('.row, .day, .auto-head')].map(e => e.getBoundingClientRect()).filter(b => b.width);
+          const rows = [...page.querySelectorAll('.row, .day, .auto-head, .data-acts')].map(e => e.getBoundingClientRect()).filter(b => b.width);
           return {{
             overflow: Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth,
             items_out: items.filter(b => b.right > list.right + 1).length,
@@ -627,6 +627,18 @@ def check(page, data: dict) -> dict:
       const out = [q('sv-one').hidden, q('sv-row').hidden, getComputedStyle(q('sv-row')).display, q('sv-big').textContent + ' ' + q('sv-u').textContent, q('sv-hint').textContent];
       p.hass = {{ ...window.hassFake }}; await tick();
       out.push(q('sv-row').hidden, /^[−+–]/.test(q('sv-big').textContent)); return out; }}""")
+    # the immersion heater this month: energy, cost, hours, the boost's part, a bar per day, the hint when it runs often
+    r["rod"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('HeizstabMonat'), c = p.id('COPWaermepumpeHeute');
+        const now = new Date(), pre = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-`, st = window.hassFake.states;
+        const days = [1, 2, 3].map(i => ({{ d: pre + String(i).padStart(2, '0'), t: 1, rod: 1, rod_h: i === 2 ? 0 : 1.2, rod_kwh: i === 2 ? 0 : 1.8, rod_boost_h: i === 3 ? 1 : 0 }}));
+        if (!e) return null;
+        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: '3.6', attributes: {{ hours: 2.4, starts: 2, cost: 1.12, boost_share: 42, often_days: 5 }} }},
+          [c]: {{ ...st[c], attributes: {{ ...(st[c] || {{}}).attributes, days }} }} }} }};
+        await new Promise(z => setTimeout(z, 100));
+        const out = [q('e-rod-card').hidden, q('rod-kwh').textContent, q('rod-sub').textContent, q('rod-days').children.length, q('rod-hint').hidden, q('rod-hint').textContent,
+          !!q('data-save'), !!q('data-load')];
+        p.hass = {{ ...window.hassFake }}; await new Promise(z => setTimeout(z, 100));
+        return out; }}""")
     # the simple view: only status, fan level, rooms and hot water; the level as an action; left again by its link
     r["simple"] = js(f"""async () => {{ const p = window.panel, R = {root}, shown = id =>
         getComputedStyle(id === 'simple-exit' ? R.querySelector('p.simple-exit') : R.getElementById(id)).display !== 'none';

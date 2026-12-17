@@ -501,6 +501,9 @@
       "outlook_power": {
         "default": "mdi:weather-partly-snowy-rainy"
       },
+      "heater_month": {
+        "default": "mdi:heating-coil"
+      },
       "comfort_yesterday": {
         "default": "mdi:sofa-outline"
       },
@@ -612,6 +615,12 @@
     },
     "copy_schedule_day": {
       "service": "mdi:content-copy"
+    },
+    "export_data": {
+      "service": "mdi:database-export"
+    },
+    "import_data": {
+      "service": "mdi:database-import"
     },
     "set_room_plan": {
       "service": "mdi:calendar-clock"

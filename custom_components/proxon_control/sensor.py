@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 from . import ProxonConfigEntry
 from . import comfort as CF
 from . import legionella as L
+from . import rod as ROD
 from .api import PATH_KEY
 from .comfort import (
     B_ALREADY_ON,
@@ -388,6 +389,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     # comfort per room and day, for the reviews
     if any(isinstance(data.get(f"NBE{n}Temperatur"), (int, float)) for n in range(ROOM_COUNT)):
         entities.append(ProxonComfort(coordinator))
+    # the immersion heater's balance of this month (energy, hours, cost, how much the boost caused)
+    if "T300RelaisHeizstab" in data:
+        entities.append(ProxonHeaterMonth(coordinator))
     # the week ahead from the weather forecast and the unit's own days
     if "T3Frischluft" in data:
         entities.append(ProxonOutlook(coordinator))
@@ -1276,6 +1280,42 @@ class ProxonComfort(ProxonEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         c = self.coordinator.comfort_days
         return {"days": c.days, "today": c.point()}
+
+
+class ProxonHeaterMonth(ProxonEntity, SensorEntity):
+    """The immersion heater's energy this month; hours, starts, cost and the part the hot-water boost caused as attributes."""
+
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "HeizstabMonat", "heater_month")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    def _days(self) -> list[dict]:
+        """The finished days and today so far."""
+        heat = self.coordinator.heat
+        today = heat.day_point()
+        return [*(p for p in heat.days if not today or p.get("d") != today["d"]), *([today] if today else [])]
+
+    def _balance(self) -> dict | None:
+        return ROD.month_balance(self._days(), dt_util.now().strftime("%Y-%m-"))
+
+    @property
+    def native_value(self) -> float | None:
+        b = self._balance()
+        return b["kwh"] if b else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        days = self._days()
+        b = ROD.month_balance(days, dt_util.now().strftime("%Y-%m-")) or {}
+        return {**{k: b.get(k) for k in ("hours", "starts", "cost", "boost_hours", "boost_share", "days_on")}, "often_days": ROD.often(days)}
 
 
 class ProxonMilestones(ProxonEntity, SensorEntity):

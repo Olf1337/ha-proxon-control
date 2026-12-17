@@ -73,6 +73,11 @@ const TEXT = {
       hint: "aus {n} Heiztagen · {k} kWh Wärme je Grad und Tag",
       none: "Der Rechner braucht zwei Wochen Heiztage – er füllt sich von selbst.", wait: "{n} von 14", waitU: "Heiztagen",
       flat: "Die Heiztage waren bisher zu gleich – der Rechner braucht auch kältere oder mildere Tage." },
+    data: { text: "Tageswerte (Wärme, COP, Abtauen, Heizstab), Komfort-Tage und gelernte Warmwasser-Werte als Datei – z. B. für eine Neuinstallation. Ohne Zugangsdaten.",
+      save: "Herunterladen", load: "Einspielen", auto: "Automatisch jeden Montag in den Ordner proxon_control_backups von Home Assistant (die letzten 4). Einspielen ergänzt nur fehlende Tage.",
+      done: "Eingespielt: {n} Tage, {c} Komfort-Tage ergänzt", bad: "Die Datei ist keine Sicherung von Proxon Control." },
+    rodb: { title: "Heizstab", month: "Heizstab · {m}", sub: "{h} h · {n} Starts", boost: "davon Boost {p} %", none: "lief diesen Monat nicht", plain: "ohne Boost", withBoost: "mit Boost",
+      often: "Lief an {n} der letzten 7 Tage – die Wärmepumpe schafft das Soll allein nicht, oder der Boost springt oft an." },
     ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
@@ -132,7 +137,7 @@ const TEXT = {
     copyWeekdays: "Montag → Dienstag bis Freitag", copyAll: "Montag → alle Tage", span: "{a} bis {b}", sure: "Wirklich? Nochmal tippen", empty: "keine Phase",
     failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} – {b}", onUntil: "An · bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
     s: {
-      auto: "Automatiken", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
+      auto: "Automatiken", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
       season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
@@ -234,6 +239,11 @@ const TEXT = {
       hint: "from {n} heating days · {k} kWh of heat per degree and day",
       none: "The calculator needs two weeks of heating days – it fills up by itself.", wait: "{n} of 14", waitU: "heating days",
       flat: "The heating days were too alike so far – the calculator needs colder or milder ones too." },
+    data: { text: "Days (heat, COP, defrosts, immersion heater), comfort days and learned hot-water values as a file – e.g. for a new installation. No login data.",
+      save: "Download", load: "Play back", auto: "Automatically every Monday into Home Assistant's folder proxon_control_backups (the last 4). Playing back only adds missing days.",
+      done: "Played back: {n} days, {c} comfort days added", bad: "The file is no Proxon Control backup." },
+    rodb: { title: "Immersion heater", month: "Immersion heater · {m}", sub: "{h} h · {n} starts", boost: "boost {p} % of it", none: "didn't run this month", plain: "without boost", withBoost: "with boost",
+      often: "Ran on {n} of the last 7 days – the heat pump alone doesn't reach the target, or the boost starts often." },
     ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
@@ -293,7 +303,7 @@ const TEXT = {
     copyWeekdays: "Monday → Tuesday to Friday", copyAll: "Monday → every day", span: "{a} to {b}", sure: "Sure? Tap again", empty: "no phase",
     failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} – {b}", onUntil: "On · until {d}", nOn: "{a} of {b} on", sections: "Sections",
     s: {
-      auto: "Automations", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
+      auto: "Automations", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
       season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
@@ -388,6 +398,7 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
 const LOOKS = ["glass", "soft", "desk", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
+  data: "M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
   look: "M12 3a9 9 0 1 0 0 18c.9 0 1.5-.6 1.5-1.4 0-.4-.2-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.5-4-8.2-9-8.2zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M16.5 12h.01",
   vent: "M12 12c0-4 1-7 4-7s3 4-4 7zm0 0c4 0 7 1 7 4s-4 3-7-4zm0 0c0 4-1 7-4 7s-3-4 4-7zm0 0c-4 0-7-1-7-4s4-3 7 4z",
   schedule: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M13 14h3M8 17h3",
@@ -599,6 +610,12 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .ms-next { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: .875rem; color: var(--fg-2); margin-top: 4px; }
 .ms-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .ms-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.data-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rod-days { display: flex; align-items: flex-end; gap: 2px; height: 40px; margin-top: 8px; }
+.rod-days i { flex: 1 1 0; min-width: 2px; max-width: 12px; border-radius: 3px; background: var(--accent); opacity: .85; }
+.rod-days i.z { opacity: .18; } .rod-days i.b { background: #f07a3a; }
+.rod-key { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: .8125rem; color: var(--fg-2); }
+.rod-key[hidden] { display: none; } .rod-key i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); } .rod-key i.b { background: #f07a3a; margin-left: 8px; }
 .ol-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .ol-day { display: grid; justify-items: center; gap: 3px; font-size: .8125rem; color: var(--fg-2); }
 .ol-day b { color: var(--fg); font-size: .9375rem; }
@@ -641,6 +658,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .nw-list b { font-weight: 600; } .nw-list span { color: var(--fg-2); font-size: .9375rem; line-height: 1.45; }
 .nw-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 :host .nw-acts .chip:hover, :host .nw-link:hover { color: var(--accent); border-color: var(--accent); }
+:host .data-acts .chip:hover { color: var(--accent); border-color: var(--accent); }
 .nw-link { color: var(--fg-2); font-size: .875rem; align-self: center; }
 :host .yr-save:hover { color: var(--accent); border-color: var(--accent); }
 .e-big { font: 700 2.6rem/1 var(--font-display); letter-spacing: -.03em; }
@@ -1612,7 +1630,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
@@ -2233,7 +2251,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2846,6 +2864,9 @@ class ProxonPanel extends HTMLElement {
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
         <p class="hint" id="e-cost-none" hidden>${e.noPrice}</p></section>
+      <section class="card e-card" id="e-rod-card" hidden><span class="label" id="rod-title"></span><div class="e-big num" id="rod-kwh"></div>
+        <div class="sub num" id="rod-sub"></div><div class="rod-days" id="rod-days" aria-hidden="true"></div>
+        <div class="rod-key" id="rod-key" hidden><i></i>${t.rodb.plain}<i class="b"></i>${t.rodb.withBoost}</div><p class="hint" id="rod-hint" hidden></p></section>
       <div class="e-grid" id="e-grid"><section class="card e-card" id="e-now-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
         <section class="card e-card" id="e-run-card"><span class="label">${e.runtime}</span><div id="e-run"></div></section></div>
       <section class="card e-card" id="e-rec-card" hidden><span class="label">${e.recovery}</span>
@@ -2873,8 +2894,8 @@ class ProxonPanel extends HTMLElement {
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -3177,6 +3198,26 @@ class ProxonPanel extends HTMLElement {
       : f(m.v);
     return fill(M[m.kind] || "{v}", { v });
   }
+  // the immersion heater this month (sensor "heater this month"): energy, cost, hours, starts, the boost's part, a bar per day
+  _updateRod() {
+    const card = this.$("e-rod-card"); if (!card) return;
+    const st = this.st("HeizstabMonat"), a = (st || {}).attributes || {}, R = this.t.rodb;
+    const off = !st || st.state === "unavailable" || st.state === "unknown";  // no hot-water module, or no day with the heater's values yet
+    setHidden(card, off); if (off) return;
+    const kwh = Number(st.state), now = new Date(), lang = this._hass.language || undefined, pre = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
+    setText(this.$("rod-title"), fill(R.month, { m: now.toLocaleDateString(lang, { month: "long" }) }));
+    setText(this.$("rod-kwh"), `${this._kwh(Number.isFinite(kwh) ? kwh : 0)} kWh`);
+    const h = Number(a.hours) || 0;
+    setText(this.$("rod-sub"), h <= 0 ? R.none : [a.cost != null ? this._money(a.cost) : null, fill(R.sub, { h: this.fmt(h, 1), n: a.starts ?? 0 }),
+      a.boost_share ? fill(R.boost, { p: a.boost_share }) : null].filter(Boolean).join(" · "));
+    const ca = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const pts = [...(Array.isArray(ca.days) ? ca.days : []), ...(ca.today ? [ca.today] : [])].filter(p => p && typeof p.d === "string" && p.d.startsWith(pre) && "rod_h" in p);
+    const top = Math.max(0.5, ...pts.map(p => p.rod_kwh || 0));
+    this.$("rod-days").pxHtml = h <= 0 ? "" : pts.map(p => { const v = p.rod_kwh || 0;
+      return `<i class="${v <= 0 ? "z" : p.rod_boost_h > 0 ? "b" : ""}" style="height:${Math.max(3, Math.round(v / top * 40))}px" title="${esc(`${this._yrDay(p.d, { day: "numeric", month: "short" })}: ${this._kwh(v)} kWh`)}"></i>`; }).join("");
+    setHidden(this.$("rod-key"), h <= 0 || !pts.some(p => p.rod_boost_h > 0));
+    setHidden(this.$("rod-hint"), !a.often_days); if (a.often_days) setText(this.$("rod-hint"), fill(R.often, { n: a.often_days }));
+  }
   _updateMilestones() {
     const card = this.$("e-ms-card"); if (!card) return;
     const a = (this.st("Meilensteine") || {}).attributes || {}, list = Array.isArray(a.reached) ? a.reached : [], M = this.t.ms;
@@ -3434,13 +3475,32 @@ class ProxonPanel extends HTMLElement {
     const out = new Uint8Array(len); let at = 0; parts.forEach(b => { out.set(b, at); at += b.length; });
     return out;
   }
-  async _yrPdf() {
-    const bytes = await this._yrPdfBytes(); if (!bytes) return;
-    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}.pdf`;
-    const blob = new Blob([bytes], { type: "application/pdf" }), file = new File([blob], name, { type: "application/pdf" });
+  // a file to the share sheet (phones, the companion app), else as a download
+  async _shareOrSave(blob, name) {
+    const file = new File([blob], name, { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // backing up the days (action export_data) and playing a backup back (import_data); admins only
+  async _dataExport() {
+    let res;
+    try { res = await this._hass.callService("proxon_control", "export_data", {}, undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "export_data"), null); return; }
+    const data = res && res.response; if (!data) return;
+    await this._shareOrSave(new Blob([JSON.stringify(data)], { type: "application/json" }), `proxon-daten-${new Date().toISOString().slice(0, 10)}.json`);
+  }
+  async _dataImport(file) {
+    const D = this.t.data; let data;
+    try { data = JSON.parse(await file.text()); } catch (_) { this._toast(D.bad, null); return; }
+    let res;
+    try { res = await this._hass.callService("proxon_control", "import_data", { data }, undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "import_data"), null); return; }
+    const r = (res && res.response) || {};
+    this._toast(fill(D.done, { n: r.heat_days ?? 0, c: r.comfort_days ?? 0 }), null);
+  }
+  async _yrPdf() {
+    const bytes = await this._yrPdfBytes(); if (!bytes) return;
+    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}.pdf`;
+    await this._shareOrSave(new Blob([bytes], { type: "application/pdf" }), name);
   }
   async _yrSave() {
     const track = this.$("yr-track"), i = this._yrIdx(), svg = track && track.children[i] && track.children[i].querySelector("svg"); if (!svg) return;
@@ -3449,10 +3509,8 @@ class ProxonPanel extends HTMLElement {
     try { await img.decode(); } catch (_) { return; }
     const c = document.createElement("canvas"); c.width = 1080; c.height = 1440; c.getContext("2d").drawImage(img, 0, 0, 1080, 1440);
     const blob = await new Promise(r => c.toBlob(r, "image/png")); if (!blob) return;
-    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}-${i + 1}.png`, file = new File([blob], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const D = this._yearData(this._yrSel), name = `proxon-${D.y}${D.m === null ? "" : `-${String(D.m + 1).padStart(2, "0")}`}-${i + 1}.png`;
+    await this._shareOrSave(blob, name);
   }
   _updateRecovery(P) {
     const card = this.$("e-rec-card"), id = this.id("Waermerueckgewinnung"), e = this.t.e;
@@ -3619,7 +3677,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones();
+    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateRod();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
@@ -3687,6 +3745,9 @@ class ProxonPanel extends HTMLElement {
       pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
         <p class="foot">${t.lookHint}</p>` });
+      pages.push({ id: "data", color: "#4f7fa8", html: `<div class="card"><p class="hint">${t.data.text}</p><div class="data-acts">
+        <button class="chip soft" id="data-save">${t.data.save}</button><button class="chip soft" id="data-load">${t.data.load}</button>
+        <input type="file" id="data-file" accept="application/json,.json" hidden></div></div><p class="foot">${t.data.auto}</p>` });
     }
     const ver = (this._config || {}).version;
     this.$("v-settings").innerHTML = `<div class="sa" id="sa">
@@ -3696,6 +3757,11 @@ class ProxonPanel extends HTMLElement {
           ${pages.map(p => `<section class="group sa-page" id="page-${p.id}" hidden><h2 class="sa-h">${icon(p.id, p.color)}${t.s[p.id]}</h2>${p.html}</section>`).join("")}</div>
       </div><p class="version num">${ver ? `Proxon Control ${ver} · ` : ""}<button class="link" id="tour-start">${t.tour.start}</button></p>`;
     this.$("tour-start").addEventListener("click", () => this._tour(0));
+    if (this.$("data-save")) {
+      this.$("data-save").addEventListener("click", () => this._dataExport());
+      this.$("data-load").addEventListener("click", () => this.$("data-file").click());
+      this.$("data-file").addEventListener("change", ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (f) this._dataImport(f); });
+    }
     const v = this.$("v-settings");
     for (const sec of SETTINGS) for (const [kind, key] of sec.rows) {
       if (kind === "switch" && v.querySelector(`#set-${CSS.escape(key)}`)) v.querySelector(`#set-${CSS.escape(key)}`).addEventListener("click", () => this._toggle(key));

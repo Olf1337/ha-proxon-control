@@ -154,6 +154,7 @@
   "sensor.FirmwareVersion",
   "sensor.GeraeteTyp",
   "sensor.HeizstabLaufzeitHeute",
+  "sensor.HeizstabMonat",
   "sensor.HeizstabStartsHeute",
   "sensor.IntensivlueftungsRestDauer",
   "sensor.IstLuefterstufe",
@@ -328,6 +329,13 @@
    "config_entry_id",
    "source_day",
    "target_days"
+  ],
+  "export_data": [
+   "config_entry_id"
+  ],
+  "import_data": [
+   "config_entry_id",
+   "data"
   ],
   "set_room_plan": [
    "comfort",

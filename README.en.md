@@ -100,6 +100,8 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Hot water with solar surplus | heats the tank higher while there is solar power left |
 | Hot water with cheap power | heats at a low electricity price (dynamic tariff) |
 | Hot-water boost | the immersion heater helps when the hot water falls below a limit (hot-water target 55 °C and heater target 60 °C meanwhile) |
+| Heater balance | the immersion heater's energy, cost, hours and boost share per month, card in the energy tab, in the monthly report |
+| Back up data | the days as a file to download and play back (Settings → Back up data), every Monday automatically into `proxon_control_backups` |
 | Shower supply instead of temperature | target in minutes of showering instead of degrees |
 | Legionella protection with sun / planned | 60 °C, preferably with solar power or at a fixed time |
 | Cooling with solar surplus | releases cooling when there is solar power left and it is too warm |

@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed (#12): days, curves, defrosts and "heat today" were only saved when Home Assistant stopped - lost after reloading the integration, a crash or a power cut; now saved every 2 minutes and when the integration is reloaded. Hot-water boost: hot-water and heater target raised further while it heats (hot water 55 °C, heater 60 °C to keep the taps safe without a mixing valve, instead of 50 °C), put back afterwards as before.
+**Not released yet:** Heater balance: the immersion heater's energy, cost, hours, starts and how much the boost caused this month - card in the energy tab (a bar per day, a hint when it ran on 4 of the last 7 days), a line in the monthly report, sensor "Immersion heater this month". Back up data: the days, comfort days and learned hot-water values as a file to download and play back (Settings → Back up data, actions `export_data` / `import_data`; playing back only adds missing days), every Monday automatically into the folder `proxon_control_backups` (the last 4). Fixed (#12): days, curves, defrosts and "heat today" were only saved when Home Assistant stopped - lost after reloading the integration, a crash or a power cut; now saved every 2 minutes and when the integration is reloaded. Hot-water boost: hot-water and heater target raised further while it heats (hot water 55 °C, heater 60 °C to keep the taps safe without a mixing valve, instead of 50 °C), put back afterwards as before.
 
 **New in 2.0.3:** Hot-water boost: while it heats, hot-water and heater target at 50 °C (the T300 lets its heater in only then), put back afterwards; a change made meanwhile stays. Switch "Hot water heat pump" renamed "T300 running": off stops the whole hot-water module, the immersion heater too.
 
@@ -318,6 +318,12 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Heizstab-Bilanz: Energie, Kosten, Stunden, Starts und Boost-Anteil des Heizstabs im Monat
+  - Karte im Energie-Tab mit einem Balken je Tag, Hinweis wenn er an 4 der letzten 7 Tage lief
+  - Zeile im Monatsbericht, Sensor „Heizstab diesen Monat“
+- Daten sichern: Tageswerte, Komfort-Tage und gelernte Warmwasser-Werte als Datei
+  - Einstellungen → Daten sichern: Herunterladen und Einspielen (ergänzt nur fehlende Tage), Aktionen `export_data` / `import_data`
+  - jeden Montag automatisch in den Ordner `proxon_control_backups` (die letzten 4)
 - Behoben (#12): Tageswerte, Kurven, Abtauen und „Wärme heute“ wurden nur beim Beenden von Home Assistant gespeichert – weg nach Neuladen der Integration, Absturz oder Stromausfall
 - Jetzt alle 2 Minuten gespeichert und beim Neuladen sofort
 - Warmwasser-Boost: Warmwasser-Soll solange auf den Höchstwert 55 °C, Heizstab-Soll auf 60 °C (statt beide 50 °C), danach wie bisher zurück

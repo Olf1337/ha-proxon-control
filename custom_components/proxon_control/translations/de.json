@@ -699,6 +699,9 @@
       "outlook_power": {
         "name": "Strom nächste 7 Tage"
       },
+      "heater_month": {
+        "name": "Heizstab diesen Monat"
+      },
       "comfort_yesterday": {
         "name": "Komfort gestern"
       },
@@ -1130,6 +1133,9 @@
     }
   },
   "exceptions": {
+    "backup_invalid": {
+      "message": "Die Datei ist keine passende Sicherung von Proxon Control ({reason})."
+    },
     "level_locked": {
       "message": "Im ECO Komfortbetrieb und während der Intensivlüftung regelt das Gerät die Stufe selbst."
     },
@@ -1347,6 +1353,30 @@
         "weekend": {
           "name": "Wochenende",
           "description": "Bis zu zwei Zeiten, z. B. 08:00-22:00."
+        }
+      }
+    },
+    "export_data": {
+      "name": "Daten exportieren",
+      "description": "Gibt die gesammelten Tageswerte (Wärme, COP, Abtauen, Heizstab), die Komfort-Tage und die gelernten Warmwasser-Werte als Sicherung zurück – ohne Zugangsdaten.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur bei mehreren Anlagen nötig."
+        }
+      }
+    },
+    "import_data": {
+      "name": "Daten einspielen",
+      "description": "Ergänzt Tage und gelernte Werte aus einer Sicherung. Vorhandene Tage bleiben, wie sie sind.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur bei mehreren Anlagen nötig."
+        },
+        "data": {
+          "name": "Sicherung",
+          "description": "Inhalt der Sicherungsdatei (JSON)."
         }
       }
     }

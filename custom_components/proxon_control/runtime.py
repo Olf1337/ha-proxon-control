@@ -48,6 +48,9 @@ ITEMS: dict[str, Callable[[dict], bool | None]] = {
     "Kompressor": _on("DrehzahlKompressor", positive=True),
     "WarmwasserKompressor": _on("T300RelaisKompressor"),
     "Heizstab": _on("T300RelaisHeizstab"),
+    # the heater while the hot-water boost had released it (the coordinator adds HeizstabBoostAktiv)
+    "HeizstabBoost": lambda v: None if (r := _on("T300RelaisHeizstab")(v)) is None or "HeizstabBoostAktiv" not in v
+    else bool(r and v["HeizstabBoostAktiv"]),
     "Abtauen": defrosting,
     # every room's heating panel: NBE{n}HeizpanelLaufzeitHeute ...
     **{f"NBE{i}Heizpanel": _panel(i) for i in range(ROOM_COUNT)},

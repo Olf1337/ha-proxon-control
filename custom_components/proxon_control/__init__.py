@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import BridgeApi, HybridApi, connect
 from .assist import async_setup_assist
+from .backup import AutoBackup
 from .comfort_manager import ComfortManager
 from .const import (
     CONF_CONNECTION,
@@ -162,6 +163,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     await coordinator.report.async_load()
     coordinator.milestones = Milestones(hass, coordinator, entry)
     await coordinator.milestones.async_load()
+    coordinator.backup = AutoBackup(hass, coordinator, entry.entry_id)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     # notices under Settings -> Repairs (filter change soon, fault of the unit)
@@ -202,6 +204,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     entry.async_on_unload(coordinator.outlook.async_start())
     entry.async_on_unload(coordinator.report.async_start())
     entry.async_on_unload(coordinator.milestones.async_start())
+    # every Monday night a file with the days into <config>/proxon_control_backups
+    entry.async_on_unload(coordinator.backup.async_start())
     # questions and the fan level by voice or chat (Assist)
     entry.async_on_unload(async_setup_assist(hass, entry))
     # the "Proxon" page in the sidebar (our own interface)
