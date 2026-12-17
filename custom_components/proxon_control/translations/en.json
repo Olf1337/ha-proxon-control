@@ -710,6 +710,9 @@
       },
       "milestones": {
         "name": "Milestones"
+      },
+      "dew_point": {
+        "name": "Indoor dew point"
       }
     },
     "select": {
@@ -997,6 +1000,9 @@
       },
       "room_plan": {
         "name": "Room schedule"
+      },
+      "mold_vent": {
+        "name": "Mould watch: more ventilation"
       }
     },
     "binary_sensor": {
@@ -1056,6 +1062,9 @@
       },
       "panel_not_warming": {
         "name": "Heating panel without effect"
+      },
+      "mold_risk": {
+        "name": "Mould risk"
       }
     },
     "climate": {

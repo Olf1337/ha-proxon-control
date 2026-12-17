@@ -52,6 +52,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
 - **Fenster offen** – erkannt am Temperaturabfall, Sensor je Raum.
+- **Schimmel-Wächter** – je Raum die Feuchte an der kältesten Wandstelle; Hinweis bei Gefahr, auf Wunsch mehr lüften.
 - **Wärmeelement-Check** – Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird.
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
@@ -118,6 +119,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Sommer-Nachtkühlung | lüftet stärker, wenn es draußen kühler ist; Hitzeschutz, wenn draußen wärmer |
 | Sommer/Winter automatisch | wechselt die Betriebsart nach Außentemperatur |
 | Fenster offen: Heizen sperren | sperrt das Wärmeelement eines Raums, solange dort ein Fenster offen ist |
+| Schimmel-Wächter: mehr lüften | Lüftung eine Stufe höher, solange ein Raum an der kältesten Wandstelle zu feucht ist |
 | Elektrisches Heizen sperren | kein Raum heizt elektrisch; danach gelten die alten Freigaben wieder |
 | Raum-Wochenplan | je Raum Komfort- und Absenkzeiten (Mo–Fr, Sa–So); Handänderungen bleiben bis zum nächsten Wechsel |
 | Partymodus | Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück |

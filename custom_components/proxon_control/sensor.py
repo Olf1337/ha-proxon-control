@@ -322,6 +322,10 @@ SENSORS: list[ProxonSensorDescription] = [
         key="LuftfeuchteRel", translation_key="humidity", native_unit_of_measurement=PERCENTAGE,
         device_class=SensorDeviceClass.HUMIDITY, state_class=SensorStateClass.MEASUREMENT,
     ),
+    ProxonSensorDescription(  # of the indoor air (extract air humidity and temperature), for the mould watch
+        key="Taupunkt", translation_key="dew_point", native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE, state_class=SensorStateClass.MEASUREMENT, suggested_display_precision=1,
+    ),
     ProxonSensorDescription(
         key="IntensivlueftungsRestDauer", translation_key="boost_remaining", native_unit_of_measurement=UnitOfTime.MINUTES,
         device_class=SensorDeviceClass.DURATION,

@@ -710,6 +710,9 @@
       },
       "milestones": {
         "name": "Meilensteine"
+      },
+      "dew_point": {
+        "name": "Taupunkt innen"
       }
     },
     "select": {
@@ -997,6 +1000,9 @@
       },
       "room_plan": {
         "name": "Raum-Wochenplan"
+      },
+      "mold_vent": {
+        "name": "Schimmel-Wächter: mehr lüften"
       }
     },
     "binary_sensor": {
@@ -1056,6 +1062,9 @@
       },
       "panel_not_warming": {
         "name": "Wärmeelement heizt ohne Wirkung"
+      },
+      "mold_risk": {
+        "name": "Schimmelgefahr"
       }
     },
     "climate": {

@@ -66,6 +66,9 @@
       },
       "panel_not_warming": {
         "default": "mdi:radiator-off"
+      },
+      "mold_risk": {
+        "default": "mdi:water-alert"
       }
     },
     "button": {
@@ -521,6 +524,9 @@
       },
       "milestones": {
         "default": "mdi:flag-checkered"
+      },
+      "dew_point": {
+        "default": "mdi:water-thermometer"
       }
     },
     "switch": {
@@ -598,6 +604,9 @@
       },
       "room_plan": {
         "default": "mdi:calendar-clock"
+      },
+      "mold_vent": {
+        "default": "mdi:fan-plus"
       }
     },
     "time": {

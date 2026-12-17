@@ -49,6 +49,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonShowerModeSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in range(20)):
         entities.append(ProxonWindowLockSwitch(coordinator))
+    if "LuftfeuchteRel" in data and "Luefterstufe" in data:
+        entities.append(ProxonMoldVentSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in house_rooms(data)):
         entities.append(ProxonAllElementsSwitch(coordinator))
     comfort = coordinator.comfort
@@ -260,6 +262,40 @@ class ProxonWindowLockSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self._attr_is_on = self.coordinator.window_lock = False
+        self.async_write_ha_state()
+
+
+class ProxonMoldVentSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
+    """While a room is at risk of mould (humid at the coldest spot of its walls), the fans run one level higher, and go back
+    afterwards. Off: the risk is only shown."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "SchimmelLueften", "mold_vent")
+        self._attr_is_on = False
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        raised = self.coordinator._mold_raised
+        return {"rooms_at_risk": self.coordinator.mold.at_risk(), "level_raised_from": raised[0] if raised else None}
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_state()) is not None:
+            self._attr_is_on = last.state == "on"
+        self.coordinator.mold_vent = bool(self._attr_is_on)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.mold_vent = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.mold_vent = False
         self.async_write_ha_state()
 
 

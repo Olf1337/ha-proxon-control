@@ -51,6 +51,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
 - **Window open** – seen from the falling temperature, sensor per room.
+- **Mould watch** – per room the humidity at the coldest spot of its walls; a notice when at risk, more ventilation if you like.
 - **Heating panel check** – a notice when a panel heats for over 3 h and the room doesn't get warmer.
 - **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
 - **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
@@ -117,6 +118,7 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Summer night cooling | ventilates more when it is cooler outside; heat protection when it is warmer outside |
 | Summer/winter automatically | switches the operating mode by outdoor temperature |
 | Window open: no heating | locks a room's heating panel while a window is open there |
+| Mould watch: more ventilation | fans one level up while a room is too humid at the coldest spot of its walls |
 | Block electric heating | no room heats electrically; afterwards the old releases apply again |
 | Holiday with a plan | departure and return; everything is restored afterwards |
 | Room schedule | per room comfort and setback times (Mon–Fri, Sat–Sun); changes by hand stay until the next switch |

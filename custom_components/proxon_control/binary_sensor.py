@@ -78,6 +78,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     def stuck(values: dict, i: int) -> list:
         return [ProxonPanelStuck(coordinator, i)] if f"NBE{i}HeiztNicht" in values else []
 
+    # mould risk per room: humid at the coldest spot of its walls for hours
+    def mold(values: dict, i: int) -> list:
+        return [ProxonMoldRisk(coordinator, i)] if f"NBE{i}Schimmelgefahr" in values else []
+
+    molds = {i for i in range(ROOM_COUNT) if (i == 0 or room_connected(data, i)) and f"NBE{i}Schimmelgefahr" in data}
+    async_add_entities([ProxonMoldRisk(coordinator, i) for i in sorted(molds)])
+    watch_new_rooms(entry, coordinator, async_add_entities, mold, set(molds))
+
     panels = {i for i in range(ROOM_COUNT) if (i == 0 or room_connected(data, i)) and f"NBE{i}HeiztNicht" in data}
     async_add_entities([ProxonPanelStuck(coordinator, i) for i in sorted(panels)])
     watch_new_rooms(entry, coordinator, async_add_entities, stuck, set(panels))
@@ -252,3 +260,21 @@ class ProxonPanelStuck(ProxonEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return self.coordinator.panel_check.details(self._room)
+
+
+class ProxonMoldRisk(ProxonEntity, BinarySensorEntity):
+    """Mould risk in the room: the humidity at the coldest spot of its outside walls 80 % or more for hours (mold.py)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}Schimmelgefahr", "mold_risk", device=room_device(coordinator, room))
+        self._room = room
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self.coordinator.mold.details(self._room)

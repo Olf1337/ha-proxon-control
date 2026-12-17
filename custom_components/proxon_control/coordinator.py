@@ -39,8 +39,11 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
+from .mold import MoldWatch
 from .panel_check import PanelCheck
 from .registers import (
+    MODE_SUMMER,
+    MODE_WINTER,
     ROOM_COUNT,
     SCHEDULE_KEYS,
     HeatingTracker,
@@ -124,6 +127,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._window_busy = False
         # a heating panel that heats for hours without the room getting warmer
         self.panel_check = PanelCheck()
+        # mould risk per room (humidity at the coldest spot of its walls); optionally the fans one level up meanwhile
+        self.mold = MoldWatch()
+        self.mold_vent = False
+        self._mold_raised: tuple[int, int] | None = None  # (level before, level set) while the fans are up
+        self._mold_busy = False
         # a room target outside its limits (set at the room panel or in the Proxon app) is put back - at most every few minutes
         self._limit_fixed: dict[int, float] = {}
         self._limit_busy = False
@@ -405,6 +413,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if (self.window_lock or self._window_locked) and not self._window_busy:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
+            data.update(self.mold.update(data, dt_util.now()))
+            risk = self.mold_vent and bool(self.mold.at_risk())
+            if risk != (self._mold_raised is not None) and not self._mold_busy and not self.read_only:
+                self.hass.async_create_task(self._mold_fans(dict(data), risk))
             if self.limits_outside(data) and not self._limit_busy and not self.read_only:
                 self.hass.async_create_task(self._limits_back(dict(data)))
             self._save_soon()
@@ -541,6 +553,28 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def read_only(self) -> bool:
         """Read-only mode (option): values are read as usual, but nothing is written to the unit."""
         return bool(self.entry.options.get(CONF_READ_ONLY))
+
+    async def _mold_fans(self, data: dict, risk: bool) -> None:
+        """A room at risk of mould (and the automation on): the fans one level up, as long as the unit takes a level by hand
+        (summer or winter mode, no boost ventilation); back to the level before once no room is at risk - unless the level was
+        changed meanwhile."""
+        self._mold_busy = True
+        try:
+            level, mode = data.get("Luefterstufe"), data.get("Betriebsart")
+            if risk and self._mold_raised is None:
+                if isinstance(level, (int, float)) and 1 <= level < 4 and mode in (MODE_SUMMER, MODE_WINTER) \
+                        and not data.get("Intensivlueftung"):
+                    await self.async_write("Luefterstufe", float(level) + 1)
+                    self._mold_raised = (int(level), int(level) + 1)
+            elif not risk and self._mold_raised is not None:
+                before, raised = self._mold_raised
+                self._mold_raised = None
+                if level == raised:
+                    await self.async_write("Luefterstufe", float(before))
+        except HomeAssistantError as err:
+            _LOGGER.warning("Mould watch: fan level not changed: %s", err)
+        finally:
+            self._mold_busy = False
 
     async def _window_heaters(self, data: dict) -> None:
         """While a window is open, the room's heating panel is locked (if wished); it is released again when the window
