@@ -378,6 +378,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                 and "T300Betriebsart" not in data:
             continue
         entities.append(ProxonSensor(coordinator, d))
+    # a room's heating panel energy: comes as soon as its power is entered (without a reload, which would rebuild the open page)
+    panel_energy = {d.key: d for d in SENSORS if d.key.endswith("HeizpanelEnergieHeute")}
+    shown = {e.entity_description.key for e in entities if isinstance(e, ProxonSensor)}
+
+    @callback
+    def add_panel_energy() -> None:
+        values = coordinator.data or {}
+        new = [d for k, d in panel_energy.items() if k not in shown and k in values and d.room is not None and room_connected(values, d.room)]
+        if new:
+            shown.update(d.key for d in new)
+            async_add_entities([ProxonSensor(coordinator, d) for d in new])
+
+    entry.async_on_unload(coordinator.async_add_listener(add_panel_energy))
     periods: dict[str, dict[str, ProxonEnergyPeriod]] = {}
     for key, power, tk in ENERGY:
         if power in data:

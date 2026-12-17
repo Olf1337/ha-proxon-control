@@ -327,8 +327,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def set_panel_power(self, room: int, value: float) -> None:
         """A room's heating panel power (from its number entity; 0 = not known): kept in the options. Its energy sensor comes
-        or goes with it, so the entry reloads when it changes between set and not set."""
-        had = room in self.panel_power
+        with it at once (sensor platform); no reload - that would rebuild the open page and close what is open there."""
         if value > 0:
             self.panel_power[room] = float(value)
         else:
@@ -344,8 +343,6 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data.update(self.panel_energy(data))
             self.data = data
         self.async_update_listeners()
-        if entry and had != (room in self.panel_power):
-            self.hass.config_entries.async_schedule_reload(entry.entry_id)
 
     def set_shower(self, temp: float | None = None, flow: float | None = None) -> None:
         """Change how this household showers (from its number entities): kept in the options (as the options dialog keeps

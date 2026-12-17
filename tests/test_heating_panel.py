@@ -36,7 +36,7 @@ async def test_panel_power_and_energy(hass: HomeAssistant, device) -> None:
     await call(hass, "number", "set_value", entity_id=power, value=800)
     await hass.async_block_till_done()
     assert entry.options["panel_power_1"] == 800.0
-    coordinator = entry.runtime_data  # the entry reloaded: the energy sensor is there now
+    assert entry.runtime_data is coordinator  # no reload (it would rebuild the open page): the energy sensor came by itself
     assert coordinator.panel_energy({"NBE1HeizpanelLaufzeitHeute": 0.5, "NBE1HeizpanelLaufzeitGestern": 1.0}) == {
         "NBE1HeizpanelEnergieHeute": 0.4, "NBE1HeizpanelEnergieGestern": 0.8}
     assert hass.states.get(eid(hass, "sensor", "NBE1HeizpanelEnergieHeute")) is not None
