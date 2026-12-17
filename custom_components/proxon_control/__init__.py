@@ -244,6 +244,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
+        await entry.runtime_data.async_save_now()  # the new instance after a reload starts from the latest days and curves
         async_unregister_panel(hass, entry)
         remove_issues(hass, entry)
         await hass.async_add_executor_job(entry.runtime_data.api.close)

@@ -55,6 +55,8 @@ if TYPE_CHECKING:
     from .room_plan import RoomPlan
 
 _LOGGER = logging.getLogger(__name__)
+RUNTIME_SAVE_EVERY = 120  # seconds: days, counters and curves lost at most this much after a crash
+TRACE_SAVE_EVERY = 300
 
 # the weekly schedule changes rarely: read it every 5 minutes, not with every query
 SCHEDULE_SECONDS = 300
@@ -131,6 +133,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # every change of the switching values, with the temperatures of that moment (for the diagnostics download)
         self.trace = ChangeTrace()
         self._trace_store: Store[list] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.trace")
+        # when the stores were last handed over for writing (monotonic seconds). Store.async_delay_save pushes its write back
+        # with every call, so calling it on every query (every 10 s) never wrote while Home Assistant ran - only at its stop
+        self._runtime_saved = self._trace_saved = float("-inf")
+        self._trace_dirty = False
 
     async def async_load_runtime(self) -> None:
         self.trace.load(await self._trace_store.async_load())
@@ -155,6 +161,21 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for key, (lo, hi) in WATER_LEARN_LIMITS.items():
                 if isinstance(learned.get(key), (int, float)) and lo <= learned[key] <= hi:
                     self.water_learned[key] = float(learned[key])
+
+    def _save_soon(self) -> None:
+        """Hands the stores over for writing at most every RUNTIME_SAVE_EVERY / TRACE_SAVE_EVERY seconds."""
+        mono = time.monotonic()
+        if mono - self._runtime_saved >= RUNTIME_SAVE_EVERY:
+            self._runtime_saved = mono
+            self._runtime_store.async_delay_save(self._runtime_dump)
+        if self._trace_dirty and mono - self._trace_saved >= TRACE_SAVE_EVERY:
+            self._trace_saved, self._trace_dirty = mono, False
+            self._trace_store.async_delay_save(self.trace.dump)
+
+    async def async_save_now(self) -> None:
+        """Writes both stores at once (when the integration is unloaded or reloaded); a write still pending is dropped."""
+        await self._runtime_store.async_save(self._runtime_dump())
+        await self._trace_store.async_save(self.trace.dump())
 
     def _runtime_dump(self) -> dict:
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
@@ -281,9 +302,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                      max(MAX_GAP_SECONDS, 3 * interval))
             if (self.window_lock or self._window_locked) and not self._window_busy:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
-            self._runtime_store.async_delay_save(self._runtime_dump, 120)
+            self._save_soon()
             if self.trace.update(data, dt_util.now()):
-                self._trace_store.async_delay_save(self.trace.dump, 300)
+                self._trace_dirty = True
+                self._save_soon()
             if not self._rooms_logged:
                 self._rooms_logged = True
                 # shows which rooms the unit reports (helps when rooms are missing or too many)
