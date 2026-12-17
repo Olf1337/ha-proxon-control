@@ -1053,6 +1053,9 @@
       },
       "window_open": {
         "name": "Fenster offen (erkannt)"
+      },
+      "panel_not_warming": {
+        "name": "Wärmeelement heizt ohne Wirkung"
       }
     },
     "climate": {
@@ -1403,6 +1406,28 @@
           "description": "Nur bei mehreren Anlagen nötig."
         }
       }
+    },
+    "set_room_limits": {
+      "name": "Raum-Grenzen setzen",
+      "description": "Niedrigstes und höchstes Soll, das ein Raum bekommen darf (z. B. Kinderzimmer höchstens 22 °C). Gilt im Panel, auf der Karte, am Thermostat und für Wochenplan und Partymodus; ein Soll außerhalb (z. B. am Raumbediengerät gestellt) wird zurückgesetzt. Weggelassen: keine Grenze. Nur für Admins.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "room": {
+          "name": "Raum",
+          "description": "Nummer des Raums (0 = Wohnraum)."
+        },
+        "min_temp": {
+          "name": "Niedrigstes Soll",
+          "description": "Leer: keine untere Grenze."
+        },
+        "max_temp": {
+          "name": "Höchstes Soll",
+          "description": "Leer: keine obere Grenze."
+        }
+      }
     }
   },
   "selector": {
@@ -1486,6 +1511,10 @@
     "unreachable": {
       "title": "Proxon: Die Anlage antwortet nicht",
       "description": "{name} antwortet seit {hours} h nicht. Letzter Fehler: {error}\n\nSo findest du die Ursache: Einstellungen → Geräte & Dienste → Proxon Control → ⋮ → Neu konfigurieren → **Verbindung prüfen**. Das prüft Suche im Heimnetz, Zertifikat, Verbindung im Heimnetz und Proxon-Server einzeln.\n\nGeht auch die Proxon-App nicht, liegt es meist an der Anlage selbst: einmal stromlos machen (Sicherung ein paar Minuten aus), Netzwerkkabel bzw. WLAN und die Geräteliste des Routers prüfen.\n\nDer Hinweis verschwindet von selbst, sobald die Anlage wieder antwortet."
+    },
+    "panel_not_warming": {
+      "title": "Proxon: Wärmeelement heizt ohne Wirkung ({rooms})",
+      "description": "Das Wärmeelement in {rooms} heizt seit über {hours} Stunden, der Raum wird aber nicht wärmer. Mögliche Ursachen: Wärmeelement defekt, Sicherung oder Relais, Wärmeelement zu schwach für den Raum, Tür oder Fenster offen. Der Hinweis verschwindet von selbst, sobald der Raum wärmer wird oder das Wärmeelement aufhört zu heizen."
     }
   }
 }

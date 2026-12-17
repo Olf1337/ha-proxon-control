@@ -63,6 +63,9 @@
       },
       "window_open": {
         "default": "mdi:window-open-variant"
+      },
+      "panel_not_warming": {
+        "default": "mdi:radiator-off"
       }
     },
     "button": {
@@ -636,6 +639,9 @@
     },
     "add_to_energy_dashboard": {
       "service": "mdi:lightning-bolt-circle"
+    },
+    "set_room_limits": {
+      "service": "mdi:thermometer-lines"
     }
   }
 }

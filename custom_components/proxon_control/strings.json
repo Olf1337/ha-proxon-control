@@ -1053,6 +1053,9 @@
       },
       "window_open": {
         "name": "Window open (detected)"
+      },
+      "panel_not_warming": {
+        "name": "Heating panel without effect"
       }
     },
     "climate": {
@@ -1403,6 +1406,28 @@
           "description": "Only needed with more than one unit."
         }
       }
+    },
+    "set_room_limits": {
+      "name": "Set room limits",
+      "description": "Lowest and highest target a room may get (e.g. children's room at most 22 °C). Applies on the page, the card, the thermostat and to the room plan and party mode; a target outside them (e.g. set at the room panel) is put back. Left out: no limit. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "room": {
+          "name": "Room",
+          "description": "The room's number (0 = living room)."
+        },
+        "min_temp": {
+          "name": "Lowest target",
+          "description": "Empty: no lower limit."
+        },
+        "max_temp": {
+          "name": "Highest target",
+          "description": "Empty: no upper limit."
+        }
+      }
     }
   },
   "selector": {
@@ -1486,6 +1511,10 @@
     "unreachable": {
       "title": "Proxon: the unit doesn't answer",
       "description": "{name} has not answered for {hours} h. Last error: {error}\n\nTo find out why: Settings → Devices & services → Proxon Control → ⋮ → Reconfigure → **Check the connection**. It checks the search in the home network, the certificate, the home network connection and the Proxon server one by one.\n\nIf the Proxon app doesn't work either, it is mostly the unit itself: switch it off for a few minutes (fuse), check its network cable or Wi-Fi and the router's device list.\n\nThe notice goes by itself as soon as the unit answers again."
+    },
+    "panel_not_warming": {
+      "title": "Proxon: heating panel without effect ({rooms})",
+      "description": "The heating panel in {rooms} has been heating for more than {hours} hours, but the room doesn't get warmer. Possible causes: panel broken, fuse or relay, panel too weak for the room, a door or window open. The notice goes away by itself once the room gets warmer or the panel stops heating."
     }
   }
 }

@@ -74,6 +74,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     async_add_entities([ProxonWindow(coordinator, i) for i in sorted(rooms)])
     watch_new_rooms(entry, coordinator, async_add_entities, window, set(rooms))
 
+    # a heating panel that heats for hours without the room getting warmer
+    def stuck(values: dict, i: int) -> list:
+        return [ProxonPanelStuck(coordinator, i)] if f"NBE{i}HeiztNicht" in values else []
+
+    panels = {i for i in range(ROOM_COUNT) if (i == 0 or room_connected(data, i)) and f"NBE{i}HeiztNicht" in data}
+    async_add_entities([ProxonPanelStuck(coordinator, i) for i in sorted(panels)])
+    watch_new_rooms(entry, coordinator, async_add_entities, stuck, set(panels))
+
 
 class ProxonHeatingElements(ProxonEntity, BinarySensorEntity):
     """Whether the electric heating elements of the rooms heat right now (relays K1-K10 of the heating module). Which relay
@@ -226,3 +234,21 @@ class ProxonWindow(ProxonEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {**self.coordinator.windows.details(self._room), "heating_locked": self._room in self.coordinator._window_locked}
+
+
+class ProxonPanelStuck(ProxonEntity, BinarySensorEntity):
+    """The room's heating panel heats for hours, but the room doesn't get warmer (panel, fuse or relay to check)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}HeiztNicht", "panel_not_warming", device=room_device(coordinator, room))
+        self._room = room
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self.coordinator.panel_check.details(self._room)

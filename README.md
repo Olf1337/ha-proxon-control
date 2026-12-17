@@ -103,6 +103,8 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Heizstab-Bilanz | Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat, Karte im Energie-Tab, im Monatsbericht |
 | Wand-Tablet | eigene Ansicht `/proxon?kiosk`: große Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party und die Räume; Vollbild, nachts gedimmt |
 | Rückblick | eigener Tab: Jahres- und Monatsrückblick, Spar-Rechner, Monatstabelle, Haus-Check, Meilensteine |
+| Wärmeelement-Check | Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird (Panel, Reparaturen, Sensor je Raum) |
+| Grenzen je Raum | niedrigstes und höchstes Soll je Raum (Admins); gilt überall, ein Soll außerhalb wird zurückgesetzt |
 | Haus-Check | Wärmebedarf des Hauses je Grad (W/K), Heizgrenze, Heizwärme im Jahr; mit der Wohnfläche eine grobe Einordnung (Passivhaus … unsaniert) |
 | Wochenbericht | jeden Montag eine kurze Benachrichtigung zur Vorwoche (abschaltbar, optional aufs Handy) |
 | Energie-Dashboard | ein Klick im Energie-Tab trägt den Strom der Anlage ins Energie-Dashboard von Home Assistant ein |

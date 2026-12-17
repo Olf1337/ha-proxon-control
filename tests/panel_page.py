@@ -879,7 +879,7 @@ def check(page, data: dict) -> dict:
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];
-      let kept = ['energy']; window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key === 'proxon_control_news' ? kept : true }} : {{}};
+      let kept = ['energy', 'review']; window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key === 'proxon_control_news' ? kept : true }} : {{}};
       await p._newsFirst(); await wait(300);
       res.open = !tour.hidden; res.n = R.getElementById('tour-n').textContent; res.skip = R.getElementById('tour-skip').textContent;
       res.first = [p._current, R.getElementById('tour-h').textContent];
@@ -891,6 +891,19 @@ def check(page, data: dict) -> dict:
       window.ws = []; p._newsIds = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: null }} : {{}};
       await p._newsFirst(); await wait(100); res.fresh = [tour.hidden, saved()];
       p._config = conf; window.wsAnswer = null; return res; }}""")
+    # a heating panel without effect: a notice that opens the room; the room's limits (admins) as two number fields
+    r["limits"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, wait = ms => new Promise(z => setTimeout(z, ms));
+      const e = p.id('NBE0HeiztNicht'), res = {{ sensor: !!e }}; if (!e) return res;
+      h.states = {{ ...h.states, [e]: {{ ...h.states[e], state: 'on' }} }}; p.hass = {{ ...h }}; await wait(100);
+      const al = [...R.querySelectorAll('#alerts .alert')].find(b => b.textContent.includes('Wärmeelement'));
+      res.alert = al ? al.textContent.trim() : null;
+      if (al) {{ al.click(); await wait(500); }}
+      res.sheet = !R.getElementById('sheet').hidden && !!R.getElementById('rl-lo');
+      window.calls = []; const lo = R.getElementById('rl-lo'), hi = R.getElementById('rl-hi');
+      if (lo) {{ lo.value = '18'; lo.dispatchEvent(new Event('change')); hi.value = ''; hi.dispatchEvent(new Event('change')); }}
+      res.call = window.calls.filter(c => c[1] === 'set_room_limits').pop() || null;
+      h.states = {{ ...h.states, [e]: {{ ...h.states[e], state: 'off' }} }}; p.hass = {{ ...h }};
+      p._closeSheet(); await wait(500); return res; }}""")
     # an update while the page is open: the new build in the panel's config reloads the page once
     r["reload"] = js("""async () => { const p = window.panel; let n = 0; p._reload = () => { n += 1; };
       p._checkBuild('b1'); p._checkBuild('b1'); await new Promise(z => setTimeout(z, 1500)); const same = n;

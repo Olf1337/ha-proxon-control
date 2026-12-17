@@ -85,13 +85,16 @@ class ProxonRoomThermostat(ProxonEntity, ClimateEntity):
         current_temperature = native_current_temperature
         target_temperature = native_target_temperature
 
+    # the room's range, narrowed by its limits (an admin sets them on the page): what the page, the card and Home Assistant offer
     @property
     def min_temp(self) -> float:
-        return LIVING_ROOM_RANGE[0] if self._room == 0 else OTHER_ROOM_RANGE[0]
+        low = LIVING_ROOM_RANGE[0] if self._room == 0 else OTHER_ROOM_RANGE[0]
+        return max(low, self.coordinator.clamp_target(self._room, low))
 
     @property
     def max_temp(self) -> float:
-        return LIVING_ROOM_RANGE[1] if self._room == 0 else OTHER_ROOM_RANGE[1]
+        high = LIVING_ROOM_RANGE[1] if self._room == 0 else OTHER_ROOM_RANGE[1]
+        return min(high, self.coordinator.clamp_target(self._room, high))
 
     @property
     def hvac_mode(self) -> HVACMode:
@@ -115,13 +118,15 @@ class ProxonRoomThermostat(ProxonEntity, ClimateEntity):
     @property
     def extra_state_attributes(self) -> dict:
         # too_cold / at_target / warmer, as the room panel's LED shows it
-        return {"heat_demand": room_demand(self._data, self._room), "heating_element_heats": room_heating(self._data, self._room)}
+        low, high = self.coordinator.room_limits(self._room)
+        return {"heat_demand": room_demand(self._data, self._room), "heating_element_heats": room_heating(self._data, self._room),
+                "limit_low": low, "limit_high": high}
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         if (target := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
         try:
-            writes = room_write(self._data, self._room, float(target))
+            writes = room_write(self._data, self._room, self.coordinator.clamp_target(self._room, float(target)))
         except KeyError as err:  # the room's own base value is missing from the last reading: don't guess it
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="room_base_missing") from err
         for key, raw in writes:

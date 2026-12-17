@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import deque
 from datetime import datetime, timedelta
 import logging
+import math
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -22,6 +23,7 @@ from .const import (
     CONF_LIVING_AREA,
     CONF_PANEL_POWER,
     CONF_READ_ONLY,
+    CONF_ROOM_LIMITS,
     CONF_SCAN_INTERVAL,
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
@@ -37,7 +39,18 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
-from .registers import ROOM_COUNT, SCHEDULE_KEYS, HeatingTracker, active_faults, allowed_during_fault, hot_liters, shower_minutes
+from .panel_check import PanelCheck
+from .registers import (
+    ROOM_COUNT,
+    SCHEDULE_KEYS,
+    HeatingTracker,
+    active_faults,
+    allowed_during_fault,
+    hot_liters,
+    room_target,
+    room_write,
+    shower_minutes,
+)
 from .repairs_watch import note_reachable
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
@@ -57,6 +70,7 @@ if TYPE_CHECKING:
     from .room_plan import RoomPlan
 
 _LOGGER = logging.getLogger(__name__)
+LIMIT_RETRY = 300  # seconds: a room target outside its limits is put back at most this often
 RUNTIME_SAVE_EVERY = 120  # seconds: days, counters and curves lost at most this much after a crash
 TRACE_SAVE_EVERY = 300
 
@@ -108,6 +122,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.window_lock = False
         self._window_locked: set[int] = set()
         self._window_busy = False
+        # a heating panel that heats for hours without the room getting warmer
+        self.panel_check = PanelCheck()
+        # a room target outside its limits (set at the room panel or in the Proxon app) is put back - at most every few minutes
+        self._limit_fixed: dict[int, float] = {}
+        self._limit_busy = False
         # below how many minutes of shower supply "hot water low" comes on (set by its number entity, restored at start)
         self.shower_low_limit = 10.0
         # when the unit last answered a full reading (for the sensor "Last successful reading"; stays when a reading fails)
@@ -195,6 +214,71 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """The living area (m², for the house check), or None when not entered."""
         value = (self.config_entry.options if self.config_entry else {}).get(CONF_LIVING_AREA)
         return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+    def room_limits(self, room: int) -> tuple[float | None, float | None]:
+        """The lowest and highest target this room may be set to (None: no limit)."""
+        options = self.config_entry.options if self.config_entry else {}
+        pair = (options.get(CONF_ROOM_LIMITS) or {}).get(str(room)) or [None, None]
+        low, high = (float(v) if isinstance(v, (int, float)) else None for v in (list(pair) + [None, None])[:2])
+        return low, high
+
+    def set_room_limits(self, room: int, low: float | None, high: float | None) -> None:
+        if low is not None and high is not None and low > high:
+            low, high = high, low
+        entry = self.config_entry
+        if entry:
+            limits = {k: v for k, v in (entry.options.get(CONF_ROOM_LIMITS) or {}).items() if k != str(room)}
+            if low is not None or high is not None:
+                limits[str(room)] = [low, high]
+            options = {k: v for k, v in entry.options.items() if k != CONF_ROOM_LIMITS}
+            if limits:
+                options[CONF_ROOM_LIMITS] = limits
+            self.hass.config_entries.async_update_entry(entry, options=options)
+        self._limit_fixed.pop(room, None)
+        self.async_update_listeners()
+        if self.data and self.limits_outside(self.data) and not self._limit_busy and not self.read_only:
+            self.hass.async_create_task(self._limits_back(dict(self.data)))
+
+    def clamp_target(self, room: int, target: float) -> float:
+        """A target within the room's limits (the other rooms than the living room take whole degrees only)."""
+        low, high = self.room_limits(room)
+        if room:
+            low, high = (math.ceil(low) if low is not None else None), (math.floor(high) if high is not None else None)
+        if high is not None:
+            target = min(target, high)
+        if low is not None:
+            target = max(target, low)
+        return target
+
+    def limits_outside(self, data: dict) -> list[int]:
+        """The rooms whose target is outside their limits."""
+        out = []
+        for n in range(ROOM_COUNT):
+            target = room_target(data, n)
+            if isinstance(target, (int, float)) and abs(self.clamp_target(n, target) - target) > 0.01:
+                out.append(n)
+        return out
+
+    async def _limits_back(self, data: dict) -> None:
+        """A room target beyond its limits (changed at the room panel, in the Proxon app or by the party mode) is put back to
+        the limit - each room at most every LIMIT_RETRY, so a unit that doesn't take it isn't written to all the time."""
+        self._limit_busy = True
+        try:
+            now = time.monotonic()
+            for n in self.limits_outside(data):
+                if now - self._limit_fixed.get(n, -LIMIT_RETRY) < LIMIT_RETRY:
+                    continue
+                self._limit_fixed[n] = now
+                if (target := room_target(data, n)) is None:
+                    continue
+                wanted = self.clamp_target(n, target)
+                _LOGGER.info("Room %s: target %s outside its limits, set to %s", n, target, wanted)
+                for key, value in room_write(data, n, wanted):
+                    await self.async_write(key, value)
+        except (KeyError, HomeAssistantError) as err:
+            _LOGGER.warning("Room limits: target not put back: %s", err)
+        finally:
+            self._limit_busy = False
 
     def set_living_area(self, value: float) -> None:
         entry = self.config_entry
@@ -323,6 +407,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                      max(MAX_GAP_SECONDS, 3 * interval))
             if (self.window_lock or self._window_locked) and not self._window_busy:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
+            data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
+            if self.limits_outside(data) and not self._limit_busy and not self.read_only:
+                self.hass.async_create_task(self._limits_back(dict(data)))
             self._save_soon()
             if self.trace.update(data, dt_util.now()):
                 self._trace_dirty = True

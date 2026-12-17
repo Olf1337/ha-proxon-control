@@ -103,6 +103,8 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Heater balance | the immersion heater's energy, cost, hours and boost share per month, card in the energy tab, in the monthly report |
 | Wall tablet | its own view `/proxon?kiosk`: a large clock, the state, ventilation, heater, boost/party and the rooms; full screen, dimmed at night |
 | Review | its own tab: year and month in review, savings calculator, months table, house check, milestones |
+| Heating panel check | a notice when a panel heats for over 3 h and the room doesn't get warmer (page, Repairs, sensor per room) |
+| Room limits | lowest and highest target per room (admins); applies everywhere, a target outside them is put back |
 | House check | the house's heat need per degree (W/K), heating limit, heat a year; with the living area a rough class (passive house … unrenovated) |
 | Weekly report | every Monday a short notification about last week (can be switched off, optionally to a phone) |
 | Energy dashboard | one click in the energy tab adds the unit's electricity to Home Assistant's energy dashboard |

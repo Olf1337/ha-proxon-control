@@ -24,8 +24,18 @@ SERVICE_ROOM_PLAN = "set_room_plan"
 SERVICE_EXPORT = "export_data"
 SERVICE_IMPORT = "import_data"
 SERVICE_ENERGY = "add_to_energy_dashboard"
+SERVICE_LIMITS = "set_room_limits"
 EXPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 IMPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("data"): dict})
+TEMP = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=10, max=30)))
+LIMITS_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+        vol.Required("room"): vol.All(vol.Coerce(int), vol.Range(min=0, max=20)),
+        vol.Optional("min_temp"): TEMP,
+        vol.Optional("max_temp"): TEMP,
+    }
+)
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 ROOM_PLAN_SCHEMA = vol.Schema(
     {
@@ -179,6 +189,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def add_to_energy_dashboard(call: ServiceCall) -> ServiceResponse:
         return dict(await async_add_energy(hass, _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))))
 
+    async def set_room_limits(call: ServiceCall) -> None:
+        # the lowest and highest target of a room; a limit left out is none. Admins only: it limits what the others may set
+        _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).set_room_limits(call.data["room"], call.data.get("min_temp"), call.data.get("max_temp"))
+
+    async_register_admin_service(hass, DOMAIN, SERVICE_LIMITS, set_room_limits, schema=LIMITS_SCHEMA)
     async_register_admin_service(hass, DOMAIN, SERVICE_ENERGY, add_to_energy_dashboard, schema=EXPORT_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_EXPORT, export_data, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)

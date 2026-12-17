@@ -9,9 +9,12 @@
   "binary_sensor.HeizmodulRelais",
   "binary_sensor.Magnetventil",
   "binary_sensor.NBE0FensterOffen",
+  "binary_sensor.NBE0HeiztNicht",
   "binary_sensor.NBE1FensterOffen",
+  "binary_sensor.NBE1HeiztNicht",
   "binary_sensor.NBE1Tastensperre",
   "binary_sensor.NBE4FensterOffen",
+  "binary_sensor.NBE4HeiztNicht",
   "binary_sensor.NBE4Tastensperre",
   "binary_sensor.PVFreigabe",
   "binary_sensor.PVSignalHeizstab",
@@ -343,6 +346,12 @@
    "config_entry_id",
    "data"
   ],
+  "set_room_limits": [
+   "config_entry_id",
+   "max_temp",
+   "min_temp",
+   "room"
+  ],
   "set_room_plan": [
    "comfort",
    "config_entry_id",
@@ -383,6 +392,7 @@
   "price_sensor",
   "read_only",
   "report_notify",
+  "room_limits",
   "scan_interval",
   "shower_flow",
   "shower_temperature",

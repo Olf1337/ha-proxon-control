@@ -57,9 +57,11 @@ CONF_AIRFLOW = "airflow_level_{}"
 # a price per kWh of heat to compare with (ct/kWh, e.g. gas), set by its number entity
 CONF_HEAT_COMPARE_PRICE = "heat_compare_price"
 CONF_LIVING_AREA = "living_area"  # m², for the house check
+# the lowest and highest target a room may be set to: {"room": [low or None, high or None]} (set on the page by an admin)
+CONF_ROOM_LIMITS = "room_limits"
 # a room's heating panel power (W), entered by the user: its energy is its running time x this
 CONF_PANEL_POWER = "panel_power_{}"
-AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE, CONF_LIVING_AREA,
+AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_COMPARE_PRICE, CONF_LIVING_AREA, CONF_ROOM_LIMITS,
                    *(CONF_PANEL_POWER.format(i) for i in range(21)))  # 21 = ROOM_COUNT
 # the monthly report on the 1st (on unless switched off) and where else it goes (a notify action, e.g. the companion app)
 CONF_MONTHLY_REPORT = "monthly_report"

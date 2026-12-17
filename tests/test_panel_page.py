@@ -193,10 +193,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         nw_ = r["news"]
         assert nw_["open"] and nw_["n"] == "Neu · 1 von 2" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
-        assert nw_["first"] == ["review", "Neuer Tab Rückblick"], f"{width}: news first {nw_}"
+        assert nw_["first"] == ["home", "Räume: Grenzen und Wärmeelement-Check"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
-        assert nw_["end"] == [True, "home", ["energy", "review", "kiosk"]] and not nw_["again"], f"{width}: news end {nw_}"
-        assert nw_["fresh"] == [True, ["review", "energy", "kiosk"]], f"{width}: news for a new user {nw_}"
+        assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "kiosk"]] and not nw_["again"], f"{width}: news end {nw_}"
+        assert nw_["fresh"] == [True, ["rooms", "review", "energy", "kiosk"]], f"{width}: news for a new user {nw_}"
+        lm = r["limits"]
+        assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
+        assert lm["call"] == ["proxon_control", "set_room_limits", {"room": 0, "min_temp": 18, "max_temp": None}], f"{width}: limits {lm}"
         assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))

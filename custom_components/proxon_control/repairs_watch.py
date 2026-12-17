@@ -11,7 +11,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 
 from .const import DOMAIN
-from .registers import t300_fault_texts, unit_filter_due
+from .panel_check import CHECK
+from .registers import ROOM_COUNT, room_name_from_unit, t300_fault_texts, unit_filter_due
 
 # same limit as the binary sensor "Filter change soon" (30 days)
 FILTER_WARN_HOURS = 30 * 24
@@ -26,9 +27,9 @@ UNREACHABLE_AFTER = timedelta(hours=1)
 UNREACHABLE_KEY = f"{DOMAIN}_unreachable_since"  # in hass.data: kept across the retries of a setup that fails
 
 
-def _issue_ids(entry: ConfigEntry) -> tuple[str, str, str, str]:
+def _issue_ids(entry: ConfigEntry) -> tuple[str, str, str, str, str]:
     return (f"filter_change_{entry.entry_id}", f"unit_fault_{entry.entry_id}", f"clock_drift_{entry.entry_id}",
-            f"compressor_cycling_{entry.entry_id}")
+            f"compressor_cycling_{entry.entry_id}", f"panel_not_warming_{entry.entry_id}")
 
 
 def _fault_words(hass: HomeAssistant, data: dict, faults: dict[str, int]) -> str:
@@ -41,7 +42,7 @@ def _fault_words(hass: HomeAssistant, data: dict, faults: dict[str, int]) -> str
 
 @callback
 def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) -> None:
-    filter_id, fault_id, clock_id, cycling_id = _issue_ids(entry)
+    filter_id, fault_id, clock_id, cycling_id, panel_id = _issue_ids(entry)
     data = data or {}
     hours = data.get("FilterRestStunden")
     due = unit_filter_due(data)  # the unit's own reminder: due now, whatever the counted hours say
@@ -87,6 +88,15 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
         )
     elif isinstance(starts, (int, float)):
         ir.async_delete_issue(hass, DOMAIN, cycling_id)
+    # heating panels that heat for hours without their room getting warmer
+    stuck = [room_name_from_unit(data, n) or f"#{n + 1}" for n in range(ROOM_COUNT) if data.get(f"NBE{n}HeiztNicht")]
+    if stuck:
+        ir.async_create_issue(
+            hass, DOMAIN, panel_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
+            translation_key="panel_not_warming", translation_placeholders={"rooms": ", ".join(stuck), "hours": str(int(CHECK.total_seconds() // 3600))},
+        )
+    else:
+        ir.async_delete_issue(hass, DOMAIN, panel_id)
 
 
 @callback

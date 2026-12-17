@@ -136,7 +136,7 @@ class RoomPlan:
             if self.applied.get(n) == want:
                 continue
             try:
-                for key, value in room_write(data, int(n), plan[want]):
+                for key, value in room_write(data, int(n), self.coordinator.clamp_target(int(n), plan[want])):
                     if data.get(key) != value:
                         await self.coordinator.async_write(key, value)
             except (KeyError, HomeAssistantError) as err:
