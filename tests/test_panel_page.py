@@ -206,7 +206,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
         assert nw == {"open": True, "items": 4, "saved": "2.0", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
-        assert tour[0] and [t for t, _ in tour[1]][:5] == ["home", "home", "home", "home", "review"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
+        assert tour[0] and [t for t, _ in tour[1]][:6] == ["home", "home", "home", "home", "energy", "review"] and [h for _, h in tour[1]][4:6] == ["Energie", "Rückblick"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
         assert tour[2] == [True, "home", True], f"{width}: tour end {tour}"
         c = r["card"]
         assert [v.endswith("°") for v in c["tiles"][:2]] == [True, True] and len(c["tiles"]) == 3, f"{width}: card values {c}"

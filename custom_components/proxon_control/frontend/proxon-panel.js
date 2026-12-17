@@ -72,7 +72,8 @@ const TEXT = {
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
         ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
-        ["Energie", "Jahres- und Monatsrückblick, der Ausblick auf die nächste Woche, Meilensteine und der Verbrauch."],
+        ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
+        ["Rückblick", "Jahr und Monate im Rückblick, der Spar-Rechner, der Haus-Check und deine Meilensteine."],
         ["Einstellungen", "Automatiken, Warmwasser, Zeitplan, Urlaub und das Design der Seite."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben – gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
@@ -258,7 +259,8 @@ const TEXT = {
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
         ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
-        ["Energy", "Year and month in review, the week ahead, milestones and the consumption."],
+        ["Energy", "What the unit uses right now and how long it runs, below it consumption, cost, heater, heat recovery and the week ahead."],
+        ["Review", "Year and months in review, the savings calculator, the house check and your milestones."],
         ["Settings", "Automations, hot water, schedule, holidays and the page's look."],
         ["Customise", "Show, hide and move sections – saved for your user. You find the tour again at the bottom of the settings."]] },
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
@@ -1731,7 +1733,7 @@ const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
-const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
+const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
