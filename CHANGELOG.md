@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed: the page tour stopped in the review tab with the old energy text; now one stop for energy and one for review.
+**New in 2.0.6:** Fixed: the page tour stopped in the review tab with the old energy text; now one stop for energy and one for review.
 
 **New in 2.0.5:** contains everything from 2.0.5b1 and 2.0.5b2: wall tablet view (`/proxon?kiosk`); new tab "Review" (year and month in review, savings calculator, months, house check, milestones); energy tab tidied; room limits (lowest and highest target per room); heating panel check; mould watch with the automation "more ventilation"; warm at per room; what's new as a short tour after an update; an open page reloads itself after an update; new README screenshots. Fixed: entering a heating panel's power closed the page; the page a few pixels too wide on a phone.
 
@@ -324,7 +324,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.0.6
 
 - Behoben: Die Tour zeigte im Rückblick-Tab noch den alten Energie-Text; jetzt je ein Schritt für Energie und Rückblick.
 
