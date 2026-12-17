@@ -874,6 +874,28 @@ def check(page, data: dict) -> dict:
         await new Promise(z => setTimeout(z, 150)); }}
       res.tourSeen = seen; res.tourEnd = [tour.hidden, p._current || 'home', (window.ws.find(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_tour') || {{}}).value];
       p._config = conf; window.wsAnswer = null; return res; }}""")
+    # what's new since the last visit: a short tour over the unseen things (switching tab and settings section), skip remembers
+    # them; a new user sees none (all marked seen)
+    r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
+      const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
+      p._config = {{ ...conf, demo: false }}; p._newsIds = [];
+      let kept = ['energy']; window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key === 'proxon_control_news' ? kept : true }} : {{}};
+      await p._newsFirst(); await wait(300);
+      res.open = !tour.hidden; res.n = R.getElementById('tour-n').textContent; res.skip = R.getElementById('tour-skip').textContent;
+      res.first = [p._current, R.getElementById('tour-h').textContent];
+      R.getElementById('tour-next').click(); await wait(400);
+      res.second = [p._current, p._section, R.getElementById('tour-h').textContent, !!p._tourEl && p._tourEl.id];
+      R.getElementById('tour-skip').click(); await wait(200);
+      res.end = [tour.hidden, p._current || 'home', saved()];
+      kept = saved(); window.ws = []; await p._newsFirst(); await wait(100); res.again = !tour.hidden;
+      window.ws = []; p._newsIds = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: null }} : {{}};
+      await p._newsFirst(); await wait(100); res.fresh = [tour.hidden, saved()];
+      p._config = conf; window.wsAnswer = null; return res; }}""")
+    # an update while the page is open: the new build in the panel's config reloads the page once
+    r["reload"] = js("""async () => { const p = window.panel; let n = 0; p._reload = () => { n += 1; };
+      p._checkBuild('b1'); p._checkBuild('b1'); await new Promise(z => setTimeout(z, 1500)); const same = n;
+      p._checkBuild('b2'); p._checkBuild('b2'); await new Promise(z => setTimeout(z, 1500));
+      return [same, n, p._reloadFor]; }""")
     if data.get("card"):
         r["card"] = check_card(page, data)
     return r

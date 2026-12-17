@@ -60,6 +60,10 @@ const TEXT = {
     simple: { on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
+    news: { step: "Neu · {n} von {m}", skip: "Überspringen", updated: "Neue Version – die Seite lädt neu …",
+      items: { review: ["Neuer Tab Rückblick", "Jahres- und Monatsrückblick, Spar-Rechner, Monate, Haus-Check und Meilensteine stehen jetzt hier."],
+        energy: ["Energie aufgeräumt", "Oben Jetzt und Laufzeit, darunter das Diagramm; Heizstab und Wärmerückgewinnung nebeneinander."],
+        kiosk: ["Wand-Tablet", "Eine eigene Ansicht für ein Tablet an der Wand: Uhr, Zustand, Lüftung, Heizstab und Räume. Hier öffnen."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -238,6 +242,10 @@ const TEXT = {
     simple: { on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
+    news: { step: "New · {n} of {m}", skip: "Skip", updated: "New version – the page reloads …",
+      items: { review: ["New tab Review", "Year and month in review, savings calculator, months, house check and milestones are here now."],
+        energy: ["Energy tidied up", "Now and running time on top, the chart below; heater and heat recovery side by side."],
+        kiosk: ["Wall tablet", "A view of its own for a tablet on the wall: clock, state, ventilation, heater and rooms. Open it here."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -1702,7 +1710,12 @@ const E_BLOCKS = ["yr", "out", "ms", "house", "chart", "cost", "rod", "now", "ru
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
-const TOUR_KEY = "proxon_control_tour";  // the tour was taken (frontend/set_user_data)
+const TOUR_KEY = "proxon_control_tour";
+// what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
+// user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
+const NEWS = [["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"]];
+const NEWS_KEY = "proxon_control_news";
+let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
 const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
@@ -1734,13 +1747,32 @@ class ProxonPanel extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._built = false; this._rooms = new Map(); this._fnCards = new Map(); this._pending = new Map();
   }
-  set panel(p) { this._config = (p && p.config) || {}; if (this._hass) this._update(); }
+  set panel(p) { this._config = (p && p.config) || {}; this._checkBuild(this._config.build); if (this._hass) this._update(); }
   set narrow(n) { this._narrow = n; if (this._built) setHidden(this.$("menu"), !n); }
   set hass(h) {
     this._hass = h;
+    const pc = (h && h.panels && h.panels.proxon) || null; if (pc && pc.config) this._checkBuild(pc.config.build);
     if (!this._built) this._build();
     this._update();
   }
+  // after an update Home Assistant serves the new script, but an open page keeps the old one: reload once, when the page is
+  // in front and nothing is open (a sheet, the tour, the customising); hidden: when it comes back to front
+  _checkBuild(b) {
+    if (!b) return;
+    if (LOADED_BUILD === null) { LOADED_BUILD = b; return; }
+    if (b === LOADED_BUILD || this._reloadFor === b) return;
+    this._reloadFor = b;
+    try { if (sessionStorage.getItem("proxon-reload") === b) return; sessionStorage.setItem("proxon-reload", b); } catch (_) { /* no storage */ }
+    const busy = () => this._built && (!this.$("sheet").hidden || !this.$("tour").hidden || this.hasAttribute("editing"));
+    const go = () => {
+      if (document.hidden) { document.addEventListener("visibilitychange", go, { once: true }); return; }
+      if (busy()) { setTimeout(go, 5000); return; }
+      if (this._built && this._hass) this._toast(this.t.news.updated);
+      setTimeout(() => this._reload(), 1200);
+    };
+    go();
+  }
+  _reload() { location.reload(); }
   get t() { return TEXT[(this._hass && this._hass.language || "en").startsWith("de") ? "de" : "en"]; }
   connectedCallback() { if (this._built) this._startAir(); if (this._built && this.hasAttribute("kiosk") && !this._kTimer) this._kTimer = setInterval(() => this._updateKiosk(), 15000); }
   disconnectedCallback() { cancelAnimationFrame(this._air); this._air = 0; clearInterval(this._kTimer); this._kTimer = 0; }
@@ -2452,7 +2484,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- live values ----------
   _update() {
     if (!this._built || !this._hass) return;
-    if (!this._nwChecked) { this._nwChecked = true; this._whatsNew(); }
+    if (!this._nwChecked) { this._nwChecked = true; Promise.resolve(this._whatsNew()).then(open => { if (!open) this._newsFirst(); }); }
     this._updateOffline();
     const t = this.t, dark = this._hass.themes && this._hass.themes.darkMode;
     this.toggleAttribute("dark", !!dark);
@@ -3542,18 +3574,28 @@ class ProxonPanel extends HTMLElement {
   // the tour: a dimmed page with a hole around one section at a time and a card that says what it is; switches tabs itself
   async _tourFirst() {
     try { const r = await this._hass.callWS({ type: "frontend/get_user_data", key: TOUR_KEY }); if (r && r.value) return; } catch (_) { return; }
-    if (this.$("sheet").hidden) this._tour(0);
+    if (this.$("sheet").hidden) this._tourStart();
+  }
+  // the page's tour, or (news) the new things a user hasn't seen
+  _tourStart(news) {
+    const T = this.t.tour, N = this.t.news;
+    this._tourNews = news || null;
+    this._steps = news ? news.map(([k, tab, id, sec]) => ({ tab, id, sec, h: N.items[k][0], x: N.items[k][1] }))
+      : TOUR.map(([tab, id], i) => ({ tab, id, h: T.steps[i][0], x: T.steps[i][1] }));
+    this._tour(0);
   }
   _tourTarget(i) {
-    const [tab, id] = TOUR[i]; if ((this._current || "home") !== tab) this._tab(tab, true);
+    const { tab, id, sec } = this._steps[i]; if ((this._current || "home") !== tab) this._tab(tab, true);
+    if (sec && this._section !== sec) this._openSetting(sec);
     const el = this.$(id); if (!el) return null;
     const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none" ? el : null;
   }
   _tour(i, dir = 1) {
     const T = this.t.tour, box = this.$("tour"); if (!box) return;
-    while (i >= 0 && i < TOUR.length && !this._tourTarget(i)) i += dir;  // a section this look doesn't show: on to the next
-    if (i < 0 || i >= TOUR.length) { this._tourEnd(); return; }
-    this._tourAt = i; this._tourEl = this.$(TOUR[i][1]);
+    const S = this._steps || []; if (!S.length) return;
+    while (i >= 0 && i < S.length && !this._tourTarget(i)) i += dir;  // a section this look doesn't show: on to the next
+    if (i < 0 || i >= S.length) { this._tourEnd(); return; }
+    this._tourAt = i; this._tourEl = this.$(S[i].id);
     if (box.hidden) {
       if (box.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(box);  // fixed to the window, not to the page (a container)
       setHidden(box, false);
@@ -3564,9 +3606,10 @@ class ProxonPanel extends HTMLElement {
       const follow = () => { if (this.$("tour").hidden) return; this._tourPlace(); this._tourRaf = requestAnimationFrame(follow); };
       this._tourRaf = requestAnimationFrame(follow);
     }
-    const [h, text] = T.steps[i];
-    setText(this.$("tour-n"), fill(T.step, { n: i + 1, m: TOUR.length })); setText(this.$("tour-h"), h); setText(this.$("tour-t"), text);
-    setDisabled(this.$("tour-back"), i === 0); setText(this.$("tour-next"), i === TOUR.length - 1 ? T.done : T.next);
+    const N = this.t.news, news = !!this._tourNews;
+    setText(this.$("tour-n"), fill(news ? N.step : T.step, { n: i + 1, m: S.length })); setText(this.$("tour-h"), S[i].h); setText(this.$("tour-t"), S[i].x);
+    setDisabled(this.$("tour-back"), i === 0); setText(this.$("tour-next"), i === S.length - 1 ? T.done : T.next);
+    setText(this.$("tour-skip"), news ? N.skip : T.skip);
     this._tourEl.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
     this.$("tour-next").focus({ preventScroll: true });
   }
@@ -3586,7 +3629,31 @@ class ProxonPanel extends HTMLElement {
     if (!this.$("tour") || this.$("tour").hidden) return;
     setHidden(this.$("tour"), true); cancelAnimationFrame(this._tourRaf); window.removeEventListener("keydown", this._tourKey);
     this._tourEl = null; this._tab("home", true);
-    Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: TOUR_KEY, value: true })).catch(() => {});
+    const news = this._tourNews; this._tourNews = null;
+    if (news) this._newsSeen(news.map(n => n[0]));
+    else Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: TOUR_KEY, value: true })).catch(() => {});
+  }
+  _newsSeen(ids) {
+    this._newsIds = [...new Set([...(this._newsIds || []), ...ids])];
+    return Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: NEWS_KEY, value: this._newsIds })).catch(() => {});
+  }
+  // the new things once, as a short tour: for a user who knew the page before (took the tour or saw "new in"); a new user
+  // starts with all of them seen. Not in the demo, and never over a sheet
+  async _newsFirst() {
+    if ((this._config || {}).demo) return;
+    const get = key => this._hass.callWS({ type: "frontend/get_user_data", key });
+    let seen;
+    try { const r = await get(NEWS_KEY); seen = r && Array.isArray(r.value) ? r.value : null; } catch (_) { return; }
+    if (seen === null) {
+      let known = false;
+      try { const [a, b] = await Promise.all([get(TOUR_KEY), get(SEEN_KEY)]); known = !!((a && a.value) || (b && b.value)); } catch (_) { return; }
+      if (!known) { this._newsSeen(NEWS.map(n => n[0])); return; }
+      seen = [];
+    }
+    this._newsIds = seen;
+    const fresh = NEWS.filter(n => !seen.includes(n[0]) && (this.t.news.items[n[0]]));
+    if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
+    this._tourStart(fresh);
   }
   // "New in version X": once per Home Assistant user after an update that brings something worth telling (not in the demo,
   // which is new anyway); remembered with the user's frontend data, like the page's layout
@@ -3609,9 +3676,10 @@ class ProxonPanel extends HTMLElement {
       <a class="nw-link" href="https://github.com/Olf1337/ha-proxon-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${N.notes}</a></div>`, null, () => {
       seen();
       this.$("nw-ok").addEventListener("click", () => this._closeSheet());
-      this.$("nw-tour").addEventListener("click", () => { this._closeSheet(); setTimeout(() => this._tour(0), 400); });
+      this.$("nw-tour").addEventListener("click", () => { this._closeSheet(); setTimeout(() => this._tourStart(), 400); });
       const y = this.$("nw-year"); if (y) y.addEventListener("click", () => this._sheetYear(null));
     });
+    return true;
   }
   // "2026", or "November 2026" for a month
   _yrPeriod(D) { return D.m === null ? String(D.y) : new Date(D.y, D.m, 15).toLocaleDateString(this._hass.language || undefined, { month: "long", year: "numeric" }); }
@@ -3974,7 +4042,7 @@ class ProxonPanel extends HTMLElement {
         <div class="sa-detail"><button class="sa-back" id="sa-back">‹ ${t.settings}</button>
           ${pages.map(p => `<section class="group sa-page" id="page-${p.id}" hidden><h2 class="sa-h">${icon(p.id, p.color)}${t.s[p.id]}</h2>${p.html}</section>`).join("")}</div>
       </div><p class="version num">${ver ? `Proxon Control ${ver} · ` : ""}<button class="link" id="tour-start">${t.tour.start}</button></p>`;
-    this.$("tour-start").addEventListener("click", () => this._tour(0));
+    this.$("tour-start").addEventListener("click", () => this._tourStart());
     if (this.$("data-save")) {
       this.$("data-save").addEventListener("click", () => this._dataExport());
       this.$("data-load").addEventListener("click", () => this.$("data-file").click());

@@ -38,6 +38,7 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None
         assert kwargs["module_url"].startswith("/proxon_control_static/proxon-panel.js?v=")
         assert kwargs["module_url"].endswith(P._fingerprint()) and len(P._fingerprint()) == 10  # changes with the script
         assert kwargs["config"]["version"]
+        assert kwargs["config"]["build"].endswith(P._fingerprint())  # an open page reloads when this changes
         # the dashboard card: one script for every page, once per run
         extra.assert_called_once()
         assert extra.call_args.args[1].startswith("/proxon_control_static/proxon-card.js?v=")

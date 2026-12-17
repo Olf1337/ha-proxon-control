@@ -191,6 +191,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
         assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
+        nw_ = r["news"]
+        assert nw_["open"] and nw_["n"] == "Neu · 1 von 2" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["first"] == ["review", "Neuer Tab Rückblick"], f"{width}: news first {nw_}"
+        assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
+        assert nw_["end"] == [True, "home", ["energy", "review", "kiosk"]] and not nw_["again"], f"{width}: news end {nw_}"
+        assert nw_["fresh"] == [True, ["review", "energy", "kiosk"]], f"{width}: news for a new user {nw_}"
+        assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
         assert nw == {"open": True, "items": 4, "saved": "2.0", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"

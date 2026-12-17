@@ -99,7 +99,7 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await panel_custom.async_register_panel(
         hass, frontend_url_path=PANEL_PATH, webcomponent_name=COMPONENT, sidebar_title="Proxon",
         sidebar_icon="mdi:home-thermometer-outline", module_url=f"{STATIC_URL}/{COMPONENT}.js?v={version}-{fingerprint}",
-        config={**panel_config(hass, entry), "version": version}, require_admin=False, handle_safe_area=True,
+        config={**panel_config(hass, entry), "version": version, "build": f"{version}-{fingerprint}"}, require_admin=False, handle_safe_area=True,
     )
     hass.data[_OWNER] = entry.entry_id
     async_dashboard_notice(hass)
