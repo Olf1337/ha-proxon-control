@@ -55,6 +55,7 @@ from .registers import (
     shower_minutes,
 )
 from .repairs_watch import note_reachable
+from .room_eta import RoomEta
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
 from .trace import ChangeTrace
@@ -127,6 +128,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._window_busy = False
         # a heating panel that heats for hours without the room getting warmer
         self.panel_check = PanelCheck()
+        # when a room below its target will be warm (its rise now, else its own learned rate; kept across restarts)
+        self.room_eta = RoomEta()
         # mould risk per room (humidity at the coldest spot of its walls); optionally the fans one level up meanwhile
         self.mold = MoldWatch()
         self.mold_vent = False
@@ -174,6 +177,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.runtime.load(stored)
         self.heat.load(stored.get(HEAT_STORE_KEY) if isinstance(stored, dict) else None)
         self.comfort_days.load(stored.get(COMFORT_STORE_KEY) if isinstance(stored, dict) else None)
+        self.room_eta.load(stored.get(ROOM_ETA_STORE_KEY) if isinstance(stored, dict) else None)
         if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
             from .demo import demo_days
 
@@ -209,7 +213,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _runtime_dump(self) -> dict:
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
-                COMFORT_STORE_KEY: self.comfort_days.dump()}
+                COMFORT_STORE_KEY: self.comfort_days.dump(), ROOM_ETA_STORE_KEY: self.room_eta.dump()}
 
     @property
     def heat_compare_price(self) -> float | None:
@@ -414,6 +418,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
             data.update(self.mold.update(data, dt_util.now()))
+            data.update({k: v for k, v in self.room_eta.update(data, dt_util.now()).items() if v is not None})
             risk = self.mold_vent and bool(self.mold.at_risk())
             if risk != (self._mold_raised is not None) and not self._mold_busy and not self.read_only:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
@@ -658,6 +663,7 @@ WATER_LEARN_LIMITS = {"rate": (0.005 / 60, 0.3 / 60), "lag": (0.0, 10.0), "senso
 WATER_AT_TARGET = 0.3  # K: this close below the target counts as there when the heat pump stops
 WATER_STORE_KEY = "_water"  # kept with the runtime counters
 COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
+ROOM_ETA_STORE_KEY = "_room_eta"  # how fast each room warms up (K an hour, learned)
 HEAT_STORE_KEY = "_heat"  # today's heat, kept with the runtime counters
 
 

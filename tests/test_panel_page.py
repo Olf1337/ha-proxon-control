@@ -195,10 +195,11 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert nw_["open"] and nw_["n"] == "Neu · 1 von 2" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
-        assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "mold", "kiosk"]] and not nw_["again"], f"{width}: news end {nw_}"
-        assert nw_["fresh"] == [True, ["mold", "rooms", "review", "energy", "kiosk"]], f"{width}: news for a new user {nw_}"
+        assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk"]] and not nw_["again"], f"{width}: news end {nw_}"
+        assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
+        assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
         assert lm["mold"] and (lm["moldAlert"] or "").startswith("Schimmelgefahr ") and lm["moldGo"] == ["settings", True], f"{width}: mould {lm}"
         assert lm["call"] == ["proxon_control", "set_room_limits", {"room": 0, "min_temp": 18, "max_temp": None}], f"{width}: limits {lm}"
         assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"

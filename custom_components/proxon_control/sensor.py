@@ -469,6 +469,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonFilterChanged(coordinator))
     if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
         entities.append(ProxonWaterFullAt(coordinator))
+    # when each room below its target will be warm (room devices)
+    def warm_at(values: dict, i: int) -> list:
+        return [ProxonRoomWarmAt(coordinator, i)] if isinstance(values.get(f"NBE{i}Temperatur"), (int, float)) else []
+
+    warm = {i for i in range(ROOM_COUNT) if (i == 0 or room_connected(data, i)) and warm_at(data, i)}
+    entities += [ProxonRoomWarmAt(coordinator, i) for i in sorted(warm)]
+    watch_new_rooms(entry, coordinator, async_add_entities, warm_at, set(warm))
     async_add_entities(entities)
 
     # a room connected later: its temperature and heating element at the next reading
@@ -1243,6 +1250,29 @@ class ProxonWaterFullAt(ProxonEntity, SensorEntity):
         # why it is empty, what was seen (minutes, rise per minute), and which temperature stops the heat pump (learned)
         learned = self.coordinator.water_learned.get("sensor")
         return {**self.coordinator.water_info, "stop_sensor": None if learned is None else ("bottom" if learned == 1 else "mid")}
+
+
+class ProxonRoomWarmAt(ProxonEntity, SensorEntity):
+    """When the room, below its target now, will probably be warm (room_eta.py): from how fast it gets warmer, else from its
+    own earlier warm-ups while its heating panel heats. Empty at the target or while it doesn't get warmer."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator, room: int) -> None:
+        super().__init__(coordinator, f"NBE{room}WarmUm", "room_warm_at", device=room_device(coordinator, room))
+        self._room = room
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self):
+        return (self.coordinator.data or {}).get(f"NBE{self._room}WarmUm")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self.coordinator.room_eta.details(self._room)
 
 
 class ProxonOutlook(ProxonEntity, SensorEntity):

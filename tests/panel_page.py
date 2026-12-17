@@ -879,7 +879,7 @@ def check(page, data: dict) -> dict:
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];
-      let kept = ['energy', 'review', 'rooms']; window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key === 'proxon_control_news' ? kept : true }} : {{}};
+      let kept = ['energy', 'review', 'rooms', 'warm']; window.ws = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key === 'proxon_control_news' ? kept : true }} : {{}};
       await p._newsFirst(); await wait(300);
       res.open = !tour.hidden; res.n = R.getElementById('tour-n').textContent; res.skip = R.getElementById('tour-skip').textContent;
       res.first = [p._current, R.getElementById('tour-h').textContent];
@@ -904,6 +904,15 @@ def check(page, data: dict) -> dict:
       res.call = window.calls.filter(c => c[1] === 'set_room_limits').pop() || null;
       h.states = {{ ...h.states, [e]: {{ ...h.states[e], state: 'off' }} }}; p.hass = {{ ...h }};
       p._closeSheet(); await wait(500);
+      // warm at: on the room's tile ("Soll · 18:40") and in its sheet, while it is below its target and warming up
+      const w = p.id('NBE0WarmUm'); res.warm = !!w;
+      if (w) {{ const at = new Date(Date.now() + 75 * 60000), hm = at.toLocaleTimeString('de', {{ hour: '2-digit', minute: '2-digit' }});
+        h.states = {{ ...h.states, [w]: {{ entity_id: w, state: at.toISOString(), attributes: {{}} }} }}; p.hass = {{ ...h }}; await wait(100);
+        const tile = [...R.querySelectorAll('.room')].find(x => x.querySelector('.rs-v small') && x.querySelector('.rs-v small').textContent.includes(hm));
+        res.warmTile = !!tile; p._sheetRoom(0, null); await wait(500); res.warmSheet = R.getElementById('r-sub').textContent.includes('warm ca. ' + hm);
+        p._closeSheet(); await wait(500);
+        h.states = {{ ...h.states, [w]: {{ entity_id: w, state: 'unknown', attributes: {{}} }} }}; p.hass = {{ ...h }}; await wait(100);
+        res.warmGone = ![...R.querySelectorAll('.rs-v small')].some(x => x.textContent.includes('·')); }}
       // mould risk: a notice that opens the automation "more ventilation"
       const m = p.id('NBE0Schimmelgefahr'); res.mold = !!m;
       if (m) {{ h.states = {{ ...h.states, [m]: {{ ...h.states[m], state: 'on' }} }}; p.hass = {{ ...h }}; await wait(100);

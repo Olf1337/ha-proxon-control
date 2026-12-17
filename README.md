@@ -50,6 +50,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Eigene Seite „Proxon“** – Tabs Zuhause, Energie, Rückblick, Einstellungen; Anlage als animiertes Schaubild.
   Vier Designs (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
+- **Warm um** – liegt ein Raum unter Soll, zeigt die Kachel, wann er es erreicht; jeder Raum lernt sein Tempo.
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
 - **Fenster offen** – erkannt am Temperaturabfall, Sensor je Raum.
 - **Schimmel-Wächter** – je Raum die Feuchte an der kältesten Wandstelle; Hinweis bei Gefahr, auf Wunsch mehr lüften.

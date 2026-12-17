@@ -713,6 +713,9 @@
       },
       "dew_point": {
         "name": "Indoor dew point"
+      },
+      "room_warm_at": {
+        "name": "Warm at"
       }
     },
     "select": {

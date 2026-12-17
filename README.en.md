@@ -49,6 +49,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Own page "Proxon"** – tabs Home, Energy, Review, Settings; the unit as an animated diagram.
   Four looks (Liquid Glass, Soft, Control desk, Tile wall), light and dark, phone to desktop.
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
+- **Warm at** – a room below its target shows on its tile when it will be there; each room learns its pace.
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
 - **Window open** – seen from the falling temperature, sensor per room.
 - **Mould watch** – per room the humidity at the coldest spot of its walls; a notice when at risk, more ventilation if you like.

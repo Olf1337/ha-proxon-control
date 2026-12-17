@@ -713,6 +713,9 @@
       },
       "dew_point": {
         "name": "Taupunkt innen"
+      },
+      "room_warm_at": {
+        "name": "Warm um"
       }
     },
     "select": {
