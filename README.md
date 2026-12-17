@@ -101,6 +101,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Warmwasser mit günstigem Strom | lädt bei niedrigem Strompreis (dynamischer Tarif) |
 | Warmwasser-Boost | Heizstab springt ein, wenn das Warmwasser unter eine Grenze fällt (Warmwasser-Soll solange auf 55 °C, Heizstab-Soll auf 60 °C) |
 | Heizstab-Bilanz | Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat, Karte im Energie-Tab, im Monatsbericht |
+| Wand-Tablet | eigene Ansicht `/proxon?kiosk`: große Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party und die Räume; Vollbild, nachts gedimmt |
 | Haus-Check | Wärmebedarf des Hauses je Grad (W/K), Heizgrenze, Heizwärme im Jahr; mit der Wohnfläche eine grobe Einordnung (Passivhaus … unsaniert) |
 | Wochenbericht | jeden Montag eine kurze Benachrichtigung zur Vorwoche (abschaltbar, optional aufs Handy) |
 | Energie-Dashboard | ein Klick im Energie-Tab trägt den Strom der Anlage ins Energie-Dashboard von Home Assistant ein |

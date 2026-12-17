@@ -173,6 +173,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hs[7] is False, f"{width}: energy dashboard offered {hs}"
         assert hs[8] is True, f"{width}: living area typed in {hs}"
         assert hs[9].endswith("von 14") and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
+        k = r["kiosk"]
+        assert k["on"] and ":" in k["time"] and "Lüftung Stufe" in k["line"] and "Außen" in k["sub"] and not k["head"] and not k["home"], f"{width}: kiosk {k}"
+        assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
+        assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
         rod = r["rod"]
         assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2,4 h · 2 Starts" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
         assert rod[3] >= 3 and rod[4] is False and "5 der letzten 7 Tage" in rod[5], f"{width}: heater days {rod}"

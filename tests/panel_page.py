@@ -36,7 +36,7 @@ BOOT = """([config, states, narrow]) => {
   const el = document.createElement("proxon-panel");
   el.narrow = narrow; el.panel = { config }; el.hass = hass;
   document.body.appendChild(el);
-  window.panel = el;
+  window.panel = el; window.panelConfig = config;
 }"""
 
 
@@ -644,6 +644,20 @@ def check(page, data: dict) -> dict:
         out.push(q('hs-big').textContent, q('hs-hint').textContent);
         p.hass = {{ ...window.hassFake }}; await new Promise(z => setTimeout(z, 100));
         return out; }}""")
+    # the wall tablet view (?kiosk): a second panel built with the query, the page's own parts hidden, the level stepped, the heater
+    r["kiosk"] = js("""async () => {
+        const el = document.createElement('proxon-panel'); el.kiosk = true; el.narrow = false; el.panel = { config: window.panelConfig }; el.hass = window.hassFake;
+        document.body.appendChild(el); await new Promise(z => setTimeout(z, 150));
+        const R = el.shadowRoot, q = id => R.getElementById(id), shown = e => e && getComputedStyle(e).display !== 'none';
+        const out = { on: el.hasAttribute('kiosk'), time: q('k-time').textContent, line: q('k-line').textContent, sub: q('k-sub').textContent,
+          head: shown(R.querySelector('.head')), home: shown(q('v-home')), lv: q('k-lv').textContent,
+          rooms: [...R.querySelectorAll('.k-room')].map(b => [b.querySelector('.k-rn').textContent, b.querySelector('.k-rt').textContent,
+            b.querySelector('.k-rn').getBoundingClientRect().bottom <= b.querySelector('.k-rt').getBoundingClientRect().top + 1]) };
+        window.calls = []; (+out.lv >= 4 ? q('k-dn') : q('k-up')).click(); q('k-rod').click(); await new Promise(z => setTimeout(z, 50));
+        out.calls = window.calls.map(c => [c[0], c[1], c[2].entity_id === el.id('Luefterstufe') ? 'level' : c[2].entity_id === el.id('E-Heizstab') ? 'rod' : '?']);
+        el.remove();
+        out.normal = !window.panel.hasAttribute('kiosk') && getComputedStyle(window.panel.shadowRoot.getElementById('kiosk')).display === 'none';
+        return out; }""")
     # the immersion heater this month: energy, cost, hours, the boost's part, a bar per day, the hint when it runs often
     r["rod"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('HeizstabMonat'), c = p.id('COPWaermepumpeHeute');
         const now = new Date(), pre = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-`, st = window.hassFake.states;

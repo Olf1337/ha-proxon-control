@@ -76,6 +76,9 @@ const TEXT = {
     data: { text: "Tageswerte (Wärme, COP, Abtauen, Heizstab), Komfort-Tage und gelernte Warmwasser-Werte als Datei – z. B. für eine Neuinstallation. Ohne Zugangsdaten.",
       save: "Herunterladen", load: "Einspielen", auto: "Automatisch jeden Montag in den Ordner proxon_control_backups von Home Assistant (die letzten 4). Einspielen ergänzt nur fehlende Tage.",
       done: "Eingespielt: {n} Tage, {c} Komfort-Tage ergänzt", bad: "Die Datei ist keine Sicherung von Proxon Control." },
+    kiosk: { fan: "Lüftung", less: "Stufe niedriger", more: "Stufe höher", water: "Warmwasser", rod: "Heizstab", air: "Kurz mehr Luft", boost: "Intensiv", party: "Party",
+      full: "Vollbild", exit: "Normale Ansicht", level: "Lüftung Stufe {n}", levelBoost: "Intensivlüftung", shower: "Warmwasser für {m} Min.", auto: "die Anlage wählt die Stufe",
+      out: "Außen {v}", full_at: "voll ca. {t}", rodRuns: "Heizstab heizt", rodAllowed: "Heizstab freigegeben – heizt bei Bedarf", target: "Soll {v}", heats: "heizt", link: "Wand-Tablet", linkSub: "Uhr, Zustand und die wichtigsten Knöpfe im Vollbild, nachts gedimmt", open: "Öffnen" },
     edash: { text: "Den Strom der Anlage auch im Energie-Dashboard von Home Assistant sehen?", go: "Eintragen",
       done: "Eingetragen: {n} Zähler – im Energie-Dashboard unter „Einzelne Geräte“", there: "Schon im Energie-Dashboard eingetragen" },
     house: { title: "Haus-Check", unit: "W/K", per: "Wärmebedarf je Grad Außenkälte", sub: "Heizgrenze {l} °C · {y} kWh Heizwärme der Wärmepumpe im Jahr",
@@ -251,6 +254,9 @@ const TEXT = {
     data: { text: "Days (heat, COP, defrosts, immersion heater), comfort days and learned hot-water values as a file – e.g. for a new installation. No login data.",
       save: "Download", load: "Play back", auto: "Automatically every Monday into Home Assistant's folder proxon_control_backups (the last 4). Playing back only adds missing days.",
       done: "Played back: {n} days, {c} comfort days added", bad: "The file is no Proxon Control backup." },
+    kiosk: { fan: "Ventilation", less: "Lower level", more: "Higher level", water: "Hot water", rod: "Immersion heater", air: "More air for a while", boost: "Boost", party: "Party",
+      full: "Full screen", exit: "Normal view", level: "Ventilation level {n}", levelBoost: "Boost ventilation", shower: "Hot water for {m} min", auto: "the unit chooses the level",
+      out: "Outside {v}", full_at: "full about {t}", rodRuns: "heater heating", rodAllowed: "heater allowed – heats when needed", target: "target {v}", heats: "heating", link: "Wall tablet", linkSub: "Clock, state and the main buttons full screen, dimmed at night", open: "Open" },
     edash: { text: "See the unit's electricity in Home Assistant's energy dashboard too?", go: "Add",
       done: "Added: {n} meters – in the energy dashboard under “Individual devices”", there: "Already in the energy dashboard" },
     house: { title: "House check", unit: "W/K", per: "heat needed per degree of outdoor cold", sub: "Heating limit {l} °C · {y} kWh of the heat pump's heat a year",
@@ -629,6 +635,32 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .ms-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .ms-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .e-dash { margin: 2px 4px 0; } :host .e-dash .link:hover { color: var(--accent); }
+:host(:not([kiosk])) .kiosk { display: none !important; }
+:host([kiosk]) .head, :host([kiosk]) .view, :host([kiosk]) .demo, :host([kiosk]) .alerts { display: none !important; }
+:host([kiosk]) .page { max-width: none; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
+.kiosk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; padding: 8px; transition: filter .6s; }
+:host([dim]) .kiosk { filter: brightness(.4); }
+.k-main { display: grid; align-content: center; gap: 6px; padding: 28px 32px; }
+.k-time { font-size: clamp(4rem, 13vw, 9rem); font-weight: 650; line-height: 1; letter-spacing: -.03em; }
+.k-date { color: var(--fg-2); font-size: 1.125rem; } .k-line { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 600; margin-top: 14px; }
+.k-sub { color: var(--fg-2); font-size: 1.0625rem; } .k-foot { display: flex; gap: 18px; margin-top: 18px; font-size: .875rem; }
+.k-side { display: grid; gap: 16px; grid-auto-rows: 1fr; } .k-box { display: grid; align-content: center; gap: 10px; }
+.k-row { display: flex; gap: 10px; align-items: center; } .k-note { color: var(--fg-2); font-size: .9375rem; min-height: 1.2em; }
+.k-btn { flex: 1; min-height: 56px; border-radius: 16px; border: 1px solid var(--line, rgba(127,127,127,.3)); background: transparent; color: var(--fg); font: inherit; font-size: 1.125rem; font-weight: 600; cursor: pointer; }
+.k-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
+.k-btn:disabled { opacity: .4; cursor: default; }
+.k-rooms[hidden] { display: none; }
+.k-rooms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; }
+:host .k-rooms .k-room { display: grid !important; align-content: start; gap: 2px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); padding: 14px 16px; }
+.k-room > span { display: block; }  /* a later .card rule would set the tile's display */
+.k-room .k-rn { color: var(--fg-2); font-size: .9375rem; font-weight: 600; } .k-room .k-rt { font-size: 2rem; font-weight: 650; line-height: 1.1; }
+.k-room .k-rs { color: var(--fg-2); font-size: .875rem; } .k-room.heat .k-rs { color: var(--heat, #e07a3a); }
+@media (hover: hover) { .k-room:hover .k-rn, .k-room:hover .k-rt { color: var(--accent); } } .k-lv { flex: 1.2; text-align: center; font-size: 2.5rem; font-weight: 650; }
+@media (hover: hover) { .k-btn:not(:disabled):hover, :host .k-foot .link:hover { color: var(--accent); border-color: var(--accent); } }
+.k-link-sub { display: block; color: var(--fg-2); font-size: .8125rem; font-weight: 400; } .k-open { text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { :host .k-open:hover { color: var(--accent); border-color: var(--accent); } }
+@media (max-width: 720px), (orientation: portrait) { .kiosk { grid-template-columns: 1fr; } .k-side { grid-auto-rows: auto; } .k-main { padding: 24px; } }
+#k-dn, #k-up { font-size: 2rem; font-weight: 500; line-height: 1; }
 .data-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .hs-class { display: grid; gap: 2px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .hs-class[hidden] { display: none; } .hs-class span { color: var(--fg-2); font-size: .875rem; } .hs-area { margin-top: 10px; }
@@ -1698,8 +1730,8 @@ class ProxonPanel extends HTMLElement {
     this._update();
   }
   get t() { return TEXT[(this._hass && this._hass.language || "en").startsWith("de") ? "de" : "en"]; }
-  connectedCallback() { if (this._built) this._startAir(); }
-  disconnectedCallback() { cancelAnimationFrame(this._air); this._air = 0; }
+  connectedCallback() { if (this._built) this._startAir(); if (this._built && this.hasAttribute("kiosk") && !this._kTimer) this._kTimer = setInterval(() => this._updateKiosk(), 15000); }
+  disconnectedCallback() { cancelAnimationFrame(this._air); this._air = 0; clearInterval(this._kTimer); this._kTimer = 0; }
 
   // ---------- helpers ----------
   $(id) { return this.shadowRoot.getElementById(id); }
@@ -1745,6 +1777,20 @@ class ProxonPanel extends HTMLElement {
         </header>
         <div class="demo" id="demo" role="note" hidden><span>${t.demo}</span><a href="/config/integrations/integration/proxon_control" id="demo-link">${t.demoLink} →</a></div>
         <div class="offline" id="offline" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/><circle cx="12" cy="20" r="1"/></svg><span id="offline-t"></span></div>
+        <div class="kiosk" id="kiosk">
+          <section class="card k-main"><div class="k-time num" id="k-time"></div><div class="k-date" id="k-date"></div>
+            <div class="k-line" id="k-line"></div><div class="k-sub num" id="k-sub"></div>
+            <div class="k-foot"><button class="link" id="k-full">${t.kiosk.full}</button><a class="link" id="k-exit" href="?">${t.kiosk.exit}</a></div></section>
+          <div class="k-side">
+            <section class="card k-box"><span class="label">${t.kiosk.fan}</span><div class="k-row"><button class="k-btn" id="k-dn" aria-label="${t.kiosk.less}">−</button>
+              <output class="k-lv num" id="k-lv">–</output><button class="k-btn" id="k-up" aria-label="${t.kiosk.more}">+</button></div><span class="k-note" id="k-fan-note"></span></section>
+            <section class="card k-box" id="k-water"><span class="label">${t.kiosk.water}</span><div class="k-row"><button class="k-btn k-tog" id="k-rod" aria-pressed="false">${t.kiosk.rod}</button></div>
+              <span class="k-note num" id="k-water-note"></span></section>
+            <section class="card k-box" id="k-air"><span class="label">${t.kiosk.air}</span><div class="k-row"><button class="k-btn k-tog" id="k-boost" aria-pressed="false">${t.kiosk.boost}</button>
+              <button class="k-btn k-tog" id="k-party" aria-pressed="false">${t.kiosk.party}</button></div></section>
+          </div>
+          <div class="k-rooms" id="k-rooms"></div>
+        </div>
         <div class="view" id="v-home">
         <div class="ed-banner" id="ed-banner" role="region" aria-label="${t.edit}"><span id="ed-hint">${t.editHint}</span>
           <span class="ed-banner-acts"><button class="link" id="ed-simple">${t.simple.on}</button><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
@@ -2119,6 +2165,28 @@ class ProxonPanel extends HTMLElement {
     this.$("ed-done").addEventListener("click", () => this._edit(false));
     this.$("ed-simple").addEventListener("click", () => { this._edit(false); this._setLayout({ ...this._layout, simple: true }); this._tab("home", true); });
     this.$("simple-exit").addEventListener("click", () => this._setLayout({ ...this._layout, simple: false }));
+    // the wall tablet view (/proxon?kiosk): a clock, the state in two lines and the main buttons; dimmed at night
+    this.toggleAttribute("kiosk", this.kiosk === true || new URLSearchParams(location.search).has("kiosk"));  // the property: for tests
+    if (this.hasAttribute("kiosk")) {
+      const step = d => {
+        const now = this._kLevel ? this._kLevel.n : this.num("Luefterstufe"); if (now === null) return;
+        const n = clamp(Math.round(now) + d, 1, 4); if (n === now) return;
+        this._kLevel = { n, at: Date.now() }; this._updateKiosk();
+        this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => { this._kLevel = null; this._updateKiosk(); });
+      };
+      this.$("k-dn").addEventListener("click", () => step(-1)); this.$("k-up").addEventListener("click", () => step(1));
+      this.$("k-rod").addEventListener("click", () => this._rodToggle());
+      for (const [id, key] of [["k-boost", "Intensivlueftung"], ["k-party", "Partymodus"]])
+        this.$(id).addEventListener("click", () => this.call("switch", this.swOn(key) ? "turn_off" : "turn_on", { entity_id: this.id(key) }).catch(() => {}));
+      this.$("k-full").addEventListener("click", async () => {
+        try { await (document.fullscreenElement ? document.exitFullscreen() : this.requestFullscreen()); } catch (_) { /* not allowed here */ }
+        try { this._wake = this._wake || await navigator.wakeLock.request("screen"); } catch (_) { /* no wake lock */ }
+      });
+      this.$("k-exit").href = location.pathname;
+      // a touch at night: bright for a minute
+      this.addEventListener("pointerdown", () => { this._kWake = Date.now() + 60000; this._updateKiosk(); }, true);
+      this._kTimer = setInterval(() => this._updateKiosk(), 15000);
+    }
     this.$("simple-fan").querySelectorAll(".sf-lv button").forEach(b => b.addEventListener("click", () => {
       const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
       this._sfLevel = { n, at: Date.now() }; this._updateSimple();
@@ -2240,6 +2308,53 @@ class ProxonPanel extends HTMLElement {
     if (on) this.$("ed-done").focus({ preventScroll: true }); else this.$("edit-btn").focus({ preventScroll: true });
   }
   // the simple view's fan level: four buttons and boost ventilation (the level as sent until the unit reports it)
+  _updateKiosk() {
+    if (!this.hasAttribute("kiosk") || !this._hass) return;
+    const K = this.t.kiosk, t = this.t, now = new Date(), lang = this._hass.language || undefined, h = now.getHours();
+    setText(this.$("k-time"), now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
+    setText(this.$("k-date"), now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" }));
+    const dim = (h >= 22 || h < 6) && !(this._kWake > Date.now());
+    if (this.hasAttribute("dim") !== dim) this.toggleAttribute("dim", dim);
+    const boost = this.swOn("Intensivlueftung"), fixed = (this.st("Betriebsart") || {}).state === "eco_comfort" || boost;
+    if (this._kLevel && (this.num("Luefterstufe") === this._kLevel.n || Date.now() - this._kLevel.at > 8000)) this._kLevel = null;
+    const lvl = this._kLevel ? this._kLevel.n : this.num("IstLuefterstufe") ?? this.num("Luefterstufe"), set = this._kLevel ? this._kLevel.n : this.num("Luefterstufe");
+    const mins = this.num("WarmwasserDuschminuten");
+    setText(this.$("k-line"), [boost ? K.levelBoost : lvl === null ? null : fill(K.level, { n: Math.round(lvl) }),
+      mins === null ? null : fill(K.shower, { m: this.fmt(mins, 0) })].filter(Boolean).join(" · "));
+    const fault = this.$("hero-h") ? this.$("hero-h").textContent : "";
+    setText(this.$("k-sub"), [this.num("T3Frischluft") === null ? null : fill(K.out, { v: `${this.fmt(this.num("T3Frischluft"), 1)}°` }), fault || t.heroOk].filter(Boolean).join(" · "));
+    setText(this.$("k-lv"), set === null ? "–" : String(Math.round(set)));
+    setDisabled(this.$("k-dn"), fixed || set === null || set <= 1); setDisabled(this.$("k-up"), fixed || set === null || set >= 4);
+    setText(this.$("k-fan-note"), fixed ? K.auto : "");
+    setHidden(this.$("k-water"), !this.id("E-Heizstab"));
+    setAttr(this.$("k-rod"), "aria-pressed", String(this.swOn("E-Heizstab")));
+    const full = this.st("WarmwasserVollUm"), at = full && !isNaN(new Date(full.state)) ? new Date(full.state) : null;
+    const rodOn = this.swOn("E-Heizstab"), rodRuns = this.swOn("T300RelaisHeizstab");
+    setText(this.$("k-water-note"), [rodRuns ? K.rodRuns : rodOn ? K.rodAllowed : null,
+      at && at > now ? fill(K.full_at, { t: at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) }) : null].filter(Boolean).join(" · "));
+    setHidden(this.$("k-boost"), !this.id("Intensivlueftung")); setAttr(this.$("k-boost"), "aria-pressed", String(boost));
+    setHidden(this.$("k-party"), !this.id("Partymodus")); setAttr(this.$("k-party"), "aria-pressed", String(this.swOn("Partymodus")));
+    setHidden(this.$("k-air"), !this.id("Intensivlueftung") && !this.id("Partymodus"));
+    setText(this.$("k-full"), K.full);
+    // the rooms below: in the order of "Customise", the hidden ones left out; a tap opens the room's sheet
+    const box = this.$("k-rooms"), hide = (this._layout || {}).rooms || [];
+    const ns = this._roomOrder().filter(n => !hide.includes(n) && this._room(n));
+    const key = ns.join(",");
+    if (box._key !== key) {
+      box._key = key;
+      box.innerHTML = ns.map(n => `<button class="card k-room" data-n="${n}"><span class="k-rn"></span><span class="k-rt num"></span><span class="k-rs num"></span></button>`).join("");
+      box.querySelectorAll(".k-room").forEach(b => b.addEventListener("click", () => this._sheetRoom(+b.dataset.n, b)));
+    }
+    box.querySelectorAll(".k-room").forEach(b => {
+      const r = this._room(+b.dataset.n); if (!r) return;
+      const heats = r.element === "heating";
+      setText(b.querySelector(".k-rn"), r.name);
+      setText(b.querySelector(".k-rt"), Number.isFinite(r.temp) ? `${this.fmt(r.temp, 1)}°` : "–");
+      setText(b.querySelector(".k-rs"), [Number.isFinite(r.target) ? fill(K.target, { v: `${this.fmt(r.target, 1)}°` }) : null, heats ? K.heats : null].filter(Boolean).join(" · "));
+      if (b.classList.contains("heat") !== heats) b.classList.toggle("heat", heats);
+    });
+    setHidden(box, !ns.length);
+  }
   _updateSimple() {
     const box = this.$("simple-fan"); if (!box || !this.hasAttribute("simple")) return;
     const boost = this.swOn("Intensivlueftung"), fixed = (this.st("Betriebsart") || {}).state === "eco_comfort" || boost;
@@ -2333,6 +2448,7 @@ class ProxonPanel extends HTMLElement {
     this.toggleAttribute("desk", desk);
     this._deskPlace(desk);
     this._updateSimple();
+    this._updateKiosk();
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
@@ -3824,6 +3940,8 @@ class ProxonPanel extends HTMLElement {
         `<button data-o="${o}" aria-pressed="false">${t.lookO[o]}</button>`).join("")}</div></div>`;
       pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
+        <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
+          <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
         <p class="foot">${t.lookHint}</p>` });
       pages.push({ id: "data", color: "#4f7fa8", html: `<div class="card"><p class="hint">${t.data.text}</p><div class="data-acts">
         <button class="chip soft" id="data-save">${t.data.save}</button><button class="chip soft" id="data-load">${t.data.load}</button>
