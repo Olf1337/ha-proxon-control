@@ -53,7 +53,7 @@ const TEXT = {
     unavailable: "nicht erreichbar", nowLabel: "Jetzt", switchingOn: "wird eingeschaltet …", switchingOff: "wird ausgeschaltet …",
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
-    holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", settings: "Einstellungen", status: "Status",
+    holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", review: "Rückblick", settings: "Einstellungen", status: "Status",
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt) – danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt) – danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet – bis dahin rechnet „voll um“ mit dem wärmeren.",
@@ -90,7 +90,7 @@ const TEXT = {
       none: "Der Haus-Check braucht zwei Wochen Heiztage – er füllt sich von selbst." },
     rodb: { title: "Heizstab", month: "Heizstab · {m}", sub: "{h} h · {n} Starts", boost: "davon Boost {p} %", none: "lief diesen Monat nicht", plain: "ohne Boost", withBoost: "mit Boost",
       often: "Lief an {n} der letzten 7 Tage – die Wärmepumpe schafft das Soll allein nicht, oder der Boost springt oft an." },
-    ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
+    ms: { title: "Meilensteine", count: "{n} erreicht", all: "Alle {n} zeigen", fewer: "Weniger zeigen", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
     ol: { title: "Die nächsten 7 Tage", total: "{v} kWh Strom", heat: "Wärme {v} kWh", cost: "Kosten {v}", thaw: "etwa {n}-mal abtauen",
       hint: "Geschätzt aus der Wettervorhersage ({w}) und {n} eigenen Tagen unter 16 °C.", demo: "simuliert" },
@@ -231,7 +231,7 @@ const TEXT = {
     unavailable: "unavailable", nowLabel: "Now", switchingOn: "switching on …", switchingOff: "switching off …",
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
-    holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", settings: "Settings", status: "Status",
+    holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", review: "Review", settings: "Settings", status: "Status",
     stopBottom: "The heat pump stops when the bottom reaches the target (learned) – \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned) – \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump – until then \"full at\" uses the warmer one.",
@@ -268,7 +268,7 @@ const TEXT = {
       none: "The house check needs two weeks of heating days – it fills up by itself." },
     rodb: { title: "Immersion heater", month: "Immersion heater · {m}", sub: "{h} h · {n} starts", boost: "boost {p} % of it", none: "didn't run this month", plain: "without boost", withBoost: "with boost",
       often: "Ran on {n} of the last 7 days – the heat pump alone doesn't reach the target, or the boost starts often." },
-    ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
+    ms: { title: "Milestones", count: "{n} reached", all: "Show all {n}", fewer: "Show fewer", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
     ol: { title: "The next 7 days", total: "{v} kWh of power", heat: "Heat {v} kWh", cost: "Cost {v}", thaw: "about {n} defrosts",
       hint: "Estimated from the weather forecast ({w}) and {n} of your own days below 16 °C.", demo: "simulated" },
@@ -627,6 +627,15 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .sf-lv button:disabled { opacity: .45; cursor: default; }
 @media (hover: hover) { :host .sf-lv button:not(:disabled):not([aria-pressed="true"]):hover, :host .sf-boost:not([aria-pressed="true"]):hover, :host #simple-exit:hover, :host #ed-simple:hover { color: var(--accent); border-color: var(--accent); } }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
+.ms-grid[data-all="0"] > .ms-tile:nth-child(n+6) { display: none; }
+.ms-all { justify-self: start; margin: 8px 0 2px; font-size: .8125rem; } :host .ms-all:hover { color: var(--accent); }
+.e-grid { align-items: stretch !important; }
+.e-pair:not(:has(> section:not([hidden]):not(.lay-off))) { display: none; }
+:host([editing]) .e-pair { display: grid !important; }
+.e-pair:has(> section[hidden], > .lay-off) { grid-template-columns: minmax(0,1fr); }
+:host([editing]) .e-pair:has(> .lay-off):not(:has(> section[hidden])) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.e-foot { display: grid; gap: 6px; margin-top: 4px; } :host .e-foot > p { margin: 0 4px; }
+:host #e-now-card .e-mid { font-size: 2.25rem; margin: 4px 0 6px; }
 .ms-tile { display: grid; gap: 3px; align-content: start; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .ms-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
 .ms-tile b { font-size: .9375rem; line-height: 1.25; } .ms-tile span { font-size: .8125rem; color: var(--fg-2); }
@@ -752,7 +761,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .e-table .e-tw { overflow-x: auto; }
 #e-mon { overflow-x: auto; }
 /* a wide table (months) scrolls inside its card instead of widening the whole page on a phone */
-#v-energy { grid-template-columns: minmax(0, 1fr); } #v-energy > * { min-width: 0; }
+#v-energy, #v-review { grid-template-columns: minmax(0, 1fr); } :is(#v-energy, #v-review) > * { min-width: 0; }
 .e-tbl { width: 100%; border-collapse: collapse; font-size: .8125rem; margin-top: 8px; }
 .e-tbl th, .e-tbl td { padding: 7px 6px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 .e-tbl th { font-weight: 600; color: var(--fg-2); border-top: 0; }
@@ -770,7 +779,7 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
   .page { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; z-index: 15; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 4px; padding: 5px;
     border-radius: 999px; background: var(--glass-strong); box-shadow: var(--sheet-shadow); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
-  .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 92px; padding: 7px 12px 6px; border-radius: 999px; font-size: .6875rem; }
+  .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 76px; padding: 7px 10px 6px; border-radius: 999px; font-size: .6875rem; }
   .tabs button[aria-selected="true"] { color: var(--accent); }
   .tabs svg { display: block; }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -1253,7 +1262,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .w-fan.on .wf-blades { animation: t3spin 1.1s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .w-fan.on .wf-blades { animation: none; } }
 @media (hover: hover) { .w-chips #w-ch-hp:hover b, .w-chips #w-ch-hp:hover .chev { color: var(--accent); } }
-.e-cost-line { margin: -4px 2px 0; } .e-cost-line a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.e-cost-line { margin: 0 4px; } .e-cost-line a { color: var(--accent); font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .e-cost-line a:hover { text-decoration: underline; } }
 /* notices at the top: one line each, coloured by kind, the whole line opens what to do */
 .alerts { display: grid; gap: 8px; }
@@ -1686,13 +1695,14 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
+const MS_SHOWN = 5;  // the milestones shown until "show all" (the newest first)
 const E_BLOCKS = ["yr", "out", "ms", "house", "chart", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
-const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
+const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
@@ -1772,7 +1782,7 @@ class ProxonPanel extends HTMLElement {
       <div class="page">
         <header class="head">
           <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span></h1>
-          <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
+          <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>${t.review}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
           <button class="chip soft pill-btn edit-btn" id="edit-btn" aria-pressed="false">${PENCIL}${t.edit}</button>
         </header>
         <div class="demo" id="demo" role="note" hidden><span>${t.demo}</span><a href="/config/integrations/integration/proxon_control" id="demo-link">${t.demoLink} →</a></div>
@@ -1991,6 +2001,7 @@ class ProxonPanel extends HTMLElement {
         <p class="simple-exit"><button class="link" id="simple-exit">${t.simple.off}</button></p>
         </div>
         <div class="view" id="v-energy" hidden></div>
+        <div class="view" id="v-review" hidden></div>
         <div class="view" id="v-settings" hidden></div>
         <div class="tour" id="tour" hidden><div class="tour-hole" id="tour-hole"></div>
           <div class="tour-box" id="tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-h"><span class="label num" id="tour-n"></span><h3 id="tour-h"></h3><p id="tour-t"></p>
@@ -2013,6 +2024,7 @@ class ProxonPanel extends HTMLElement {
     this.$("tab-home").addEventListener("click", () => this._tab("home"));
     this.$("tab-energy").addEventListener("click", () => this._tab("energy"));
     this.$("tab-settings").addEventListener("click", () => this._tab("settings"));
+    this.$("tab-review").addEventListener("click", () => this._tab("review"));
     // the ventilation sheet (level, mode, week program …) has its own key, besides a tap on the diagram's free area
     for (const k of ["vent-open", "dk-vent"]) this.$(k).addEventListener("click", () => this._sheetVentilation(this.$(k)));
     // the heat pump's sheet (heat, COP, cycles, defrosts) has its own key too: a tap on its tile or coils isn't obvious
@@ -2108,13 +2120,13 @@ class ProxonPanel extends HTMLElement {
     crop(); narrow.addEventListener("change", crop); narrow.addEventListener("change", () => this._applyLayout()); this._cropOff = () => narrow.removeEventListener("change", crop);
     this._startAir();
     let tab = "home"; try { tab = sessionStorage.getItem("proxon-tab") || "home"; } catch (_) { /* no storage */ }
-    if (tab === "settings" || tab === "energy") this._tab(tab, true);
+    if (["settings", "energy", "review"].includes(tab)) this._tab(tab, true);
   }
 
   // ---------- tabs: home and settings; the new one slides in from its side ----------
   _tab(name, instant) {
     if (this._current === name) { if (name === "settings") this._closeSection(); return; }  // the tab again: back to the list
-    const order = ["home", "energy", "settings"], from = order.indexOf(this._current || "home");
+    const order = ["home", "energy", "review", "settings"], from = order.indexOf(this._current || "home");
     this._current = name;
     try { sessionStorage.setItem("proxon-tab", name); } catch (_) { /* no storage */ }
     for (const n of order) { setAttr(this.$(`tab-${n}`), "aria-selected", n === name); setHidden(this.$(`v-${n}`), n !== name); }
@@ -2122,11 +2134,12 @@ class ProxonPanel extends HTMLElement {
     setHidden(this.$("edit-btn"), name === "settings");  // the start page and the energy tab can be customised
     if (name !== "home" && this.hasAttribute("editing")) this._edit(false);
     if (name === "settings" && !this._settingsBuilt) this._buildSettings();
-    if (name === "energy" && !this._energyBuilt) this._buildEnergy();
+    if ((name === "energy" || name === "review") && !this._energyBuilt) this._buildEnergy();
     this._slideIn(this.$(`v-${name}`), order.indexOf(name) < from ? -1 : 1, instant);
     if (name === "settings") this._updateSettings();
-    if (name === "energy") this._updateEnergy();
+    if (name === "energy" || name === "review") this._updateEnergy();
   }
+  _eTab() { return this._current === "energy" || this._current === "review"; }  // the tabs built by _buildEnergy
 
   // a view slides in from its side (a tab, a settings section on a phone); each view has its own spring, so starting
   // one never leaves another stopped half-way (shifted sideways)
@@ -2195,7 +2208,7 @@ class ProxonPanel extends HTMLElement {
     this.$("sf-boost").addEventListener("click", () => this.call("switch", this.swOn("Intensivlueftung") ? "turn_off" : "turn_on", { entity_id: this.id("Intensivlueftung") }).catch(() => {}));
     this.$("ed-reset").addEventListener("click", () => {  // this tab's sections; the favourite values stay
       const before = this._layout, D = normLayout(null);
-      this._setLayout(this._current === "energy" ? { ...before, energy: [] } : { ...D, favs: before.favs, energy: before.energy });
+      this._setLayout(this._eTab() ? { ...before, energy: [] } : { ...D, favs: before.favs, energy: before.energy });
       this._toast(t.editResetDone, () => this._setLayout(before));
     });
     // a room's ← eye → (tile, desk channel) and the eye of "all heating elements": before the tile's own tap
@@ -2300,8 +2313,8 @@ class ProxonPanel extends HTMLElement {
   _edit(on) {
     this.toggleAttribute("editing", on);
     if (on) {  // the banner goes with the tab being edited
-      const energy = this._current === "energy";
-      this.$(energy ? "v-energy" : "v-home").prepend(this.$("ed-banner")); setText(this.$("ed-hint"), energy ? this.t.editHintE : this.t.editHint);
+      const energy = this._eTab();
+      this.$(energy ? `v-${this._current}` : "v-home").prepend(this.$("ed-banner")); setText(this.$("ed-hint"), energy ? this.t.editHintE : this.t.editHint);
     }
     setAttr(this.$("edit-btn"), "aria-pressed", on);
     this._applyLayout();
@@ -2601,7 +2614,7 @@ class ProxonPanel extends HTMLElement {
     this._applyLayout();
     if (this._sheetRefresh) this._sheetRefresh();
     if (this._settingsBuilt && this._current === "settings") this._updateSettings();
-    if (this._energyBuilt && this._current === "energy") this._updateEnergy();
+    if (this._energyBuilt && this._eTab()) this._updateEnergy();
   }
 
   // ---------- the control desk (look "Leitstand") ----------
@@ -2976,25 +2989,8 @@ class ProxonPanel extends HTMLElement {
     this._energyBuilt = true; this._ePer = "week"; this._eOff = 0; this._eSel = null; this._eStats = {}; this._eRec = {};
     this._eCmp = false; try { this._eCmp = localStorage.getItem("proxon-e-cmp") === "1"; } catch (_) { /* no storage */ }
     const t = this.t, e = t.e;
-    this.$("v-energy").pxHtml = `<section class="card e-card yr-card" id="e-yr-card"><div class="yr-pair"><div class="yr-one"><button class="yr-teaser" id="yr-open" disabled>
-        <span class="label">${t.yr.label}</span><span class="yr-t" id="yr-title"></span><span class="sub num" id="yr-since"></span>
-        <span class="yr-stats num" id="yr-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="yr-none" hidden>${t.yr.none}</p></div>
-        <div class="yr-one"><button class="yr-teaser" id="mo-open" disabled>
-        <span class="label">${t.yr.mLabel}</span><span class="yr-t" id="mo-title"></span><span class="sub num" id="mo-since"></span>
-        <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div>
-        <div class="yr-one sv-one" id="sv-one" hidden><span class="label">${t.sv.title}</span>
-          <div class="sv-row" id="sv-row"><span>${t.sv.ask}</span><div class="stepper"><button id="sv-dn" aria-label="${t.sv.less}">−</button><output class="num" id="sv-d"></output><button id="sv-up" aria-label="${t.sv.more}">+</button></div></div>
-          <div class="sv-big"><span class="yr-t num" id="sv-big"></span><span class="sv-u" id="sv-u"></span></div><span class="sub num" id="sv-sub"></span>
-          <p class="hint" id="sv-hint"></p></div></div></section>
-      <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
-        <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
-      <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
-        <div class="ms-grid" id="ms-grid"></div><div class="ms-next" id="ms-next"></div></section>
-      <section class="card e-card" id="e-house-card" hidden><span class="label">${t.house.title}</span>
-        <div class="sv-big"><span class="e-big num" id="hs-big"></span><span class="sv-u" id="hs-u"></span></div><div class="sub num" id="hs-sub"></div>
-        <div class="hs-class" id="hs-class" hidden><b id="hs-class-t"></b><span class="num" id="hs-class-s"></span></div>
-        <label class="sv-row hs-area"><span>${t.house.area}</span><span class="hs-in"><input class="num" id="hs-area" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="${t.house.areaPh}"> m²</span></label>
-        <p class="hint" id="hs-hint"></p></section>
+    this.$("v-energy").pxHtml = `<div class="e-grid" id="e-grid"><section class="card e-card" id="e-now-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
+        <section class="card e-card" id="e-run-card"><span class="label">${e.runtime}</span><div id="e-run"></div></section></div>
       <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
@@ -3004,24 +3000,42 @@ class ProxonPanel extends HTMLElement {
         <div class="e-detail num" id="e-detail"></div>
         <div class="e-key" id="e-key"></div>
         <details class="e-table" id="e-table-wrap"><summary>${e.table}</summary><div class="e-tw" id="e-table"></div></details><p class="hint" id="e-empty" hidden>${e.none}</p><p class="hint" id="e-failed" hidden>${e.failed}</p></section>
-      <p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp} →</a></p>
+      
       <section class="card e-card" id="e-cost"><span class="label">${e.cost}</span>
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
         <p class="hint" id="e-cost-none" hidden>${e.noPrice}</p></section>
-      <p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go} →</button></p>
-      <section class="card e-card" id="e-rod-card" hidden><span class="label" id="rod-title"></span><div class="e-big num" id="rod-kwh"></div>
+      <div class="e-grid e-pair" id="e-pair"><section class="card e-card" id="e-rod-card" hidden><span class="label" id="rod-title"></span><div class="e-big num" id="rod-kwh"></div>
         <div class="sub num" id="rod-sub"></div><div class="rod-days" id="rod-days" aria-hidden="true"></div>
         <div class="rod-key" id="rod-key" hidden><i></i>${t.rodb.plain}<i class="b"></i>${t.rodb.withBoost}</div><p class="hint" id="rod-hint" hidden></p></section>
-      <div class="e-grid" id="e-grid"><section class="card e-card" id="e-now-card"><span class="label">${t.now}</span><div class="e-mid num" id="e-now"></div><div class="e-key" id="e-now-key"></div></section>
-        <section class="card e-card" id="e-run-card"><span class="label">${e.runtime}</span><div id="e-run"></div></section></div>
-      <section class="card e-card" id="e-rec-card" hidden><span class="label">${e.recovery}</span>
+        <section class="card e-card" id="e-rec-card" hidden><span class="label">${e.recovery}</span>
         <div class="e-rec-head"><span class="e-mid num" id="e-rec-avg"></span><span class="sub num" id="e-rec-sub"></span></div>
         <svg class="e-rec" id="e-rec" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <p class="hint" id="e-rec-none" hidden>${e.recNone}</p><p class="hint">${e.recHint}</p></section>
+        <p class="hint" id="e-rec-none" hidden>${e.recNone}</p><p class="hint">${e.recHint}</p></section></div>
+      <section class="card e-card" id="e-out-card" hidden><span class="label">${t.ol.title}</span><div class="e-big num" id="ol-total"></div><div class="sub num" id="ol-sub"></div>
+        <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
+      <section class="card e-card yr-card" id="e-yr-card"><div class="yr-pair"><div class="yr-one"><button class="yr-teaser" id="yr-open" disabled>
+        <span class="label">${t.yr.label}</span><span class="yr-t" id="yr-title"></span><span class="sub num" id="yr-since"></span>
+        <span class="yr-stats num" id="yr-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="yr-none" hidden>${t.yr.none}</p></div>
+        <div class="yr-one"><button class="yr-teaser" id="mo-open" disabled>
+        <span class="label">${t.yr.mLabel}</span><span class="yr-t" id="mo-title"></span><span class="sub num" id="mo-since"></span>
+        <span class="yr-stats num" id="mo-stats"></span><span class="yr-go">${t.yr.open} ›</span></button><p class="hint" id="mo-none" hidden>${t.yr.mNone}</p></div>
+        <div class="yr-one sv-one" id="sv-one" hidden><span class="label">${t.sv.title}</span>
+          <div class="sv-row" id="sv-row"><span>${t.sv.ask}</span><div class="stepper"><button id="sv-dn" aria-label="${t.sv.less}">−</button><output class="num" id="sv-d"></output><button id="sv-up" aria-label="${t.sv.more}">+</button></div></div>
+          <div class="sv-big"><span class="yr-t num" id="sv-big"></span><span class="sv-u" id="sv-u"></span></div><span class="sub num" id="sv-sub"></span>
+          <p class="hint" id="sv-hint"></p></div></div></section>
+      <section class="card e-card" id="e-house-card" hidden><span class="label">${t.house.title}</span>
+        <div class="sv-big"><span class="e-big num" id="hs-big"></span><span class="sv-u" id="hs-u"></span></div><div class="sub num" id="hs-sub"></div>
+        <div class="hs-class" id="hs-class" hidden><b id="hs-class-t"></b><span class="num" id="hs-class-s"></span></div>
+        <label class="sv-row hs-area"><span>${t.house.area}</span><span class="hs-in"><input class="num" id="hs-area" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="${t.house.areaPh}"> m²</span></label>
+        <p class="hint" id="hs-hint"></p></section>
       <section class="card e-card" id="e-mon-card"><span class="label">${e.months}</span>
         <div class="e-tw" id="e-mon"></div><p class="hint" id="e-mon-none" hidden>${e.monNone}</p><p class="hint">${e.monHint}</p></section>
-      <p class="e-note">${e.note}</p>`;
+      <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
+        <div class="ms-grid" id="ms-grid"></div><button class="link ms-all" id="ms-all" hidden></button><div class="ms-next" id="ms-next"></div></section>
+      <div class="e-foot"><p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp} →</a></p><p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go} →</button></p>
+      <p class="e-note">${e.note}</p></div>`;
+    this.$("v-review").append(...["e-yr-card", "e-house-card", "e-ms-card"].map(id => this.$(id)));  // the looks back: their own tab
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
     }));
@@ -3039,6 +3053,7 @@ class ProxonPanel extends HTMLElement {
     });
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
     this.$("e-dash-go").addEventListener("click", () => this._addEnergyDash());
+    this.$("ms-all").addEventListener("click", () => { this._msAll = !this._msAll; this._updateMilestones(); });
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
     const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, house: t.house.title, chart: t.blocks.chart, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
@@ -3179,7 +3194,7 @@ class ProxonPanel extends HTMLElement {
     const finish = (res, failed) => {
       keys.forEach(k => { entry.rows[k] = ((res || {})[this.id(k)] || []).map(r => ({ start: new Date(r.start), change: Number.isFinite(r.change) ? r.change : 0 })); });
       entry.done = true; entry.failed = !!failed; entry.retryAt = Date.now() + 30000;
-      if (this._current === "energy") this._updateEnergy();
+      if (this._eTab()) this._updateEnergy();
     };
     if (!this._hass.callWS || !keys.length) finish({});
     else this._hass.callWS({ type: "recorder/statistics_during_period", start_time: start.toISOString(), end_time: end.toISOString(),
@@ -3426,6 +3441,9 @@ class ProxonPanel extends HTMLElement {
     const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${icon[k] || icon.days}</svg>`;
     this.$("ms-grid").pxHtml = [...list].reverse().map(m => `<div class="ms-tile" data-kind="${esc(m.kind)}">${svg(m.kind)}<b>${esc(this._msLabel(m))}</b>
       <span>${esc(this._yrDay(m.d, { day: "numeric", month: "short", year: "numeric" }))}</span></div>`).join("");
+    const all = this.$("ms-all"), many = list.length > MS_SHOWN;
+    setHidden(all, !many); setAttr(this.$("ms-grid"), "data-all", many && this._msAll ? "1" : "0");
+    setText(all, this._msAll ? M.fewer : fill(M.all, { n: list.length }));
     const n = a.next;
     this.$("ms-next").pxHtml = n ? `<span>${esc(fill(M.next, { l: this._msLabel(n) }))}</span><span class="num">${this.fmt(100 * n.p, 0)} %</span>
       <i class="ms-bar"><i style="width:${(100 * n.p).toFixed(1)}%"></i></i>` : "";
@@ -3718,7 +3736,7 @@ class ProxonPanel extends HTMLElement {
       const finish = (res, failed) => {
         entry.rows = ((res || {})[id] || []).filter(r => Number.isFinite(r.mean)).map(r => ({ day: this._civil(new Date(r.start)).day, mean: r.mean }));
         entry.done = true; entry.failed = !!failed; entry.retryAt = Date.now() + 30000;
-        if (this._current === "energy") this._updateRecovery(this._ePeriod());
+        if (this._eTab()) this._updateRecovery(this._ePeriod());
       };
       if (!this._hass.callWS) finish({});
       else this._hass.callWS({ type: "recorder/statistics_during_period", start_time: P.start.toISOString(), end_time: P.end.toISOString(),

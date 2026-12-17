@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Wall tablet view: the page with `?kiosk` (e.g. `/proxon?kiosk`) shows a large clock, the date, the state in two lines, ventilation − / +, the immersion heater, boost and party mode, and the rooms with their target (a tap opens the room); no tabs or settings; full screen button (screen kept on); dimmed from 10 pm to 6 am, bright for a minute after a touch; link under Settings → Look.
+**Not released yet:** Wall tablet view: the page with `?kiosk` (e.g. `/proxon?kiosk`) shows a large clock, the date, the state in two lines, ventilation − / +, the immersion heater, boost and party mode, and the rooms with their target (a tap opens the room); no tabs or settings; full screen button (screen kept on); dimmed from 10 pm to 6 am, bright for a minute after a touch; link under Settings → Look. New tab "Review": year and month in review, savings calculator, house check and milestones (5 shown, "show all" for the rest). Energy tab tidied: now and running time on top, then the chart, heater and heat recovery side by side, the week ahead, the months; the setup hints at the end.
 
 **New in 2.0.4:** House check in the energy tab: the house's heat need per degree of outdoor cold (W/K), heating limit and heat a year from the unit's days (the heat pump's heat, measured from this version on; before that the heat into the supply air), with the living area a rough class (passive house to unrenovated); sensor "House heat loss", number "Living area". Weekly report: every Monday a short notification about last week (heat, power, COP with the week before, cost, defrosts, the immersion heater); can be switched off in the options, same phone target as the monthly report, button "Send weekly report". Energy dashboard with one click: a link in the energy tab (admins, while it isn't there yet) adds the unit's electricity as individual devices - the unit with compressor and ventilation within it, the estimated hot-water heat pump and heater beside it; action `add_to_energy_dashboard`. Heater balance: the immersion heater's energy, cost, hours, starts and how much the boost caused this month - card in the energy tab (a bar per day, a hint when it ran on 4 of the last 7 days), a line in the monthly report, sensor "Immersion heater this month". Back up data: the days, comfort days and learned hot-water values as a file to download and play back (Settings → Back up data, actions `export_data` / `import_data`; playing back only adds missing days), every Monday automatically into the folder `proxon_control_backups` (the last 4). Fixed (#12): days, curves, defrosts and "heat today" were only saved when Home Assistant stopped - lost after reloading the integration, a crash or a power cut; now saved every 2 minutes and when the integration is reloaded. Hot-water boost: hot-water and heater target raised further while it heats (hot water 55 °C, heater 60 °C to keep the taps safe without a mixing valve, instead of 50 °C), put back afterwards as before.
 
@@ -325,6 +325,11 @@ nobody home).
   - Lüftung − / +, Heizstab, Intensiv und Party, darunter die Räume mit Soll (antippen öffnet den Raum)
   - ohne Tabs und Einstellungen; Knopf „Vollbild“ (Bildschirm bleibt an)
   - 22–6 Uhr gedimmt, nach Berührung eine Minute hell; Link unter Einstellungen → Darstellung
+- Neuer Tab „Rückblick“: Jahres- und Monatsrückblick, Spar-Rechner, Haus-Check, Meilensteine (5 sichtbar, „Alle zeigen“)
+- Energie-Tab aufgeräumt
+  - oben Jetzt und Laufzeit, darunter das Diagramm
+  - Heizstab und Wärmerückgewinnung nebeneinander
+  - Hinweise zum Einrichten gesammelt am Ende
 
 ### Neu in Version 2.0.4
 

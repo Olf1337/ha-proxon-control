@@ -683,6 +683,15 @@ def check(page, data: dict) -> dict:
       res.off = !p.hasAttribute('simple') && shown('unit-card') && !shown('simple-fan') && !shown('simple-exit'); return res; }}""")
     r["milestones"] = js(f"""() => {{ const R = {root}; return [R.getElementById('e-ms-card').hidden, [...R.querySelectorAll('#ms-grid .ms-tile b')].map(b => b.textContent),
       R.getElementById('ms-next').textContent.replace(/\\s+/g, ' ').trim()]; }}""")
+    # the energy tab's order: live values first, the setup hints at the end; past five milestones a "show all"
+    r["energy_order"] = js(f"""() => {{ const R = {root}, P = R.host, ids = [...R.getElementById('v-energy').children].map(c => c.id || c.className);
+      const st = P.st('Meilensteine'), a = st.attributes, keep = a.reached, vis = () => [...R.querySelectorAll('#ms-grid .ms-tile')].filter(t => getComputedStyle(t).display !== 'none').length;
+      const review = [...R.getElementById('v-review').children].map(c => c.id);
+      const res = {{ ids, review, two: R.getElementById('ms-all').hidden }};
+      a.reached = Array.from({{ length: 7 }}, (_, i) => ({{ kind: 'heat', v: 1000 * (i + 1), d: '2026-0' + (i + 1) + '-01' }})); P._updateMilestones();
+      res.before = [vis(), R.getElementById('ms-all').hidden, R.getElementById('ms-all').textContent];
+      R.getElementById('ms-all').click(); res.after = [vis(), R.getElementById('ms-all').textContent];
+      R.getElementById('ms-all').click(); a.reached = keep; P._msAll = false; P._updateMilestones(); return res; }}""")
     # the year in review: the teaser opens the sheet with its cards, and an update without new values rewrites none of them
     r["year"] = js(rf"""() => new Promise(done => {{ const R = {root}, b = R.getElementById('yr-open');
       const res = {{ enabled: !b.disabled, title: R.getElementById('yr-title').textContent }};
@@ -841,7 +850,8 @@ def check(page, data: dict) -> dict:
         lastOff, moved: +getComputedStyle(ra).order > +getComputedStyle(rb).order, movedLastOff: ra.querySelector('[data-mv="1"]').disabled }};
       p._tab('energy'); s.getElementById('edit-btn').click(); more.banner = s.getElementById('ed-banner').parentElement.id;
       s.querySelector('#e-cost > .ed-bar .ed-vis').click(); s.getElementById('ed-done').click();
-      more.cost = shown(s.getElementById('e-cost')); more.energy = p._layout.energy; p._tab('home');
+      more.cost = shown(s.getElementById('e-cost')); more.energy = p._layout.energy;
+      p._tab('review'); s.getElementById('edit-btn').click(); more.rbanner = s.getElementById('ed-banner').parentElement.id; s.getElementById('ed-done').click(); p._tab('home');
       after.more = more; p._setLayout(null);
       s.getElementById('edit-btn').click(); s.getElementById('ed-reset').click(); s.getElementById('ed-done').click();
       const reset = [shown(s.getElementById('water')), shown(room), top('floors') > top('unit-card')];

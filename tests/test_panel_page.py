@@ -186,10 +186,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert sw[5:] == [False, True], f"{width}: savings back {sw}"
         hidden, tiles, nxt = r["milestones"]
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
+        eo = r["energy_order"]
+        assert eo["ids"][:3] == ["e-grid", "e-main", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
+        assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
+        assert eo["review"] == ["e-yr-card", "e-house-card", "e-ms-card"], f"{width}: review tab {eo}"
+        assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
         assert nw == {"open": True, "items": 4, "saved": "2.0", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
-        assert tour[0] and [t for t, _ in tour[1]][:5] == ["home", "home", "home", "home", "energy"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
+        assert tour[0] and [t for t, _ in tour[1]][:5] == ["home", "home", "home", "home", "review"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
         assert tour[2] == [True, "home", True], f"{width}: tour end {tour}"
         c = r["card"]
         assert [v.endswith("°") for v in c["tiles"][:2]] == [True, True] and len(c["tiles"]) == 3, f"{width}: card values {c}"
@@ -251,7 +256,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         m = a["more"]
         assert m["fav"] == [m["favKey"]] and m["favsShown"], f"{width}: a favourite value at the top {m}"
         assert m["lastOff"] and m["moved"] and m["movedLastOff"], f"{width}: a room one place on {m}"
-        assert m["banner"] == "v-energy" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
+        assert m["banner"] == "v-energy" and m["rbanner"] == "v-review" and not m["cost"] and m["energy"] == ["cost"], f"{width}: energy tab edit mode {m}"
         assert ed["reset"] == [True, True, width != "phone"], f"{width}: reset shows everything again (a phone: rooms first) {ed}"
         ux = r["ux"]
         assert ux["outChip"] and ux["alert"] and "Hochdruck" in ux["alert"][0] and ux["noAlert"], f"{width}: notices {ux}"
