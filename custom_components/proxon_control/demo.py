@@ -395,8 +395,9 @@ def demo_days(today) -> list[dict]:
         t = round(9.5 - 9.0 * math.cos(2 * math.pi * (day.timetuple().tm_yday - 20) / 365) + 2.2 * math.sin(back / 3.1), 1)
         thaw = max(0, round((7.0 - t) * 1.6 + 1.5 * math.sin(back))) if t < 7 else 0
         cop = round(max(2.2, 4.6 + 0.09 * t - 0.02 * thaw), 2) if t <= 14 else None
+        kwh = round(max(1.5, 42 - 1.6 * t if t <= 14 else 30 - 1.6 * t), 1)
         out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2) if cop else None,
-                    "kwh": round(max(1.5, 42 - 1.6 * t if t <= 14 else 30 - 1.6 * t), 1),
+                    "kwh": kwh, "kwh_hp": round(max(0.0, 0.42 * (kwh - 9)), 1),
                     "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
                     "rec": round(74 + 1.2 * math.sin(back / 5), 1) if t <= 14 else None, "rpm": {"2": [1560, 1548]}})
     for back in range(75, 0, -1):
@@ -407,6 +408,7 @@ def demo_days(today) -> list[dict]:
         # the immersion heater now and then on cold days, mostly from the hot-water boost (1.5 kW)
         rod_h = round(max(0.0, 0.9 * math.sin(back * 1.7) - 0.15 * t), 2) if back % 3 else 0.0
         out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2), "kwh": round(42 - 1.6 * t, 1),
+                    "kwh_hp": round(max(0.0, 0.42 * (33 - 1.6 * t)), 1),
                     "rod": (1 + (back % 2)) if rod_h else 0, "rod_h": rod_h, "rod_kwh": round(rod_h * 1.5, 2),
                     "rod_ct": round(rod_h * 1.5 * 31, 1) if rod_h else None, "rod_boost_h": round(rod_h * 0.7, 2) if back % 2 else 0.0,
                     "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),

@@ -627,6 +627,23 @@ def check(page, data: dict) -> dict:
       const out = [q('sv-one').hidden, q('sv-row').hidden, getComputedStyle(q('sv-row')).display, q('sv-big').textContent + ' ' + q('sv-u').textContent, q('sv-hint').textContent];
       p.hass = {{ ...window.hassFake }}; await tick();
       out.push(q('sv-row').hidden, /^[−+–]/.test(q('sv-big').textContent)); return out; }}""")
+    # the house check: W/K, heating limit, heat a year, the class with the living area; the energy dashboard offered to admins
+    r["house"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('HausHeizverlust');
+        if (!e) return null;
+        const st = window.hassFake.states;
+        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: '104', attributes: {{ basis: 'heat_pump', limit: 15.2, year_kwh: 4300, year_estimated: true, days: 40,
+          area: 160, load: 1660, load_m2: 10.4, year_kwh_m2: 16.1, class: 'kfw40' }} }} }} }};
+        await new Promise(z => setTimeout(z, 100));
+        const out = [q('e-house-card').hidden, q('hs-big').textContent, q('hs-sub').textContent, q('hs-class').hidden, q('hs-class-t').textContent,
+          q('hs-class-s').textContent, !!q('hs-area'), q('e-dash').hidden];
+        window.calls = []; q('hs-area').value = '142'; q('hs-area').dispatchEvent(new Event('change'));
+        await new Promise(z => setTimeout(z, 50));
+        out.push(window.calls.some(c => c[0] === 'number' && c[1] === 'set_value' && c[2].value === 142 && c[2].entity_id === p.id('Wohnflaeche')));
+        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: 'unknown', attributes: {{}} }} }} }};
+        await new Promise(z => setTimeout(z, 100));
+        out.push(q('hs-big').textContent, q('hs-hint').textContent);
+        p.hass = {{ ...window.hassFake }}; await new Promise(z => setTimeout(z, 100));
+        return out; }}""")
     # the immersion heater this month: energy, cost, hours, the boost's part, a bar per day, the hint when it runs often
     r["rod"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('HeizstabMonat'), c = p.id('COPWaermepumpeHeute');
         const now = new Date(), pre = `${{now.getFullYear()}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-`, st = window.hassFake.states;

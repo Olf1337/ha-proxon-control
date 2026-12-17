@@ -48,6 +48,7 @@ from .const import (
     CONF_WATER_HEATER_POWER,
     CONF_WATER_PUMP_POWER,
     CONF_WEATHER_ENTITY,
+    CONF_WEEKLY_REPORT,
     CONNECTION_BRIDGE,
     CONNECTION_DEMO,
     CONNECTION_DIRECT,
@@ -114,6 +115,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                         data[key] = chosen
             if user_input.get(CONF_MONTHLY_REPORT, True) is False:
                 data[CONF_MONTHLY_REPORT] = False
+            if user_input.get(CONF_WEEKLY_REPORT, True) is False:
+                data[CONF_WEEKLY_REPORT] = False
             if user_input.get(CONF_WEATHER_ENTITY):
                 data[CONF_WEATHER_ENTITY] = user_input[CONF_WEATHER_ENTITY]
             if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
@@ -179,6 +182,7 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 vol.Optional(CONF_WEATHER_ENTITY): EntitySelector(EntitySelectorConfig(domain="weather")),
                 # the monthly report on the 1st, and a notify action to send it to as well
                 vol.Optional(CONF_MONTHLY_REPORT, default=True): BooleanSelector(),
+                vol.Optional(CONF_WEEKLY_REPORT, default=True): BooleanSelector(),
                 vol.Optional(CONF_REPORT_NOTIFY): SelectSelector(SelectSelectorConfig(
                     options=sorted(self.hass.services.async_services_for_domain("notify")), custom_value=True, mode=SelectSelectorMode.DROPDOWN,
                 )),

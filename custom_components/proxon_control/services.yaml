@@ -120,3 +120,11 @@ import_data:
       required: true
       selector:
         object:
+
+add_to_energy_dashboard:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control

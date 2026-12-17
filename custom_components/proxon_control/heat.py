@@ -172,6 +172,7 @@ class HeatTracker:
         return {"d": d.day, "t": round(d.t_sum / d.t_n, 1),
                 "cop": round((d.hp_wh + d.hx_wh) / (d.comp_wh + d.fan_wh), 2) if ran else None,
                 "cop_hp": round(d.hp_wh / d.comp_wh, 2) if ran else None, "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1),
+                "kwh_hp": round(d.hp_wh / 1000, 1),
                 "thaw": int(d.thaw_n), "thaw_h": round(d.thaw_h, 2), "thaw_kwh": round(d.thaw_kwh, 2),
                 "thaw_ct": round(d.thaw_ct, 1) if d.thaw_ct else None,
                 "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None,

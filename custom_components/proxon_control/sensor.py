@@ -29,6 +29,7 @@ from homeassistant.util import dt as dt_util
 
 from . import ProxonConfigEntry
 from . import comfort as CF
+from . import house as HOUSE
 from . import legionella as L
 from . import rod as ROD
 from .api import PATH_KEY
@@ -389,6 +390,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     # comfort per room and day, for the reviews
     if any(isinstance(data.get(f"NBE{n}Temperatur"), (int, float)) for n in range(ROOM_COUNT)):
         entities.append(ProxonComfort(coordinator))
+    # the house check: heat loss per degree, heating limit, heat a year, a rough class with the living area
+    if "T3Frischluft" in data:
+        entities.append(ProxonHouse(coordinator))
     # the immersion heater's balance of this month (energy, hours, cost, how much the boost caused)
     if "T300RelaisHeizstab" in data:
         entities.append(ProxonHeaterMonth(coordinator))
@@ -1280,6 +1284,34 @@ class ProxonComfort(ProxonEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         c = self.coordinator.comfort_days
         return {"days": c.days, "today": c.point()}
+
+
+class ProxonHouse(ProxonEntity, SensorEntity):
+    """The house's heat loss (W/K) from the unit's days; heating limit, heat a year and the rough class as attributes."""
+
+    _attr_native_unit_of_measurement = "W/K"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "HausHeizverlust", "house_heat_loss")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    def _check(self) -> dict | None:
+        return HOUSE.check(self.coordinator.heat.days, self.coordinator.living_area, dt_util.now().date())
+
+    @property
+    def native_value(self) -> float | None:
+        c = self._check()
+        return c["heat_loss"] if c else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        c = self._check() or {}
+        return {k: c.get(k) for k in ("basis", "limit", "year_kwh", "year_estimated", "days", "area", "load", "load_m2", "year_kwh_m2",
+                                      "class")}
 
 
 class ProxonHeaterMonth(ProxonEntity, SensorEntity):

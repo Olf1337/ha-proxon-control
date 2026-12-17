@@ -76,6 +76,15 @@ const TEXT = {
     data: { text: "Tageswerte (Wärme, COP, Abtauen, Heizstab), Komfort-Tage und gelernte Warmwasser-Werte als Datei – z. B. für eine Neuinstallation. Ohne Zugangsdaten.",
       save: "Herunterladen", load: "Einspielen", auto: "Automatisch jeden Montag in den Ordner proxon_control_backups von Home Assistant (die letzten 4). Einspielen ergänzt nur fehlende Tage.",
       done: "Eingespielt: {n} Tage, {c} Komfort-Tage ergänzt", bad: "Die Datei ist keine Sicherung von Proxon Control." },
+    edash: { text: "Den Strom der Anlage auch im Energie-Dashboard von Home Assistant sehen?", go: "Eintragen",
+      done: "Eingetragen: {n} Zähler – im Energie-Dashboard unter „Einzelne Geräte“", there: "Schon im Energie-Dashboard eingetragen" },
+    house: { title: "Haus-Check", unit: "W/K", per: "Wärmebedarf je Grad Außenkälte", sub: "Heizgrenze {l} °C · {y} kWh Heizwärme der Wärmepumpe im Jahr",
+      subAir: "{y} kWh Wärme in die Zuluft im Jahr – inkl. Wärmerückgewinnung", est: "geschätzt",
+      area: "Wohnfläche", areaPh: "z. B. 140", load: "Heizlast {w} W/m² · {h} kWh/m² im Jahr", wait: "{n} von 14", waitU: "Heiztagen",
+      cls: { passive: "etwa wie ein Passivhaus", kfw40: "etwa wie KfW-Effizienzhaus 40", kfw55: "etwa wie KfW-Effizienzhaus 55", new: "etwa wie ein Neubau nach EnEV", renovated: "etwa wie ein teilsaniertes Haus", old: "etwa wie ein unsaniertes Haus" },
+      hint: "Aus {n} Heiztagen der Anlage. Grobe Einordnung: Heizpanels, Kamin, Sonne und Warmwasser sind nicht eingerechnet.",
+      noArea: "Mit der Wohnfläche gibt es eine Einordnung.", soon: "Die Einordnung folgt nach zwei Wochen Heiztagen mit der Wärme der Wärmepumpe allein (seit diesem Update gemessen).",
+      none: "Der Haus-Check braucht zwei Wochen Heiztage – er füllt sich von selbst." },
     rodb: { title: "Heizstab", month: "Heizstab · {m}", sub: "{h} h · {n} Starts", boost: "davon Boost {p} %", none: "lief diesen Monat nicht", plain: "ohne Boost", withBoost: "mit Boost",
       often: "Lief an {n} der letzten 7 Tage – die Wärmepumpe schafft das Soll allein nicht, oder der Boost springt oft an." },
     ms: { title: "Meilensteine", count: "{n} erreicht", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
@@ -242,6 +251,15 @@ const TEXT = {
     data: { text: "Days (heat, COP, defrosts, immersion heater), comfort days and learned hot-water values as a file – e.g. for a new installation. No login data.",
       save: "Download", load: "Play back", auto: "Automatically every Monday into Home Assistant's folder proxon_control_backups (the last 4). Playing back only adds missing days.",
       done: "Played back: {n} days, {c} comfort days added", bad: "The file is no Proxon Control backup." },
+    edash: { text: "See the unit's electricity in Home Assistant's energy dashboard too?", go: "Add",
+      done: "Added: {n} meters – in the energy dashboard under “Individual devices”", there: "Already in the energy dashboard" },
+    house: { title: "House check", unit: "W/K", per: "heat needed per degree of outdoor cold", sub: "Heating limit {l} °C · {y} kWh of the heat pump's heat a year",
+      subAir: "{y} kWh of heat into the supply air a year – heat recovery included", est: "estimated",
+      area: "Living area", areaPh: "e.g. 140", load: "Heating load {w} W/m² · {h} kWh/m² a year", wait: "{n} of 14", waitU: "heating days",
+      cls: { passive: "about like a passive house", kfw40: "about like a KfW efficiency house 40", kfw55: "about like a KfW efficiency house 55", new: "about like a new building (EnEV)", renovated: "about like a partly renovated house", old: "about like an unrenovated house" },
+      hint: "From {n} heating days of the unit. A rough class: room panels, a stove, the sun and hot water are not in it.",
+      noArea: "Enter the living area for a class.", soon: "The class follows after two weeks of heating days with the heat pump's heat alone (measured since this update).",
+      none: "The house check needs two weeks of heating days – it fills up by itself." },
     rodb: { title: "Immersion heater", month: "Immersion heater · {m}", sub: "{h} h · {n} starts", boost: "boost {p} % of it", none: "didn't run this month", plain: "without boost", withBoost: "with boost",
       often: "Ran on {n} of the last 7 days – the heat pump alone doesn't reach the target, or the boost starts often." },
     ms: { title: "Milestones", count: "{n} reached", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
@@ -610,7 +628,13 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .ms-next { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: .875rem; color: var(--fg-2); margin-top: 4px; }
 .ms-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .ms-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.e-dash { margin: 2px 4px 0; } :host .e-dash .link:hover { color: var(--accent); }
 .data-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hs-class { display: grid; gap: 2px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.hs-class[hidden] { display: none; } .hs-class span { color: var(--fg-2); font-size: .875rem; } .hs-area { margin-top: 10px; }
+.hs-area[hidden] { display: none; } .hs-in { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); }
+.hs-in input { width: 84px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line, rgba(127,127,127,.3)); background: transparent; color: var(--fg); font: inherit; text-align: right; }
+.hs-in input:hover, .hs-in input:focus { border-color: var(--accent); outline: none; }
 .rod-days { display: flex; align-items: flex-end; gap: 2px; height: 40px; margin-top: 8px; }
 .rod-days i { flex: 1 1 0; min-width: 2px; max-width: 12px; border-radius: 3px; background: var(--accent); opacity: .85; }
 .rod-days i.z { opacity: .18; } .rod-days i.b { background: #f07a3a; }
@@ -1630,7 +1654,7 @@ const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICO
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
-const E_BLOCKS = ["yr", "out", "ms", "chart", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "ms", "house", "chart", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
@@ -2251,7 +2275,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -2850,6 +2874,11 @@ class ProxonPanel extends HTMLElement {
         <div class="ol-days num" id="ol-days"></div><p class="hint" id="ol-hint"></p></section>
       <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
         <div class="ms-grid" id="ms-grid"></div><div class="ms-next" id="ms-next"></div></section>
+      <section class="card e-card" id="e-house-card" hidden><span class="label">${t.house.title}</span>
+        <div class="sv-big"><span class="e-big num" id="hs-big"></span><span class="sv-u" id="hs-u"></span></div><div class="sub num" id="hs-sub"></div>
+        <div class="hs-class" id="hs-class" hidden><b id="hs-class-t"></b><span class="num" id="hs-class-s"></span></div>
+        <label class="sv-row hs-area"><span>${t.house.area}</span><span class="hs-in"><input class="num" id="hs-area" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="${t.house.areaPh}"> m²</span></label>
+        <p class="hint" id="hs-hint"></p></section>
       <section class="card e-card" id="e-main">
         <div class="e-head"><div style="display:grid;gap:4px"><span class="label" id="e-title"></span><div class="e-big num" id="e-total"></div><div class="sub num" id="e-sub"></div></div>
           <div style="display:grid;gap:8px;justify-items:end"><div class="seg" id="e-per">${["week", "month", "year"].map(p => `<button data-p="${p}">${e.per[p]}</button>`).join("")}</div>
@@ -2864,6 +2893,7 @@ class ProxonPanel extends HTMLElement {
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
         <p class="hint" id="e-cost-none" hidden>${e.noPrice}</p></section>
+      <p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go} →</button></p>
       <section class="card e-card" id="e-rod-card" hidden><span class="label" id="rod-title"></span><div class="e-big num" id="rod-kwh"></div>
         <div class="sub num" id="rod-sub"></div><div class="rod-days" id="rod-days" aria-hidden="true"></div>
         <div class="rod-key" id="rod-key" hidden><i></i>${t.rodb.plain}<i class="b"></i>${t.rodb.withBoost}</div><p class="hint" id="rod-hint" hidden></p></section>
@@ -2892,10 +2922,11 @@ class ProxonPanel extends HTMLElement {
       this._updateEnergy();
     });
     this.$("e-next").addEventListener("click", () => { this._eOff = Math.min(0, this._eOff + 1); this._eSel = null; this._updateEnergy(); });
+    this.$("e-dash-go").addEventListener("click", () => this._addEnergyDash());
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, chart: t.blocks.chart, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, house: t.house.title, chart: t.blocks.chart, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -3197,6 +3228,55 @@ class ProxonPanel extends HTMLElement {
       : m.kind === "cop" ? this.fmt(m.v, 1) : m.kind === "comfort" ? new Date(`${m.v}-15T12:00:00`).toLocaleDateString(this._hass.language || undefined, { month: "long", year: "numeric" })
       : f(m.v);
     return fill(M[m.kind] || "{v}", { v });
+  }
+  // the unit's electricity in Home Assistant's energy dashboard: offered to admins while its total isn't there yet
+  async _checkEnergyDash() {
+    const el = this.$("e-dash"), total = this.id("EnergieGesamt");
+    if (!el || !total || !(this._hass.user && this._hass.user.is_admin) || this._eDashChecked === el) return;
+    this._eDashChecked = el;  // once per built energy tab
+    let prefs = null;
+    try { prefs = await this._hass.callWS({ type: "energy/get_prefs" }); } catch (_) { prefs = { device_consumption: [] }; }  // not set up yet
+    setHidden(el, ((prefs && prefs.device_consumption) || []).some(d => d.stat_consumption === total));
+  }
+  async _addEnergyDash() {
+    let res;
+    try { res = await this._hass.callService("proxon_control", "add_to_energy_dashboard", {}, undefined, false, true); }
+    catch (err) { this._toast(await this._errorText(err, "proxon_control", "add_to_energy_dashboard"), null); return; }
+    const r = (res && res.response) || {}, E = this.t.edash;
+    this._toast(r.added ? fill(E.done, { n: r.added }) : E.there, null);
+    setHidden(this.$("e-dash"), true);
+  }
+  // the house check (sensor "house heat loss"): W/K, heating limit, heat a year, with the living area a rough class
+  _updateHouse() {
+    const card = this.$("e-house-card"); if (!card) return;
+    const st = this.st("HausHeizverlust"), a = (st || {}).attributes || {}, H = this.t.house;
+    setHidden(card, !st); if (!st) return;
+    const inp = this.$("hs-area");
+    if (inp && !inp._wired) {
+      inp._wired = true;
+      inp.addEventListener("change", () => {
+        const v = clamp(Math.round(Number(inp.value) || 0), 0, 600);
+        if (this.id("Wohnflaeche")) this.call("number", "set_value", { entity_id: this.id("Wohnflaeche"), value: v }).catch(() => {});
+      });
+    }
+    setHidden(inp && inp.closest(".hs-area"), !this.id("Wohnflaeche"));
+    const area = this.num("Wohnflaeche");
+    if (inp && document.activeElement !== this && this.shadowRoot.activeElement !== inp) { const want = area ? String(Math.round(area)) : ""; if (inp.value !== want) inp.value = want; }
+    const ok = st.state !== "unknown" && st.state !== "unavailable";
+    if (!ok) {
+      const ca = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+      const n = (Array.isArray(ca.days) ? ca.days : []).filter(p => p && Number.isFinite(p.t) && p.t <= 16 && Number.isFinite(p.kwh)).length;
+      setText(this.$("hs-big"), fill(H.wait, { n: Math.min(n, 14) })); setText(this.$("hs-u"), H.waitU); setText(this.$("hs-sub"), "");
+      setHidden(this.$("hs-class"), true); setText(this.$("hs-hint"), H.none); return;
+    }
+    setText(this.$("hs-big"), `≈ ${this.fmt(Number(st.state), 0)}`); setText(this.$("hs-u"), `${H.unit} · ${H.per}`);
+    const year = a.year_kwh != null ? `${a.year_estimated ? "≈ " : ""}${this.fmt(a.year_kwh, 0)}` : "–";
+    setText(this.$("hs-sub"), (a.basis === "heat_pump" ? fill(H.sub, { l: a.limit != null ? this.fmt(a.limit, 0) : "–", y: year }) : fill(H.subAir, { y: year }))
+      + (a.year_estimated ? ` (${H.est})` : ""));
+    const cls = a.class && H.cls[a.class];
+    setHidden(this.$("hs-class"), !cls);
+    if (cls) { setText(this.$("hs-class-t"), cls); setText(this.$("hs-class-s"), fill(H.load, { w: this.fmt(a.load_m2, 0), h: this.fmt(a.year_kwh_m2, 0) })); }
+    setText(this.$("hs-hint"), [fill(H.hint, { n: a.days ?? "–" }), cls ? "" : a.area ? H.soon : H.noArea].filter(Boolean).join(" "));
   }
   // the immersion heater this month (sensor "heater this month"): energy, cost, hours, starts, the boost's part, a bar per day
   _updateRod() {
@@ -3677,7 +3757,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateRod();
+    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

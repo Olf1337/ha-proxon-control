@@ -23,6 +23,7 @@
   "binary_sensor.WarmwasserKnapp",
   "button.MonatsberichtSenden",
   "button.UrlaubsplanLoeschen",
+  "button.WochenberichtSenden",
   "button.ZeitprogrammMoAlle",
   "button.ZeitprogrammMoDiFr",
   "climate.NBE0Thermostat",
@@ -66,6 +67,7 @@
   "number.SpeicherTemperatur",
   "number.UrlaubVorlauf",
   "number.VergleichspreisWaerme",
+  "number.Wohnflaeche",
   "select.Betriebsart",
   "select.LegionellenTag",
   "select.ZP0_0_stufe",
@@ -153,6 +155,7 @@
   "sensor.FirmwareT300",
   "sensor.FirmwareVersion",
   "sensor.GeraeteTyp",
+  "sensor.HausHeizverlust",
   "sensor.HeizstabLaufzeitHeute",
   "sensor.HeizstabMonat",
   "sensor.HeizstabStartsHeute",
@@ -325,6 +328,9 @@
   "water_heater.Warmwasser"
  ],
  "actions": {
+  "add_to_energy_dashboard": [
+   "config_entry_id"
+  ],
   "copy_schedule_day": [
    "config_entry_id",
    "source_day",
@@ -366,6 +372,7 @@
   "host",
   "hot_water_heater_power",
   "hot_water_pump_power",
+  "living_area",
   "local_host",
   "mode",
   "monthly_report",
@@ -385,7 +392,8 @@
   "tiles_size",
   "token",
   "upper_floor_rooms",
-  "weather_entity"
+  "weather_entity",
+  "weekly_report"
  ],
  "blueprints": [
   "blueprints/automation/proxon_control/away_holiday.yaml",

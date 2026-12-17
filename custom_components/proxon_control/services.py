@@ -7,11 +7,13 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 import voluptuous as vol
 
 from .backup import BackupError, async_import, export
 from .const import DOMAIN
 from .coordinator import ProxonCoordinator
+from .energy_dashboard import async_add as async_add_energy
 from .entity import schedule_device
 from .schedule import DAYS, ScheduleError, plan_day, read_day, set_phase, unit_clock
 
@@ -21,6 +23,7 @@ SERVICE_COPY_DAY = "copy_schedule_day"
 SERVICE_ROOM_PLAN = "set_room_plan"
 SERVICE_EXPORT = "export_data"
 SERVICE_IMPORT = "import_data"
+SERVICE_ENERGY = "add_to_energy_dashboard"
 EXPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 IMPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("data"): dict})
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
@@ -173,5 +176,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="backup_invalid",
                                          translation_placeholders={"reason": str(err)}) from err
 
+    async def add_to_energy_dashboard(call: ServiceCall) -> ServiceResponse:
+        return dict(await async_add_energy(hass, _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))))
+
+    async_register_admin_service(hass, DOMAIN, SERVICE_ENERGY, add_to_energy_dashboard, schema=EXPORT_SCHEMA,
+                                 supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_EXPORT, export_data, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)
     hass.services.async_register(DOMAIN, SERVICE_IMPORT, import_data, schema=IMPORT_SCHEMA, supports_response=SupportsResponse.OPTIONAL)

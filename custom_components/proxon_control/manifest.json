@@ -3,6 +3,7 @@
   "name": "Proxon Control",
   "after_dependencies": [
     "conversation",
+    "energy",
     "frontend",
     "http",
     "lovelace",

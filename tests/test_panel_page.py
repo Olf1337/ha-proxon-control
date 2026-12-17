@@ -167,6 +167,12 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert sv[:2] == [False, "−1 °C"] and sv[2].startswith("−") and sv[3:5] == ["−3 °C", True], f"{width}: savings {sv}"
         assert float(sv[5].lstrip("−").replace(".", "").replace(",", ".")) > float(sv[2].lstrip("−").replace(".", "").replace(",", ".")), f"{width}: savings {sv}"
         assert sv[6:] == ["+1 °C", True], f"{width}: savings warmer {sv}"
+        hs = r["house"]
+        assert hs and hs[0] is False and hs[1] == "≈ 104" and "Heizgrenze 15 °C" in hs[2] and "4.300 kWh" in hs[2] and "(geschätzt)" in hs[2], f"{width}: house {hs}"
+        assert hs[3] is False and hs[4] == "etwa wie KfW-Effizienzhaus 40" and "10 W/m²" in hs[5] and hs[6], f"{width}: house class {hs}"
+        assert hs[7] is False, f"{width}: energy dashboard offered {hs}"
+        assert hs[8] is True, f"{width}: living area typed in {hs}"
+        assert hs[9].endswith("von 14") and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
         rod = r["rod"]
         assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2,4 h · 2 Starts" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
         assert rod[3] >= 3 and rod[4] is False and "5 der letzten 7 Tage" in rod[5], f"{width}: heater days {rod}"

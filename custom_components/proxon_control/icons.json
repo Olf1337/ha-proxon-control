@@ -77,6 +77,9 @@
       },
       "monthly_report_send": {
         "default": "mdi:calendar-month-outline"
+      },
+      "weekly_report_send": {
+        "default": "mdi:calendar-week"
       }
     },
     "datetime": {
@@ -162,6 +165,9 @@
       },
       "temperature_correction": {
         "default": "mdi:thermometer-check"
+      },
+      "living_area": {
+        "default": "mdi:floor-plan"
       }
     },
     "select": {
@@ -501,6 +507,9 @@
       "outlook_power": {
         "default": "mdi:weather-partly-snowy-rainy"
       },
+      "house_heat_loss": {
+        "default": "mdi:home-thermometer-outline"
+      },
       "heater_month": {
         "default": "mdi:heating-coil"
       },
@@ -624,6 +633,9 @@
     },
     "set_room_plan": {
       "service": "mdi:calendar-clock"
+    },
+    "add_to_energy_dashboard": {
+      "service": "mdi:lightning-bolt-circle"
     }
   }
 }

@@ -21,7 +21,8 @@ PARALLEL_UPDATES = 1
 
 async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data
-    entities: list[ButtonEntity] = [ProxonClearHolidayPlanButton(coordinator), ProxonMonthlyReportButton(coordinator)]
+    entities: list[ButtonEntity] = [ProxonClearHolidayPlanButton(coordinator), ProxonMonthlyReportButton(coordinator),
+                                       ProxonWeeklyReportButton(coordinator)]
     if read_day(coordinator.data or {}, 0) is not None:
         entities += [ProxonCopyButton(coordinator, key, tk, days) for key, tk, days in COPIES]
     async_add_entities(entities)
@@ -56,6 +57,25 @@ class ProxonClearHolidayPlanButton(ProxonEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await self.coordinator.holiday.async_clear_plan()
+
+
+class ProxonWeeklyReportButton(ProxonEntity, ButtonEntity):
+    """Sends last week's report at once (also when the report on Mondays is switched off)."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "WochenberichtSenden", "weekly_report_send")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    async def async_press(self) -> None:
+        if not await self.coordinator.report.async_send_week():
+            from homeassistant.exceptions import HomeAssistantError
+
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="week_report_no_days")
 
 
 class ProxonMonthlyReportButton(ProxonEntity, ButtonEntity):

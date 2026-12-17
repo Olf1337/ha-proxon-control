@@ -101,6 +101,9 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Hot water with cheap power | heats at a low electricity price (dynamic tariff) |
 | Hot-water boost | the immersion heater helps when the hot water falls below a limit (hot-water target 55 °C and heater target 60 °C meanwhile) |
 | Heater balance | the immersion heater's energy, cost, hours and boost share per month, card in the energy tab, in the monthly report |
+| House check | the house's heat need per degree (W/K), heating limit, heat a year; with the living area a rough class (passive house … unrenovated) |
+| Weekly report | every Monday a short notification about last week (can be switched off, optionally to a phone) |
+| Energy dashboard | one click in the energy tab adds the unit's electricity to Home Assistant's energy dashboard |
 | Back up data | the days as a file to download and play back (Settings → Back up data), every Monday automatically into `proxon_control_backups` |
 | Shower supply instead of temperature | target in minutes of showering instead of degrees |
 | Legionella protection with sun / planned | 60 °C, preferably with solar power or at a fixed time |

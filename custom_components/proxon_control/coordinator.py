@@ -19,6 +19,7 @@ from .comfort_days import ComfortDays
 from .const import (
     CONF_AIRFLOW,
     CONF_HEAT_COMPARE_PRICE,
+    CONF_LIVING_AREA,
     CONF_PANEL_POWER,
     CONF_READ_ONLY,
     CONF_SCAN_INTERVAL,
@@ -188,6 +189,21 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """A price per kWh of heat to compare with (ct/kWh, e.g. gas), or None when not set."""
         value = (self.config_entry.options if self.config_entry else {}).get(CONF_HEAT_COMPARE_PRICE)
         return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+    @property
+    def living_area(self) -> float | None:
+        """The living area (m², for the house check), or None when not entered."""
+        value = (self.config_entry.options if self.config_entry else {}).get(CONF_LIVING_AREA)
+        return float(value) if isinstance(value, (int, float)) and value > 0 else None
+
+    def set_living_area(self, value: float) -> None:
+        entry = self.config_entry
+        if entry:
+            options = {k: v for k, v in entry.options.items() if k != CONF_LIVING_AREA}
+            if value > 0:
+                options[CONF_LIVING_AREA] = float(value)
+            self.hass.config_entries.async_update_entry(entry, options=options)
+        self.async_update_listeners()
 
     def set_heat_compare_price(self, value: float) -> None:
         entry = self.config_entry

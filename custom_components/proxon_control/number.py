@@ -92,6 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if "IstLuefterstufe" in data:  # the air volume of each fan level, for the heat values
         entities += [ProxonAirflow(coordinator, n) for n in LEVELS]
         entities.append(ProxonHeatComparePrice(coordinator))
+        entities.append(ProxonLivingArea(coordinator))
     # each room's heating panel power, for its energy (rooms with a heating panel)
     entities += [ProxonPanelPower(coordinator, i) for i in range(ROOM_COUNT) if room_connected(data, i) and element_state(data, i) is not None]
     # each room panel's temperature correction (what it adds to its measured temperature)
@@ -412,6 +413,29 @@ class ProxonRoomCorrection(ProxonEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self.coordinator.async_write(self._key, value)
+
+
+class ProxonLivingArea(ProxonEntity, NumberEntity):
+    """The heated living area (m²) for the house check's class; 0 = not entered."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_native_min_value, _attr_native_max_value, _attr_native_step = 0, 600, 5
+    _attr_native_unit_of_measurement = "m²"
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Wohnflaeche", "living_area")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return self.coordinator.living_area or 0.0
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.coordinator.set_living_area(value)
 
 
 class ProxonHeatComparePrice(ProxonEntity, NumberEntity):

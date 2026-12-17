@@ -20,13 +20,15 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import rod as ROD
-from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, DOMAIN
+from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, CONF_WEEKLY_REPORT, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 MIN_DAYS = 7  # fewer days in a month: no report (just set up, or the unit was away)
 SEND_HOUR = 8
 LAST_DAY_TO_SEND = 3  # Home Assistant was down on the 1st: still sent on the 2nd or 3rd
+WEEK_MIN_DAYS = 4  # a week with fewer days: no weekly report
+LAST_WEEKDAY_TO_SEND = 2  # the weekly report on Monday, or until Wednesday when Home Assistant was down
 
 TEXT: dict[str, dict[str, Any]] = {
     "de": {
@@ -37,6 +39,8 @@ TEXT: dict[str, dict[str, Any]] = {
         "rod": "Heizstab: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "davon Boost {h} h",
         "last_year": "Vorjahresmonat: COP {cop}, {heat} kWh Wärme", "days": "aus {n} von {of} Tagen",
         "page": "Alle Karten zum Monat: Seite Proxon → Energie → Monatsrückblick.",
+        "w_title": "Proxon – Woche {a} bis {b}", "w_cop_before": "Vorwoche COP {v}", "w_often": "Heizstab lief an {n} Tagen",
+        "w_page": "Mehr auf der Seite Proxon → Energie.",
     },
     "en": {
         "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -46,6 +50,8 @@ TEXT: dict[str, dict[str, Any]] = {
         "rod": "Immersion heater: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "boost {h} h of it",
         "last_year": "Same month last year: COP {cop}, {heat} kWh of heat", "days": "from {n} of {of} days",
         "page": "All cards of the month: Proxon page → Energy → Month in review.",
+        "w_title": "Proxon – week {a} to {b}", "w_cop_before": "week before COP {v}", "w_often": "immersion heater ran on {n} days",
+        "w_page": "More on the Proxon page → Energy.",
     },
 }
 
@@ -134,6 +140,56 @@ def render(days: list[dict], year: int, month: int, language: str, price_ct: flo
     return title, "\n".join(lines)
 
 
+def week_summary(days: list[dict], monday: date) -> dict[str, Any] | None:
+    """Heat, power, COP, outdoor average, defrosts and the heater of the week from monday (None with too few days)."""
+    span = {(monday + timedelta(days=i)).isoformat() for i in range(7)}
+    week = [p for p in days if isinstance(p, dict) and p.get("d") in span]
+    if len(week) < WEEK_MIN_DAYS:
+        return None
+    powered = [(p, e) for p in week if (e := _electricity(p)) is not None]
+    power = sum(e for _, e in powered)
+    heat_powered = sum(float(p.get("kwh") or 0) for p, _ in powered)
+    temps = [float(p["t"]) for p in week if isinstance(p.get("t"), (int, float))]
+    return {"n": len(week), "heat": round(sum(float(p.get("kwh") or 0) for p in week)), "power": round(power, 1) if powered else None,
+            "cop": round(heat_powered / power, 1) if power > 0 else None, "t": round(sum(temps) / len(temps), 1) if temps else None,
+            "thaw": int(sum(int(p.get("thaw") or 0) for p in week)), "rod": ROD.month_balance(week, "")}
+
+
+def render_week(days: list[dict], monday: date, language: str, price_ct: float | None = None) -> tuple[str, str] | None:
+    """Title and message of the weekly report for the week from monday, or None without enough days."""
+    lang = "de" if (language or "").startswith("de") else "en"
+    t = TEXT[lang]
+    s = week_summary(days, monday)
+    if s is None:
+        return None
+    fmt = "%d.%m." if lang == "de" else "%b %d"
+    title = t["w_title"].format(a=monday.strftime(fmt), b=(monday + timedelta(days=6)).strftime(fmt))
+    lines = [f"- {t['heat'].format(v=_num(s['heat'], 0, lang))}"]
+    if s["power"] is not None:
+        line = f"- {t['power'].format(v=_num(s['power'], 0, lang))}" + (f" · {t['cop'].format(v=_num(s['cop'], 1, lang))}" if s["cop"] else "")
+        if (before := week_summary(days, monday - timedelta(days=7))) and before["cop"] and s["cop"]:
+            line += f" ({t['w_cop_before'].format(v=_num(before['cop'], 1, lang))})"
+        lines.append(line)
+        if price_ct:
+            lines.append(f"- {t['cost'].format(v=_num(s['power'] * price_ct / 100, 2, lang))}")
+    if s["t"] is not None:
+        lines.append(f"- {t['outside'].format(v=_num(s['t'], 1, lang))}" + (f" · {t['thaw'].format(n=s['thaw'])}" if s["thaw"] else ""))
+    if (rod := s["rod"]) and rod["hours"] > 0:
+        parts = [t["rod"].format(kwh=_num(rod["kwh"], 1, lang), h=_num(rod["hours"], 1, lang))]
+        if rod["boost_hours"] > 0:
+            parts.append(t["rod_boost"].format(h=_num(rod["boost_hours"], 1, lang)))
+        if rod["days_on"] >= ROD.OFTEN_MIN:
+            parts.append(t["w_often"].format(n=rod["days_on"]))
+        lines.append(f"- {' · '.join(parts)}")
+    lines.append(f"\n_{t['days'].format(n=s['n'], of=7)}_ · {t['w_page']}")
+    return title, "\n".join(lines)
+
+
+def last_monday(today: date) -> date:
+    """The Monday of last week."""
+    return today - timedelta(days=today.weekday() + 7)
+
+
 class MonthlyReport:
     """Sends the report once a month; remembers the last month sent."""
 
@@ -141,11 +197,13 @@ class MonthlyReport:
         self.hass, self.coordinator, self.entry = hass, coordinator, entry
         self._store: Store[dict] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.report")
         self._sent: str | None = None
+        self._week_sent: str | None = None
         self._unsub: CALLBACK_TYPE | None = None
 
     async def async_load(self) -> None:
         stored = await self._store.async_load()
         self._sent = stored.get("sent") if isinstance(stored, dict) else None
+        self._week_sent = stored.get("week") if isinstance(stored, dict) else None
 
     @callback
     def async_start(self) -> CALLBACK_TYPE:
@@ -163,6 +221,7 @@ class MonthlyReport:
         await self._async_due(now)
 
     async def _async_due(self, now: datetime) -> None:
+        await self._async_week_due(now)
         if not self.entry.options.get(CONF_MONTHLY_REPORT, True):
             return
         if now.day > LAST_DAY_TO_SEND or (now.day == 1 and now.hour < SEND_HOUR):
@@ -173,7 +232,38 @@ class MonthlyReport:
             return
         await self.async_send(year, month)
         self._sent = key  # also without enough days: not tried again all day
-        await self._store.async_save({"sent": key})
+        await self._store.async_save({"sent": key, "week": self._week_sent})
+
+    async def _async_week_due(self, now: datetime) -> None:
+        if not self.entry.options.get(CONF_WEEKLY_REPORT, True):
+            return
+        if now.weekday() > LAST_WEEKDAY_TO_SEND or (now.weekday() == 0 and now.hour < SEND_HOUR):
+            return
+        monday = last_monday(now.date())
+        if self._week_sent == monday.isoformat():
+            return
+        await self.async_send_week(monday)
+        self._week_sent = monday.isoformat()  # also without enough days: not tried again
+        await self._store.async_save({"sent": self._sent, "week": self._week_sent})
+
+    async def async_send_week(self, monday: date | None = None) -> bool:
+        """Last week's report as a notification; False without enough days."""
+        monday = monday or last_monday(dt_util.now().date())
+        done = render_week(self.coordinator.heat.days, monday, self.hass.config.language, self.entry.options.get(CONF_FIXED_PRICE))
+        if done is None:
+            _LOGGER.info("No weekly report for the week from %s: fewer than %s days recorded", monday, WEEK_MIN_DAYS)
+            return False
+        await self._notify(*done, "week")
+        return True
+
+    async def _notify(self, title: str, message: str, kind: str) -> None:
+        persistent_notification.async_create(self.hass, message, title, f"{DOMAIN}_{kind}_{self.entry.entry_id}")
+        if target := self.entry.options.get(CONF_REPORT_NOTIFY):
+            try:
+                await self.hass.services.async_call("notify", str(target).removeprefix("notify."),
+                                                    {"title": title, "message": message.replace("**", "").replace("_", "")}, blocking=True)
+            except Exception as err:  # noqa: BLE001 - a broken phone target must not stop the report in Home Assistant
+                _LOGGER.warning("Report not sent to notify.%s: %s", target, err)
 
     async def async_send(self, year: int | None = None, month: int | None = None) -> bool:
         """Last month's report (or the given month's) as a notification; False without enough days."""
@@ -185,12 +275,5 @@ class MonthlyReport:
         if done is None:
             _LOGGER.info("No monthly report for %04d-%02d: fewer than %s days recorded", year, month, MIN_DAYS)
             return False
-        title, message = done
-        persistent_notification.async_create(self.hass, message, title, f"{DOMAIN}_report_{self.entry.entry_id}")
-        if target := opts.get(CONF_REPORT_NOTIFY):
-            try:
-                await self.hass.services.async_call("notify", str(target).removeprefix("notify."),
-                                                    {"title": title, "message": message.replace("**", "").replace("_", "")}, blocking=True)
-            except Exception as err:  # noqa: BLE001 - a broken phone target must not stop the report in Home Assistant
-                _LOGGER.warning("Monthly report not sent to notify.%s: %s", target, err)
+        await self._notify(*done, "report")
         return True
