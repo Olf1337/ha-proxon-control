@@ -840,6 +840,9 @@
       },
       "living_area": {
         "name": "Wohnfläche"
+      },
+      "display_standby": {
+        "name": "Display-Standby Warmwasser"
       }
     },
     "switch": {

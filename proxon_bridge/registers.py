@@ -204,6 +204,11 @@ def _registers() -> list[Reg]:
         Reg("Legionellenfunktion", True, (7, 26), (1, 25), "bool"),  # hot-water module: regular heating against legionella
         Reg("BedienpanelGesperrt", True, (0, 403), None, "bool"),  # the stored value is a code: only "locked or not" is kept
         Reg("PVFreigabe", True, (7, 11), None, "bool"),  # PV input of the hot-water module enabled
+        # hot-water module settings: the T300's own holding registers Hn are read at (7, n + 1) and written at (1, n), like
+        # the water target (H0), boost (H1), operating mode (H2), heater target (H3) and legionella (H25) above. H9 (menu D03,
+        # display standby in minutes) as documented by the proxon-hesp-homeassistant project (MIT), checked there on a T300
+        # with software 0038.
+        Reg("T300DisplayStandby", True, (7, 10), (1, 9)),  # minutes until the T300's display goes to standby
         *[Reg(f"Pruefwert_DP0_{n}", False, (0, n)) for n in PROBE_POINTS],
         # electrical power the unit draws (Modbus list: Power Total = PCB + FU, in tenths of a watt; checked on a real unit:
         # 60.9 W + 470.9 W = 531.8 W with the compressor running). The hot-water module isn't included.
@@ -719,6 +724,7 @@ SLOW_WRITE_SECONDS: dict[str, float] = {
     "E-Heizstab": 60,
     "Soll-E-Heizstab-Temperatur": 60,
     "T300Betriebsart": 90,
+    "T300DisplayStandby": 60,
 }
 # the unit takes a few seconds to take over schedule fields (also those of the night setback)
 SLOW_WRITE_SECONDS.update({k: 10 for k in (

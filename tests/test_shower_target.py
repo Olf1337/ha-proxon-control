@@ -395,3 +395,29 @@ async def test_the_middle_stays_where_the_middle_stops_the_heat_pump(hass: HomeA
     coord.water_full({"T300RelaisHeizstab": 1.0, "Soll-E-Heizstab-Temperatur": 60.0, "WarmwasserIstTemperatur": 50.0,
                       "WarmwasserUntenTemperatur": 55.0}, now + timedelta(minutes=6))
     assert coord.water_info["sensor"] == "mid" and coord._water_last is None
+
+
+async def test_full_at_is_shown_steady_and_rounded(hass: HomeAssistant, device) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    entry = await setup(hass)
+    coord = entry.runtime_data
+    t0 = datetime(2026, 12, 18, 17, 0, 10, tzinfo=UTC)
+    eta = datetime(2026, 12, 18, 18, 23, 40, tzinfo=UTC)
+    full = {"WarmwasserVollUm": eta}
+    assert coord.water_full_steady(full, t0) == {}  # the first time: not yet, it could flash up once
+    assert coord.water_full_steady(full, t0 + timedelta(minutes=1)) == {} and coord.water_info.get("settling")
+    shown = coord.water_full_steady(full, t0 + timedelta(minutes=2))["WarmwasserVollUm"]
+    assert shown == datetime(2026, 12, 18, 18, 25, tzinfo=UTC)  # rounded to 5 minutes
+    # one reading far off (a tap runs) doesn't move it: the middle of the last 10 minutes
+    off = coord.water_full_steady({"WarmwasserVollUm": eta + timedelta(minutes=40)}, t0 + timedelta(minutes=3))
+    assert off["WarmwasserVollUm"] == shown
+    # nothing said: gone at once, and the next time waits again
+    assert coord.water_full_steady({}, t0 + timedelta(minutes=4)) == {}
+    assert coord.water_full_steady(full, t0 + timedelta(minutes=5)) == {}
+    # shortly before full the rounding doesn't go into the past (18:22:20 would round to 18:20, which is over)
+    coord.water_full_steady({}, t0)
+    soon = {"WarmwasserVollUm": datetime(2026, 12, 18, 18, 22, 20, tzinfo=UTC)}
+    now = datetime(2026, 12, 18, 18, 22, 10, tzinfo=UTC)
+    coord.water_full_steady(soon, now - timedelta(minutes=2))
+    assert coord.water_full_steady(soon, now)["WarmwasserVollUm"] == datetime(2026, 12, 18, 18, 25, tzinfo=UTC)

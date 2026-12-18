@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from collections import deque
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 import logging
 import math
+from statistics import median
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -154,6 +155,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # it is when the heating stops, and which temperature stops it ("sensor": 0 the middle, 1 the bottom; missing until seen)
         self.water_learned: dict[str, float] = {"rate": WATER_AVG_RATE, "lag": WATER_AVG_LAG}
         self.water_info: dict[str, Any] = {}
+        # the times 'full at about' gave over the last minutes (time of the reading, time it said), and since when it has
+        # given one without a gap: what is shown is their middle, and only once it has been there a moment
+        self._water_eta: deque[tuple[datetime, datetime]] = deque(maxlen=120)
+        self._water_eta_since: datetime | None = None
         # how often / how long compressor and immersion heater ran today (kept across restarts)
         self.runtime = RuntimeTracker()
         # comfort per room and day (too cold, too warm, window open) for the reviews
@@ -394,7 +399,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data["UhrAbweichung"] = float(drift)
             data.update(self.heating.update(data))
             data.update(self.water_power(data))
-            data.update(self.water_full(data, dt_util.utcnow()))
+            now = dt_util.utcnow()
+            data.update(self.water_full_steady(self.water_full(data, now), now))
             # the shower supply as this household showers (the unit's reading assumes 40 °C and 8 l/min)
             if (minutes := shower_minutes(data, *self.shower)) is not None:
                 data["WarmwasserDuschminuten"] = minutes
@@ -512,6 +518,29 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     return {"WarmwasserVollUm": now + timedelta(seconds=eta)}
         self.water_info = info
         return {"WarmwasserVollUm": when} if when else {}
+
+    def water_full_steady(self, raw: dict[str, Any], now: datetime) -> dict[str, Any]:
+        """The time of `water_full` as shown: the middle of what it said over the last WATER_SMOOTH (one reading off, e.g.
+        while a tap runs, doesn't move it), rounded to WATER_ROUND, and only after it has said something for WATER_STEADY
+        without a gap (no time that flashes up once). Nothing as soon as it says nothing."""
+        when = raw.get("WarmwasserVollUm")
+        if not isinstance(when, datetime):
+            self._water_eta.clear()
+            self._water_eta_since = None
+            return {}
+        if self._water_eta_since is None:
+            self._water_eta_since = now
+        self._water_eta.append((now, when))
+        while now - self._water_eta[0][0] > WATER_SMOOTH:
+            self._water_eta.popleft()
+        if now - self._water_eta_since < WATER_STEADY:
+            self.water_info = {**self.water_info, "settling": True}
+            return {}
+        mid = median(w.timestamp() for _, w in self._water_eta)
+        shown = round(mid / WATER_ROUND) * WATER_ROUND
+        if shown < now.timestamp():  # rounded into the past shortly before full: the next step instead
+            shown = math.ceil(mid / WATER_ROUND) * WATER_ROUND
+        return {"WarmwasserVollUm": datetime.fromtimestamp(shown, tz=when.tzinfo or UTC)}
 
     def _learn_water_sensor(self) -> None:
         """The heat pump just stopped: if exactly one of middle and bottom was at its target, that one stops it on this unit."""
@@ -655,6 +684,11 @@ WATER_RISE_SLOWEST = 0.01 / 60  # K a second: slower than this isn't rising
 
 
 WATER_PAUSE = timedelta(minutes=10)  # the relay off for longer than this: a new heating
+# what 'full at about' shows: the middle of its times over the last 10 minutes, rounded to 5 minutes, once it has given one
+# for 2 minutes without a gap (the idea of the proxon-hesp-homeassistant project's end of heating)
+WATER_SMOOTH = timedelta(minutes=10)
+WATER_STEADY = timedelta(minutes=2)
+WATER_ROUND = 300  # seconds
 # the tank's average (middle and bottom) while the heat pump loads: on a real unit 300 l rise about 0.025 K a minute (5 K in
 # 3.5 hours, about 0.5 kW of heat), and when the middle reaches its target the bottom is about 4 K below it (average 2 K)
 WATER_AVG_RATE = 0.025 / 60  # K a second, until this unit's own is learned

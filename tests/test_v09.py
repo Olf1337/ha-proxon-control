@@ -106,6 +106,7 @@ async def test_new_values(hass: HomeAssistant, device) -> None:
     assert state(hass, "sensor", "FilterStandzeit").state == "6"
     assert state(hass, "binary_sensor", "Bypass").state == "off"
     assert state(hass, "binary_sensor", "PVFreigabe").state == "on"
+    assert state(hass, "number", "T300DisplayStandby").state == "10.0"
     assert state(hass, "binary_sensor", "BedienpanelGesperrt").state == "off"
     # the raw status words have no sensor since 1.0 (their meaning is unknown); they are still read for the diagnostics
     assert no_entity(hass, "sensor", "StatusKompressor")
@@ -129,6 +130,9 @@ async def test_stove_mode_legionella_and_boost_duration(hass: HomeAssistant, dev
     assert hass.states.get(mode).state == "stove"
     await call(hass, "switch", "turn_on", entity_id=eid(hass, "switch", "Legionellenfunktion"))
     assert writes(device)[-1] == (1, 25, 1)
+    # the T300's display standby (menu D03, H9)
+    await call(hass, "number", "set_value", entity_id=eid(hass, "number", "T300DisplayStandby"), value=15)
+    assert writes(device)[-1] == (1, 9, 15)
     await call(hass, "number", "set_value", entity_id=eid(hass, "number", "IntensivlueftungsDauer"), value=30)
     assert writes(device)[-1] == (0, 382, 30)
 

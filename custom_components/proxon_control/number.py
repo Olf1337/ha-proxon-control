@@ -48,6 +48,11 @@ NUMBERS: list[ProxonNumberDescription] = [
         entity_category=EntityCategory.CONFIG,
     ),
     _temp("Soll-E-Heizstab-Temperatur", "boost_temperature", 20, 70),
+    # the T300's display: minutes until it goes dark (menu D03)
+    ProxonNumberDescription(
+        key="T300DisplayStandby", translation_key="display_standby", native_min_value=1, native_max_value=60, native_step=1,
+        native_unit_of_measurement=UnitOfTime.MINUTES, mode=NumberMode.BOX, entity_category=EntityCategory.CONFIG,
+    ),
     # the bypass: closed below this fresh air temperature, and its hysteresis (whether the unit accepts a change depends
     # on its access level)
     ProxonNumberDescription(

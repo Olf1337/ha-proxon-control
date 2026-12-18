@@ -840,6 +840,9 @@
       },
       "living_area": {
         "name": "Living area"
+      },
+      "display_standby": {
+        "name": "Hot water display standby"
       }
     },
     "switch": {

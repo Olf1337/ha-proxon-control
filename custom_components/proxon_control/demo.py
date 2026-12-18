@@ -125,7 +125,7 @@ class DemoUnit:
             "AbluftStufe1": 33.0, "AbluftStufe2": 48.0, "AbluftStufe3": 68.0, "AbluftStufe4": 88.0, "SollWassertemperatur": 47.0, "E-Heizstab": 0, "T300Betriebsart": 1,
             "Soll-E-Heizstab-Temperatur": 60.0, "HasCO2": 1, "Intensivlueftung": 0, "IntensivlueftungsDauer": 30,
             "IntensivlueftungsRestDauer": 0, "FilterStandzeit": 6, "Legionellenfunktion": 0, "BedienpanelGesperrt": 0,
-            "PVFreigabe": 0, "GeraeteTyp": 1, "PTCEinschaltSchwelle": 0, "PTCAusschaltSchwelle": 0,
+            "PVFreigabe": 0, "T300DisplayStandby": 10, "GeraeteTyp": 1, "PTCEinschaltSchwelle": 0, "PTCAusschaltSchwelle": 0,
             "ZeitprogrammAktiv": 0, "NachtabsenkungStartH": 22, "NachtabsenkungStartM": 0, "NachtabsenkungEndeH": 6,
             "NachtabsenkungEndeM": 0, "NachtabsenkungTemperatur": 19.0, "NachtabsenkungAktiv": 0, "FirmwareVersion": 9936,
             "FirmwareT300": 38,

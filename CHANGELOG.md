@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes.
+
 **New in 2.0.6:** Fixed: the page tour stopped in the review tab with the old energy text; now one stop for energy and one for review.
 
 **New in 2.0.5:** contains everything from 2.0.5b1 and 2.0.5b2: wall tablet view (`/proxon?kiosk`); new tab "Review" (year and month in review, savings calculator, months, house check, milestones); energy tab tidied; room limits (lowest and highest target per room); heating panel check; mould watch with the automation "more ventilation"; warm at per room; what's new as a short tour after an update; an open page reloads itself after an update; new README screenshots. Fixed: entering a heating panel's power closed the page; the page a few pixels too wide on a phone.
@@ -323,6 +325,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- T300: Display-Standby in Minuten (Menü D03) unter Einstellungen → Warmwasser; Registeradresse aus proxon-hesp-homeassistant, an unserer Anlage noch ungetestet
+- Warmwasser voll um: ruhiger – Mittel der letzten 10 Minuten, auf 5 Minuten gerundet, erst nach 2 Minuten angezeigt
 
 ### Neu in Version 2.0.6
 

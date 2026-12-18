@@ -66,7 +66,8 @@ const TEXT = {
         rooms: ["Räume: Grenzen und Wärmeelement-Check", "Im Raum antippen: niedrigstes und höchstes Soll festlegen (Admins), z. B. Kinderzimmer bis 22 °C. Heizt ein Wärmeelement stundenlang ohne Wirkung, steht das oben als Hinweis."],
         review: ["Neuer Tab Rückblick", "Jahres- und Monatsrückblick, Spar-Rechner, Monate, Haus-Check und Meilensteine stehen jetzt hier."],
         energy: ["Energie aufgeräumt", "Oben Jetzt und Laufzeit, darunter das Diagramm; Heizstab und Wärmerückgewinnung nebeneinander."],
-        kiosk: ["Wand-Tablet", "Eine eigene Ansicht für ein Tablet an der Wand: Uhr, Zustand, Lüftung, Heizstab und Räume. Hier öffnen."] } },
+        kiosk: ["Wand-Tablet", "Eine eigene Ansicht für ein Tablet an der Wand: Uhr, Zustand, Lüftung, Heizstab und Räume. Hier öffnen."],
+        t300: ["Display des Speichers", "Wann das Display des Warmwasserspeichers ausgeht – jetzt hier einstellbar."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -166,7 +167,7 @@ const TEXT = {
       ZeitprogrammAktiv: "Wochenprogramm an", Urlaubsmodus: "Urlaubsmodus", UrlaubAb: "Abreise", UrlaubBis: "Rückkehr",
       UrlaubVorlauf: "Vor der Rückkehr aufwärmen", UrlaubsplanLoeschen: "Urlaubsplan löschen", SollWassertemperatur: "Solltemperatur",
       T300Betriebsart: "T300 in Betrieb", "E-Heizstab": "Heizstab freigegeben", "Soll-E-Heizstab-Temperatur": "Heizstab bis",
-      Legionellenfunktion: "Legionellenschaltung der Anlage", WarmwasserBoost: "Boost an", BoostGrenze: "Boost unter",
+      Legionellenfunktion: "Legionellenschaltung der Anlage", T300DisplayStandby: "Display aus nach", WarmwasserBoost: "Boost an", BoostGrenze: "Boost unter",
       SolarWarmwasser: "Mit PV-Überschuss heizen", SolarSchwelle: "Überschuss ab", PreisWarmwasser: "Mit günstigem Strom heizen",
       PreisSchwelle: "Strompreis unter", SpeicherTemperatur: "Speichern bis", LegionellenSonne: "Legionellenschutz mit Sonne",
       LegionellenZeit: "Ohne Sonne um", LegionellenGeplant: "Legionellenschutz planen", LegionellenTag: "Tag",
@@ -253,7 +254,8 @@ const TEXT = {
         rooms: ["Rooms: limits and heating panel check", "Tap a room: set its lowest and highest target (admins), e.g. children's room up to 22 °C. A heating panel heating for hours without effect shows as a notice at the top."],
         review: ["New tab Review", "Year and month in review, savings calculator, months, house check and milestones are here now."],
         energy: ["Energy tidied up", "Now and running time on top, the chart below; heater and heat recovery side by side."],
-        kiosk: ["Wall tablet", "A view of its own for a tablet on the wall: clock, state, ventilation, heater and rooms. Open it here."] } },
+        kiosk: ["Wall tablet", "A view of its own for a tablet on the wall: clock, state, ventilation, heater and rooms. Open it here."],
+        t300: ["Tank display", "When the hot-water tank's display goes dark – now set here."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -353,7 +355,7 @@ const TEXT = {
       ZeitprogrammAktiv: "Weekly schedule on", Urlaubsmodus: "Holiday mode", UrlaubAb: "Departure", UrlaubBis: "Return",
       UrlaubVorlauf: "Warm up before the return", UrlaubsplanLoeschen: "Clear holiday plan", SollWassertemperatur: "Target temperature",
       T300Betriebsart: "T300 running", "E-Heizstab": "Immersion heater enabled", "Soll-E-Heizstab-Temperatur": "Heater up to",
-      Legionellenfunktion: "Unit's legionella function", WarmwasserBoost: "Boost on", BoostGrenze: "Boost below",
+      Legionellenfunktion: "Unit's legionella function", T300DisplayStandby: "Display off after", WarmwasserBoost: "Boost on", BoostGrenze: "Boost below",
       SolarWarmwasser: "Heat with solar surplus", SolarSchwelle: "Surplus from", PreisWarmwasser: "Heat with cheap power",
       PreisSchwelle: "Price below", SpeicherTemperatur: "Store up to", LegionellenSonne: "Legionella protection with solar",
       LegionellenZeit: "Without sun at", LegionellenGeplant: "Plan legionella protection", LegionellenTag: "Day",
@@ -472,7 +474,7 @@ const SETTINGS = [
     ["num", "LuftmengeStufe1"], ["num", "LuftmengeStufe2"], ["num", "LuftmengeStufe3"], ["num", "LuftmengeStufe4"], ["num", "VergleichspreisWaerme"]] },
   { id: "schedule", color: "#5856d6", rows: [["switch", "ZeitprogrammAktiv"], ["days"]] },
   { id: "holiday", color: "#ff9f0a", rows: [["switch", "Urlaubsmodus"], ["datetime", "UrlaubAb"], ["datetime", "UrlaubBis"], ["num", "UrlaubVorlauf"], ["button", "UrlaubsplanLoeschen"]] },
-  { id: "water", color: "#f07a3a", rows: [["num", "SollWassertemperatur"], ["switch", "T300Betriebsart"], ["switch", "E-Heizstab"], ["num", "Soll-E-Heizstab-Temperatur"], ["switch", "Legionellenfunktion"], ["switch", "DuschvorratModus"], ["num", "DuschvorratSoll"], ["num", "DuschvorratGrenze"], ["num", "DuschTemperatur"], ["num", "DuschDurchfluss"]] },
+  { id: "water", color: "#f07a3a", rows: [["num", "SollWassertemperatur"], ["switch", "T300Betriebsart"], ["switch", "E-Heizstab"], ["num", "Soll-E-Heizstab-Temperatur"], ["switch", "Legionellenfunktion"], ["num", "T300DisplayStandby"], ["switch", "DuschvorratModus"], ["num", "DuschvorratSoll"], ["num", "DuschvorratGrenze"], ["num", "DuschTemperatur"], ["num", "DuschDurchfluss"]] },
   { id: "boost", auto: true, group: "water", color: "#e9772f", main: "WarmwasserBoost", status: "BoostStatus", rows: [["switch", "WarmwasserBoost"], ["num", "BoostGrenze"]] },
   { id: "solar", auto: true, group: "water", color: "#e5a000", main: "SolarWarmwasser", status: "Energiemanager", rows: [["switch", "SolarWarmwasser"], ["num", "SolarSchwelle"], ["num", "SpeicherTemperatur"]] },
   { id: "price", auto: true, group: "water", color: "#1f9d6c", main: "PreisWarmwasser", status: "Energiemanager", rows: [["switch", "PreisWarmwasser"], ["num", "PreisSchwelle"]] },
@@ -1729,7 +1731,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
