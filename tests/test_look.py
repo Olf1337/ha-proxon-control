@@ -64,6 +64,7 @@ async def test_the_options_dialog_keeps_the_look(hass: HomeAssistant, device) ->
     fields = {str(k) for k in flow["data_schema"].schema}
     assert not fields & {"panel_look", "tiles_layout", "tiles_size", "tiles_accent"}
     result = await hass.config_entries.options.async_configure(flow["flow_id"], {"scan_interval": 20})
+    await hass.async_block_till_done()  # saving reloads the integration in the background: wait for it to finish
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["panel_look"] == "tiles" and entry.options["tiles_accent"] == "rose" and entry.options["scan_interval"] == 20
 
