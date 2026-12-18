@@ -465,6 +465,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if "Antwortzeit" in data:
         entities += [ProxonResponseTime(coordinator), ProxonConnectionPath(coordinator)]
     entities.append(ProxonLastReading(coordinator))
+    entities.append(ProxonLastChange(coordinator))
     if "LaufzeitFilter" in data:
         entities.append(ProxonFilterChanged(coordinator))
     if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
@@ -1174,6 +1175,32 @@ class ProxonLastReading(ProxonEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.last_success
+
+
+class ProxonLastChange(ProxonEntity, SensorEntity):
+    """When a setting of the unit last changed, and (attribute `history`, newest first) who changed what: Home Assistant
+    ("ha") or somebody else at the room panels, the control panel or the Proxon app ("other"). For the page's review."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({"history", "history_since"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "LetzteAenderung", "last_change")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self):
+        events = self.coordinator.change_log.events
+        return dt_util.parse_datetime(events[-1]["t"]) if events else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        log = self.coordinator.change_log
+        return {"history": list(reversed(log.events)), "history_since": log.since}
 
 
 FILTER_RESET_HOURS = 24  # the filter's running hours dropping by more than this: the filter was changed (reset at the unit)

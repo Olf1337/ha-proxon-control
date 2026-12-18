@@ -70,7 +70,8 @@ const TEXT = {
         t300: ["Display des Speichers", "Wann das Display des Warmwasserspeichers ausgeht – jetzt hier einstellbar."],
         faults: ["Störungen im Rückblick", "Jede Störung mit Datum, Dauer und was es war – auch die, die nachts von selbst wieder weg waren."],
         bypass: ["Bypass-Wächter", "Bleibt die Bypassklappe zu, obwohl das Haus warm und es draußen kühler ist, oder steht sie bei Kälte offen, erscheint ein Hinweis."],
-        flow: ["Energiefluss", "Wohin der Strom geht und wie viel Wärme daraus wird – mit dem, was die Wärmerückgewinnung gratis zurückholt. Heute, Woche oder Monat."] } },
+        flow: ["Energiefluss", "Wohin der Strom geht und wie viel Wärme daraus wird – mit dem, was die Wärmerückgewinnung gratis zurückholt. Heute, Woche oder Monat."],
+        changes: ["Änderungen im Rückblick", "Wer wann was an der Anlage verstellt hat: Home Assistant oder jemand am Raumpanel, am Bedienteil oder in der App."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -106,6 +107,8 @@ const TEXT = {
       times: "{x}-mal so viel Wärme wie Strom.", free: "{p} % davon holt die Wärmerückgewinnung gratis aus der Abluft zurück.", cop: "Wärmepumpe COP", water: "Warmwasser", cost: { day: "Kosten heute", week: "Kosten diese Woche", month: "Kosten diesen Monat" },
       colL: "STROM UND ABLUFT", colR: "WÄRME", gratis: "gratis", none: "Noch keine Werte für diesen Zeitraum – die Wärme zählt die Integration ab heute.",
       n: { wrg: "Wärmerückgewinnung", wrgS: "Abluft", comp: "Kompressor", fan: "Lüftung", wwp: "Warmwasser-WP", wwpS: "Speicher-WP", rod: "Heizstab", rooms: "Räume", water: "Warmwasser", waterE: "Strom" } },
+    ch: { title: "Änderungen", count: "{n} seit {d}", none: "Keine Änderung seit {d}.", ha: "Home Assistant", other: "Gerät oder App", on: "an", off: "aus", level: "Stufe {n}", room: "{r} Soll", schedule: "Wochenplan Lüftung", changed: "geändert",
+      names: { Betriebsart: "Betriebsart", Luefterstufe: "Lüftung", Intensivlueftung: "Intensivlüftung", SollWassertemperatur: "Warmwasser Soll", T300Betriebsart: "Warmwasser-Wärmepumpe", "E-Heizstab": "Heizstab", "Soll-E-Heizstab-Temperatur": "Heizstab bis", GlobalKuehlungFreigabe: "Kühlung", Legionellenfunktion: "Legionellenschaltung", NachtabsenkungAktiv: "Nachtabsenkung", NachtabsenkungTemperatur: "Nachtabsenkung auf", ZeitprogrammAktiv: "Wochenplan", BypassMinFrischluft: "Bypass: Mindest-Frischluft", GrenzwertCO2: "CO₂-Grenze", GrenzwertFeuchte: "Feuchte-Grenze", T300DisplayStandby: "Display aus nach" } },
     fl: { title: "Störungen", count: "{n} seit {d}", none: "Keine Störung seit {d}.", open: "läuft", min: "{n} min", h: "{n} h", d: "{n} Tage", t300: "Warmwasser", unit: "Anlage, Code {c}", unit0: "Anlage" },
     ms: { title: "Meilensteine", count: "{n} erreicht", all: "Alle {n} zeigen", fewer: "Weniger zeigen", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
@@ -266,7 +269,8 @@ const TEXT = {
         t300: ["Tank display", "When the hot-water tank's display goes dark – now set here."],
         faults: ["Faults in the review", "Every fault with date, duration and what it was – also those that went away by themselves at night."],
         bypass: ["Bypass watch", "If the bypass flap stays closed although the house is warm and it is cooler outside, or stands open in the cold, a notice shows."],
-        flow: ["Energy flow", "Where the power goes and how much heat it becomes – with what the heat recovery takes back for free. Today, week or month."] } },
+        flow: ["Energy flow", "Where the power goes and how much heat it becomes – with what the heat recovery takes back for free. Today, week or month."],
+        changes: ["Changes in the review", "Who changed what at the unit, and when: Home Assistant or somebody at a room panel, the control panel or in the app."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -302,6 +306,8 @@ const TEXT = {
       times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
       colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet – the integration counts the heat from today on.",
       n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
+    ch: { title: "Changes", count: "{n} since {d}", none: "No change since {d}.", ha: "Home Assistant", other: "Unit or app", on: "on", off: "off", level: "level {n}", room: "{r} target", schedule: "Ventilation schedule", changed: "changed",
+      names: { Betriebsart: "Mode", Luefterstufe: "Ventilation", Intensivlueftung: "Boost ventilation", SollWassertemperatur: "Hot water target", T300Betriebsart: "Hot-water heat pump", "E-Heizstab": "Immersion heater", "Soll-E-Heizstab-Temperatur": "Heater up to", GlobalKuehlungFreigabe: "Cooling", Legionellenfunktion: "Legionella function", NachtabsenkungAktiv: "Night setback", NachtabsenkungTemperatur: "Night setback to", ZeitprogrammAktiv: "Weekly schedule", BypassMinFrischluft: "Bypass: minimum fresh air", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit", T300DisplayStandby: "Display off after" } },
     fl: { title: "Faults", count: "{n} since {d}", none: "No fault since {d}.", open: "ongoing", min: "{n} min", h: "{n} h", d: "{n} days", t300: "Hot water", unit: "Unit, code {c}", unit0: "Unit" },
     ms: { title: "Milestones", count: "{n} reached", all: "Show all {n}", fewer: "Show fewer", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
@@ -681,6 +687,8 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 #e-flow-card .e-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .fl-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
 .fl-list[data-all="0"] > li:nth-child(n+6) { display: none; }
+.ch-list[data-all="0"] > li:nth-child(n+6) { display: none; }
+.ch-src { font-size: .75rem; color: var(--fg-2); white-space: nowrap; } .ch-src.other { color: var(--warm); font-weight: 600; }
 .fl-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
 .fl-list li:first-child { border-top: 0; }
 .fl-when { color: var(--fg-2); font-size: .8125rem; white-space: nowrap; }
@@ -1767,7 +1775,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -3141,9 +3149,11 @@ class ProxonPanel extends HTMLElement {
         <div class="ms-grid" id="ms-grid"></div><button class="link ms-all" id="ms-all" hidden></button><div class="ms-next" id="ms-next"></div></section>
       <section class="card e-card" id="e-fl-card" hidden><span class="label">${t.fl.title}</span><div class="sub" id="fl-sub"></div>
         <ol class="fl-list" id="fl-list" data-all="0"></ol><button class="link ms-all" id="fl-all" hidden></button></section>
+      <section class="card e-card" id="e-ch-card" hidden><span class="label">${t.ch.title}</span><div class="sub" id="ch-sub"></div>
+        <ol class="fl-list ch-list" id="ch-list" data-all="0"></ol><button class="link ms-all" id="ch-all" hidden></button></section>
       <div class="e-foot"><p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp} →</a></p><p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go} →</button></p>
       <p class="e-note">${e.note}</p></div>`;
-    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card"].map(id => this.$(id)));  // the looks back: their own tab
+    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card"].map(id => this.$(id)));  // the looks back: their own tab
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
     }));
@@ -3163,6 +3173,7 @@ class ProxonPanel extends HTMLElement {
     this.$("e-dash-go").addEventListener("click", () => this._addEnergyDash());
     this.$("ms-all").addEventListener("click", () => { this._msAll = !this._msAll; this._updateMilestones(); });
     this.$("fl-all").addEventListener("click", () => { this._flAll = !this._flAll; this._updateFaults(); });
+    this.$("ch-all").addEventListener("click", () => { this._chAll = !this._chAll; this._updateChanges(); });
     this.$("v-energy").querySelectorAll("#flow-per button").forEach(b => b.addEventListener("click", () => { this._flowPer = b.dataset.p; this._updateFlow(); }));
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
@@ -3604,6 +3615,40 @@ class ProxonPanel extends HTMLElement {
     }
     setAttr(svg, "viewBox", `0 0 ${W} ${Math.round(H)}`); setAttr(svg, "height", String(Math.round(H)));
     svg.pxHtml = h;
+  }
+  // who changed what at the unit, and when (the sensor "last change"): Home Assistant or somebody else (room panel, control
+  // panel, Proxon app); the newest first
+  _updateChanges() {
+    const card = this.$("e-ch-card"); if (!card) return;
+    const a = (this.st("LetzteAenderung") || {}).attributes || {}, list = Array.isArray(a.history) ? a.history : [], C = this.t.ch;
+    setHidden(card, !a.history_since && !list.length); if (!a.history_since && !list.length) return;
+    const lang = this._hass.language || undefined, since = a.history_since ? new Date(a.history_since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) : "";
+    setText(this.$("ch-sub"), list.length ? fill(C.count, { n: list.length, d: since }) : fill(C.none, { d: since }));
+    const when = iso => new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const ONOFF = ["Intensivlueftung", "T300Betriebsart", "E-Heizstab", "GlobalKuehlungFreigabe", "Legionellenfunktion", "NachtabsenkungAktiv", "ZeitprogrammAktiv"];
+    const val = (item, v) => {
+      if (v === null || v === undefined) return "";
+      if (item === "Betriebsart") { const st = this.st("Betriebsart"); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st, String(v)) : String(v); }
+      if (ONOFF.includes(item)) return v ? C.on : C.off;
+      if (item === "Luefterstufe") return fill(C.level, { n: this.fmt(v, 0) });
+      if (item === "GrenzwertCO2") return `${this.fmt(v, 0)} ppm`;
+      if (item === "GrenzwertFeuchte") return `${this.fmt(v, 0)} %`;
+      if (item === "T300DisplayStandby") return `${this.fmt(v, 0)} min`;
+      return `${this.fmt(v, Number.isInteger(v) ? 0 : 1)}°`;
+    };
+    const name = item => {
+      const m = /^room(\d+)$/.exec(item);
+      if (m) return fill(C.room, { r: (this._room(+m[1]) || {}).name || m[1] });
+      if (item === "schedule") return C.schedule;
+      const st = this.st(item); return C.names[item] || this.t.s[item] || (st ? (st.attributes.friendly_name || item).replace(/^Proxon\s+(Demo\s+)?/, "") : item);
+    };
+    this.$("ch-list").pxHtml = list.map(e => {
+      const change = e.item === "schedule" ? C.changed : `${val(e.item, e.from)} → ${val(e.item, e.to)}`;
+      return `<li><span class="num fl-when">${esc(when(e.t))}</span><span class="fl-what">${esc(name(e.item))}: <b class="num">${esc(change)}</b></span><span class="ch-src ${e.src === "ha" ? "" : "other"}">${esc(e.src === "ha" ? C.ha : C.other)}</span></li>`;
+    }).join("");
+    const all = this.$("ch-all"), many = list.length > FL_SHOWN;
+    setHidden(all, !many); setAttr(this.$("ch-list"), "data-all", many && this._chAll ? "1" : "0");
+    setText(all, this._chAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
   }
   // the unit's faults over time (the fault sensor's history): when, how long, what; the newest first
   _updateFaults() {
@@ -4120,7 +4165,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
+    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateChanges(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

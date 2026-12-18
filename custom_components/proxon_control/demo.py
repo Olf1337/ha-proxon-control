@@ -450,3 +450,19 @@ def demo_faults(now) -> dict:
         ev(31.6, 2.2, ["sensor_t5"], {"Fehlerwort3_61": 1 << 6}),
         ev(9.2, 0.25, ["low_pressure"], {"Fehlerwort3_61": 1 << 1}),
     ]}
+
+
+def demo_changes(now) -> dict:
+    """A few past changes for the demo's review (times in UTC, relative to now)."""
+    from datetime import timedelta
+
+    def ev(hours: float, item: str, old, new, src: str) -> dict:
+        return {"t": (now - timedelta(hours=hours)).isoformat(), "item": item, "from": old, "to": new, "src": src}
+
+    return {"since": (now - timedelta(days=30)).isoformat(), "events": [
+        ev(70, "SollWassertemperatur", 50.0, 47.0, "ha"),
+        ev(52, "Betriebsart", "eco_comfort", "winter", "other"),
+        ev(26, "room2", 20.0, 22.0, "other"),
+        ev(9, "Luefterstufe", 2.0, 3.0, "ha"),
+        ev(2.5, "room0", 21.0, 21.5, "ha"),
+    ]}

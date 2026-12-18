@@ -539,6 +539,9 @@
       },
       "room_warm_at": {
         "default": "mdi:home-clock"
+      },
+      "last_change": {
+        "default": "mdi:history"
       }
     },
     "switch": {

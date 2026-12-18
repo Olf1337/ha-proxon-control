@@ -189,14 +189,14 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         eo = r["energy_order"]
         assert eo["ids"][:4] == ["e-grid", "e-main", "e-flow-card", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
         assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
-        assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card"], f"{width}: review tab {eo}"
+        assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu · 1 von 6" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu · 1 von 7" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
-        assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow"]] and not nw_["again"], f"{width}: news end {nw_}"
-        assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow"]], f"{width}: news for a new user {nw_}"
+        assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes"]] and not nw_["again"], f"{width}: news end {nw_}"
+        assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"

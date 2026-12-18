@@ -716,6 +716,9 @@
       },
       "room_warm_at": {
         "name": "Warm um"
+      },
+      "last_change": {
+        "name": "Letzte Änderung"
       }
     },
     "select": {

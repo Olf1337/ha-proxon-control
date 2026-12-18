@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes. Faults in the review tab: every fault with date, duration and what it was (last 30, kept across restarts; attribute `history` of the fault sensor). Bypass watch: a notice when the bypass flap stays closed for 6 h in 3 days although the house is warm and the fresh air cooler (summer/comfort mode), or stands open for 1 h with cold fresh air; sensor "Bypass stuck". Energy flow in the energy tab: today, week or month - power per part and the heat the recovery takes back, into heat for the rooms and the hot water; the bands widen where the heat pump multiplies. Hover: segment buttons show the accent colour.
+**Not released yet:** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes. Faults in the review tab: every fault with date, duration and what it was (last 30, kept across restarts; attribute `history` of the fault sensor). Bypass watch: a notice when the bypass flap stays closed for 6 h in 3 days although the house is warm and the fresh air cooler (summer/comfort mode), or stands open for 1 h with cold fresh air; sensor "Bypass stuck". Energy flow in the energy tab: today, week or month - power per part and the heat the recovery takes back, into heat for the rooms and the hot water; the bands widen where the heat pump multiplies. Hover: segment buttons show the accent colour. Changes in the review tab: who changed what at the unit and when - Home Assistant or somebody at a room panel, the control panel or in the app (last 100, kept across restarts); sensor "Last change".
 
 **New in 2.0.6:** Fixed: the page tour stopped in the review tab with the old energy text; now one stop for energy and one for review.
 
@@ -334,6 +334,7 @@ nobody home).
 - Bypass-Wächter: Hinweis, wenn die Bypassklappe in 3 Tagen 6 h zu bleibt, obwohl das Haus warm und die Frischluft kühler ist (Sommer/Komfort), oder 1 h bei kalter Frischluft offen steht; Sensor „Bypass klemmt“
 - Energiefluss im Energie-Tab: Heute, Woche oder Monat – Strom je Teil und die Wärme der Wärmerückgewinnung, zu Wärme für Räume und Warmwasser; wo die Wärmepumpe vervielfacht, wird das Band breiter
 - Umschalter (Heute/Woche/…) zeigen beim Überfahren die Akzentfarbe
+- Änderungen im Rückblick: wer wann was an der Anlage verstellt hat – Home Assistant oder jemand am Raumpanel, am Bedienteil oder in der App (die letzten 100, bleiben über Neustarts); Sensor „Letzte Änderung“
 
 ### Neu in Version 2.0.6
 

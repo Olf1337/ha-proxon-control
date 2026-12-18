@@ -183,6 +183,7 @@
   "sensor.LeistungLueftung",
   "sensor.LeistungWarmwasserWP",
   "sensor.LetzteAbfrage",
+  "sensor.LetzteAenderung",
   "sensor.LetzterSchreibfehler",
   "sensor.LuefterAnstieg",
   "sensor.LuftfeuchteRel",
