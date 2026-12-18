@@ -128,6 +128,7 @@
   "sensor.DrehzahlKompressor",
   "sensor.DrehzahlZuluft",
   "sensor.DruckVerdampfer",
+  "sensor.EinstellungenGesichert",
   "sensor.EnergieGesamt",
   "sensor.EnergieGesamtHeute",
   "sensor.EnergieGesamtJahr",
@@ -208,6 +209,7 @@
   "sensor.RaumMittel",
   "sensor.SaisonStatus",
   "sensor.Schieberposition",
+  "sensor.Schnellaktion",
   "sensor.StundenAbtauen",
   "sensor.StundenKompressorHeizen",
   "sensor.StundenKompressorKuehlen",
@@ -357,6 +359,21 @@
    "config_entry_id",
    "data"
   ],
+  "restore_settings": [
+   "config_entry_id",
+   "time"
+  ],
+  "run_quick_action": [
+   "action",
+   "config_entry_id"
+  ],
+  "save_settings": [
+   "config_entry_id"
+  ],
+  "set_quick_actions": [
+   "actions",
+   "config_entry_id"
+  ],
   "set_room_limits": [
    "config_entry_id",
    "max_temp",
@@ -379,6 +396,9 @@
    "level",
    "phase",
    "start"
+  ],
+  "stop_quick_action": [
+   "config_entry_id"
   ]
  },
  "options": [
@@ -401,6 +421,7 @@
   "password",
   "port",
   "price_sensor",
+  "quick_actions",
   "read_only",
   "report_notify",
   "room_limits",

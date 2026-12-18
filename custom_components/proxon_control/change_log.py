@@ -45,7 +45,7 @@ def _items(values: dict, rooms: Iterable[int]) -> dict[str, tuple[Any, tuple[str
     return out
 
 
-def _differs(a: Any, b: Any) -> bool:
+def differs(a: Any, b: Any) -> bool:
     if isinstance(a, float) and isinstance(b, float):
         return abs(a - b) >= SAME
     return a != b
@@ -74,7 +74,7 @@ class ChangeLog:
             return False
         added = False
         for item, (value, keys) in items.items():
-            if item not in last or not _differs(last[item], value):
+            if item not in last or not differs(last[item], value):
                 continue
             ours = any(k in self._ours for k in keys)
             if item == "Intensivlueftung" and not value and not ours:

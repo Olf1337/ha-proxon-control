@@ -719,6 +719,12 @@
       },
       "last_change": {
         "name": "Last change"
+      },
+      "settings_saved": {
+        "name": "Settings saved"
+      },
+      "quick_action": {
+        "name": "Quick action"
       }
     },
     "select": {
@@ -1261,6 +1267,21 @@
     },
     "week_report_no_days": {
       "message": "Last week has fewer than 4 recorded days – no report yet."
+    },
+    "settings_not_loaded": {
+      "message": "The unit's settings aren't read completely yet (mode and weekly schedule) - try again in a minute."
+    },
+    "settings_unknown": {
+      "message": "There is no saved settings snapshot from {time}."
+    },
+    "settings_restore_failed": {
+      "message": "Not all settings could be put back: {items}."
+    },
+    "quick_invalid": {
+      "message": "The quick actions aren't valid: {error}."
+    },
+    "quick_unknown": {
+      "message": "There is no quick action {n}."
     }
   },
   "options": {
@@ -1447,6 +1468,68 @@
         "max_temp": {
           "name": "Highest target",
           "description": "Empty: no upper limit."
+        }
+      }
+    },
+    "save_settings": {
+      "name": "Save the unit's settings",
+      "description": "A snapshot of the unit's own settings now: room targets, weekly ventilation schedule, mode, ventilation, hot water, night setback, bypass and limits. The last 10 are kept (one a week also by itself).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        }
+      }
+    },
+    "restore_settings": {
+      "name": "Put the unit's settings back",
+      "description": "Writes a snapshot's settings back - only what differs from now. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "time": {
+          "name": "Snapshot",
+          "description": "The snapshot's time, as the sensor \"Settings saved\" lists it."
+        }
+      }
+    },
+    "run_quick_action": {
+      "name": "Start a quick action",
+      "description": "Starts one of the page's quick actions (1 = the first). After its minutes each value goes back, unless it was changed meanwhile. A running one ends first.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "action": {
+          "name": "Action",
+          "description": "1 = the first quick action."
+        }
+      }
+    },
+    "stop_quick_action": {
+      "name": "End the quick action",
+      "description": "Ends the running quick action now: each value goes back, unless it was changed meanwhile.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        }
+      }
+    },
+    "set_quick_actions": {
+      "name": "Set the quick actions",
+      "description": "The quick actions for the page: a list of {name, minutes (0 = until ended), steps: [{item, value}]}; item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab or roomN. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "actions": {
+          "name": "Actions",
+          "description": "At most 8, each with 1-6 steps."
         }
       }
     }

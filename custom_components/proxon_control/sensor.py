@@ -69,6 +69,7 @@ from .registers import (
     room_target,
 )
 from .schedule import DAYS, hhmm, read_day, summary, unit_clock
+from .settings_backup import diff
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -466,6 +467,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities += [ProxonResponseTime(coordinator), ProxonConnectionPath(coordinator)]
     entities.append(ProxonLastReading(coordinator))
     entities.append(ProxonLastChange(coordinator))
+    entities.append(ProxonSettingsSaved(coordinator))
+    entities.append(ProxonQuickAction(coordinator))
     if "LaufzeitFilter" in data:
         entities.append(ProxonFilterChanged(coordinator))
     if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
@@ -1201,6 +1204,60 @@ class ProxonLastChange(ProxonEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         log = self.coordinator.change_log
         return {"history": list(reversed(log.events)), "history_since": log.since}
+
+
+class ProxonQuickAction(ProxonEntity, SensorEntity):
+    """The quick action running now (its name; unknown while none runs), until when, and (attribute `actions`) all of them
+    for the page (quick.py)."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({"actions"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Schnellaktion", "quick_action")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and getattr(self.coordinator, "quick", None) is not None
+
+    @property
+    def native_value(self):
+        run = self.coordinator.quick.running
+        return run["name"] if run else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        q = self.coordinator.quick
+        run = q.running
+        return {"actions": [{**a, "steps": [dict(s) for s in a["steps"]]} for a in q.actions],
+                "index": run.get("index") if run else None, "until": run.get("until") if run else None}
+
+
+class ProxonSettingsSaved(ProxonEntity, SensorEntity):
+    """When the unit's settings were last saved (settings_backup.py), and (attribute `snapshots`, newest first) each snapshot
+    with what putting it back would change now. For the page; actions save_settings / restore_settings."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({"snapshots"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "EinstellungenGesichert", "settings_saved")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and getattr(self.coordinator, "settings_backup", None) is not None
+
+    @property
+    def native_value(self):
+        snaps = self.coordinator.settings_backup.snapshots
+        return dt_util.parse_datetime(snaps[-1]["t"]) if snaps else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        data = self.coordinator.data or {}
+        return {"snapshots": [{"time": s["t"], "kind": s.get("kind"), "changes": diff(s, data)}
+                              for s in reversed(self.coordinator.settings_backup.snapshots)]}
 
 
 FILTER_RESET_HOURS = 24  # the filter's running hours dropping by more than this: the filter was changed (reset at the unit)

@@ -50,11 +50,13 @@ from .outlook import Outlook
 from .panel import async_register as async_register_panel
 from .panel import async_unregister as async_unregister_panel
 from .party import PartyMode
+from .quick import QuickActions
 from .registers import ROOM_COUNT, room_connected
 from .repairs_watch import remove_issues, update_issues
 from .report import MonthlyReport
 from .room_plan import RoomPlan
 from .services import async_setup_services
+from .settings_backup import SettingsBackup
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -153,6 +155,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     await coordinator.party.async_load()
     coordinator.room_plan = RoomPlan(hass, coordinator, entry.entry_id)
     await coordinator.room_plan.async_load()
+    coordinator.settings_backup = SettingsBackup(hass, coordinator, entry.entry_id)
+    await coordinator.settings_backup.async_load()
+    coordinator.quick = QuickActions(hass, coordinator, entry.entry_id)
+    await coordinator.quick.async_load()
+    entry.async_on_unload(coordinator.quick.unload)
     coordinator.energy = EnergyManager(hass, coordinator, entry)
     await coordinator.energy.async_load()
     coordinator.comfort = ComfortManager(hass, coordinator, entry)

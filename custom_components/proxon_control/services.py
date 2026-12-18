@@ -5,9 +5,10 @@ from datetime import time
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from .backup import BackupError, async_import, export
@@ -15,6 +16,7 @@ from .const import DOMAIN
 from .coordinator import ProxonCoordinator
 from .energy_dashboard import async_add as async_add_energy
 from .entity import schedule_device
+from .registers import ROOM_COUNT
 from .schedule import DAYS, ScheduleError, plan_day, read_day, set_phase, unit_clock
 
 ATTR_CONFIG_ENTRY = "config_entry_id"
@@ -25,6 +27,11 @@ SERVICE_EXPORT = "export_data"
 SERVICE_IMPORT = "import_data"
 SERVICE_ENERGY = "add_to_energy_dashboard"
 SERVICE_LIMITS = "set_room_limits"
+SERVICE_SAVE_SETTINGS = "save_settings"
+SERVICE_RESTORE_SETTINGS = "restore_settings"
+SERVICE_RUN_QUICK = "run_quick_action"
+SERVICE_STOP_QUICK = "stop_quick_action"
+SERVICE_SET_QUICK = "set_quick_actions"
 EXPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 IMPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("data"): dict})
 TEMP = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=10, max=30)))
@@ -37,6 +44,9 @@ LIMITS_SCHEMA = vol.Schema(
     }
 )
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
+QUICK_RUN_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("action"): vol.All(vol.Coerce(int), vol.Range(min=1, max=8))})
+QUICK_SET_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("actions"): list})
+RESTORE_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("time"): cv.string})
 ROOM_PLAN_SCHEMA = vol.Schema(
     {
         vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
@@ -194,6 +204,39 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).set_room_limits(call.data["room"], call.data.get("min_temp"), call.data.get("max_temp"))
 
     async_register_admin_service(hass, DOMAIN, SERVICE_LIMITS, set_room_limits, schema=LIMITS_SCHEMA)
+
+    async def save_settings(call: ServiceCall) -> ServiceResponse:
+        # a snapshot of the unit's settings now (room targets, schedule, mode, hot water, ...), kept to put back later
+        coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
+        rooms = [n for n in range(ROOM_COUNT) if isinstance((coordinator.data or {}).get(f"NBE{n}Temperatur"), (int, float))]
+        snap = coordinator.settings_backup.save(coordinator.data or {}, rooms, dt_util.utcnow())
+        return {"time": snap["t"]}
+
+    async def restore_settings(call: ServiceCall) -> None:
+        # puts a snapshot back (what differs from now); admins only: it changes many settings at once
+        coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
+        failed = await coordinator.settings_backup.async_restore(call.data["time"])
+        if failed:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="settings_restore_failed",
+                                     translation_placeholders={"items": ", ".join(failed)})
+
+    hass.services.async_register(DOMAIN, SERVICE_SAVE_SETTINGS, save_settings, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
+    async_register_admin_service(hass, DOMAIN, SERVICE_RESTORE_SETTINGS, restore_settings, schema=RESTORE_SCHEMA)
+
+    async def run_quick_action(call: ServiceCall) -> None:
+        # one of the page's quick actions (1 = the first); a running one ends first
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.async_run(call.data["action"] - 1)
+
+    async def stop_quick_action(call: ServiceCall) -> None:
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.async_stop()
+
+    async def set_quick_actions(call: ServiceCall) -> None:
+        # the quick actions themselves (for everybody's page); admins only
+        _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.set_actions(call.data["actions"])
+
+    hass.services.async_register(DOMAIN, SERVICE_RUN_QUICK, run_quick_action, schema=QUICK_RUN_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_STOP_QUICK, stop_quick_action, schema=EXPORT_SCHEMA)
+    async_register_admin_service(hass, DOMAIN, SERVICE_SET_QUICK, set_quick_actions, schema=QUICK_SET_SCHEMA)
     async_register_admin_service(hass, DOMAIN, SERVICE_ENERGY, add_to_energy_dashboard, schema=EXPORT_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_EXPORT, export_data, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)

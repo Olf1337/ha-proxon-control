@@ -542,6 +542,12 @@
       },
       "last_change": {
         "default": "mdi:history"
+      },
+      "settings_saved": {
+        "default": "mdi:content-save-cog-outline"
+      },
+      "quick_action": {
+        "default": "mdi:lightning-bolt-circle"
       }
     },
     "switch": {
@@ -666,6 +672,21 @@
     },
     "set_room_limits": {
       "service": "mdi:thermometer-lines"
+    },
+    "save_settings": {
+      "service": "mdi:content-save-cog-outline"
+    },
+    "restore_settings": {
+      "service": "mdi:backup-restore"
+    },
+    "run_quick_action": {
+      "service": "mdi:play-circle-outline"
+    },
+    "stop_quick_action": {
+      "service": "mdi:stop-circle-outline"
+    },
+    "set_quick_actions": {
+      "service": "mdi:playlist-edit"
     }
   }
 }

@@ -72,7 +72,9 @@ const TEXT = {
         bypass: ["Bypass-Wächter", "Bleibt die Bypassklappe zu, obwohl das Haus warm und es draußen kühler ist, oder steht sie bei Kälte offen, erscheint ein Hinweis."],
         flow: ["Energiefluss", "Wohin der Strom geht und wie viel Wärme daraus wird – mit dem, was die Wärmerückgewinnung gratis zurückholt. Heute, Woche oder Monat."],
         changes: ["Änderungen im Rückblick", "Wer wann was an der Anlage verstellt hat: Home Assistant oder jemand am Raumpanel, am Bedienteil oder in der App. Eine Änderung von außen lässt sich mit einem Tipp zurückstellen."],
-        rpcopy: ["Raumplan übertragen", "Den Wochenplan eines Raums mit einem Tipp für andere Räume übernehmen."] } },
+        rpcopy: ["Raumplan übertragen", "Den Wochenplan eines Raums mit einem Tipp für andere Räume übernehmen."],
+        quick: ["Schnellaktionen", "Eigene Knöpfe, z. B. „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Unter Einstellungen → Schnellaktionen anlegen."],
+        snap: ["Einstellungen sichern", "Raum-Sollwerte, Wochenplan, Warmwasser und mehr – jede Woche von selbst gesichert. Nach einem Service-Besuch mit einem Tipp zurückholen."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -80,7 +82,7 @@ const TEXT = {
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung und wer wann was verstellt hat – eine Änderung von außen lässt sich dort zurückstellen."],
-        ["Einstellungen", "Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub und das Design der Seite."],
+        ["Einstellungen", "Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben – gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
       saveW: "weniger", costW: "mehr", sub: "Wärme {h} kWh · Strom {p} kWh · {r} % {w} Strom", noPrice: "· mit Strompreis in Euro",
@@ -108,7 +110,14 @@ const TEXT = {
       times: "{x}-mal so viel Wärme wie Strom.", free: "{p} % davon holt die Wärmerückgewinnung gratis aus der Abluft zurück.", cop: "Wärmepumpe COP", water: "Warmwasser", cost: { day: "Kosten heute", week: "Kosten diese Woche", month: "Kosten diesen Monat" },
       colL: "STROM UND ABLUFT", colR: "WÄRME", gratis: "gratis", none: "Noch keine Werte für diesen Zeitraum – die Wärme zählt die Integration ab heute.",
       n: { wrg: "Wärmerückgewinnung", wrgS: "Abluft", comp: "Kompressor", fan: "Lüftung", wwp: "Warmwasser-WP", wwpS: "Speicher-WP", rod: "Heizstab", rooms: "Räume", water: "Warmwasser", waterE: "Strom" } },
-    ch: { title: "Änderungen", count: "{n} seit {d}", none: "Keine Änderung seit {d}.", ha: "Home Assistant", other: "Gerät oder App", on: "an", off: "aus", level: "Stufe {n}", room: "{r} Soll", schedule: "Wochenplan Lüftung", changed: "geändert", back: "Zurückstellen auf {v}", backSay: "{s} zurückstellen auf {v}", backDone: "Zurückgestellt auf {v}",
+    qa: { title: "Schnellaktionen", text: "Eigene Knöpfe auf der Startseite: jede setzt ein paar Werte und stellt sie nach ihren Minuten zurück (0 = bis zum Beenden). Was inzwischen jemand anders verstellt, bleibt.",
+      add: "+ Neue Schnellaktion", save: "Speichern", saved: "Schnellaktionen gespeichert", none: "Noch keine Schnellaktion.", newName: "Neue Aktion", name: "Name", minutes: "Minuten", minShort: "min (0 = offen)",
+      drop: "Löschen", item: "Was", value: "Wert", step: "+ Schritt", unstep: "Schritt entfernen", left: "noch {n} min", on: "läuft", end: "Beenden", min: "{n} min", edit: "Bearbeiten",
+      started: "{a} läuft – {n} min", startedOpen: "{a} läuft – bis zum Beenden", ended: "{a} beendet – Werte zurückgestellt" },
+    snap: { title: "Einstellungen der Anlage", text: "Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Warmwasser, Nachtabsenkung, Bypass und Grenzen – einmal pro Woche von selbst gesichert, hier auch von Hand. Antippen zeigt, was sich seitdem geändert hat.",
+      save: "Jetzt sichern", saved: "Einstellungen gesichert", none: "Noch keine Sicherung.", auto: "automatisch", manual: "von Hand", n: "{n} Unterschiede", same: "wie jetzt", differs: "anders als jetzt",
+      back: "Zurückholen", sure: "{n} Einstellungen zurückschreiben?", go: "Ja, zurückholen", no: "Abbrechen", done: "Einstellungen zurückgeholt", dataTitle: "Gelernte Daten" },
+    ch: { title: "Änderungen", count: "{n} seit {d}", none: "Keine Änderung seit {d}.", ha: "Home Assistant", other: "Gerät oder App", on: "an", off: "aus", level: "Stufe {n}", room: "{r} Soll", schedule: "Wochenplan Lüftung", scheduleDay: "Wochenplan Lüftung {d}", changed: "geändert", back: "Zurückstellen auf {v}", backSay: "{s} zurückstellen auf {v}", backDone: "Zurückgestellt auf {v}",
       names: { Betriebsart: "Betriebsart", Luefterstufe: "Lüftung", Intensivlueftung: "Intensivlüftung", SollWassertemperatur: "Warmwasser Soll", T300Betriebsart: "Warmwasser-Wärmepumpe", "E-Heizstab": "Heizstab", "Soll-E-Heizstab-Temperatur": "Heizstab bis", GlobalKuehlungFreigabe: "Kühlung", Legionellenfunktion: "Legionellenschaltung", NachtabsenkungAktiv: "Nachtabsenkung", NachtabsenkungTemperatur: "Nachtabsenkung auf", ZeitprogrammAktiv: "Wochenplan", BypassMinFrischluft: "Bypass: Mindest-Frischluft", GrenzwertCO2: "CO₂-Grenze", GrenzwertFeuchte: "Feuchte-Grenze", T300DisplayStandby: "Display aus nach" } },
     fl: { title: "Störungen", count: "{n} seit {d}", none: "Keine Störung seit {d}.", open: "läuft", min: "{n} min", h: "{n} h", d: "{n} Tage", t300: "Warmwasser", unit: "Anlage, Code {c}", unit0: "Anlage" },
     ms: { title: "Meilensteine", count: "{n} erreicht", all: "Alle {n} zeigen", fewer: "Weniger zeigen", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
@@ -170,7 +179,7 @@ const TEXT = {
     copyWeekdays: "Montag → Dienstag bis Freitag", copyAll: "Montag → alle Tage", span: "{a} bis {b}", sure: "Wirklich? Nochmal tippen", empty: "keine Phase",
     failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} – {b}", onUntil: "An · bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
     s: {
-      auto: "Automatiken", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
+      auto: "Automatiken", quick: "Schnellaktionen", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
       season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", mold: "Schimmel-Wächter: mehr lüften", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
@@ -272,7 +281,9 @@ const TEXT = {
         bypass: ["Bypass watch", "If the bypass flap stays closed although the house is warm and it is cooler outside, or stands open in the cold, a notice shows."],
         flow: ["Energy flow", "Where the power goes and how much heat it becomes – with what the heat recovery takes back for free. Today, week or month."],
         changes: ["Changes in the review", "Who changed what at the unit, and when: Home Assistant or somebody at a room panel, the control panel or in the app. A change from outside can be put back with one tap."],
-        rpcopy: ["Copy a room plan", "Use one room's weekly plan for other rooms with one tap."] } },
+        rpcopy: ["Copy a room plan", "Use one room's weekly plan for other rooms with one tap."],
+        quick: ["Quick actions", "Buttons of your own, e.g. “Cooking”: they set a few values and put them back after their time. Set them up under Settings → Quick actions."],
+        snap: ["Save settings", "Room targets, weekly schedule, hot water and more – saved by itself every week. Put back with one tap after a service visit."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -280,7 +291,7 @@ const TEXT = {
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault and who changed what when – a change from outside can be put back there."],
-        ["Settings", "Automations, hot water, schedule and room plans (can be copied to other rooms), holidays and the page's look."],
+        ["Settings", "Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
         ["Customise", "Show, hide and move sections – saved for your user. You find the tour again at the bottom of the settings."]] },
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
       saveW: "less", costW: "more", sub: "Heat {h} kWh · power {p} kWh · {r} % {w} power", noPrice: "· in euros with a power price",
@@ -308,7 +319,14 @@ const TEXT = {
       times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
       colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet – the integration counts the heat from today on.",
       n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
-    ch: { title: "Changes", count: "{n} since {d}", none: "No change since {d}.", ha: "Home Assistant", other: "Unit or app", on: "on", off: "off", level: "level {n}", room: "{r} target", schedule: "Ventilation schedule", changed: "changed", back: "Put back to {v}", backSay: "Put {s} back to {v}", backDone: "Put back to {v}",
+    qa: { title: "Quick actions", text: "Buttons of your own on the start page: each sets a few values and puts them back after its minutes (0 = until ended). What somebody else changes meanwhile stays.",
+      add: "+ New quick action", save: "Save", saved: "Quick actions saved", none: "No quick action yet.", newName: "New action", name: "Name", minutes: "Minutes", minShort: "min (0 = open)",
+      drop: "Delete", item: "What", value: "Value", step: "+ Step", unstep: "Remove step", left: "{n} min left", on: "running", end: "End", min: "{n} min", edit: "Edit",
+      started: "{a} running – {n} min", startedOpen: "{a} running – until ended", ended: "{a} ended – values put back" },
+    snap: { title: "The unit's settings", text: "Room targets, weekly ventilation schedule, mode, hot water, night setback, bypass and limits – saved by itself once a week, here also by hand. A tap shows what changed since.",
+      save: "Save now", saved: "Settings saved", none: "No snapshot yet.", auto: "automatic", manual: "by hand", n: "{n} differences", same: "as now", differs: "differs from now",
+      back: "Put back", sure: "Write {n} settings back?", go: "Yes, put back", no: "Cancel", done: "Settings put back", dataTitle: "Learned data" },
+    ch: { title: "Changes", count: "{n} since {d}", none: "No change since {d}.", ha: "Home Assistant", other: "Unit or app", on: "on", off: "off", level: "level {n}", room: "{r} target", schedule: "Ventilation schedule", scheduleDay: "Ventilation schedule {d}", changed: "changed", back: "Put back to {v}", backSay: "Put {s} back to {v}", backDone: "Put back to {v}",
       names: { Betriebsart: "Mode", Luefterstufe: "Ventilation", Intensivlueftung: "Boost ventilation", SollWassertemperatur: "Hot water target", T300Betriebsart: "Hot-water heat pump", "E-Heizstab": "Immersion heater", "Soll-E-Heizstab-Temperatur": "Heater up to", GlobalKuehlungFreigabe: "Cooling", Legionellenfunktion: "Legionella function", NachtabsenkungAktiv: "Night setback", NachtabsenkungTemperatur: "Night setback to", ZeitprogrammAktiv: "Weekly schedule", BypassMinFrischluft: "Bypass: minimum fresh air", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit", T300DisplayStandby: "Display off after" } },
     fl: { title: "Faults", count: "{n} since {d}", none: "No fault since {d}.", open: "ongoing", min: "{n} min", h: "{n} h", d: "{n} days", t300: "Hot water", unit: "Unit, code {c}", unit0: "Unit" },
     ms: { title: "Milestones", count: "{n} reached", all: "Show all {n}", fewer: "Show fewer", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
@@ -370,7 +388,7 @@ const TEXT = {
     copyWeekdays: "Monday → Tuesday to Friday", copyAll: "Monday → every day", span: "{a} to {b}", sure: "Sure? Tap again", empty: "no phase",
     failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} – {b}", onUntil: "On · until {d}", nOn: "{a} of {b} on", sections: "Sections",
     s: {
-      auto: "Automations", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
+      auto: "Automations", quick: "Quick actions", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
       season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", mold: "Mould watch: more ventilation", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
@@ -468,6 +486,7 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
 const LOOKS = ["glass", "soft", "desk", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
+  quick: "M13 2 4 14h7l-1 8 9-12h-7z",
   data: "M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
   look: "M12 3a9 9 0 1 0 0 18c.9 0 1.5-.6 1.5-1.4 0-.4-.2-.7-.4-1-.3-.3-.4-.6-.4-1 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.5-4-8.2-9-8.2zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M16.5 12h.01",
   vent: "M12 12c0-4 1-7 4-7s3 4-4 7zm0 0c4 0 7 1 7 4s-4 3-7-4zm0 0c0 4-1 7-4 7s-3-4 4-7zm0 0c-4 0-7-1-7-4s4-3 7 4z",
@@ -695,6 +714,26 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .fl-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
 .fl-list[data-all="0"] > li:nth-child(n+6) { display: none; }
 .ch-list[data-all="0"] > li:nth-child(n+6) { display: none; }
+.qa { margin: 0 0 10px; } .qa-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.qa-btn { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; min-height: 44px; border-radius: 14px; color: var(--fg); }
+.qa-btn small { font-size: .72rem; color: var(--fg-2); font-weight: 500; }
+:host .qa-row .qa-btn.chip.soft[aria-pressed="true"] { background: var(--accent) !important; color: #fff; border-color: var(--accent); }
+:host .qa-row .qa-btn.chip.soft[aria-pressed="true"] b { color: #fff; } :host .qa-row .qa-btn.chip.soft[aria-pressed="true"] small { color: rgba(255,255,255,.9); }
+@media (hover: hover) { :host .qa-btn:not([aria-pressed="true"]):hover, :host .qa-edit-link:hover, :host .qa-ed .link:hover, :host #qa-add:hover, :host .qa-save:not(:disabled):hover { color: var(--accent); border-color: var(--accent); } }
+.qa-edit-link { font-size: .8125rem; }
+.qa-ed { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); } .qa-ed:first-child { border-top: 0; }
+.qa-ed-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .qa-ed-top input[type=text] { flex: 1 1 140px; min-width: 0; }
+.qa-min { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); font-size: .8125rem; } .qa-min input { width: 72px; }
+.qa-step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .qa-step select { flex: 1 1 160px; min-width: 0; } .qa-step input { width: 80px; }
+.qa-more, .qa-drop { font-size: .8125rem; justify-self: start; }
+.snap-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
+.snap { border-top: 1px solid var(--line); } .snap:first-child { border-top: 0; }
+.snap-row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; text-align: left; padding: 10px 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.snap-row small { color: var(--fg-2); font-size: .75rem; } .snap-n { font-size: .8125rem; color: var(--warm); font-weight: 600; } .snap-n.same { color: var(--fg-2); font-weight: 400; }
+@media (hover: hover) { :host .snap-row:hover, :host .snap-row:hover .snap-n { color: var(--accent); } }
+.snap-ch { margin: 0 0 6px; padding-left: 18px; display: grid; gap: 3px; font-size: .875rem; }
+.snap-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 2px 0 10px; }
+@media (hover: hover) { :host .snap-acts .chip:hover, :host .snap-acts .link:hover { color: var(--accent); border-color: var(--accent); } }
 .ch-list li { grid-template-columns: auto 1fr auto; }
 .ch-back { grid-column: 1 / -1; justify-self: start; margin-top: 4px; min-height: 32px; padding: 4px 12px; font-size: .8125rem; }
 @media (hover: hover) { :host .ch-back:hover { color: var(--accent); border-color: var(--accent); } }
@@ -1785,7 +1824,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -1920,6 +1959,7 @@ class ProxonPanel extends HTMLElement {
         <section class="card simple-fan" id="simple-fan" aria-label="${t.simple.fan}"><span class="label">${t.simple.fan}</span>
           <div class="sf-row"><div class="sf-lv" role="group" aria-label="${t.simple.fan}">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
           <button class="sf-boost" id="sf-boost" aria-pressed="false">${t.simple.boost}</button></div><p class="hint" id="sf-auto" hidden>${t.simple.auto}</p></section>
+        <section class="qa" id="qa" aria-label="${t.qa.title}" hidden><div class="qa-row" id="qa-row"></div></section>
         <section class="favs" id="favs" aria-label="${t.blocks.favs}"><div class="fav-list" id="fav-list"></div><p class="hint fav-none" id="fav-none">${t.favNone}</p></section>
         <div class="desk" id="desk" hidden>
           <div class="dk-f dk-bar" id="dk-bar">
@@ -2715,6 +2755,7 @@ class ProxonPanel extends HTMLElement {
       if (Math.abs((this._fill.target || 0) - level) > 0.001) this._fill.to(level, { damping: 1, response: 0.8 });
     }
     this._updateFunctions();
+    this._updateQuick();
     this._updateAlerts();
     this._updateRooms();
     if (this.hasAttribute("desk")) this._updateDesk();
@@ -3636,24 +3677,8 @@ class ProxonPanel extends HTMLElement {
     const lang = this._hass.language || undefined, since = a.history_since ? new Date(a.history_since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) : "";
     setText(this.$("ch-sub"), list.length ? fill(C.count, { n: list.length, d: since }) : fill(C.none, { d: since }));
     const when = iso => new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const ONOFF = ["Intensivlueftung", "T300Betriebsart", "E-Heizstab", "GlobalKuehlungFreigabe", "Legionellenfunktion", "NachtabsenkungAktiv", "ZeitprogrammAktiv"];
-    const val = (item, v) => {
-      if (v === null || v === undefined) return "";
-      if (item === "Betriebsart") { const st = this.st("Betriebsart"); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st, String(v)) : String(v); }
-      if (ONOFF.includes(item)) return v ? C.on : C.off;
-      if (item === "Luefterstufe") return fill(C.level, { n: this.fmt(v, 0) });
-      if (item === "GrenzwertCO2") return `${this.fmt(v, 0)} ppm`;
-      if (item === "GrenzwertFeuchte") return `${this.fmt(v, 0)} %`;
-      if (item === "T300DisplayStandby") return `${this.fmt(v, 0)} min`;
-      return `${this.fmt(v, Number.isInteger(v) ? 0 : 1)}°`;
-    };
+    const val = (item, v) => this._setVal(item, v), name = item => this._setName(item);
     this._chVal = val;
-    const name = item => {
-      const m = /^room(\d+)$/.exec(item);
-      if (m) return fill(C.room, { r: (this._room(+m[1]) || {}).name || m[1] });
-      if (item === "schedule") return C.schedule;
-      const st = this.st(item); return C.names[item] || this.t.s[item] || (st ? (st.attributes.friendly_name || item).replace(/^Proxon\s+(Demo\s+)?/, "") : item);
-    };
     // a change from outside can be put back: the newest of its setting only (what holds now), not the weekly schedule
     const newest = new Set(); this._chBack = [];
     this.$("ch-list").pxHtml = list.map(e => {
@@ -3667,6 +3692,89 @@ class ProxonPanel extends HTMLElement {
     setHidden(all, !many); setAttr(this.$("ch-list"), "data-all", many && this._chAll ? "1" : "0");
     setText(all, this._chAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
   }
+  // a setting of the unit as the change log and the settings backup say it: its name and a value of it
+  _setName(item) {
+    const C = this.t.ch, m = /^room(\d+)$/.exec(item);
+    if (m) return fill(C.room, { r: (this._room(+m[1]) || {}).name || m[1] });
+    if (item === "schedule") return C.schedule;
+    const d = /^schedule(\d)$/.exec(item); if (d) return fill(C.scheduleDay, { d: this.t.days[+d[1]] });
+    const st = this.st(item); return C.names[item] || this.t.s[item] || (st ? (st.attributes.friendly_name || item).replace(/^Proxon\s+(Demo\s+)?/, "") : item);
+  }
+  _setVal(item, v) {
+    const C = this.t.ch;
+    if (v === null || v === undefined) return "";
+    if (item === "Betriebsart") {
+      const st = this.st("Betriebsart"), key = typeof v === "number" ? ({ 0: "off", 1: "summer", 2: "winter", 3: "eco_comfort", 4: "stove", 5: "holiday" }[v] || String(v)) : String(v);
+      return st && this._hass.formatEntityState ? this._hass.formatEntityState(st, key) : key;
+    }
+    if (["Intensivlueftung", "T300Betriebsart", "E-Heizstab", "GlobalKuehlungFreigabe", "Legionellenfunktion", "NachtabsenkungAktiv", "ZeitprogrammAktiv"].includes(item)) return v ? C.on : C.off;
+    if (item === "Luefterstufe") return fill(C.level, { n: this.fmt(v, 0) });
+    if (item === "GrenzwertCO2") return `${this.fmt(v, 0)} ppm`;
+    if (item === "GrenzwertFeuchte") return `${this.fmt(v, 0)} %`;
+    if (item === "T300DisplayStandby") return `${this.fmt(v, 0)} min`;
+    return `${this.fmt(v, Number.isInteger(v) ? 0 : 1)}°`;
+  }
+  // the unit's settings saved (sensor "settings saved"): each snapshot, what putting it back would change, and putting it back
+  _updateSnapshots() {
+    const box = this.$("snap-list"); if (!box) return;
+    const B = this.t.snap, a = (this.st("EinstellungenGesichert") || {}).attributes || {}, list = Array.isArray(a.snapshots) ? a.snapshots : [];
+    const lang = this._hass.language || undefined, open = this._snapOpen || null, sure = this._snapSure || null;
+    setHidden(this.$("snap-none"), list.length > 0);
+    box.pxHtml = list.map((s, i) => {
+      const n = (s.changes || []).length, isOpen = open === s.time;
+      const when = new Date(s.time).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      const changes = isOpen && n ? `<ul class="snap-ch">${s.changes.map(c => `<li>${esc(this._setName(c.item))}${c.then === null ? ` <span class="sub">${esc(B.differs)}</span>` : `: <span class="num">${esc(this._setVal(c.item, c.now))} → <b>${esc(this._setVal(c.item, c.then))}</b></span>`}</li>`).join("")}</ul>` : "";
+      const acts = isOpen && n && this._isAdmin() ? `<div class="snap-acts">${sure === s.time
+        ? `<span class="hint">${esc(fill(B.sure, { n }))}</span><button class="chip soft snap-go" data-go="${i}">${B.go}</button><button class="link" data-no>${B.no}</button>`
+        : `<button class="chip soft" data-back="${i}">${B.back}</button>`}</div>` : "";
+      return `<li class="snap"><button class="snap-row" data-i="${i}" aria-expanded="${isOpen}"><span class="num">${esc(when)}</span><small>${esc(s.kind === "auto" ? B.auto : B.manual)}</small>
+        <span class="snap-n ${n ? "" : "same"}">${esc(n ? fill(B.n, { n }) : B.same)}</span></button>${changes}${acts}</li>`;
+    }).join("");
+    this._snapList = list;
+  }
+  // the quick actions on the start page: a tap starts one (a running one ends first), a tap on the running one ends it
+  _updateQuick() {
+    const sec = this.$("qa"); if (!sec) return;
+    const st = this.st("Schnellaktion"), a = (st || {}).attributes || {}, list = Array.isArray(a.actions) ? a.actions : [], Q = this.t.qa;
+    setHidden(sec, !st || !list.length); if (!st || !list.length) return;
+    const left = a.until ? Math.max(1, Math.round((new Date(a.until) - Date.now()) / 60000)) : null;
+    this.$("qa-row").pxHtml = list.map((x, i) => { const on = a.index === i;
+      return `<button class="chip soft qa-btn" data-i="${i}" aria-pressed="${on}"><b>${esc(x.name)}</b>${on ? `<small class="num">${esc(left !== null ? fill(Q.left, { n: left }) : Q.on)} · ${esc(Q.end)}</small>` : x.minutes ? `<small class="num">${esc(fill(Q.min, { n: x.minutes }))}</small>` : ""}</button>`; }).join("")
+      + (this._isAdmin() ? `<button class="link qa-edit-link" id="qa-edit-link">${Q.edit}</button>` : "");
+    if (!this._qaWired) {
+      this._qaWired = true;
+      this.$("qa-row").addEventListener("click", ev => {
+        if (ev.target.closest("#qa-edit-link")) { this._openSetting("quick"); return; }
+        const b = ev.target.closest(".qa-btn"); if (!b) return;
+        const A = (this.st("Schnellaktion") || {}).attributes || {}, i = +b.dataset.i, x = (A.actions || [])[i]; if (!x) return;
+        if (A.index === i) this.call("proxon_control", "stop_quick_action", {}).then(() => this._toast(fill(Q.ended, { a: x.name }), null), () => {});
+        else this.call("proxon_control", "run_quick_action", { action: i + 1 }).then(() => this._toast(fill(x.minutes ? Q.started : Q.startedOpen, { a: x.name, n: x.minutes }), null), () => {});
+      });
+    }
+  }
+  _qaDefault(item) { return item === "Luefterstufe" ? 4 : item === "Intensivlueftung" || item === "E-Heizstab" ? 1 : item === "SollWassertemperatur" ? 50 : 21; }
+  // the quick actions' editor (settings, admins): name, minutes, up to six steps each
+  _drawQuickEdit() {
+    const box = this.$("qa-edit"); if (!box) return;
+    const Q = this.t.qa, C = this.t.ch, list = this._qaEdit || ((this.st("Schnellaktion") || {}).attributes || {}).actions || [];
+    const rooms = ((this._config || {}).rooms || []).map(r => r.n);
+    const items = [["Luefterstufe", C.names.Luefterstufe], ["Intensivlueftung", C.names.Intensivlueftung], ["SollWassertemperatur", C.names.SollWassertemperatur],
+      ["E-Heizstab", C.names["E-Heizstab"]], ...rooms.map(n => [`room${n}`, this._setName(`room${n}`)])];
+    const value = (i, j, st) => {
+      if (st.item === "Intensivlueftung" || st.item === "E-Heizstab") return `<select class="tin" data-a="${i}" data-s="${j}" data-f="value" aria-label="${Q.value}"><option value="1"${st.value ? " selected" : ""}>${C.on}</option><option value="0"${st.value ? "" : " selected"}>${C.off}</option></select>`;
+      const [lo, hi, step] = st.item === "Luefterstufe" ? [1, 4, 1] : st.item === "SollWassertemperatur" ? [20, 55, 1] : [10, 28, st.item === "room0" ? 0.5 : 1];
+      return `<input class="tin num" type="number" min="${lo}" max="${hi}" step="${step}" value="${esc(String(st.value))}" data-a="${i}" data-s="${j}" data-f="value" aria-label="${Q.value}">`;
+    };
+    const html = list.map((a, i) => `<div class="qa-ed"><div class="qa-ed-top"><input class="tin" type="text" maxlength="30" value="${esc(a.name)}" data-a="${i}" data-f="name" aria-label="${Q.name}">
+        <label class="qa-min"><input class="tin num" type="number" min="0" max="1440" step="5" value="${a.minutes}" data-a="${i}" data-f="minutes" aria-label="${Q.minutes}"> ${Q.minShort}</label>
+        <button class="link qa-drop" data-a="${i}" data-do="drop">${Q.drop}</button></div>
+      ${a.steps.map((st, j) => `<div class="qa-step"><select class="tin" data-a="${i}" data-s="${j}" data-f="item" aria-label="${Q.item}">${items.map(([k, n]) => `<option value="${k}"${k === st.item ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        ${value(i, j, st)}${a.steps.length > 1 ? `<button class="link" data-a="${i}" data-s="${j}" data-do="unstep" aria-label="${Q.unstep}">×</button>` : ""}</div>`).join("")}
+      ${a.steps.length < 6 ? `<button class="link qa-more" data-a="${i}" data-do="step">${Q.step}</button>` : ""}</div>`).join("") || `<p class="hint">${Q.none}</p>`;
+    if (box._html !== html && !box.contains(this.shadowRoot.activeElement)) { box._html = html; box.innerHTML = html; }
+    else if (box._html !== html && this._qaEdit) { box._html = html; box.innerHTML = html; }
+  }
+  _isAdmin() { return !!(this._hass && this._hass.user && this._hass.user.is_admin); }
   // the entity a change of the change log is put back with (null: none here)
   _chTarget(item) {
     const m = /^room(\d+)$/.exec(item); if (m) { const r = this._room(+m[1]); return r && r.entity ? r.entity : null; }
@@ -4269,7 +4377,11 @@ class ProxonPanel extends HTMLElement {
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
           <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
         <p class="foot">${t.lookHint}</p>` });
-      pages.push({ id: "data", color: "#4f7fa8", html: `<div class="card"><p class="hint">${t.data.text}</p><div class="data-acts">
+      pages.push({ id: "quick", color: "#d9822b", html: `<div class="card"><p class="hint">${t.qa.text}</p><div id="qa-edit"></div>
+        <div class="data-acts"><button class="chip soft" id="qa-add">${t.qa.add}</button><button class="chip soft qa-save" id="qa-save" disabled>${t.qa.save}</button></div></div>` });
+      pages.push({ id: "data", color: "#4f7fa8", html: `<div class="card"><h3 class="auto-group">${t.snap.title}</h3><p class="hint">${t.snap.text}</p>
+        <div class="data-acts"><button class="chip soft" id="snap-save">${t.snap.save}</button></div><p class="hint" id="snap-none" hidden>${t.snap.none}</p><ol class="snap-list" id="snap-list"></ol></div>
+        <div class="card"><h3 class="auto-group">${t.snap.dataTitle}</h3><p class="hint">${t.data.text}</p><div class="data-acts">
         <button class="chip soft" id="data-save">${t.data.save}</button><button class="chip soft" id="data-load">${t.data.load}</button>
         <input type="file" id="data-file" accept="application/json,.json" hidden></div></div><p class="foot">${t.data.auto}</p>` });
     }
@@ -4281,6 +4393,45 @@ class ProxonPanel extends HTMLElement {
           ${pages.map(p => `<section class="group sa-page" id="page-${p.id}" hidden><h2 class="sa-h">${icon(p.id, p.color)}${t.s[p.id]}</h2>${p.html}</section>`).join("")}</div>
       </div><p class="version num">${ver ? `Proxon Control ${ver} · ` : ""}<button class="link" id="tour-start">${t.tour.start}</button></p>`;
     this.$("tour-start").addEventListener("click", () => this._tourStart());
+    if (this.$("qa-edit")) {
+      const box = this.$("qa-edit"), Q = this.t.qa;
+      const model = () => this._qaEdit || (this._qaEdit = JSON.parse(JSON.stringify(((this.st("Schnellaktion") || {}).attributes || {}).actions || [])));
+      const dirty = () => { this._qaDirty = true; setDisabled(this.$("qa-save"), false); };
+      box.addEventListener("input", ev => {
+        const el = ev.target, a = model()[+el.dataset.a]; if (!a) return;
+        if (el.dataset.f === "name") a.name = el.value;
+        else if (el.dataset.f === "minutes") a.minutes = clamp(Math.round(+el.value || 0), 0, 1440);
+        else if (el.dataset.f === "value") a.steps[+el.dataset.s].value = +el.value;
+        dirty();
+      });
+      box.addEventListener("change", ev => {
+        const el = ev.target, a = model()[+el.dataset.a]; if (!a || el.dataset.f !== "item") return;
+        const st = a.steps[+el.dataset.s]; st.item = el.value; st.value = this._qaDefault(el.value); dirty(); this._drawQuickEdit();
+      });
+      box.addEventListener("click", ev => {
+        const b = ev.target.closest("button"); if (!b) return; const m = model(), a = m[+b.dataset.a];
+        if (b.dataset.do === "step" && a && a.steps.length < 6) a.steps.push({ item: "Luefterstufe", value: 4 });
+        else if (b.dataset.do === "unstep" && a && a.steps.length > 1) a.steps.splice(+b.dataset.s, 1);
+        else if (b.dataset.do === "drop" && a) m.splice(+b.dataset.a, 1);
+        else return;
+        dirty(); this._drawQuickEdit();
+      });
+      this.$("qa-add").addEventListener("click", () => { const m = model(); if (m.length >= 8) return; m.push({ name: Q.newName, minutes: 30, steps: [{ item: "Luefterstufe", value: 4 }] }); dirty(); this._drawQuickEdit(); });
+      this.$("qa-save").addEventListener("click", () => this.call("proxon_control", "set_quick_actions", { actions: model() })
+        .then(() => { this._qaDirty = false; this._qaEdit = null; setDisabled(this.$("qa-save"), true); this._toast(Q.saved, null); }, () => {}));
+    }
+    if (this.$("snap-save")) {
+      this.$("snap-save").addEventListener("click", () => this.call("proxon_control", "save_settings", {}).then(() => this._toast(this.t.snap.saved, null), () => {}));
+      this.$("snap-list").addEventListener("click", ev => {
+        const L = this._snapList || [], row = ev.target.closest(".snap-row"), back = ev.target.closest("[data-back]"), go = ev.target.closest("[data-go]");
+        if (row) { const t0 = (L[+row.dataset.i] || {}).time; this._snapOpen = this._snapOpen === t0 ? null : t0; this._snapSure = null; }
+        else if (back) this._snapSure = (L[+back.dataset.back] || {}).time;
+        else if (ev.target.closest("[data-no]")) this._snapSure = null;
+        else if (go) { const t0 = (L[+go.dataset.go] || {}).time; this._snapSure = null;
+          this.call("proxon_control", "restore_settings", { time: t0 }).then(() => this._toast(this.t.snap.done, null), () => {}); }
+        this._updateSnapshots();
+      });
+    }
     if (this.$("data-save")) {
       this.$("data-save").addEventListener("click", () => this._dataExport());
       this.$("data-load").addEventListener("click", () => this.$("data-file").click());
@@ -4538,6 +4689,8 @@ class ProxonPanel extends HTMLElement {
   _updateSettings() {
     const v = this.$("v-settings"); if (!v) return;
     this._drawRoomPlan();
+    this._updateSnapshots();
+    if (!this._qaDirty) { this._qaEdit = null; this._drawQuickEdit(); }
     this._drawLook();
     v.querySelectorAll(".val-row").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : st ? st.state : "–"); });
     const focused = this.shadowRoot.activeElement;

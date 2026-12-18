@@ -719,6 +719,12 @@
       },
       "last_change": {
         "name": "Letzte Änderung"
+      },
+      "settings_saved": {
+        "name": "Einstellungen gesichert"
+      },
+      "quick_action": {
+        "name": "Schnellaktion"
       }
     },
     "select": {
@@ -1261,6 +1267,21 @@
     },
     "week_report_no_days": {
       "message": "Für die letzte Woche gibt es weniger als 4 aufgezeichnete Tage – noch kein Bericht."
+    },
+    "settings_not_loaded": {
+      "message": "Die Einstellungen der Anlage sind noch nicht vollständig gelesen (Betriebsart und Wochenplan) – in einer Minute noch einmal versuchen."
+    },
+    "settings_unknown": {
+      "message": "Es gibt keinen gesicherten Schnappschuss vom {time}."
+    },
+    "settings_restore_failed": {
+      "message": "Nicht alle Einstellungen ließen sich zurückholen: {items}."
+    },
+    "quick_invalid": {
+      "message": "Die Schnellaktionen sind nicht gültig: {error}."
+    },
+    "quick_unknown": {
+      "message": "Es gibt keine Schnellaktion {n}."
     }
   },
   "options": {
@@ -1447,6 +1468,68 @@
         "max_temp": {
           "name": "Höchstes Soll",
           "description": "Leer: keine obere Grenze."
+        }
+      }
+    },
+    "save_settings": {
+      "name": "Einstellungen der Anlage sichern",
+      "description": "Ein Schnappschuss der Einstellungen der Anlage: Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Lüftung, Warmwasser, Nachtabsenkung, Bypass und Grenzen. Die letzten 10 bleiben (einmal pro Woche auch von selbst).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        }
+      }
+    },
+    "restore_settings": {
+      "name": "Einstellungen der Anlage zurückholen",
+      "description": "Schreibt die Einstellungen eines Schnappschusses zurück – nur, was sich seitdem geändert hat. Nur für Admins.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "time": {
+          "name": "Schnappschuss",
+          "description": "Der Zeitpunkt des Schnappschusses, wie ihn der Sensor „Einstellungen gesichert“ auflistet."
+        }
+      }
+    },
+    "run_quick_action": {
+      "name": "Schnellaktion starten",
+      "description": "Startet eine der Schnellaktionen der Seite (1 = die erste). Nach ihren Minuten geht jeder Wert zurück, außer er wurde inzwischen verändert. Eine laufende endet vorher.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "action": {
+          "name": "Aktion",
+          "description": "1 = die erste Schnellaktion."
+        }
+      }
+    },
+    "stop_quick_action": {
+      "name": "Schnellaktion beenden",
+      "description": "Beendet die laufende Schnellaktion sofort: Jeder Wert geht zurück, außer er wurde inzwischen verändert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        }
+      }
+    },
+    "set_quick_actions": {
+      "name": "Schnellaktionen festlegen",
+      "description": "Die Schnellaktionen der Seite: eine Liste aus {name, minutes (0 = bis zum Beenden), steps: [{item, value}]}; item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab oder roomN. Nur für Admins.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "actions": {
+          "name": "Aktionen",
+          "description": "Höchstens 8, jede mit 1–6 Schritten."
         }
       }
     }

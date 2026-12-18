@@ -75,8 +75,10 @@ if TYPE_CHECKING:
     from .milestones import Milestones
     from .outlook import Outlook
     from .party import PartyMode
+    from .quick import QuickActions
     from .report import MonthlyReport
     from .room_plan import RoomPlan
+    from .settings_backup import SettingsBackup
 
 _LOGGER = logging.getLogger(__name__)
 LIMIT_RETRY = 300  # seconds: a room target outside its limits is put back at most this often
@@ -103,6 +105,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     backup: AutoBackup
     party: PartyMode
     room_plan: RoomPlan
+    settings_backup: SettingsBackup
+    quick: QuickActions
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi | DemoApi) -> None:
         seconds = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
@@ -446,6 +450,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # the hot-water module's "change filter" is a reminder, not a fault (like in active_faults)
             data.update(self.bypass_watch.update(data, dt_util.utcnow()))
             self.change_log.update(data, dt_util.utcnow(), rooms)
+            # the unit's settings once a week by themselves - not while holiday or party mode have changed them
+            backup = getattr(self, "settings_backup", None)
+            holiday, party = getattr(self, "holiday", None), getattr(self, "party", None)
+            if backup is not None and not (holiday is not None and holiday.active) and not (party is not None and party.active):
+                backup.maybe_auto(data, rooms, dt_util.utcnow())
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             risk = self.mold_vent and bool(self.mold.at_risk())
             if risk != (self._mold_raised is not None) and not self._mold_busy and not self.read_only:
