@@ -357,7 +357,8 @@ class ProxonRoomPlanSwitch(ProxonEntity, SwitchEntity):
     @property
     def extra_state_attributes(self) -> dict:
         p = self.coordinator.room_plan
-        return {"rooms": p.rooms, "applied": p.applied, "paused": p.paused}
+        # copies: Home Assistant compares the attributes with the last ones - the same (changed) dict would look unchanged
+        return {"rooms": {k: dict(v) for k, v in p.rooms.items()}, "applied": dict(p.applied), "paused": p.paused}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.room_plan.async_set_on(True)

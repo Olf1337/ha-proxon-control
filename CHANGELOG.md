@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes. Faults in the review tab: every fault with date, duration and what it was (last 30, kept across restarts; attribute `history` of the fault sensor). Bypass watch: a notice when the bypass flap stays closed for 6 h in 3 days although the house is warm and the fresh air cooler (summer/comfort mode), or stands open for 1 h with cold fresh air; sensor "Bypass stuck". Energy flow in the energy tab: today, week or month - power per part and the heat the recovery takes back, into heat for the rooms and the hot water; the bands widen where the heat pump multiplies. Hover: segment buttons show the accent colour. Changes in the review tab: who changed what at the unit and when - Home Assistant or somebody at a room panel, the control panel or in the app (last 100, kept across restarts); sensor "Last change".
+**Not released yet:** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes. Faults in the review tab: every fault with date, duration and what it was (last 30, kept across restarts; attribute `history` of the fault sensor). Bypass watch: a notice when the bypass flap stays closed for 6 h in 3 days although the house is warm and the fresh air cooler (summer/comfort mode), or stands open for 1 h with cold fresh air; sensor "Bypass stuck". Energy flow in the energy tab: today, week or month - power per part and the heat the recovery takes back, into heat for the rooms and the hot water; the bands widen where the heat pump multiplies. Hover: segment buttons show the accent colour. Changes in the review tab: who changed what at the unit and when - Home Assistant or somebody at a room panel, the control panel or in the app (last 100, kept across restarts); sensor "Last change". A change from outside can be put back with one tap. Room plan: copy a room's plan to other rooms. Fixed: the room plan switch didn't show a room's plan in its attributes once another room's plan existed (the page then showed the default).
 
 **New in 2.0.6:** Fixed: the page tour stopped in the review tab with the old energy text; now one stop for energy and one for review.
 
@@ -335,6 +335,9 @@ nobody home).
 - Energiefluss im Energie-Tab: Heute, Woche oder Monat – Strom je Teil und die Wärme der Wärmerückgewinnung, zu Wärme für Räume und Warmwasser; wo die Wärmepumpe vervielfacht, wird das Band breiter
 - Umschalter (Heute/Woche/…) zeigen beim Überfahren die Akzentfarbe
 - Änderungen im Rückblick: wer wann was an der Anlage verstellt hat – Home Assistant oder jemand am Raumpanel, am Bedienteil oder in der App (die letzten 100, bleiben über Neustarts); Sensor „Letzte Änderung“
+- Änderung von außen mit einem Tipp zurückstellen
+- Raumplan auf andere Räume übertragen
+- Behoben: Der Schalter „Raum-Wochenplan“ zeigte den Plan eines weiteren Raums nicht in seinen Attributen (die Seite zeigte dann den Standardplan)
 
 ### Neu in Version 2.0.6
 
