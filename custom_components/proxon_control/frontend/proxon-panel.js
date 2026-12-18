@@ -69,7 +69,8 @@ const TEXT = {
         kiosk: ["Wand-Tablet", "Eine eigene Ansicht für ein Tablet an der Wand: Uhr, Zustand, Lüftung, Heizstab und Räume. Hier öffnen."],
         t300: ["Display des Speichers", "Wann das Display des Warmwasserspeichers ausgeht – jetzt hier einstellbar."],
         faults: ["Störungen im Rückblick", "Jede Störung mit Datum, Dauer und was es war – auch die, die nachts von selbst wieder weg waren."],
-        bypass: ["Bypass-Wächter", "Bleibt die Bypassklappe zu, obwohl das Haus warm und es draußen kühler ist, oder steht sie bei Kälte offen, erscheint ein Hinweis."] } },
+        bypass: ["Bypass-Wächter", "Bleibt die Bypassklappe zu, obwohl das Haus warm und es draußen kühler ist, oder steht sie bei Kälte offen, erscheint ein Hinweis."],
+        flow: ["Energiefluss", "Wohin der Strom geht und wie viel Wärme daraus wird – mit dem, was die Wärmerückgewinnung gratis zurückholt. Heute, Woche oder Monat."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
@@ -101,6 +102,10 @@ const TEXT = {
       none: "Der Haus-Check braucht zwei Wochen Heiztage – er füllt sich von selbst." },
     rodb: { title: "Heizstab", month: "Heizstab · {m}", sub: "{h} h · {n} Starts", boost: "davon Boost {p} %", none: "lief diesen Monat nicht", plain: "ohne Boost", withBoost: "mit Boost",
       often: "Lief an {n} der letzten 7 Tage – die Wärmepumpe schafft das Soll allein nicht, oder der Boost springt oft an." },
+    flow: { title: "Energiefluss", per: { day: "Heute", week: "Woche", month: "Monat" }, sub: { day: "Wärme für die Räume heute, aus {e} kWh Strom", week: "Wärme für die Räume diese Woche, aus {e} kWh Strom", month: "Wärme für die Räume diesen Monat, aus {e} kWh Strom" },
+      times: "{x}-mal so viel Wärme wie Strom.", free: "{p} % davon holt die Wärmerückgewinnung gratis aus der Abluft zurück.", cop: "Wärmepumpe COP", water: "Warmwasser", cost: { day: "Kosten heute", week: "Kosten diese Woche", month: "Kosten diesen Monat" },
+      colL: "STROM UND ABLUFT", colR: "WÄRME", gratis: "gratis", none: "Noch keine Werte für diesen Zeitraum – die Wärme zählt die Integration ab heute.",
+      n: { wrg: "Wärmerückgewinnung", wrgS: "Abluft", comp: "Kompressor", fan: "Lüftung", wwp: "Warmwasser-WP", wwpS: "Speicher-WP", rod: "Heizstab", rooms: "Räume", water: "Warmwasser", waterE: "Strom" } },
     fl: { title: "Störungen", count: "{n} seit {d}", none: "Keine Störung seit {d}.", open: "läuft", min: "{n} min", h: "{n} h", d: "{n} Tage", t300: "Warmwasser", unit: "Anlage, Code {c}", unit0: "Anlage" },
     ms: { title: "Meilensteine", count: "{n} erreicht", all: "Alle {n} zeigen", fewer: "Weniger zeigen", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
@@ -260,7 +265,8 @@ const TEXT = {
         kiosk: ["Wall tablet", "A view of its own for a tablet on the wall: clock, state, ventilation, heater and rooms. Open it here."],
         t300: ["Tank display", "When the hot-water tank's display goes dark – now set here."],
         faults: ["Faults in the review", "Every fault with date, duration and what it was – also those that went away by themselves at night."],
-        bypass: ["Bypass watch", "If the bypass flap stays closed although the house is warm and it is cooler outside, or stands open in the cold, a notice shows."] } },
+        bypass: ["Bypass watch", "If the bypass flap stays closed although the house is warm and it is cooler outside, or stands open in the cold, a notice shows."],
+        flow: ["Energy flow", "Where the power goes and how much heat it becomes – with what the heat recovery takes back for free. Today, week or month."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
@@ -292,6 +298,10 @@ const TEXT = {
       none: "The house check needs two weeks of heating days – it fills up by itself." },
     rodb: { title: "Immersion heater", month: "Immersion heater · {m}", sub: "{h} h · {n} starts", boost: "boost {p} % of it", none: "didn't run this month", plain: "without boost", withBoost: "with boost",
       often: "Ran on {n} of the last 7 days – the heat pump alone doesn't reach the target, or the boost starts often." },
+    flow: { title: "Energy flow", per: { day: "Today", week: "Week", month: "Month" }, sub: { day: "Heat for the rooms today, from {e} kWh of power", week: "Heat for the rooms this week, from {e} kWh of power", month: "Heat for the rooms this month, from {e} kWh of power" },
+      times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
+      colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet – the integration counts the heat from today on.",
+      n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
     fl: { title: "Faults", count: "{n} since {d}", none: "No fault since {d}.", open: "ongoing", min: "{n} min", h: "{n} h", d: "{n} days", t300: "Hot water", unit: "Unit, code {c}", unit0: "Unit" },
     ms: { title: "Milestones", count: "{n} reached", all: "Show all {n}", fewer: "Show fewer", next: "Next: {l}", heat: "{v} kWh of heat", co2: "{v} CO₂ saved", days: "{v} days with Proxon Control",
       cold: "{v} °C mastered", cop: "Best day: COP {v}", comfort: "Month of comfort {v}", calm: "{v} days without a fault" },
@@ -660,6 +670,15 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 @media (hover: hover) { :host .sf-lv button:not(:disabled):not([aria-pressed="true"]):hover, :host .sf-boost:not([aria-pressed="true"]):hover, :host #simple-exit:hover, :host #ed-simple:hover { color: var(--accent); border-color: var(--accent); } }
 .ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 4px; }
 .ms-grid[data-all="0"] > .ms-tile:nth-child(n+6) { display: none; }
+.flow-svg { width: 100%; display: block; margin-top: 6px; overflow: visible; }
+.flow-svg text { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.flow-svg .fl-n { font-size: 13px; font-weight: 600; fill: var(--fg); } .flow-svg .fl-v { font-size: 12.5px; fill: var(--fg-2); }
+.flow-svg .fl-col { font-size: 10.5px; letter-spacing: .03em; fill: var(--fg-2); } .flow-svg .fl-gain { font-size: 12px; font-weight: 650; fill: var(--fg); }
+.flow-say { margin: 4px 0 0; }
+.flow-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--fg-2); font-size: .8125rem; }
+.flow-foot b { color: var(--fg); font-weight: 600; }
+.flow-foot:empty { display: none; }
+#e-flow-card .e-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .fl-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
 .fl-list[data-all="0"] > li:nth-child(n+6) { display: none; }
 .fl-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -1461,6 +1480,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .stepper output { min-width: 72px; text-align: center; font: 700 1.4rem var(--font-display); letter-spacing: -.02em; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 12px; background: var(--line); }
 .seg button { border: 0; background: transparent; padding: 7px 11px; border-radius: 9px; font-size: .875rem; cursor: pointer; color: var(--fg-2); }
+@media (hover: hover) { :host .seg button:not([aria-pressed="true"]):not(:disabled):hover { color: var(--accent); } }
 .seg button[aria-pressed="true"] { background: var(--surface-solid); color: var(--fg); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .level-seg { display: grid; grid-template-columns: repeat(4, 1fr); margin: 6px 0 10px; }
 .level-seg button { padding: 10px 0; font-size: 1.0625rem; font-weight: 600; }
@@ -1740,14 +1760,14 @@ const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" st
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const MS_SHOWN = 5;  // the milestones shown until "show all" (the newest first)
 const FL_SHOWN = 5;  // faults shown in the review before "show all"
-const E_BLOCKS = ["yr", "out", "ms", "house", "chart", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
+const E_BLOCKS = ["yr", "out", "ms", "house", "chart", "flow", "cost", "rod", "now", "run", "rec", "mon"];  // the energy tab's sections (shown or hidden)
 const BLOCKS = ["unit", "water", "rooms"];  // these can be moved; the status row stays on top
 const SEEN_KEY = "proxon_control_seen";  // the last "New in version X" the user saw (frontend/set_user_data)
 const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2472,7 +2492,7 @@ class ProxonPanel extends HTMLElement {
       bar.querySelectorAll("[data-d]").forEach(x => { const no = !ord[i + +x.dataset.d]; if (x.disabled !== no) x.disabled = no; });
     }
     // the energy tab (once built): its sections shown or hidden; "now" and "running time" side by side while both show
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["flow", "e-flow-card"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]]) tog($(id), "lay-off", L.energy.includes(b));
     tog($("e-grid"), "solo", !ed && L.energy.includes("now") !== L.energy.includes("run"));
     const favs = this._updateFavs();
     // the order: unit and hot water side by side while they follow each other, else each across the page
@@ -3082,6 +3102,11 @@ class ProxonPanel extends HTMLElement {
         <div class="e-key" id="e-key"></div>
         <details class="e-table" id="e-table-wrap"><summary>${e.table}</summary><div class="e-tw" id="e-table"></div></details><p class="hint" id="e-empty" hidden>${e.none}</p><p class="hint" id="e-failed" hidden>${e.failed}</p></section>
       
+      <section class="card e-card" id="e-flow-card" hidden>
+        <div class="e-head"><span class="label">${t.flow.title}</span><div class="seg" id="flow-per">${["day", "week", "month"].map(p => `<button data-p="${p}">${t.flow.per[p]}</button>`).join("")}</div></div>
+        <div class="e-big num" id="flow-big"></div><div class="sub num" id="flow-sub"></div><p class="hint flow-say" id="flow-say"></p>
+        <svg class="flow-svg" id="flow-svg" role="img" aria-label="${t.flow.title}"></svg>
+        <div class="flow-foot num" id="flow-foot"></div><p class="hint" id="flow-none" hidden>${t.flow.none}</p></section>
       <section class="card e-card" id="e-cost"><span class="label">${e.cost}</span>
         <div class="e-cost-grid"><div><span class="sub">${e.running}</span><div id="e-cost-run"></div></div>
           <div id="e-cost-fc-wrap"><span class="sub">${e.expected}</span><div id="e-cost-fc"></div></div></div>
@@ -3138,10 +3163,11 @@ class ProxonPanel extends HTMLElement {
     this.$("e-dash-go").addEventListener("click", () => this._addEnergyDash());
     this.$("ms-all").addEventListener("click", () => { this._msAll = !this._msAll; this._updateMilestones(); });
     this.$("fl-all").addEventListener("click", () => { this._flAll = !this._flAll; this._updateFaults(); });
+    this.$("v-energy").querySelectorAll("#flow-per button").forEach(b => b.addEventListener("click", () => { this._flowPer = b.dataset.p; this._updateFlow(); }));
     this.$("e-cols").addEventListener("click", ev => { const c = ev.target.closest(".e-col"); if (c) { this._eSel = +c.dataset.i; this._updateEnergy(); } });
     // the edit mode: each section an eye
-    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, house: t.house.title, chart: t.blocks.chart, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
-    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
+    const names = { yr: t.yr.label, out: t.ol.title, ms: t.ms.title, house: t.house.title, chart: t.blocks.chart, flow: t.flow.title, cost: e.cost, rod: t.rodb.title, now: t.now, run: e.runtime, rec: e.recovery, mon: e.months };
+    for (const [b, id] of [["yr", "e-yr-card"], ["out", "e-out-card"], ["ms", "e-ms-card"], ["house", "e-house-card"], ["chart", "e-main"], ["flow", "e-flow-card"], ["cost", "e-cost"], ["rod", "e-rod-card"], ["now", "e-now-card"], ["run", "e-run-card"], ["rec", "e-rec-card"], ["mon", "e-mon-card"]])
       this._edBar(this.$(id), b, names[b], { off: () => this._layout.energy.includes(b), toggle: () => this._toggleLayout("energy", b) });
     this._applyLayout();
   }
@@ -3512,6 +3538,72 @@ class ProxonPanel extends HTMLElement {
       return `<i class="${v <= 0 ? "z" : p.rod_boost_h > 0 ? "b" : ""}" style="height:${Math.max(3, Math.round(v / top * 40))}px" title="${esc(`${this._yrDay(p.d, { day: "numeric", month: "short" })}: ${this._kwh(v)} kWh`)}"></i>`; }).join("");
     setHidden(this.$("rod-key"), h <= 0 || !pts.some(p => p.rod_boost_h > 0));
     setHidden(this.$("rod-hint"), !a.often_days); if (a.often_days) setText(this.$("rod-hint"), fill(R.often, { n: a.often_days }));
+  }
+  // where the energy of today / this week / this month went: electricity per part (and the heat the recovery takes back from
+  // the extract air) on the left, the heat for the rooms and the hot water on the right. A band widens where a heat pump
+  // multiplies. The rooms' heat is measured (the integration's day points); the hot water's heat isn't - its bands stay as wide
+  // as their electricity.
+  _updateFlow() {
+    const card = this.$("e-flow-card"); if (!card) return;
+    const F = this.t.flow, per = this._flowPer || "day", suffix = { day: "Heute", week: "Woche", month: "Monat" }[per];
+    this.$("v-energy").querySelectorAll("#flow-per button").forEach(b => setAttr(b, "aria-pressed", b.dataset.p === per));
+    const el = k => (this.id(k + suffix) ? this.num(k + suffix) : null);
+    const comp = el("EnergieKompressor"), fan = el("EnergieLueftung"), wwp = el("EnergieWarmwasserWP"), rod = el("EnergieHeizstab");
+    // heat: the day points of this period (today live), heat pump and heat exchanger apart
+    const a = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
+    const pts = [...(Array.isArray(a.days) ? a.days : []), ...(a.today ? [a.today] : [])].filter(p => p && typeof p.d === "string");
+    const today = this._civil(new Date()).day, iso = d => d.toISOString().slice(0, 10);
+    const from = per === "day" ? today : per === "week" ? new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * 86400000)
+      : new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+    const inPer = pts.filter(p => p.d >= iso(from) && p.d <= iso(today));
+    const hp = inPer.reduce((s, p) => s + (Number.isFinite(p.kwh_hp) ? p.kwh_hp : 0), 0);
+    const hx = inPer.reduce((s, p) => s + (Number.isFinite(p.kwh) && Number.isFinite(p.kwh_hp) ? Math.max(0, p.kwh - p.kwh_hp) : 0), 0);
+    const ok = comp !== null && inPer.length > 0 && (hp + hx) > 0.05;
+    setHidden(card, comp === null); if (comp === null) return;
+    setHidden(this.$("flow-none"), ok);
+    for (const id of ["flow-big", "flow-sub", "flow-say", "flow-svg", "flow-foot"]) setHidden(this.$(id), !ok);
+    if (!ok) return;
+    const kwh = v => `${this._kwh(v)} kWh`, eRooms = comp + (fan || 0), rooms = hp + hx + (fan || 0), water = (wwp || 0) + (rod || 0);
+    setText(this.$("flow-big"), kwh(rooms));
+    setText(this.$("flow-sub"), fill(F.sub[per], { e: this._kwh(eRooms) }));
+    const x = eRooms > 0.05 ? rooms / eRooms : null;
+    setText(this.$("flow-say"), [x !== null && x >= 1.5 ? fill(F.times, { x: this.fmt(x, x >= 10 ? 0 : 1) }) : "", hx > 0.05 ? fill(F.free, { p: this.fmt(100 * hx / rooms, 0) }) : ""].filter(Boolean).join(" "));
+    const cost = this._eCost(suffix, water);
+    this.$("flow-foot").pxHtml = [comp > 0.05 && hp > 0 ? `<span>${F.cop} <b>${this.fmt(hp / comp, 1)}</b></span>` : "",
+      cost !== null ? `<span>${F.cost[per]} <b>${esc(this._money(cost))}</b></span>` : ""].join("");
+    // the picture, drawn at the card's own width (no scaling: the text keeps its size on a phone)
+    const svg = this.$("flow-svg"), W = Math.round(svg.getBoundingClientRect().width) || 600, phone = W < 520;
+    const left = [{ n: phone ? F.n.wrgS : F.n.wrg, v: hx, c: "var(--fine)", free: true, to: 0, out: hx },
+      { n: F.n.comp, v: comp, c: "var(--e-comp)", to: 0, out: hp }, { n: F.n.fan, v: fan || 0, c: "var(--e-vent)", to: 0, out: fan || 0 },
+      { n: phone ? F.n.wwpS : F.n.wwp, v: wwp || 0, c: "var(--e-water)", to: 1, out: wwp || 0 }, { n: F.n.rod, v: rod || 0, c: "var(--flame)", to: 1, out: rod || 0 }]
+      .filter(l => l.v > 0.005 || l.out > 0.005);
+    const right = [{ n: F.n.rooms, v: rooms, c: "var(--accent)" }, { n: F.n.water, v: water, c: "var(--e-water)", note: F.n.waterE }].filter(r => r.v > 0.005);
+    const LW = phone ? 116 : 150, RW = phone ? 96 : 130, BAR = 12, X0 = LW, X1 = W - RW - BAR, SLOT = 36, GAP = 8;
+    const K = (phone ? 240 : 260) / Math.max(0.1, right.reduce((s, r) => s + r.v, 0));
+    let y = 22; for (const l of left) { l.y = y; l.h = Math.max(l.v * K, 3); y += Math.max(l.h, SLOT) + GAP; }
+    let ry = 22; for (const r of right) { r.y = ry; r.h = Math.max(r.v * K, 3); ry += Math.max(r.h, SLOT) + GAP * 2; }
+    const H = Math.max(y, ry) + 4, used = right.map(() => 0); let h = "";
+    h += `<text class="fl-col" x="${X0 + BAR}" y="12" text-anchor="end">${esc(F.colL)}</text><text class="fl-col" x="${X1}" y="12">${esc(F.colR)}</text>`;
+    for (const l of left) {
+      const ri = right.findIndex(r => r === (l.to === 0 ? right.find(q => q.n === F.n.rooms) : right.find(q => q.n === F.n.water)));
+      if (ri < 0) continue;
+      const R = right[ri], ry0 = R.y + used[ri], bh = Math.max(l.out * K, 1); used[ri] += l.out * K;
+      const x0 = X0 + BAR, x1 = X1, m = (x0 + x1) / 2;
+      h += `<path d="M${x0},${l.y} C${m},${l.y} ${m},${ry0} ${x1},${ry0} L${x1},${ry0 + bh} C${m},${ry0 + bh} ${m},${l.y + l.h} ${x0},${l.y + l.h} Z" fill="${l.c}" opacity=".32"/>`;
+      if (l.v > 0.05 && l.out / l.v > 1.5) h += `<text class="fl-gain" x="${m}" y="${((l.y + ry0) / 2 + (l.h + bh) / 4 + 4).toFixed(1)}" text-anchor="middle">× ${esc(this.fmt(l.out / l.v, 1))}</text>`;
+    }
+    for (const l of left) {
+      h += `<rect x="${X0}" y="${l.y}" width="${BAR}" height="${l.h.toFixed(1)}" rx="3" fill="${l.c}"/>`;
+      const ty = l.y + Math.min(l.h, SLOT) / 2;
+      h += `<text class="fl-n" x="${X0 - 8}" y="${(ty - 2).toFixed(1)}" text-anchor="end">${esc(l.n)}</text><text class="fl-v" x="${X0 - 8}" y="${(ty + 13).toFixed(1)}" text-anchor="end">${esc(kwh(l.free ? l.out : l.v))}${l.free ? ` ${esc(F.gratis)}` : ""}</text>`;
+    }
+    for (const r of right) {
+      h += `<rect x="${X1}" y="${r.y}" width="${BAR}" height="${r.h.toFixed(1)}" rx="3" fill="${r.c}"/>`;
+      const ty = r.y + Math.max(r.h, SLOT) / 2 - (r.h < SLOT ? SLOT / 2 - 8 : 0);
+      h += `<text class="fl-n" x="${X1 + BAR + 8}" y="${(ty - 2).toFixed(1)}">${esc(r.n)}</text><text class="fl-v" x="${X1 + BAR + 8}" y="${(ty + 13).toFixed(1)}">${esc(kwh(r.v))}${r.note ? ` ${esc(r.note)}` : ""}</text>`;
+    }
+    setAttr(svg, "viewBox", `0 0 ${W} ${Math.round(H)}`); setAttr(svg, "height", String(Math.round(H)));
+    svg.pxHtml = h;
   }
   // the unit's faults over time (the fault sensor's history): when, how long, what; the newest first
   _updateFaults() {
@@ -4028,7 +4120,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
+    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
