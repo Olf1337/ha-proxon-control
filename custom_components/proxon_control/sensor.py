@@ -1269,6 +1269,7 @@ class ProxonFilterChanged(ProxonEntity, RestoreSensor):
     runs around the clock), marked as estimated. Kept across restarts."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _unrecorded_attributes = frozenset({"history"})
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "FilterGewechselt", "filter_changed")
@@ -1309,7 +1310,8 @@ class ProxonFilterChanged(ProxonEntity, RestoreSensor):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return {"estimated": self._estimated}
+        # every change seen (newest first): when, and after how many running hours of that filter
+        return {"estimated": self._estimated, "history": list(reversed(self.coordinator.filter_log.events))}
 
 
 class ProxonWaterFullAt(ProxonEntity, SensorEntity):

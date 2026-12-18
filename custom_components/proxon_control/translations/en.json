@@ -1018,6 +1018,9 @@
       },
       "mold_vent": {
         "name": "Mould watch: more ventilation"
+      },
+      "cooling_dew_guard": {
+        "name": "Cooling: dew point protection"
       }
     },
     "binary_sensor": {
@@ -1083,6 +1086,9 @@
       },
       "bypass_stuck": {
         "name": "Bypass stuck"
+      },
+      "cooling_dew_point": {
+        "name": "Cooling near the dew point"
       }
     },
     "climate": {

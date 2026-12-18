@@ -60,6 +60,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonHeatingElements(coordinator))
     if "BypassKlemmt" in data:
         entities.append(ProxonBypassStuck(coordinator))
+    if "KuehlTaupunkt" in data:
+        entities.append(ProxonCoolDew(coordinator))
     entities += [
         ProxonState(coordinator, key, tk, dc, diag)
         for key, tk, dc, diag in STATES
@@ -264,6 +266,23 @@ class ProxonWindow(ProxonEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {**self.coordinator.windows.details(self._room), "heating_locked": self._room in self.coordinator._window_locked}
+
+
+class ProxonCoolDew(ProxonEntity, BinarySensorEntity):
+    """While cooling, the supply air close to the dew point of the rooms' air for half an hour: water can condense (cool_dew.py)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "KuehlTaupunkt", "cooling_dew_point")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {**self.coordinator.cool_dew.details(), "cooling_paused": self.coordinator._cool_paused_at is not None}
 
 
 class ProxonBypassStuck(ProxonEntity, BinarySensorEntity):

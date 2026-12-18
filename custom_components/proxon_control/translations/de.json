@@ -1018,6 +1018,9 @@
       },
       "mold_vent": {
         "name": "Schimmel-Wächter: mehr lüften"
+      },
+      "cooling_dew_guard": {
+        "name": "Kühlung: Taupunkt-Schutz"
       }
     },
     "binary_sensor": {
@@ -1083,6 +1086,9 @@
       },
       "bypass_stuck": {
         "name": "Bypass klemmt"
+      },
+      "cooling_dew_point": {
+        "name": "Kühlung nahe am Taupunkt"
       }
     },
     "climate": {

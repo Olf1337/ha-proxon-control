@@ -75,6 +75,9 @@
         "state": {
           "off": "mdi:valve"
         }
+      },
+      "cooling_dew_point": {
+        "default": "mdi:water-alert-outline"
       }
     },
     "button": {
@@ -628,6 +631,12 @@
       },
       "mold_vent": {
         "default": "mdi:fan-plus"
+      },
+      "cooling_dew_guard": {
+        "default": "mdi:snowflake-alert",
+        "state": {
+          "off": "mdi:snowflake"
+        }
       }
     },
     "time": {

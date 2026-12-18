@@ -468,3 +468,8 @@ def demo_changes(now) -> dict:
         ev(9, "Luefterstufe", 2.0, 3.0, "ha"),
         ev(2.5, "room0", 21.0, 21.5, "ha"),
     ]}
+
+
+def demo_filters(now) -> dict:
+    """Three past filter changes for the demo's review (times in UTC, relative to now)."""
+    return {"events": [{"t": (now - timedelta(days=d)).isoformat(), "hours": h} for d, h in ((440, 4180.0), (262, 4300.0), (84, 4010.0))]}

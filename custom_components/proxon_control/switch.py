@@ -51,6 +51,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonWindowLockSwitch(coordinator))
     if "LuftfeuchteRel" in data and "Luefterstufe" in data:
         entities.append(ProxonMoldVentSwitch(coordinator))
+    if "KuehlTaupunkt" in data and "GlobalKuehlungFreigabe" in data:
+        entities.append(ProxonCoolGuardSwitch(coordinator))
     if any(f"NBE{i}PTC" in data for i in house_rooms(data)):
         entities.append(ProxonAllElementsSwitch(coordinator))
     comfort = coordinator.comfort
@@ -297,6 +299,40 @@ class ProxonMoldVentSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         self._attr_is_on = self.coordinator.mold_vent = False
         self.async_write_ha_state()
+
+
+class ProxonCoolGuardSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
+    """While cooling brings the supply air close to the dew point (cool_dew.py), the cooling pauses for an hour at a time.
+    Off: it is only shown."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "KuehlTaupunktSchutz", "cooling_dew_guard")
+        self._attr_is_on = False
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"cooling_paused": self.coordinator._cool_paused_at is not None, "margin": self.coordinator.cool_dew.margin}
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_state()) is not None:
+            self._attr_is_on = last.state == "on"
+        self.coordinator.cool_guard = bool(self._attr_is_on)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.cool_guard = True
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._attr_is_on = self.coordinator.cool_guard = False
+        self.async_write_ha_state()
+        await self.coordinator.async_request_refresh()  # a paused cooling goes back on
 
 
 class ProxonPartySwitch(ProxonEntity, SwitchEntity):

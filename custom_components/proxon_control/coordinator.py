@@ -41,7 +41,10 @@ from .const import (
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
+from .cool_dew import PAUSE as COOL_PAUSE
+from .cool_dew import CoolDew
 from .fault_log import FaultLog
+from .filter_log import FilterLog
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
 from .mold import MoldWatch
 from .panel_check import PanelCheck
@@ -145,6 +148,13 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.bypass_watch = BypassWatch()
         # who changed what at the unit, and when (kept across restarts), for the page's review
         self.change_log = ChangeLog()
+        # every filter change (kept across restarts), for the page's review
+        self.filter_log = FilterLog()
+        # cooling near the dew point; with the protection on (switch), the cooling is paused meanwhile
+        self.cool_dew = CoolDew()
+        self.cool_guard = False
+        self._cool_paused_at: datetime | None = None
+        self._cool_busy = False
         # mould risk per room (humidity at the coldest spot of its walls); optionally the fans one level up meanwhile
         self.mold = MoldWatch()
         self.mold_vent = False
@@ -199,6 +209,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.room_eta.load(stored.get(ROOM_ETA_STORE_KEY) if isinstance(stored, dict) else None)
         self.fault_log.load(stored.get(FAULT_LOG_STORE_KEY) if isinstance(stored, dict) else None)
         self.change_log.load(stored.get(CHANGE_LOG_STORE_KEY) if isinstance(stored, dict) else None)
+        self.filter_log.load(stored.get(FILTER_LOG_STORE_KEY) if isinstance(stored, dict) else None)
+        cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
+        if isinstance(cool, str):
+            self._cool_paused_at = dt_util.parse_datetime(cool)
         if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
             from .demo import demo_days
 
@@ -206,12 +220,14 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for p in demo_days(dt_util.now().date()):
                 have[p["d"]] = {**p, **{k: v for k, v in have.get(p["d"], {}).items() if v is not None}}
             self.heat.d.days = sorted(have.values(), key=lambda p: p["d"])
-            from .demo import demo_changes, demo_comfort_days, demo_faults
+            from .demo import demo_changes, demo_comfort_days, demo_faults, demo_filters
 
             if not self.fault_log.events:
                 self.fault_log.load(demo_faults(dt_util.utcnow()))
             if not self.change_log.events:
                 self.change_log.load(demo_changes(dt_util.utcnow()))
+            if not self.filter_log.events:
+                self.filter_log.load(demo_filters(dt_util.utcnow()))
 
             had = {p["d"] for p in self.comfort_days.days}
             self.comfort_days.days = sorted([*self.comfort_days.days, *(p for p in demo_comfort_days(dt_util.now().date()) if p["d"] not in had)],
@@ -240,7 +256,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _runtime_dump(self) -> dict:
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
                 COMFORT_STORE_KEY: self.comfort_days.dump(), ROOM_ETA_STORE_KEY: self.room_eta.dump(),
-                FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump()}
+                FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
+                FILTER_LOG_STORE_KEY: self.filter_log.dump(),
+                COOL_STORE_KEY: self._cool_paused_at.isoformat() if self._cool_paused_at else None}
 
     @property
     def heat_compare_price(self) -> float | None:
@@ -446,10 +464,14 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
             data.update(self.mold.update(data, dt_util.now()))
+            data.update(self.cool_dew.update(data, dt_util.utcnow()))
+            if not self._cool_busy and not self.read_only:
+                self.hass.async_create_task(self._cool_protect(dict(data)))
             data.update({k: v for k, v in self.room_eta.update(data, dt_util.now()).items() if v is not None})
             # the hot-water module's "change filter" is a reminder, not a fault (like in active_faults)
             data.update(self.bypass_watch.update(data, dt_util.utcnow()))
             self.change_log.update(data, dt_util.utcnow(), rooms)
+            self.filter_log.update(data.get("LaufzeitFilter"), dt_util.utcnow())
             # the unit's settings once a week by themselves - not while holiday or party mode have changed them
             backup = getattr(self, "settings_backup", None)
             holiday, party = getattr(self, "holiday", None), getattr(self, "party", None)
@@ -620,6 +642,27 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Read-only mode (option): values are read as usual, but nothing is written to the unit."""
         return bool(self.entry.options.get(CONF_READ_ONLY))
 
+    async def _cool_protect(self, data: dict) -> None:
+        """Cooling near the dew point and the protection on: the cooling off; back on after COOL_PAUSE (it pauses again if it
+        is still too close then). Switched on meanwhile by somebody, or the protection off: not paused any more."""
+        now, on = dt_util.utcnow(), bool(data.get("GlobalKuehlungFreigabe"))
+        paused = self._cool_paused_at
+        if paused is not None and on:  # switched on again meanwhile
+            self._cool_paused_at = None
+            return
+        want_pause = self.cool_guard and self.cool_dew.risk and on and paused is None
+        want_back = paused is not None and (not self.cool_guard or now - paused >= COOL_PAUSE) and not on
+        if not (want_pause or want_back):
+            return
+        self._cool_busy = True
+        try:
+            await self.async_write("GlobalKuehlungFreigabe", 0 if want_pause else 1)
+            self._cool_paused_at = now if want_pause else None
+        except HomeAssistantError as err:
+            _LOGGER.warning("Cooling near the dew point: switching the cooling %s failed: %s", "off" if want_pause else "on", err)
+        finally:
+            self._cool_busy = False
+
     async def _mold_fans(self, data: dict, risk: bool) -> None:
         """A room at risk of mould (and the automation on): the fans one level up, as long as the unit takes a level by hand
         (summer or winter mode, no boost ventilation); back to the level before once no room is at risk - unless the level was
@@ -730,6 +773,8 @@ WATER_LEARN_LIMITS = {"rate": (0.005 / 60, 0.3 / 60), "lag": (0.0, 10.0), "senso
 WATER_AT_TARGET = 0.3  # K: this close below the target counts as there when the heat pump stops
 WATER_STORE_KEY = "_water"  # kept with the runtime counters
 COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
+COOL_STORE_KEY = "_cool_paused"  # since when the dew point protection pauses the cooling
+FILTER_LOG_STORE_KEY = "_filters"  # every filter change
 CHANGE_LOG_STORE_KEY = "_changes"  # who changed what at the unit
 FAULT_LOG_STORE_KEY = "_faults"  # the unit's faults over time
 ROOM_ETA_STORE_KEY = "_room_eta"  # how fast each room warms up (K an hour, learned)
