@@ -1521,7 +1521,7 @@
     },
     "set_quick_actions": {
       "name": "Schnellaktionen festlegen",
-      "description": "Die Schnellaktionen der Seite: eine Liste aus {name, minutes (0 = bis zum Beenden), steps: [{item, value}]}; item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab oder roomN. Nur für Admins.",
+      "description": "Die Schnellaktionen der Seite: eine Liste von Aktionen, jede mit name, minutes (0 = bis zum Beenden) und steps (item und value); item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab oder roomN. Nur für Admins.",
       "fields": {
         "config_entry_id": {
           "name": "Anlage",

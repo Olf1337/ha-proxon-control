@@ -83,6 +83,7 @@ const TEXT = {
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung und wer wann was verstellt hat – eine Änderung von außen lässt sich dort zurückstellen."],
         ["Einstellungen", "Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
+        ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben – gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
       saveW: "weniger", costW: "mehr", sub: "Wärme {h} kWh · Strom {p} kWh · {r} % {w} Strom", noPrice: "· mit Strompreis in Euro",
@@ -292,6 +293,7 @@ const TEXT = {
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault and who changed what when – a change from outside can be put back there."],
         ["Settings", "Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
+        ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it."],
         ["Customise", "Show, hide and move sections – saved for your user. You find the tour again at the bottom of the settings."]] },
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
       saveW: "less", costW: "more", sub: "Heat {h} kWh · power {p} kWh · {r} % {w} power", noPrice: "· in euros with a power price",
@@ -1828,7 +1830,7 @@ const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
-const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "edit-btn"]];
+const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last

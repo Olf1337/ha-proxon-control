@@ -1521,7 +1521,7 @@
     },
     "set_quick_actions": {
       "name": "Set the quick actions",
-      "description": "The quick actions for the page: a list of {name, minutes (0 = until ended), steps: [{item, value}]}; item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab or roomN. Admins only.",
+      "description": "The quick actions for the page: a list of actions, each with name, minutes (0 = until ended) and steps (item and value); item Luefterstufe, Intensivlueftung, SollWassertemperatur, E-Heizstab or roomN. Admins only.",
       "fields": {
         "config_entry_id": {
           "name": "Unit",

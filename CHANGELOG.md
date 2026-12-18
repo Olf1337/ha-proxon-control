@@ -341,6 +341,7 @@ nobody home).
 - Demo: eine Minute nach dem Start verstellt „jemand“ ein Raumpanel – zum Ausprobieren von Zurückstellen
 - Einstellungen der Anlage sichern: Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Warmwasser, Nachtabsenkung, Bypass, Grenzen; einmal pro Woche von selbst, von Hand unter Einstellungen → Daten sichern; zeigt die Unterschiede zu jetzt und holt sie zurück (Admins); Aktionen `save_settings`, `restore_settings`, Sensor „Einstellungen gesichert“
 - Schnellaktionen: eigene Knöpfe auf der Startseite (z. B. „Kochen“: Lüftung 4 für 30 min); setzen Lüftung, Intensivlüftung, Raum-Soll, Warmwasser oder Heizstab und stellen nach der Zeit zurück, was niemand anders verändert hat; Editor unter Einstellungen → Schnellaktionen (Admins); Aktionen `run_quick_action`, `stop_quick_action`, `set_quick_actions`, Sensor „Schnellaktion“
+- Tour durch die Seite: eigener Schritt für die Schnellaktionen
 - Behoben: Der Schalter „Raum-Wochenplan“ zeigte den Plan eines weiteren Raums nicht in seinen Attributen (die Seite zeigte dann den Standardplan)
 
 ### Neu in Version 2.0.6
