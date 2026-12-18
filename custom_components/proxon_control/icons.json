@@ -69,6 +69,12 @@
       },
       "mold_risk": {
         "default": "mdi:water-alert"
+      },
+      "bypass_stuck": {
+        "default": "mdi:valve-closed",
+        "state": {
+          "off": "mdi:valve"
+        }
       }
     },
     "button": {

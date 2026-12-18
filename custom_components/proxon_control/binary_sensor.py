@@ -8,7 +8,16 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ProxonConfigEntry
 from .entity import ProxonEntity, has_shower_target, room_device, watch_new_rooms
-from .registers import FAULT_POINTS, ROOM_COUNT, fault_key, heating_channels, room_connected, t300_fault_texts, unit_filter_due
+from .registers import (
+    FAULT_POINTS,
+    ROOM_COUNT,
+    T300_FAULT_TEXT,
+    fault_key,
+    heating_channels,
+    room_connected,
+    t300_fault_texts,
+    unit_filter_due,
+)
 from .runtime import defrosting
 
 # warn when 30 days or less are left (estimated; the original's exact threshold wasn't found)
@@ -49,6 +58,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonFault(coordinator))
     if "HeizmodulRelais" in data:
         entities.append(ProxonHeatingElements(coordinator))
+    if "BypassKlemmt" in data:
+        entities.append(ProxonBypassStuck(coordinator))
     entities += [
         ProxonState(coordinator, key, tk, dc, diag)
         for key, tk, dc, diag in STATES
@@ -170,6 +181,8 @@ class ProxonFault(ProxonEntity, BinarySensorEntity):
     """Fault of the unit: any fault word with a bit set (known harmless notice bits left out). The words are attributes."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    # the faults over time are for the page; no need to keep them in the recorder with every change
+    _unrecorded_attributes = frozenset({"history", "history_since"})
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "Stoerung", "fault")
@@ -191,6 +204,15 @@ class ProxonFault(ProxonEntity, BinarySensorEntity):
         # a standing fault shows only now and then in the words above: the last one reported, and when
         last = self.coordinator.last_fault
         attrs["last_fault"] = {"time": last[0].isoformat(), **{k: f"0x{v:04X}" for k, v in last[1].items()}} if last else None
+        # the faults over time, newest first: the hot-water module's by name, the main unit's by their fault word
+        texts = T300_FAULT_TEXT["de" if ((self.hass.config.language if self.hass else None) or "").startswith("de") else "en"]
+        log = self.coordinator.fault_log
+        attrs["history"] = [
+            {"start": e["start"], "end": e["end"], "t300": [texts.get(n, n) for n in e["t300"]], "t300_keys": list(e["t300"]),
+             "unit": [f"{k.removeprefix('Fehlerwort').replace('_', ':')} 0x{v:04X}" for k, v in e["words"].items() if k != "Fehlerwort3_61"]}
+            for e in reversed(log.events)
+        ]
+        attrs["history_since"] = log.since
         return attrs
 
 
@@ -242,6 +264,23 @@ class ProxonWindow(ProxonEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {**self.coordinator.windows.details(self._room), "heating_locked": self._room in self.coordinator._window_locked}
+
+
+class ProxonBypassStuck(ProxonEntity, BinarySensorEntity):
+    """The bypass flap stays closed although it should open (warm house, cool fresh air) or open in the cold (bypass_watch.py)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "BypassKlemmt", "bypass_stuck")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self.coordinator.bypass_watch.details()
 
 
 class ProxonPanelStuck(ProxonEntity, BinarySensorEntity):

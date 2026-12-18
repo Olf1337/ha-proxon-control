@@ -434,3 +434,19 @@ def demo_comfort_days(today) -> list[dict]:
             "4": [round(22.6 - 0.9 * season + 0.4 * wave, 1), round(max(0, 2.4 * season + wave), 1), round(max(0, -0.6 * season), 1), round(0.2 * (back % 4 == 0), 1), 24.0],
         }})
     return out
+
+
+def demo_faults(now) -> dict:
+    """A few past faults for the demo's review (times in UTC, relative to now)."""
+    from datetime import timedelta
+
+    def ev(days: float, hours: float, t300: list[str], words: dict[str, int]) -> dict:
+        start = now - timedelta(days=days)
+        return {"start": start.isoformat(), "last": (start + timedelta(hours=hours)).isoformat(),
+                "end": (start + timedelta(hours=hours)).isoformat(), "words": words, "t300": t300}
+
+    return {"since": (now - timedelta(days=120)).isoformat(), "events": [
+        ev(74.3, 0.4, [], {"Fehlerwort0_49": 0x0004}),
+        ev(31.6, 2.2, ["sensor_t5"], {"Fehlerwort3_61": 1 << 6}),
+        ev(9.2, 0.25, ["low_pressure"], {"Fehlerwort3_61": 1 << 1}),
+    ]}

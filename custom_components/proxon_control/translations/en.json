@@ -1071,6 +1071,9 @@
       },
       "mold_risk": {
         "name": "Mould risk"
+      },
+      "bypass_stuck": {
+        "name": "Bypass stuck"
       }
     },
     "climate": {

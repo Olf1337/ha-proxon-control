@@ -3,6 +3,7 @@
   "binary_sensor.Abtauen",
   "binary_sensor.BedienpanelGesperrt",
   "binary_sensor.Bypass",
+  "binary_sensor.BypassKlemmt",
   "binary_sensor.DrehzahlKompressor_running",
   "binary_sensor.Erdwaerme",
   "binary_sensor.FilterRestStunden_warning",

@@ -34,6 +34,7 @@ from .const import (
     TILES_DEFAULTS,
 )
 from .entity import entity_ids, house_rooms, room_floors
+from .registers import T300_FAULT_TEXT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -72,6 +73,8 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
         "static": STATIC_URL,  # the page's own files (the tile wall's font)
         # how a shower is counted (°C, l/min): the page says it next to the shower supply
         "shower": {"temp": entry.options.get(CONF_SHOWER_TEMP, DEFAULT_SHOWER_TEMP), "flow": entry.options.get(CONF_SHOWER_FLOW, DEFAULT_SHOWER_FLOW)},
+        # the hot-water module's fault names in both languages: the page says them in the user's language
+        "t300_faults": T300_FAULT_TEXT,
     }
 
 
