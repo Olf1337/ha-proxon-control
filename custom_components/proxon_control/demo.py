@@ -12,7 +12,7 @@ changes how it behaves. All values are made up; none come from a real unit.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 import math
 import threading
 from typing import Any
@@ -31,6 +31,8 @@ DEMO_ROOMS: dict[int, tuple[str, float, int, bool]] = {
     4: ("Kinderzimmer", 20.0, 1, True),
     5: ("Büro", 20.0, 0, False),
 }
+PANEL_TURN_ROOM = 4  # Kinderzimmer
+PANEL_TURN_AFTER = timedelta(minutes=1)
 FAN_RPM = {0: 0.0, 1: 1150.0, 2: 1600.0, 3: 2020.0, 4: 2650.0}  # by the level the unit runs at
 RECOVERY = 0.8  # share of the heat the exchanger takes from the extract air
 HP_ON_MINUTES, HP_OFF_MINUTES = 35, 15  # the heat pump's cycle while it heats
@@ -98,6 +100,9 @@ class DemoUnit:
                       "T300StundenKompressor": 6120.0, "T300StundenHeizstab": 184.0,
                       "T300LegionellenZaehler": 98.0}  # 4 days since the last legionella heating
         self.boost_left = 0.0  # minutes of intensive ventilation left
+        # a minute after the start somebody turns a room panel one degree warmer: a change from outside for the page's
+        # change log (with its "put back")
+        self._panel_turn_at: datetime | None = start + PANEL_TURN_AFTER
         self._fill_settings()
         for n, (_, base, offset, _ptc) in DEMO_ROOMS.items():
             self.rooms[n] = base + offset + (0.2 if n % 2 else -0.4)
@@ -168,6 +173,11 @@ class DemoUnit:
 
     def _simulate(self, now: datetime, seconds: float) -> None:
         minutes = seconds / 60
+        if self._panel_turn_at is not None and now >= self._panel_turn_at:
+            self._panel_turn_at = None
+            key = f"NBE{PANEL_TURN_ROOM}OffsetTemperatur"
+            offset = int(self.get(key))
+            self.put(key, float(offset + 1 if offset < R.ROOM_OFFSET_RANGE[1] else offset - 1))
         day_minute = now.hour * 60 + now.minute + now.second / 60
         hour = day_minute / 60
         mode = int(self.get("Betriebsart"))
@@ -387,8 +397,6 @@ class DemoApi:
 def demo_days(today) -> list[dict]:
     """A year of finished days for the curves, the months and the year in review: spring to autumn after the seasons (no
     compressor on warm days), then ten weeks of a winter getting colder, defrosts below 7 °C."""
-    from datetime import timedelta
-
     out = []
     for back in range(380, 75, -1):
         day = today - timedelta(days=back)
@@ -421,8 +429,6 @@ def demo_days(today) -> list[dict]:
 def demo_comfort_days(today) -> list[dict]:
     """A year of comfort per room for the demo's reviews: the bath cooler on cold days, the bedroom warm in summer, windows
     open now and then (room -> [average, h below, h above, h window open, h counted])."""
-    from datetime import timedelta
-
     out = []
     for back in range(380, 0, -1):
         day = today - timedelta(days=back)
@@ -438,8 +444,6 @@ def demo_comfort_days(today) -> list[dict]:
 
 def demo_faults(now) -> dict:
     """A few past faults for the demo's review (times in UTC, relative to now)."""
-    from datetime import timedelta
-
     def ev(days: float, hours: float, t300: list[str], words: dict[str, int]) -> dict:
         start = now - timedelta(days=days)
         return {"start": start.isoformat(), "last": (start + timedelta(hours=hours)).isoformat(),
@@ -454,8 +458,6 @@ def demo_faults(now) -> dict:
 
 def demo_changes(now) -> dict:
     """A few past changes for the demo's review (times in UTC, relative to now)."""
-    from datetime import timedelta
-
     def ev(hours: float, item: str, old, new, src: str) -> dict:
         return {"t": (now - timedelta(hours=hours)).isoformat(), "item": item, "from": old, "to": new, "src": src}
 
