@@ -62,6 +62,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities.append(ProxonBypassStuck(coordinator))
     if "KuehlTaupunkt" in data:
         entities.append(ProxonCoolDew(coordinator))
+    if "EinstellungenNachAusfall" in data:
+        entities.append(ProxonSettingsAfterOutage(coordinator))
+    if "AussenfuehlerAbweichung" in data:
+        entities.append(ProxonOutdoorSensorOff(coordinator))
     entities += [
         ProxonState(coordinator, key, tk, dc, diag)
         for key, tk, dc, diag in STATES
@@ -300,6 +304,45 @@ class ProxonBypassStuck(ProxonEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return self.coordinator.bypass_watch.details()
+
+
+class ProxonSettingsAfterOutage(ProxonEntity, BinarySensorEntity):
+    """After a break (power cut, no connection, Home Assistant off) the unit's settings differ from before it (outage.py).
+    The settings from before are kept as a snapshot (restore_settings); action keep_settings ends it."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "EinstellungenNachAusfall", "settings_after_outage")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        found = self.coordinator.outage.found or {}
+        return {"off": found.get("off"), "on": found.get("on"), "snapshot": found.get("snapshot"),
+                "changes": [dict(c) for c in self.coordinator.outage_changes]}
+
+
+class ProxonOutdoorSensorOff(ProxonEntity, BinarySensorEntity):
+    """The unit's outdoor (fresh air) sensor far from the weather service's temperature for days, or much warmer by day
+    only (sun on it) (outdoor_check.py)."""
+
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "AussenfuehlerAbweichung", "outdoor_sensor_off")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.raw_value)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        outlook = getattr(self.coordinator, "outlook", None)
+        return {**self.coordinator.outdoor_check.details(), "weather": outlook.weather_entity() if outlook is not None else None}
 
 
 class ProxonPanelStuck(ProxonEntity, BinarySensorEntity):

@@ -1089,6 +1089,12 @@
       },
       "cooling_dew_point": {
         "name": "Cooling near the dew point"
+      },
+      "outdoor_sensor_off": {
+        "name": "Outdoor sensor off"
+      },
+      "settings_after_outage": {
+        "name": "Settings changed after a break"
       }
     },
     "climate": {
@@ -1498,6 +1504,16 @@
         "time": {
           "name": "Snapshot",
           "description": "The snapshot's time, as the sensor \"Settings saved\" lists it."
+        }
+      }
+    },
+    "keep_settings": {
+      "name": "Keep the settings after a break",
+      "description": "Ends the notice that settings differ after a break (power cut, no connection): they stay as they are now.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
         }
       }
     },

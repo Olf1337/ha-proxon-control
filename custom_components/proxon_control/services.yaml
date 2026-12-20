@@ -167,6 +167,14 @@ save_settings:
         config_entry:
           integration: proxon_control
 
+keep_settings:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+
 restore_settings:
   fields:
     config_entry_id:

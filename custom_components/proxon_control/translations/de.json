@@ -1089,6 +1089,12 @@
       },
       "cooling_dew_point": {
         "name": "Kühlung nahe am Taupunkt"
+      },
+      "outdoor_sensor_off": {
+        "name": "Außenfühler weicht ab"
+      },
+      "settings_after_outage": {
+        "name": "Einstellungen nach Unterbrechung geändert"
       }
     },
     "climate": {
@@ -1498,6 +1504,16 @@
         "time": {
           "name": "Schnappschuss",
           "description": "Der Zeitpunkt des Schnappschusses, wie ihn der Sensor „Einstellungen gesichert“ auflistet."
+        }
+      }
+    },
+    "keep_settings": {
+      "name": "Einstellungen nach Unterbrechung so lassen",
+      "description": "Beendet den Hinweis, dass Einstellungen nach einer Unterbrechung (Stromausfall, keine Verbindung) anders sind: sie bleiben wie jetzt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
         }
       }
     },

@@ -79,6 +79,14 @@ class SettingsBackup:
         self._store.async_delay_save(lambda: {"snapshots": self.snapshots}, 1)
         self.coordinator.async_update_listeners()
 
+    def add(self, snap: dict[str, Any]) -> None:
+        """Keeps a snapshot taken elsewhere (the settings from before a break, outage.py)."""
+        if not any(s["t"] == snap["t"] for s in self.snapshots):
+            self._add(snap)
+
+    def get(self, t: str) -> dict[str, Any] | None:
+        return next((s for s in self.snapshots if s["t"] == t), None)
+
     def maybe_auto(self, values: dict, rooms: Iterable[int], now: datetime) -> None:
         """Once a week by itself (called with every reading)."""
         last = max((datetime.fromisoformat(s["t"]) for s in self.snapshots if s.get("kind") == "auto"), default=None)

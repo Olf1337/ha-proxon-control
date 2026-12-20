@@ -473,3 +473,25 @@ def demo_changes(now) -> dict:
 def demo_filters(now) -> dict:
     """Three past filter changes for the demo's review (times in UTC, relative to now)."""
     return {"events": [{"t": (now - timedelta(days=d)).isoformat(), "hours": h} for d, h in ((440, 4180.0), (262, 4300.0), (84, 4010.0))]}
+
+
+def demo_outdoor_hours(now) -> list[dict]:
+    """The past three days of the outdoor sensor check (local time): close to the weather at night, sun on the sensor by day."""
+    start = now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=72)
+    out = []
+    for i in range(72):
+        t = start + timedelta(hours=i)
+        d = 7.5 if 11 <= t.hour < 17 else 3.0 if t.hour in (9, 10, 17, 18) else 0.4
+        out.append({"t": t.isoformat(), "h": t.hour, "d": d})
+    return out
+
+
+def demo_before_outage(snap: dict) -> dict:
+    """The demo's settings before its break: hot water and one room set differently, so the page has something to show."""
+    values, rooms = dict(snap.get("values", {})), dict(snap.get("rooms", {}))
+    if isinstance(values.get("SollWassertemperatur"), (int, float)):
+        values["SollWassertemperatur"] = float(values["SollWassertemperatur"]) + 3
+    if rooms:
+        first = sorted(rooms)[0]
+        rooms[first] = float(rooms[first]) + 1
+    return {**snap, "values": values, "rooms": rooms}

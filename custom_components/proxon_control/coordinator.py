@@ -10,11 +10,13 @@ import time
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteNotAccepted
 from .bypass_watch import BypassWatch
@@ -47,6 +49,8 @@ from .fault_log import FaultLog
 from .filter_log import FilterLog
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
 from .mold import MoldWatch
+from .outage import OutageCheck
+from .outdoor_check import OutdoorCheck
 from .panel_check import PanelCheck
 from .registers import (
     MODE_SUMMER,
@@ -66,6 +70,7 @@ from .repairs_watch import note_reachable
 from .room_eta import RoomEta
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
+from .settings_backup import take as take_settings
 from .trace import ChangeTrace
 from .windows import WindowWatch
 
@@ -152,6 +157,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.filter_log = FilterLog()
         # cooling near the dew point; with the protection on (switch), the cooling is paused meanwhile
         self.cool_dew = CoolDew()
+        # after a break (power cut, no network, Home Assistant off): settings that differ from before it (kept across restarts)
+        self.outage = OutageCheck()
+        self.outage_changes: list[dict] = []
+        self._demo_outage = False
+        # the fresh air sensor against the weather service's temperature (kept across restarts)
+        self.outdoor_check = OutdoorCheck()
         self.cool_guard = False
         self._cool_paused_at: datetime | None = None
         self._cool_busy = False
@@ -210,6 +221,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.fault_log.load(stored.get(FAULT_LOG_STORE_KEY) if isinstance(stored, dict) else None)
         self.change_log.load(stored.get(CHANGE_LOG_STORE_KEY) if isinstance(stored, dict) else None)
         self.filter_log.load(stored.get(FILTER_LOG_STORE_KEY) if isinstance(stored, dict) else None)
+        self.outage.load(stored.get(OUTAGE_STORE_KEY) if isinstance(stored, dict) else None)
+        self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
         cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
         if isinstance(cool, str):
             self._cool_paused_at = dt_util.parse_datetime(cool)
@@ -228,6 +241,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.change_log.load(demo_changes(dt_util.utcnow()))
             if not self.filter_log.events:
                 self.filter_log.load(demo_filters(dt_util.utcnow()))
+            from .demo import demo_outdoor_hours
+
+            if not self.outdoor_check.hours:
+                self.outdoor_check.load(demo_outdoor_hours(dt_util.now()))
+            # the demo shows a break with changed settings once (the first reading compares with altered settings)
+            self._demo_outage = not (isinstance(stored, dict) and OUTAGE_STORE_KEY in stored)
 
             had = {p["d"] for p in self.comfort_days.days}
             self.comfort_days.days = sorted([*self.comfort_days.days, *(p for p in demo_comfort_days(dt_util.now().date()) if p["d"] not in had)],
@@ -257,7 +276,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
                 COMFORT_STORE_KEY: self.comfort_days.dump(), ROOM_ETA_STORE_KEY: self.room_eta.dump(),
                 FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
-                FILTER_LOG_STORE_KEY: self.filter_log.dump(),
+                FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
+                OUTDOOR_STORE_KEY: self.outdoor_check.dump(),
                 COOL_STORE_KEY: self._cool_paused_at.isoformat() if self._cool_paused_at else None}
 
     @property
@@ -477,6 +497,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             holiday, party = getattr(self, "holiday", None), getattr(self, "party", None)
             if backup is not None and not (holiday is not None and holiday.active) and not (party is not None and party.active):
                 backup.maybe_auto(data, rooms, dt_util.utcnow())
+            if backup is not None:
+                data.update(self._outage(data, rooms, interval))
+            data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             risk = self.mold_vent and bool(self.mold.at_risk())
             if risk != (self._mold_raised is not None) and not self._mold_busy and not self.read_only:
@@ -502,9 +525,45 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except AuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProxonError as err:
+            self._schedule_read_at = None  # read the schedule again once the unit answers (it may have changed meanwhile)
             if self.config_entry is not None:  # an hour without an answer: a notice under Repairs with what to check
                 note_reachable(self.hass, self.config_entry, dt_util.utcnow(), str(err))
             raise UpdateFailed(str(err)) from err
+
+    def _outage(self, data: dict, rooms: list[int], interval: float) -> dict[str, Any]:
+        """Settings that differ after a break; the settings from before it kept as a snapshot (outage.py)."""
+        backup = self.settings_backup
+        now = dt_util.utcnow()
+        if self._demo_outage and (snap := take_settings(data, rooms, now - timedelta(minutes=40), "last")) is not None:
+            from .demo import demo_before_outage
+
+            self._demo_outage = False
+            self.outage.last, self.outage.last_t = demo_before_outage(snap), now - timedelta(minutes=40)
+        if (before := self.outage.update(data, rooms, now, interval)) is not None:
+            backup.add(before)
+        found = self.outage.found
+        self.outage_changes = self.outage.changes(backup.get(found["snapshot"]) if found else None, data)
+        return {"EinstellungenNachAusfall": 1.0 if self.outage_changes else 0.0}
+
+    def weather_temperature(self, data: dict) -> float | None:
+        """The weather service's temperature now (°C) for the outdoor sensor check; None without one or when it is old."""
+        if self.entry.unique_id == "demo":  # the demo: as the unit's sensor (its past days show sun on the sensor)
+            fresh = data.get("T3Frischluft")
+            return float(fresh) if isinstance(fresh, (int, float)) else None
+        outlook = getattr(self, "outlook", None)
+        entity = outlook.weather_entity() if outlook is not None else None
+        state = self.hass.states.get(entity) if entity else None
+        if state is None:
+            return None
+        temp = state.attributes.get("temperature")
+        seen = getattr(state, "last_reported", None) or state.last_updated
+        if not isinstance(temp, (int, float)) or isinstance(temp, bool) or dt_util.utcnow() - seen > WEATHER_MAX_AGE:
+            return None
+        unit = state.attributes.get("temperature_unit") or UnitOfTemperature.CELSIUS
+        try:
+            return float(TemperatureConverter.convert(float(temp), unit, UnitOfTemperature.CELSIUS))
+        except (HomeAssistantError, ValueError):
+            return None
 
     def water_full(self, data: dict[str, Any], now: datetime) -> dict[str, Any]:
         """When the hot water is probably full, while the heat pump or the immersion heater heats it: the rise of the
@@ -775,6 +834,9 @@ WATER_STORE_KEY = "_water"  # kept with the runtime counters
 COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
 COOL_STORE_KEY = "_cool_paused"  # since when the dew point protection pauses the cooling
 FILTER_LOG_STORE_KEY = "_filters"  # every filter change
+OUTAGE_STORE_KEY = "_outage"  # the settings of the last reading and a break found after it
+OUTDOOR_STORE_KEY = "_outdoor"  # the outdoor sensor's hourly differences to the weather
+WEATHER_MAX_AGE = timedelta(hours=3)  # an older weather value is not compared
 CHANGE_LOG_STORE_KEY = "_changes"  # who changed what at the unit
 FAULT_LOG_STORE_KEY = "_faults"  # the unit's faults over time
 ROOM_ETA_STORE_KEY = "_room_eta"  # how fast each room warms up (K an hour, learned)

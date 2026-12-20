@@ -123,7 +123,7 @@ class Outlook:
     async def _tick(self, _now: datetime) -> None:
         await self.async_refresh()
 
-    def _weather_entity(self) -> str | None:
+    def weather_entity(self) -> str | None:
         chosen = self.entry.options.get(CONF_WEATHER_ENTITY)
         if chosen and self.hass.states.get(chosen):
             return str(chosen)
@@ -131,7 +131,7 @@ class Outlook:
         return found[0] if found else None
 
     async def _forecast(self) -> list[dict]:
-        self.weather = self._weather_entity()
+        self.weather = self.weather_entity()
         if self.weather is None:
             demo = self.entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO
             return demo_forecast(dt_util.now().date()) if demo else []

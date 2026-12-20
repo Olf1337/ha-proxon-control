@@ -29,6 +29,7 @@ SERVICE_ENERGY = "add_to_energy_dashboard"
 SERVICE_LIMITS = "set_room_limits"
 SERVICE_SAVE_SETTINGS = "save_settings"
 SERVICE_RESTORE_SETTINGS = "restore_settings"
+SERVICE_KEEP_SETTINGS = "keep_settings"
 SERVICE_RUN_QUICK = "run_quick_action"
 SERVICE_STOP_QUICK = "stop_quick_action"
 SERVICE_SET_QUICK = "set_quick_actions"
@@ -222,6 +223,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, SERVICE_SAVE_SETTINGS, save_settings, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     async_register_admin_service(hass, DOMAIN, SERVICE_RESTORE_SETTINGS, restore_settings, schema=RESTORE_SCHEMA)
+
+    async def keep_settings(call: ServiceCall) -> None:
+        # settings that differ after a break are fine as they are: the notice ends
+        coordinator = _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY))
+        coordinator.outage.confirm()
+        coordinator.outage_changes = []
+        coordinator.async_set_updated_data({**(coordinator.data or {}), "EinstellungenNachAusfall": 0.0})
+
+    hass.services.async_register(DOMAIN, SERVICE_KEEP_SETTINGS, keep_settings, schema=EXPORT_SCHEMA)
 
     async def run_quick_action(call: ServiceCall) -> None:
         # one of the page's quick actions (1 = the first); a running one ends first

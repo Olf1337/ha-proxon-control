@@ -1,10 +1,12 @@
 {
  "entities": [
   "binary_sensor.Abtauen",
+  "binary_sensor.AussenfuehlerAbweichung",
   "binary_sensor.BedienpanelGesperrt",
   "binary_sensor.Bypass",
   "binary_sensor.BypassKlemmt",
   "binary_sensor.DrehzahlKompressor_running",
+  "binary_sensor.EinstellungenNachAusfall",
   "binary_sensor.Erdwaerme",
   "binary_sensor.FilterRestStunden_warning",
   "binary_sensor.HeizmodulRelais",
@@ -360,6 +362,9 @@
   "import_data": [
    "config_entry_id",
    "data"
+  ],
+  "keep_settings": [
+   "config_entry_id"
   ],
   "restore_settings": [
    "config_entry_id",

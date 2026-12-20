@@ -78,6 +78,18 @@
       },
       "cooling_dew_point": {
         "default": "mdi:water-alert-outline"
+      },
+      "settings_after_outage": {
+        "default": "mdi:cog-refresh-outline",
+        "state": {
+          "off": "mdi:cog-outline"
+        }
+      },
+      "outdoor_sensor_off": {
+        "default": "mdi:thermometer-alert",
+        "state": {
+          "off": "mdi:thermometer-check"
+        }
       }
     },
     "button": {
@@ -687,6 +699,9 @@
     },
     "restore_settings": {
       "service": "mdi:backup-restore"
+    },
+    "keep_settings": {
+      "service": "mdi:cog-outline"
     },
     "run_quick_action": {
       "service": "mdi:play-circle-outline"
