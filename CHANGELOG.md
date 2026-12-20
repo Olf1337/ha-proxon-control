@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.1.0:** contains everything from 2.1.0b1 and 2.1.0b2: quick actions on the start page; save and put back the unit's settings; settings check after a power cut; review: faults, changes (put back, effect after a week), filter changes; energy flow; bypass watch, cooling dew point watch, outdoor sensor check against the weather service; copy a room plan; T300 display standby; steadier hot water full at. Fixed: room plan showed the default plan for further rooms.
+
 **New in 2.1.0b2 (beta):** After a power cut: if the unit was unreachable for at least 5 minutes (or Home Assistant was off) and settings differ afterwards, a notice shows; the settings from before are under Settings → Back up data ("before the break") to put back or confirm with "Keep as is"; sensor "Settings changed after a break", action `keep_settings`. Outdoor sensor check: the unit's outdoor sensor against the weather service's temperature (weather entity from the options), one value an hour over 3 days, only while the fans run; 6 K warmer by day than at night: notice "does it get sun?", 4 K off for days: notice "check the sensor"; sensor "Outdoor sensor off". After a break the weekly schedule is read again at once.
 
 **New in 2.1.0b1 (beta):** T300: display standby in minutes (menu D03) under Settings → Hot water (register address from proxon-hesp-homeassistant, untested on our unit yet). Hot water full at: steadier - middle of the last 10 minutes, rounded to 5 minutes, shown only after 2 minutes. Faults in the review tab: every fault with date, duration and what it was (last 30, kept across restarts; attribute `history` of the fault sensor). Bypass watch: a notice when the bypass flap stays closed for 6 h in 3 days although the house is warm and the fresh air cooler (summer/comfort mode), or stands open for 1 h with cold fresh air; sensor "Bypass stuck". Energy flow in the energy tab: today, week or month - power per part and the heat the recovery takes back, into heat for the rooms and the hot water; the bands widen where the heat pump multiplies. Hover: segment buttons show the accent colour. Changes in the review tab: who changed what at the unit and when - Home Assistant or somebody at a room panel, the control panel or in the app (last 100, kept across restarts); sensor "Last change". A change from outside can be put back with one tap. Room plan: copy a room's plan to other rooms. Page tour: energy, review and settings mention the new parts. Demo: a minute after the start "somebody" turns a room panel, to try putting back. Save the unit's settings (room targets, weekly schedule, mode, hot water, night setback, bypass, limits): once a week by itself, by hand under Settings → Back up data; shows the differences to now and puts them back (admins); actions `save_settings`, `restore_settings`, sensor "Settings saved". Quick actions: buttons of one's own on the start page (e.g. "Cooking": ventilation 4 for 30 min) that put back after their time what nobody else changed; editor under Settings → Quick actions (admins); actions `run_quick_action`, `stop_quick_action`, `set_quick_actions`, sensor "Quick action". Effect of a change: a week later the change log shows the power a day before/after (hot-water settings: hot-water power), with both weeks' outdoor temperature. Filter changes in the review: each with date and running time, the average and whether the last one was sooner or later. Cooling dew point watch: supply air under 1 K above the rooms' dew point for half an hour while cooling: a notice; automation "Cooling: dew point protection" pauses the cooling for an hour at a time; sensor "Cooling near the dew point". Fixed: the room plan switch didn't show a room's plan in its attributes once another room's plan existed (the page then showed the default).
@@ -327,6 +329,21 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.1.0
+
+Enthält alles aus 2.1.0b1 und 2.1.0b2:
+
+- Schnellaktionen: eigene Knöpfe auf der Startseite (z. B. „Kochen“), stellen nach ihrer Zeit zurück
+- Einstellungen der Anlage sichern und zurückholen, einmal pro Woche von selbst
+- Nach einem Stromausfall: Hinweis, wenn Einstellungen anders sind; Stand von vorher zurückholen oder bestätigen
+- Rückblick: Störungen, Änderungen (wer was verstellt hat, Zurückstellen, Wirkung nach einer Woche), Filterwechsel
+- Energiefluss im Energie-Tab (Heute, Woche, Monat)
+- Bypass-Wächter, Taupunkt-Wächter für die Kühlung, Außenfühler-Check gegen den Wetterdienst
+- Raumplan auf andere Räume übertragen
+- T300: Display-Standby einstellbar (an unserer Anlage noch ungetestet)
+- Warmwasser voll um: ruhiger, auf 5 Minuten gerundet
+- Behoben: Raum-Wochenplan zeigte für weitere Räume den Standardplan
 
 ### Neu in Version 2.1.0b2 (Beta)
 
