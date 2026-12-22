@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.2.0b0 (beta):** Search in the settings: type a word (also another word for it, e.g. "power cut" or "display"), a result opens the setting and marks it; settings of the rooms and options of the integration are found with the way there. Fixed: on a phone the edge of the settings list was drawn too large.
+
 **New in 2.1.1:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target. Monthly and weekly report in the same style, pointing to the Review tab. Control desk on a phone: a bar to jump between unit, air, hot water and rooms; each page only as tall as its content. Fixed: singular for one day, setting, start or difference.
 
 **New in 2.1.0:** contains everything from 2.1.0b1 and 2.1.0b2: quick actions on the start page; save and put back the unit's settings; settings check after a power cut; review: faults, changes (put back, effect after a week), filter changes; energy flow; bypass watch, cooling dew point watch, outdoor sensor check against the weather service; copy a room plan; T300 display standby; steadier hot water full at. Fixed: room plan showed the default plan for further rooms.
@@ -331,6 +333,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.2.0b0 (Beta)
+
+- Suche in den Einstellungen: Wort eintippen, ein Treffer öffnet die Einstellung und hebt sie kurz hervor
+- Findet auch andere Wörter dafür, z. B. „Stromausfall“ für Daten sichern oder „Bildschirm“ für das T300-Display
+- Zeigt auch den Weg zu Einstellungen im Raum und zu den Optionen der Integration (nur Admins)
+- Behoben: am Handy wurde der Rand der Einstellungsliste zu groß gezeichnet
 
 ### Neu in Version 2.1.1
 

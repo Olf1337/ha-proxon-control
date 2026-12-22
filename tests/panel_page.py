@@ -884,6 +884,22 @@ def check(page, data: dict) -> dict:
       p._config = conf; window.wsAnswer = null; return res; }}""")
     # what's new since the last visit: a short tour over the unseen things (switching tab and settings section), skip remembers
     # them; a new user sees none (all marked seen)
+    # the search in the settings: a name, another word for it, two words, something set elsewhere, nothing; a hit opens it
+    r["find"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, wait = ms => new Promise(z => setTimeout(z, ms));
+      p._tab('settings', true); p._closeSection(); await wait(400);
+      const q = R.getElementById('sa-q');
+      const type = v => {{ q.value = v; q.dispatchEvent(new Event('input')); return [...R.querySelectorAll('#sa-hits button')].map(b => [...b.querySelectorAll('b,small')].map(x => x.textContent)); }};
+      res.shown = q.offsetHeight; res.label = type('bypass'); res.word = type('stromausfall'); res.two = type('stufe luftmenge');
+      res.umlaut = type('KUHLEN').length;
+      res.admin = type('aussenfuhler');
+      const user = p._hass.user; p._hass.user = {{ ...user, is_admin: false }}; res.guest = type('aussenfuhler'); p._hass.user = user;
+      res.none = [type('xyzzy').length, R.getElementById('sa-hits').textContent.length > 0, [...R.querySelectorAll('.sa-item')].filter(b => b.offsetWidth).length];
+      type('luftmenge stufe 3'); R.querySelector('#sa-hits button').click(); await wait(700);
+      const el = R.querySelector('.found'); res.open = [p._section, !!el && el.textContent.includes('Luftmenge Stufe 3')];
+      p._closeSection(); await wait(300); type('boost unter'); const b = R.querySelector('#sa-hits button'); res.auto = !!b;
+      if (b) {{ b.click(); await wait(700); res.auto = [p._section, R.getElementById('ah-boost').getAttribute('aria-expanded'), !!R.querySelector('.found')]; }}
+      p._closeSection(); type(''); res.cleared = [R.getElementById('sa-hits').hidden, [...R.querySelectorAll('.sa-item')].filter(x => x.offsetWidth).length > 3];
+      p._tab('home', true); return res; }}""")
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];

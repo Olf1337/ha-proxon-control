@@ -196,15 +196,21 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
         assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-fw-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
+        fd = r["find"]
+        assert fd["shown"] >= 44 and fd["label"][0][0].startswith("Bypass") and ["Daten sichern"] in fd["word"], f"{width}: search {fd}"
+        assert ["Luftmenge Stufe 1", "Lüftung"] in fd["two"] and fd["umlaut"] > 0, f"{width}: search {fd}"
+        assert any(h[0].startswith("Wetter") for h in fd["admin"]) and not any(h[0].startswith("Wetter") for h in fd["guest"]), f"{width}: search {fd}"
+        assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
+        assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 15" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 16" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
-                                                  "cooldew", "outage", "outdoor"]] \
+                                                  "cooldew", "outage", "outdoor", "find"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
-                                       "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav"]], f"{width}: news for a new user {nw_}"
+                                       "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"

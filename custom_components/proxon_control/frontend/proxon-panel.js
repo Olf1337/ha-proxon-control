@@ -60,6 +60,10 @@ const TEXT = {
     simple: { on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
+    find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
+      words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Kochen", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
+      rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Heizpanels", "Watt Wärmeelement Verbrauch"]],
+      options: [["Wetter für den Wochen-Ausblick", "Außenfühler Außentemperatur Wetterdienst Entität"], ["Fester Strompreis", "Kosten Euro Cent"], ["Sensor für den Strompreis", "Tarif Tibber"], ["Sensor für Solarüberschuss", "Photovoltaik PV Einspeisung"], ["Räume im Obergeschoss oder Keller", "Etage Stockwerk Geschoss"], ["Monatsbericht und Wochenbericht", "Benachrichtigung Handy senden"], ["Verbindung und IP-Adresse", "Heimnetz Bridge Cloud"], ["Abfrageintervall", "Sekunden aktualisieren"], ["Nur lesen", "Schreiben sperren"], ["Leistung von Warmwasser-Wärmepumpe und Heizstab", "Watt"]] },
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
       items: { warm: ["Warm um", "Liegt ein Raum unter seinem Soll und wird wärmer, steht an der Kachel, wann er es erreicht (z. B. „um 18:40“). Jeder Raum lernt dafür, wie schnell er warm wird."],
         cooldew: ["Kühlung: Taupunkt-Schutz", "Kühlt die Wärmepumpe die Zuluft bis knapp an den Taupunkt der Raumluft, kann sich Kondenswasser an Kanälen und Auslässen bilden. Eine halbe Stunde unter 1 K Abstand: Hinweis oben; eingeschaltet pausiert die Kühlung dann jeweils eine Stunde."],
@@ -78,6 +82,7 @@ const TEXT = {
         snap: ["Einstellungen sichern", "Raum-Sollwerte, Wochenplan, Warmwasser und mehr, jede Woche von selbst gesichert. Nach einem Service-Besuch mit einem Tipp zurückholen."],
         fx: ["Wirkung einer Änderung", "Eine Woche nach einer Änderung steht darunter, wie viel Strom am Tag danach gebraucht wurde, im Vergleich zur Woche davor, mit dem Wetter."],
         fwlog: ["Filterwechsel", "Jeder Filterwechsel mit Datum und Laufzeit, dazu wie oft im Schnitt gewechselt wird."],
+        find: ["Suche in den Einstellungen", "Tipp ein Wort ein, z. B. „Display“, „Bypass“ oder „Stromausfall“. Ein Treffer öffnet die Einstellung; was woanders liegt, steht mit dem Weg dabei."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -89,7 +94,7 @@ const TEXT = {
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen) und die Filterwechsel."],
-        ["Einstellungen", "Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
+        ["Einstellungen", "Mit Suche oben. Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
         ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben. Gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
@@ -280,6 +285,10 @@ const TEXT = {
     simple: { on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
+    find: { ph: "Search settings", none: "Nothing found. Try another word.", count: "{n} {n|result|results}", room: "Home, then tap the room", opts: "Options of the integration in Home Assistant",
+      words: { data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button cooking", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
+      rooms: [["Limits for the target", "lowest highest room children"], ["Heating panel power", "watt consumption"]],
+      options: [["Weather for the week ahead", "outdoor sensor temperature entity"], ["Fixed electricity price", "cost euro cent"], ["Electricity price sensor", "tariff tibber"], ["Solar surplus sensor", "photovoltaic pv feed-in"], ["Rooms on the upper floor or in the basement", "upstairs storey"], ["Monthly and weekly report", "notification phone send"], ["Connection and IP address", "home network bridge cloud"], ["Query interval", "polling seconds refresh"], ["Read only", "lock writing"], ["Power of the hot-water heat pump and immersion heater", "watt"]] },
     news: { step: "New: {n} of {m}", skip: "Skip", updated: "New version. The page reloads …",
       items: { warm: ["Warm at", "A room below its target and warming up shows on its tile when it will be there (e.g. \"at 18:40\"). Each room learns how fast it warms up."],
         cooldew: ["Cooling: dew point protection", "When the heat pump cools the supply air down close to the dew point of the rooms' air, water can condense on ducts and outlets. Under 1 K for half an hour: a notice at the top; switched on, the cooling then pauses for an hour at a time."],
@@ -298,6 +307,7 @@ const TEXT = {
         snap: ["Save settings", "Room targets, weekly schedule, hot water and more, saved by itself every week. Put back with one tap after a service visit."],
         fx: ["Effect of a change", "A week after a change it shows how much power a day was used afterwards, against the week before, with the weather."],
         fwlog: ["Filter changes", "Every filter change with date and running time, and how often they are changed on average."],
+        find: ["Search in the settings", "Type a word, e.g. “display”, “bypass” or “power cut”. A result opens the setting; what is set elsewhere shows the way there."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -309,7 +319,7 @@ const TEXT = {
         ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back) and the filter changes."],
-        ["Settings", "Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
+        ["Settings", "With a search at the top. Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
         ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it."],
         ["Customise", "Show, hide and move sections. Saved for your user. You find the tour again at the bottom of the settings."]] },
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
@@ -1000,6 +1010,14 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 .sa-item[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 1px 3px var(--shade-08); }
 .sa-item::after { content: "›"; color: var(--fg-3); font-size: 1.2rem; }
 .sa-t { flex: 1; min-width: 0; }
+/* the search above the list: its hits take the list's place while something is typed */
+.sa-q { width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 4px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--fg); font: 1rem var(--font); }
+.sa-q::placeholder { color: var(--fg-2); opacity: 1; }
+.sa-list.finding .sa-item:not(.sa-hit) { display: none; }
+.sa-hits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.sa-hits .hint { margin: 6px 10px 10px; }
+.sa-hit .sa-t b, .sa-hit .sa-t small { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.found { --hit: color-mix(in srgb, var(--accent) 18%, var(--surface-solid)); border-radius: 6px; background: var(--hit); box-shadow: 0 0 0 6px var(--hit); }
 .sa-t b { display: block; font-weight: 600; }
 .sa-t small { display: block; color: var(--fg-2); font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sa-detail { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -1026,7 +1044,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 @container (max-width: 700px) {
   .sa { grid-template-columns: minmax(0, 1fr); }
   .sa:not(.open) .sa-detail, .sa.open .sa-list { display: none; }
-  .sa-list.card { position: static; }
+  .sa-list.card { position: relative; top: auto; }  /* not static: the card's edge is placed against it */
   .sa-back { display: block; }
   .sa-item[aria-current="true"] { background: none; box-shadow: none; }
 }
@@ -1647,7 +1665,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([desk]) .sheet::before { display: none; }
 :host([desk]) .fchip { font: 600 .75rem var(--mono); }
 :host([desk]) .switch[aria-checked="true"] { background: var(--dk-air); }
-:host([desk]) .seg, :host([desk]) .stepper button { border-radius: 4px; }
+:host([desk]) .seg, :host([desk]) .stepper button, :host([desk]) .sa-q { border-radius: 4px; }
 :host([desk]) .group h2 { font: 600 .75rem var(--mono); }
 :host([desk]) .group h2.sa-h { font: 700 1.3rem var(--mono); }
 :host([desk]) .desk { display: grid; gap: 1px; background: var(--dk-rule); border: 1px solid var(--dk-rule); border-radius: 6px; overflow: hidden;
@@ -1870,7 +1888,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -4053,6 +4071,7 @@ class ProxonPanel extends HTMLElement {
   _tourTarget(i) {
     const { tab, id, sec } = this._steps[i]; if ((this._current || "home") !== tab) this._tab(tab, true);
     if (sec && this._section !== sec) this._openSetting(sec);
+    if (id === "sa-q") this._closeSection();  // on a phone it stands above the list
     const el = this.$(id); if (!el) return null;
     const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none" ? el : null;
   }
@@ -4507,7 +4526,8 @@ class ProxonPanel extends HTMLElement {
     }
     const ver = (this._config || {}).version;
     this.$("v-settings").innerHTML = `<div class="sa" id="sa">
-        <nav class="card sa-list" aria-label="${t.sections}">${pages.map(p => `<button class="sa-item" data-p="${p.id}" aria-current="false">${icon(p.id, p.color)}
+        <nav class="card sa-list" id="sa-list" aria-label="${t.sections}"><input class="sa-q" id="sa-q" type="search" placeholder="${t.find.ph}" aria-label="${t.find.ph}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <span class="sr" id="sa-n" role="status"></span><div class="sa-hits" id="sa-hits" hidden></div>${pages.map(p => `<button class="sa-item" data-p="${p.id}" aria-current="false">${icon(p.id, p.color)}
           <span class="sa-t"><b>${t.s[p.id]}</b><small id="navsum-${p.id}"></small></span></button>`).join("")}</nav>
         <div class="sa-detail"><button class="sa-back" id="sa-back">‹ ${t.settings}</button>
           ${pages.map(p => `<section class="group sa-page" id="page-${p.id}" hidden><h2 class="sa-h">${icon(p.id, p.color)}${t.s[p.id]}</h2>${p.html}</section>`).join("")}</div>
@@ -4592,10 +4612,61 @@ class ProxonPanel extends HTMLElement {
       head.addEventListener("keydown", e => { if (e.target === head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
     }
     v.querySelectorAll(".sa-item").forEach(b => b.addEventListener("click", () => this._showSection(b.dataset.p, true)));
+    this.$("sa-q").addEventListener("input", () => this._find());
+    this.$("sa-q").addEventListener("keydown", e => {
+      if (e.key === "Enter") { const b = this.$("sa-hits").querySelector("button"); if (b) b.click(); }
+      else if (e.key === "Escape" && this.$("sa-q").value) { e.preventDefault(); this.$("sa-q").value = ""; this._find(); }
+    });
+    this.$("sa-hits").addEventListener("click", e => { const b = e.target.closest("button"); if (b) this._findGo(this._hits[+b.dataset.i]); });
     v.querySelectorAll(".seg[id^=look-] button").forEach(b => b.addEventListener("click", () => this._setLook(b.closest(".seg").id.slice(5), b.dataset.o)));
     this.$("sa-back").addEventListener("click", () => this._closeSection());
     let sec = null; try { sec = sessionStorage.getItem("proxon-sec"); } catch (_) { /* no storage */ }
     this._showSection(sec, false);
+  }
+  // ---------- the search in the settings: over what the tab shows, plus where to find what is set elsewhere ----------
+  _findIndex() {
+    const t = this.t, W = t.find.words, out = [], txt = el => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+    const add = (label, path, more, go) => { if (label) out.push({ label, path, more, ...go }); };
+    this.shadowRoot.querySelectorAll("#sa .sa-page").forEach(p => {
+      const id = p.id.slice(5), name = t.s[id];
+      add(name, "", W[id] || "", { sec: id });
+      p.querySelectorAll(".auto-head").forEach(h => { const a = h.id.slice(3); add(t.s[a], name, `${W[a] || ""} ${txt(this.$(`am-${a}`).querySelector(".hint"))}`, { sec: a, el: h }); });
+      p.querySelectorAll(".row, .textbtn, .data-acts button").forEach(el => {
+        for (let x = el; x !== p; x = x.parentElement) if (x.hidden || x.id === "qa-edit") return;
+        const l = el.querySelector(".row-label"), more = el.closest(".auto-more"), a = more && more.id.slice(3);
+        const label = l ? txt(l.firstChild) : txt(el), key = (el.querySelector("[id]") || el).id.replace(/^[a-z]+-/, "");
+        add(label, a ? t.s[a] : name, `${W[key] || ""} ${txt(l && l.querySelector("small"))} ${txt(el.querySelector(".row-sub"))}`, { sec: a || id, el });
+      });
+    });
+    for (const [label, more] of t.find.rooms) add(label, t.find.room, more, { rooms: true });
+    if (this._hass.user && this._hass.user.is_admin) for (const [label, more] of t.find.options) add(label, t.find.opts, more, { opts: true });
+    return out;
+  }
+  _find() {
+    const norm = x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/₂/g, "2");
+    const words = norm(this.$("sa-q").value).split(/\s+/).filter(Boolean), box = this.$("sa-hits");
+    this.$("sa-list").classList.toggle("finding", words.length > 0); setHidden(box, !words.length);
+    if (!words.length) { this._hits = []; box.pxHtml = ""; setText(this.$("sa-n"), ""); return; }
+    const rank = h => {  // every word must occur: best at the start of the name, then in the name, then in its section or description
+      const label = norm(h.label), all = norm(`${h.label} ${h.path} ${h.more}`);
+      return !words.every(w => all.includes(w)) ? -1 : label.startsWith(words[0]) ? 0 : words.every(w => label.includes(w)) ? 1 : 2;
+    };
+    this._hits = this._findIndex().map(h => [rank(h), h]).filter(([n]) => n >= 0).sort((a, b) => a[0] - b[0]).slice(0, 12).map(([, h]) => h);
+    box.pxHtml = this._hits.map((h, i) => `<button class="sa-item sa-hit" data-i="${i}"><span class="sa-t"><b>${esc(h.label)}</b>${h.path ? `<small>${esc(h.path)}</small>` : ""}</span></button>`).join("")
+      || `<p class="hint">${this.t.find.none}</p>`;
+    setText(this.$("sa-n"), this._hits.length ? fill(this.t.find.count, { n: this._hits.length }) : this.t.find.none);
+  }
+  _findGo(h) {
+    if (!h) return;
+    if (h.opts) { history.pushState(null, "", "/config/integrations/integration/proxon_control"); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); return; }
+    const mark = (el, wait) => setTimeout(() => {
+      el.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
+      el.classList.add("found"); setTimeout(() => el.classList.remove("found"), 2000);
+    }, wait);
+    if (h.rooms) { this._tab("home"); mark(this.$(this.hasAttribute("desk") ? "dk-rooms" : "floors"), 400); return; }
+    this.$("sa-q").blur();
+    if (SETTINGS.some(x => x.id === h.sec && x.auto)) this._openSetting(h.sec); else this._showSection(h.sec, true);
+    if (h.el) mark(h.el, 400);  // once the section has slid in and the function has opened
   }
   _narrowSettings() { const b = this.$("sa-back"); return !!b && getComputedStyle(b).display !== "none"; }
   // ---------- the page's look (Settings → Look): saved in the integration, shown at once ----------

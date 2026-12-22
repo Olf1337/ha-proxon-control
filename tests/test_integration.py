@@ -104,6 +104,7 @@ async def test_reauth_updates_the_password(hass: HomeAssistant, device) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"password": "new-secret"})
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "reauth_successful"
     assert entry.data["password"] == "new-secret"
+    await hass.async_block_till_done()  # the reload in the background: else its timers outlive the test
 
 
 async def test_wrong_login_starts_reauth(hass: HomeAssistant, device) -> None:
