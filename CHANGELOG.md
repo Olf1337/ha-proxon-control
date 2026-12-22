@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target.
+
 **New in 2.1.0:** contains everything from 2.1.0b1 and 2.1.0b2: quick actions on the start page; save and put back the unit's settings; settings check after a power cut; review: faults, changes (put back, effect after a week), filter changes; energy flow; bypass watch, cooling dew point watch, outdoor sensor check against the weather service; copy a room plan; T300 display standby; steadier hot water full at. Fixed: room plan showed the default plan for further rooms.
 
 **New in 2.1.0b2 (beta):** After a power cut: if the unit was unreachable for at least 5 minutes (or Home Assistant was off) and settings differ afterwards, a notice shows; the settings from before are under Settings → Back up data ("before the break") to put back or confirm with "Keep as is"; sensor "Settings changed after a break", action `keep_settings`. Outdoor sensor check: the unit's outdoor sensor against the weather service's temperature (weather entity from the options), one value an hour over 3 days, only while the fans run; 6 K warmer by day than at night: notice "does it get sun?", 4 K off for days: notice "check the sensor"; sensor "Outdoor sensor off". After a break the weekly schedule is read again at once.
@@ -329,6 +331,15 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+- Beschriftungen in normaler Schreibung statt gesperrter Großbuchstaben (Leitstand, Kachelwand, Energiefluss, Dashboard-Karte)
+- Texte ohne Mittelpunkte, Gedankenstriche und Pfeile hinter Links
+- Haus-Check und Meilensteine ohne Kasten in der Karte
+- Kleinste Schrift in Diagrammen jetzt 11 px
+- Balken und Tour bewegen sich flüssiger, im Leitstand ohne Bewegung bei „Bewegung reduzieren“
+- Feld „Wohnfläche“ mit sichtbarem Fokusrahmen
+- Raumkachel: „um 18:40“ über dem Soll, wenn der Raum gerade warm wird
 
 ### Neu in Version 2.1.0
 

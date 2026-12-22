@@ -114,7 +114,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["water_gap"] < 40, f"{width}: empty strip below the hot-water target ({r['water_gap']} px)"
         assert r["cool_chip"] and "freigegeben" in r["cool_chip"][0], r["cool_chip"]
         assert r["relay"] == ["Wärmepumpe läuft", "Heizstab heizt", None], r["relay"]
-        assert r["full_at"].startswith("Wärmepumpe läuft · voll ca. "), r["full_at"]
+        assert r["full_at"].startswith("Wärmepumpe läuft, voll ca. "), r["full_at"]
         rc = r["relay_class"]
         assert "tap" in rc[0] and "heater" not in rc[0] and "heater" in rc[1], rc
         tap = r["relay_tap"]
@@ -123,7 +123,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hl[0][0] == "≈ 75 l" and hl[0][1] == "warm genug zum Duschen" and hl[1][1] == "warmes Wasser im Speicher", hl
         assert r["shower_rows"] == [True, True], r["shower_rows"]
         dn = r["demo_note"]
-        assert dn[0][0] is True and dn[1][0] is False and dn[1][1].startswith("Demo – alle Werte sind simuliert") and "Echte Anlage verbinden" in dn[1][1], dn
+        assert dn[0][0] is True and dn[1][0] is False and dn[1][1].startswith("Demo: alle Werte sind simuliert") and "Echte Anlage verbinden" in dn[1][1], dn
         off = r["offline"]
         assert off[0][0] is None and off[0][1] != "Keine Verbindung", off
         assert off[1][0].startswith("Keine Verbindung zur Anlage seit ") and off[1][1] == "Keine Verbindung" and off[2][0].startswith("Keine Verbindung"), off
@@ -141,7 +141,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert ct[2] == "aus" or re.fullmatch(r"[\d.]+\sU/min( \(\d+\s%\))?", ct[2]), ct
         hi = r["hist"]
         assert hi["day"] == "Heute" and hi["line"] and hi["next"] and "Min 20,0°" in hi["sum"] and "Max 22,0°" in hi["sum"], hi
-        assert hi["cur"].endswith("· 20,0°") and hi["back"] == 24 and hi["day2"] == "Gestern" and hi["ha"] == [E["T7Abluft"]], hi
+        assert hi["cur"].endswith("\u2002\u200220,0°") and hi["back"] == 24 and hi["day2"] == "Gestern" and hi["ha"] == [E["T7Abluft"]], hi
         assert hi["bars"] == 1 and re.match(r"on (\d+ h )?\d+ min1-mal$", hi["bsum"]), hi
         tap = r["dg_tap"]
         assert tap[0] == [data["config"]["entities"]["DrehzahlAbluft"]] and not tap[1], tap
@@ -178,7 +178,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
         rod = r["rod"]
-        assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2,4 h · 2 Starts" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
+        assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2 Starts in 2,4 h" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
         assert rod[3] >= 3 and rod[4] is False and "5 der letzten 7 Tage" in rod[5], f"{width}: heater days {rod}"
         assert rod[6:] == [True, True], f"{width}: data page buttons {rod}"
         sw = r["savings_wait"]
@@ -192,7 +192,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert eo["review"] == ["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-fw-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu · 1 von 15" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 15" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",

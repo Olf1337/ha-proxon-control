@@ -8,16 +8,16 @@ const CARD_TEXT = {
     name: "Proxon", desc: "Anlage auf einen Blick: Betrieb, Temperaturen, Lüfterstufe und Warmwasser. Ein Tipp öffnet die Proxon-Seite.",
     out: "Außen", sup: "Zuluft", ext: "Abluft", cop: "COP heute", co2: "CO₂", hum: "Feuchte", power: "Leistung",
     level: "Lüfterstufe", auto: "Stufe wählt die Anlage", boost: "Intensivlüftung", water: "Warmwasser", shower: "reicht für ca. {m} Min. Duschen",
-    fault: "Störung an der Anlage", filter: "Filter bald wechseln", filterDue: "Filter wechseln – fällig", offline: "Keine Verbindung zur Anlage",
-    noPage: "Die Proxon-Seite fehlt – die Integration Proxon Control einrichten.", levelN: "Stufe {n}", open: "Proxon-Seite öffnen",
+    fault: "Störung an der Anlage", filter: "Filter bald wechseln", filterDue: "Filter wechseln: fällig", offline: "Keine Verbindung zur Anlage",
+    noPage: "Die Proxon-Seite fehlt. Bitte die Integration Proxon Control einrichten.", levelN: "Stufe {n}", open: "Proxon-Seite öffnen",
     e: { size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
   },
   en: {
     name: "Proxon", desc: "The unit at a glance: operation, temperatures, fan level and hot water. A tap opens the Proxon page.",
     out: "Outdoor", sup: "Supply", ext: "Extract", cop: "COP today", co2: "CO₂", hum: "Humidity", power: "Power",
     level: "Fan level", auto: "The unit chooses the level", boost: "Boost ventilation", water: "Hot water", shower: "enough for about {m} min of showering",
-    fault: "Unit fault", filter: "Change the filters soon", filterDue: "Change the filters – due", offline: "No connection to the unit",
-    noPage: "The Proxon page is missing – set up the Proxon Control integration.", levelN: "Level {n}", open: "Open the Proxon page",
+    fault: "Unit fault", filter: "Change the filters soon", filterDue: "Change the filters: due", offline: "No connection to the unit",
+    noPage: "The Proxon page is missing. Set up the Proxon Control integration.", levelN: "Level {n}", open: "Open the Proxon page",
     e: { size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
   },
 };
@@ -109,7 +109,7 @@ class ProxonCard extends HTMLElement {
     const boost = this._on("Intensivlueftung"), lvl = this._num("IstLuefterstufe") ?? this._num("Luefterstufe");
     const op = this._st("AktuellerBetrieb");
     const opText = op && op.state !== "unavailable" && op.state !== "unknown" ? (this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state) : null;
-    const chip = offline ? t.offline : fault ? t.fault : [opText, boost ? t.boost : lvl === null ? null : cardFill(t.levelN, { n: Math.round(lvl) })].filter(Boolean).join(" · ") || "–";
+    const chip = offline ? t.offline : fault ? t.fault : [opText, boost ? t.boost : lvl === null ? null : cardFill(t.levelN, { n: Math.round(lvl) })].filter(Boolean).join(", ") || "–";
     cardSet($("chip-t"), "textContent", compact && !offline && !fault ? (boost ? t.boost : lvl === null ? opText || "–" : cardFill(t.levelN, { n: Math.round(lvl) })) : chip);
     cardAttr($("chip"), "data-s", offline || fault ? "bad" : filter ? "warn" : "ok");
     const note = offline ? null : fault ? null : filter ? (due ? t.filterDue : t.filter) : null;
@@ -128,10 +128,10 @@ class ProxonCard extends HTMLElement {
     }
     if (hasWater) {
       const w = this._num("WarmwasserIstTemperatur"), sh = this._num("WarmwasserDuschminuten"), ch = this._num("WarmwasserLadezustand");
-      if (compact) cardSet($("w-short"), "textContent", [w === null ? "–" : `${this._fmt(w, 0)}°`, sh === null ? null : `${this._fmt(sh, 0)} min`].filter(Boolean).join(" · "));
+      if (compact) cardSet($("w-short"), "textContent", [w === null ? "–" : `${this._fmt(w, 0)}°`, sh === null ? null : `${this._fmt(sh, 0)} min`].filter(Boolean).join("\u2002\u2002"));
       else {
         cardSet($("w-temp"), "textContent", w === null ? "–" : `${this._fmt(w, 0)}°`);
-        cardSet($("w-shower"), "textContent", sh === null ? "" : ` · ${cardFill(this.t.shower, { m: this._fmt(sh, 0) })}`);
+        cardSet($("w-shower"), "textContent", sh === null ? "" : `, ${cardFill(this.t.shower, { m: this._fmt(sh, 0) })}`);
         const pct = `${Math.max(0, Math.min(100, ch ?? (w === null ? 0 : (w - 20) / 35 * 100))).toFixed(0)}%`;
         if ($("w-bar").style.width !== pct) $("w-bar").style.width = pct;
       }
@@ -217,8 +217,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="desk"][dark]) { --px-fg: #e8edf0; --px-fg2: #a3afb8; --px-line: #262d33; }
 :host([look="desk"]) ha-card { background: #f6f7f8; border: 1px solid var(--px-line); border-radius: 6px; box-shadow: none; }
 :host([look="desk"][dark]) ha-card { background: #12161a; }
-:host([look="desk"]) .name { font: 700 .875rem/1 var(--px-mono); letter-spacing: .18em; text-transform: uppercase; }
-:host([look="desk"]) .tl, :host([look="desk"]) .ll, :host([look="desk"]) .row span { font-family: var(--px-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; }
+:host([look="desk"]) .name { font: 700 .875rem/1 var(--px-mono);  }
+:host([look="desk"]) .tl, :host([look="desk"]) .ll, :host([look="desk"]) .row span { font-family: var(--px-mono); font-size: .6875rem;  }
 :host([look="desk"]) .tv, :host([look="desk"]) .row b, :host([look="desk"]) #w-temp { font-family: var(--px-mono); font-weight: 600; }
 :host([look="desk"]) .tile, :host([look="desk"]) .fan button { border: 1px solid var(--px-line); border-radius: 4px; }
 :host([look="desk"]) .fan button { font-family: var(--px-mono); }
@@ -228,8 +228,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="tiles"][dark]) { --px-fg: #e9edf2; --px-fg2: #c3cad4; --px-tile: #0c0f14; --px-line: #1f2836; }
 :host([look="tiles"]) ha-card { background: #ffffff; border: 1px solid var(--px-line); border-radius: 16px; box-shadow: none; }
 :host([look="tiles"][dark]) ha-card { background: #12171e; }
-:host([look="tiles"]) .name { text-transform: uppercase; letter-spacing: .08em; }
-:host([look="tiles"]) .tl, :host([look="tiles"]) .ll { text-transform: uppercase; letter-spacing: .14em; font-size: .6875rem; }
+:host([look="tiles"]) .name { letter-spacing: 0; }
+:host([look="tiles"]) .tl, :host([look="tiles"]) .ll { font-size: .75rem; }
 :host([look="tiles"]) .tile, :host([look="tiles"]) .fan button { border-radius: 10px; }
 :host([look="tiles"]) .fan button { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; font-size: 1.05rem; }
 `;
