@@ -283,7 +283,7 @@ class ProxonMoldVentSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        raised = self.coordinator._mold_raised
+        raised = self.coordinator.mold_raised
         return {"rooms_at_risk": self.coordinator.mold.at_risk(), "level_raised_from": raised[0] if raised else None}
 
     async def async_added_to_hass(self) -> None:
@@ -317,7 +317,7 @@ class ProxonCoolGuardSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return {"cooling_paused": self.coordinator._cool_paused_at is not None, "margin": self.coordinator.cool_dew.margin}
+        return {"cooling_paused": self.coordinator.cool_paused_at is not None, "margin": self.coordinator.cool_dew.margin}
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

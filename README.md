@@ -53,6 +53,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Warm um** – liegt ein Raum unter Soll, zeigt die Kachel, wann er es erreicht; jeder Raum lernt sein Tempo.
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
 - **Fenster offen** – erkannt am Temperaturabfall, Sensor je Raum.
+- **Warum gerade?** – bei Lüftung, Warmwasser und Kühlung steht, welche Automatik eingreift, warum und was danach passiert.
 - **Schimmel-Wächter** – je Raum die Feuchte an der kältesten Wandstelle; Hinweis bei Gefahr, auf Wunsch mehr lüften.
 - **Wärmeelement-Check** – Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird.
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.

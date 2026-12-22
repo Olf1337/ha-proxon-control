@@ -563,6 +563,15 @@
       },
       "quick_action": {
         "default": "mdi:lightning-bolt-circle"
+      },
+      "why_ventilation": {
+        "default": "mdi:fan"
+      },
+      "why_hot_water": {
+        "default": "mdi:water-boiler"
+      },
+      "why_cooling": {
+        "default": "mdi:snowflake"
       }
     },
     "switch": {

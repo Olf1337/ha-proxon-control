@@ -286,7 +286,7 @@ class ProxonCoolDew(ProxonEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        return {**self.coordinator.cool_dew.details(), "cooling_paused": self.coordinator._cool_paused_at is not None}
+        return {**self.coordinator.cool_dew.details(), "cooling_paused": self.coordinator.cool_paused_at is not None}
 
 
 class ProxonBypassStuck(ProxonEntity, BinarySensorEntity):

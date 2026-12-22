@@ -725,6 +725,48 @@
       },
       "quick_action": {
         "name": "Quick action"
+      },
+      "why_ventilation": {
+        "name": "Reason ventilation",
+        "state": {
+          "off": "Switched off",
+          "quick": "Quick action",
+          "party": "Party mode",
+          "boost": "Boost ventilation",
+          "auto": "The unit chooses",
+          "holiday": "Holiday mode",
+          "night_cooling": "Night cooling",
+          "heat_protection": "Heat protection",
+          "mold": "Mould watch",
+          "schedule": "Weekly schedule",
+          "set": "Set",
+          "unknown": "Unchanged for long"
+        }
+      },
+      "why_hot_water": {
+        "name": "Reason hot water",
+        "state": {
+          "holiday": "Holiday mode",
+          "off": "Switched off",
+          "legionella": "Legionella protection",
+          "boost": "Hot-water boost",
+          "solar": "Solar surplus",
+          "price": "Cheap power",
+          "quick": "Quick action",
+          "set": "Set",
+          "unknown": "Unchanged for long"
+        }
+      },
+      "why_cooling": {
+        "name": "Reason cooling",
+        "state": {
+          "dew_point": "Paused near the dew point",
+          "solar": "Solar surplus",
+          "mode": "Not in this mode",
+          "set": "Released",
+          "unknown": "Released for long",
+          "off": "Not released"
+        }
       }
     },
     "select": {

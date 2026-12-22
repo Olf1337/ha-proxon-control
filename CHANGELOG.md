@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** With a mouse, the entries of the settings list and the search results take the accent colour.
+**Not released yet:** "Why right now?": the sheets of ventilation, hot water and heat pump (cooling) say which automation is at work, why and what comes next, with the way to its setting; else the weekly schedule or when it was last set. New sensors "Reason ventilation", "Reason hot water" and "Reason cooling". With a mouse, the entries of the settings list and the search results take the accent colour.
 
 **New in 2.2.0b0 (beta):** Search in the settings: type a word (also another word for it, e.g. "power cut" or "display"), a result opens the setting and marks it; settings of the rooms and options of the integration are found with the way there. Fixed: on a phone the edge of the settings list was drawn too large.
 
@@ -338,6 +338,9 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- „Warum gerade?“: im Blatt von Lüftung, Warmwasser und Wärmepumpe (Kühlung) steht, welche Automatik gerade eingreift, warum und was danach passiert, mit dem Weg zur Einstellung
+- Greift keine ein: eine Zeile mit Wochenprogramm oder wann und worüber zuletzt eingestellt wurde
+- Neue Sensoren „Grund Lüftung“, „Grund Warmwasser“, „Grund Kühlung“
 - Einstellungsliste und Treffer der Suche färben sich beim Überfahren mit der Maus
 
 ### Neu in Version 2.2.0b0 (Beta)

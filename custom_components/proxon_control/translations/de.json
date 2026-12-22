@@ -725,6 +725,48 @@
       },
       "quick_action": {
         "name": "Schnellaktion"
+      },
+      "why_ventilation": {
+        "name": "Grund Lüftung",
+        "state": {
+          "off": "Ausgeschaltet",
+          "quick": "Schnellaktion",
+          "party": "Partymodus",
+          "boost": "Intensivlüftung",
+          "auto": "Die Anlage wählt",
+          "holiday": "Urlaubsmodus",
+          "night_cooling": "Nachtkühlung",
+          "heat_protection": "Hitzeschutz",
+          "mold": "Schimmel-Wächter",
+          "schedule": "Wochenprogramm",
+          "set": "Eingestellt",
+          "unknown": "Lange unverändert"
+        }
+      },
+      "why_hot_water": {
+        "name": "Grund Warmwasser",
+        "state": {
+          "holiday": "Urlaubsmodus",
+          "off": "Ausgeschaltet",
+          "legionella": "Legionellenschutz",
+          "boost": "Warmwasser-Boost",
+          "solar": "Sonnenstrom",
+          "price": "Günstiger Strom",
+          "quick": "Schnellaktion",
+          "set": "Eingestellt",
+          "unknown": "Lange unverändert"
+        }
+      },
+      "why_cooling": {
+        "name": "Grund Kühlung",
+        "state": {
+          "dew_point": "Pause wegen Taupunkt",
+          "solar": "Sonnenstrom",
+          "mode": "Nicht in dieser Betriebsart",
+          "set": "Freigegeben",
+          "unknown": "Lange freigegeben",
+          "off": "Nicht freigegeben"
+        }
       }
     },
     "select": {

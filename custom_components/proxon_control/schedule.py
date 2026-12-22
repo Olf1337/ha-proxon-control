@@ -128,6 +128,18 @@ def _running(p: Phase, day: int, now: datetime) -> bool:
     return (now.weekday() == day and now_m >= p.start) or (now.weekday() == (day + 1) % 7 and now_m < p.end)
 
 
+def running_phase(values: dict) -> Phase | None:
+    """The phase of the weekly schedule running right now (by the unit's own clock), or None."""
+    now = unit_clock(values)
+    if now is None:
+        return None
+    for day in (now.weekday(), (now.weekday() - 1) % 7):  # yesterday's may run on across midnight
+        for p in read_day(values, day) or []:
+            if _running(p, day, now):
+                return p
+    return None
+
+
 def _minutes_until(now: datetime, day: int, minute: int) -> int:
     """Minutes from `now` until the next time `day` (0 = Monday) at `minute` comes round."""
     now_m = now.weekday() * 24 * 60 + now.hour * 60 + now.minute

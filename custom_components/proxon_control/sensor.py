@@ -1,9 +1,11 @@
 """Readings: temperatures, fan speeds, CO2/humidity, boost time, filter and running hours."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import time
+from typing import Any
 
 from homeassistant.components.sensor import (
     RestoreSensor,
@@ -13,6 +15,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    MATCH_ALL,
     PERCENTAGE,
     REVOLUTIONS_PER_MINUTE,
     EntityCategory,
@@ -32,6 +35,7 @@ from . import comfort as CF
 from . import house as HOUSE
 from . import legionella as L
 from . import rod as ROD
+from . import why as WHY
 from .api import PATH_KEY
 from .comfort import (
     B_ALREADY_ON,
@@ -469,6 +473,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities.append(ProxonLastChange(coordinator))
     entities.append(ProxonSettingsSaved(coordinator))
     entities.append(ProxonQuickAction(coordinator))
+    entities += [ProxonWhy(coordinator, key, tk, why, options) for key, tk, why, options in (
+        ("WarumLueftung", "why_ventilation", WHY.fan, WHY.FAN_REASONS),
+        ("WarumWarmwasser", "why_hot_water", WHY.water, WHY.WATER_REASONS),
+        ("WarumKuehlung", "why_cooling", WHY.cooling, WHY.COOLING_REASONS),
+    ) if why(coordinator) is not None]
     if "LaufzeitFilter" in data:
         entities.append(ProxonFilterChanged(coordinator))
     if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
@@ -1231,6 +1240,33 @@ class ProxonQuickAction(ProxonEntity, SensorEntity):
         run = q.running
         return {"actions": [{**a, "steps": [dict(s) for s in a["steps"]]} for a in q.actions],
                 "index": run.get("index") if run else None, "until": run.get("until") if run else None}
+
+
+class ProxonWhy(ProxonEntity, SensorEntity):
+    """Why the ventilation level / the hot-water target / the cooling is as it is now: the automation at work, the unit itself,
+    or who set it last; the details as attributes (why.py)."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({MATCH_ALL})
+
+    def __init__(self, coordinator, key: str, tk: str, why: Callable[[Any], WHY.Why | None], reasons: list[str]) -> None:
+        super().__init__(coordinator, key, tk)
+        self._why = why
+        self._attr_options = reasons
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and self._why(self.coordinator) is not None
+
+    @property
+    def native_value(self) -> str | None:
+        why = self._why(self.coordinator)
+        return why["reason"] if why else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {k: v for k, v in (self._why(self.coordinator) or {}).items() if k != "reason" and v is not None}
 
 
 class ProxonSettingsSaved(ProxonEntity, SensorEntity):

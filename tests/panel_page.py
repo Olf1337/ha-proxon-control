@@ -900,6 +900,24 @@ def check(page, data: dict) -> dict:
       if (b) {{ b.click(); await wait(700); res.auto = [p._section, R.getElementById('ah-boost').getAttribute('aria-expanded'), !!R.querySelector('.found')]; }}
       p._closeSection(); type(''); res.cleared = [R.getElementById('sa-hits').hidden, [...R.querySelectorAll('.sa-item')].filter(x => x.offsetWidth).length > 3];
       p._tab('home', true); return res; }}""")
+    # why the level, the hot water or the cooling is as it is: an automation as a box with a way to its setting, else a line
+    r["why"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, res = {{}}, wait = ms => new Promise(z => setTimeout(z, ms));
+      const was = h.states, box = () => R.getElementById('why');
+      const put = (k, state, attributes) => {{ const e = p.id(k); h.states = {{ ...h.states, [e]: {{ entity_id: e, state, attributes }} }}; p.hass = {{ ...h }}; }};
+      p._tab('home', true); put('WarumLueftung', 'mold', {{ room: 0, humidity: 82, back: 2 }}); p._sheetVentilation(null); await wait(500);
+      res.mold = [box().querySelector('small').textContent + box().querySelector('b').textContent, box().textContent];
+      put('WarumLueftung', 'night_cooling', {{ inside: 25.1, outside: 18 }}); res.night = box().innerHTML;
+      put('WarumLueftung', 'schedule', {{ until: '22:00' }}); res.schedule = box().textContent;
+      put('WarumLueftung', 'set', {{ at: new Date().toISOString(), source: 'ha' }}); res.set = box().textContent;
+      put('WarumLueftung', 'quick', {{ name: '<img src=x>', back: 2 }}); res.esc = box().querySelectorAll('img').length;
+      put('WarumLueftung', 'auto', {{}}); res.auto = box().hidden;
+      put('WarumLueftung', 'mold', {{ room: 0, humidity: 82, back: 2 }}); box().querySelector('.link').click(); await wait(900);
+      res.go = [p._current, R.getElementById('ah-mold').getAttribute('aria-expanded'), R.getElementById('sheet').hidden];
+      p._closeSection(); p._tab('home', true);
+      put('WarumWarmwasser', 'solar', {{ value: 1850, since: new Date().toISOString(), back: 47 }}); p._sheetWater(null); await wait(400); res.water = box().textContent;
+      put('WarumKuehlung', 'set', {{ at: new Date().toISOString(), source: 'ha' }}); p._sheetHeatPump(null); await wait(400); const none = box().hidden;
+      put('WarumKuehlung', 'dew_point', {{ until: new Date().toISOString(), margin: 0.6 }}); res.cool = [none, box().textContent];
+      h.states = was; p.hass = {{ ...h }}; p._closeSheet(); await wait(1200); res.closed = R.getElementById('sheet').hidden; return res; }}""")
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];

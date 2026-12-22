@@ -57,10 +57,10 @@ async def test_fans_up_while_at_risk(hass: HomeAssistant, device) -> None:
     data = {"Luefterstufe": 2.0, "Betriebsart": float(MODE_WINTER), "Intensivlueftung": 0.0}
     await coord._mold_fans(data, True)
     coord.async_write.assert_awaited_once_with("Luefterstufe", 3.0)
-    assert coord._mold_raised == (2, 3)
+    assert coord.mold_raised == (2, 3)
     await coord._mold_fans({**data, "Luefterstufe": 3.0}, False)
     coord.async_write.assert_awaited_with("Luefterstufe", 2.0)
-    assert coord._mold_raised is None
+    assert coord.mold_raised is None
     # changed by hand meanwhile: stays
     coord.async_write.reset_mock()
     await coord._mold_fans(data, True)
@@ -70,4 +70,4 @@ async def test_fans_up_while_at_risk(hass: HomeAssistant, device) -> None:
     coord.async_write.reset_mock()
     for other in ({**data, "Betriebsart": float(MODE_COMFORT)}, {**data, "Intensivlueftung": 1.0}, {**data, "Luefterstufe": 4.0}):
         await coord._mold_fans(other, True)
-    assert coord.async_write.await_count == 0 and coord._mold_raised is None
+    assert coord.async_write.await_count == 0 and coord.mold_raised is None

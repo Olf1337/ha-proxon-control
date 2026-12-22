@@ -164,12 +164,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # the fresh air sensor against the weather service's temperature (kept across restarts)
         self.outdoor_check = OutdoorCheck()
         self.cool_guard = False
-        self._cool_paused_at: datetime | None = None
+        self.cool_paused_at: datetime | None = None
         self._cool_busy = False
         # mould risk per room (humidity at the coldest spot of its walls); optionally the fans one level up meanwhile
         self.mold = MoldWatch()
         self.mold_vent = False
-        self._mold_raised: tuple[int, int] | None = None  # (level before, level set) while the fans are up
+        self.mold_raised: tuple[int, int] | None = None  # (level before, level set) while the fans are up
         self._mold_busy = False
         # a room target outside its limits (set at the room panel or in the Proxon app) is put back - at most every few minutes
         self._limit_fixed: dict[int, float] = {}
@@ -225,7 +225,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
         cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
         if isinstance(cool, str):
-            self._cool_paused_at = dt_util.parse_datetime(cool)
+            self.cool_paused_at = dt_util.parse_datetime(cool)
         if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
             from .demo import demo_days
 
@@ -278,7 +278,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
                 FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
                 OUTDOOR_STORE_KEY: self.outdoor_check.dump(),
-                COOL_STORE_KEY: self._cool_paused_at.isoformat() if self._cool_paused_at else None}
+                COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None}
 
     @property
     def heat_compare_price(self) -> float | None:
@@ -502,7 +502,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             risk = self.mold_vent and bool(self.mold.at_risk())
-            if risk != (self._mold_raised is not None) and not self._mold_busy and not self.read_only:
+            if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
             if self.limits_outside(data) and not self._limit_busy and not self.read_only:
                 self.hass.async_create_task(self._limits_back(dict(data)))
@@ -705,9 +705,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Cooling near the dew point and the protection on: the cooling off; back on after COOL_PAUSE (it pauses again if it
         is still too close then). Switched on meanwhile by somebody, or the protection off: not paused any more."""
         now, on = dt_util.utcnow(), bool(data.get("GlobalKuehlungFreigabe"))
-        paused = self._cool_paused_at
+        paused = self.cool_paused_at
         if paused is not None and on:  # switched on again meanwhile
-            self._cool_paused_at = None
+            self.cool_paused_at = None
             return
         want_pause = self.cool_guard and self.cool_dew.risk and on and paused is None
         want_back = paused is not None and (not self.cool_guard or now - paused >= COOL_PAUSE) and not on
@@ -716,7 +716,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._cool_busy = True
         try:
             await self.async_write("GlobalKuehlungFreigabe", 0 if want_pause else 1)
-            self._cool_paused_at = now if want_pause else None
+            self.cool_paused_at = now if want_pause else None
         except HomeAssistantError as err:
             _LOGGER.warning("Cooling near the dew point: switching the cooling %s failed: %s", "off" if want_pause else "on", err)
         finally:
@@ -729,14 +729,14 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._mold_busy = True
         try:
             level, mode = data.get("Luefterstufe"), data.get("Betriebsart")
-            if risk and self._mold_raised is None:
+            if risk and self.mold_raised is None:
                 if isinstance(level, (int, float)) and 1 <= level < 4 and mode in (MODE_SUMMER, MODE_WINTER) \
                         and not data.get("Intensivlueftung"):
                     await self.async_write("Luefterstufe", float(level) + 1)
-                    self._mold_raised = (int(level), int(level) + 1)
-            elif not risk and self._mold_raised is not None:
-                before, raised = self._mold_raised
-                self._mold_raised = None
+                    self.mold_raised = (int(level), int(level) + 1)
+            elif not risk and self.mold_raised is not None:
+                before, raised = self.mold_raised
+                self.mold_raised = None
                 if level == raised:
                     await self.async_write("Luefterstufe", float(before))
         except HomeAssistantError as err:

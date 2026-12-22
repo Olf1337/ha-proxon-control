@@ -58,8 +58,8 @@ async def test_the_protection_pauses_the_cooling(hass: HomeAssistant, device) ->
     await call(hass, "switch", "turn_on", entity_id=eid(hass, "switch", "GlobalKuehlungFreigabe"))
     c.cool_dew.risk = True  # as after half an hour close to the dew point
     await c._cool_protect({**c.data, "GlobalKuehlungFreigabe": 1})
-    assert c.data["GlobalKuehlungFreigabe"] == 0 and c._cool_paused_at is not None
+    assert c.data["GlobalKuehlungFreigabe"] == 0 and c.cool_paused_at is not None
     c.cool_dew.risk = False
-    c._cool_paused_at -= PAUSE  # the hour is over: back on
+    c.cool_paused_at -= PAUSE  # the hour is over: back on
     await c._cool_protect(dict(c.data))
-    assert c.data["GlobalKuehlungFreigabe"] == 1 and c._cool_paused_at is None
+    assert c.data["GlobalKuehlungFreigabe"] == 1 and c.cool_paused_at is None

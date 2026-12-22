@@ -83,12 +83,28 @@ const TEXT = {
         fx: ["Wirkung einer Änderung", "Eine Woche nach einer Änderung steht darunter, wie viel Strom am Tag danach gebraucht wurde, im Vergleich zur Woche davor, mit dem Wetter."],
         fwlog: ["Filterwechsel", "Jeder Filterwechsel mit Datum und Laufzeit, dazu wie oft im Schnitt gewechselt wird."],
         find: ["Suche in den Einstellungen", "Tipp ein Wort ein, z. B. „Display“, „Bypass“ oder „Stromausfall“. Ein Treffer öffnet die Einstellung; was woanders liegt, steht mit dem Weg dabei."],
+        why: ["Warum gerade?", "Tipp auf Lüftung, Warmwasser oder Wärmepumpe: Greift eine Automatik ein, steht dort welche, warum und was danach passiert, mit dem Weg zu ihrer Einstellung."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
+    // why a value is as it is now: [title, facts ("|" between lines; a line with a missing value is left out)]
+    why: { title: "Warum gerade?", open: "Zur Einstellung „{s}“", at: "um {t}", day: "am {d} um {t}", ha: "Über Home Assistant eingestellt, {w}", other: "Am Gerät oder in der App eingestellt, {w}",
+      schedule: "Nach Wochenprogramm bis {u}",
+      fan: { mold: ["Der Schimmel-Wächter lüftet eine Stufe höher", "{r}: {h} % Feuchte an der kältesten Wandstelle|Danach zurück auf Stufe {b}"],
+        night_cooling: ["Die Nachtkühlung lüftet mit kühler Außenluft", "Innen {i}°, außen {o}°|Danach zurück auf Stufe {b}"],
+        heat_protection: ["Der Hitzeschutz lüftet nur auf Stufe 1", "Außen {o}°, innen {i}°|Danach zurück auf Stufe {b}"],
+        party: ["Der Partymodus lüftet stärker", "Bis {u}"], holiday: ["Im Urlaubsmodus läuft die Lüftung auf Stufe 1", "Bis {u}"],
+        quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf Stufe {b}"] },
+      water: { solar: ["Mehr Warmwasser, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}|Danach zurück auf {b}°"],
+        price: ["Mehr Warmwasser, weil der Strom gerade günstig ist", "Preis gerade {v} ct/kWh|Seit {s}|Danach zurück auf {b}°"],
+        boost: ["Der Boost heizt mit dem Heizstab", "Warmwasser war unter {l}°|Seit {s}|Danach zurück auf {b}°"],
+        legionella: ["Der Legionellenschutz heizt auf 60°", "Seit {s}|Danach geht der Heizstab wieder in den Zustand von vorher"],
+        holiday: ["Im Urlaubsmodus ist das Warmwasser aus", "Bis {u}"], quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf {b}°"] },
+      cool: { dew_point: ["Die Kühlung pausiert, sonst könnte Tauwasser entstehen", "Zuluft war nur {m} K über dem Taupunkt|Bis {u}"],
+        solar: ["Kühlen, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}"] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis, auch geänderte Einstellungen nach einem Stromausfall oder ein falsch messender Außenfühler."],
-        ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
+        ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung. Greift eine Automatik ein, steht dort auch, warum."],
         ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
@@ -308,12 +324,27 @@ const TEXT = {
         fx: ["Effect of a change", "A week after a change it shows how much power a day was used afterwards, against the week before, with the weather."],
         fwlog: ["Filter changes", "Every filter change with date and running time, and how often they are changed on average."],
         find: ["Search in the settings", "Type a word, e.g. “display”, “bypass” or “power cut”. A result opens the setting; what is set elsewhere shows the way there."],
+        why: ["Why right now?", "Tap ventilation, hot water or the heat pump: while an automation is at work, it says which one, why and what comes next, with the way to its setting."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
+    why: { title: "Why right now?", open: "To the setting “{s}”", at: "at {t}", day: "on {d} at {t}", ha: "Set through Home Assistant {w}", other: "Set at the unit or in the app {w}",
+      schedule: "By the weekly schedule until {u}",
+      fan: { mold: ["The mould watch ventilates one level higher", "{r}: {h} % humidity at the coldest spot of the walls|Then back to level {b}"],
+        night_cooling: ["Night cooling ventilates with cool outdoor air", "Inside {i}°, outside {o}°|Then back to level {b}"],
+        heat_protection: ["Heat protection ventilates at level 1 only", "Outside {o}°, inside {i}°|Then back to level {b}"],
+        party: ["Party mode ventilates more", "Until {u}"], holiday: ["In holiday mode the ventilation runs at level 1", "Until {u}"],
+        quick: ["The quick action “{n}” is running", "Until {u}|Then back to level {b}"] },
+      water: { solar: ["More hot water because of spare solar power", "Surplus now {v} W|Since {s}|Then back to {b}°"],
+        price: ["More hot water because power is cheap now", "Price now {v} ct/kWh|Since {s}|Then back to {b}°"],
+        boost: ["The boost heats with the immersion heater", "Hot water was below {l}°|Since {s}|Then back to {b}°"],
+        legionella: ["The legionella protection heats to 60°", "Since {s}|Then the immersion heater goes back to how it was"],
+        holiday: ["In holiday mode the hot water is off", "Until {u}"], quick: ["The quick action “{n}” is running", "Until {u}|Then back to {b}°"] },
+      cool: { dew_point: ["Cooling is paused, else water could condense", "Supply air was only {m} K above the dew point|Until {u}"],
+        solar: ["Cooling because of spare solar power", "Surplus now {v} W|Since {s}"] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice, also settings changed after a power cut or an outdoor sensor measuring wrong."],
-        ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
+        ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost. While an automation is at work, it also says why. While an automation is at work, it also says why."],
         ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
@@ -1596,6 +1627,13 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* the running level stands out: filled with the accent colour, in every look and also while the unit chooses it itself */
 #level button[aria-pressed="true"] { background: var(--accent); color: var(--surface-solid); box-shadow: none; opacity: 1; }
 #level button[aria-pressed="true"]:disabled { opacity: .8; }
+.why { margin: 12px 0 16px; }
+.why-box { padding: 13px 16px 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.why-box small { display: block; font-size: .8125rem; color: var(--fg-2); } .why-box b { display: block; margin: 2px 0 4px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.why-box p { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--fg-2); } .why-box .link { padding: 8px 0 0; font-size: .875rem; }
+@media (hover: hover) { :host .why-box .link:hover { color: var(--accent); text-decoration: underline; } }
+.why-line { margin: 0; font-size: .875rem; color: var(--fg-3); }
+:host([desk]) .why-box { border-radius: 6px; }
 .level-note { font-size: .8125rem; color: var(--fg-3); margin: 0 0 6px; }
 .link { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 14px 0 0; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; gap: 14px;
@@ -1889,7 +1927,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -5108,7 +5146,7 @@ class ProxonPanel extends HTMLElement {
     const label = o => (this._hass.formatEntityState ? this._hass.formatEntityState(sel, o) : o);
     const hasLevel = !!this.id("Luefterstufe");
     const lvlIds = [1, 2, 3, 4].map(n => this.id(`StundenStufe${n}`)), hasHours = lvlIds.every(Boolean);
-    this._openSheet(`<h3>${t.ventilation}</h3><p class="sub" id="v-sub"></p><p class="sub" id="v-filter" hidden></p><p class="sub" id="v-pre" hidden></p>
+    this._openSheet(`<h3>${t.ventilation}</h3><p class="sub" id="v-sub"></p><div class="why" id="why" hidden></div><p class="sub" id="v-filter" hidden></p><p class="sub" id="v-pre" hidden></p>
       ${hasLevel ? `<div class="row-label">${t.level}</div><div class="seg level-seg num" id="level" role="group" aria-label="${t.level}">
         ${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-label="${t.level} ${n}">${n}</button>`).join("")}</div>
         ${this.id("ZuluftStufe1") ? `<div class="lvl-set" aria-label="${t.fanSet}">${[1, 2, 3, 4].map(n => `<span id="lvs-${n}"></span>`).join("")}</div><p class="hint lvl-set-k">${t.fanSet}</p>` : ""}
@@ -5125,6 +5163,7 @@ class ProxonPanel extends HTMLElement {
       }));
       if (hasLevel) this._wireLevel();
     }, () => {
+      this._whyDraw("fan");
       setText(this.$("v-sub"), `${t.supply} ${this.$("v-supply").textContent}${GAP}${t.extract} ${this.$("v-extract").textContent}${GAP}${this.$("rpm-s-t").textContent}`);
       // the filters: when they were changed (estimated until a change has been seen) and how long they still last
       const fc = this.st("FilterGewechselt"), at = fc ? Date.parse(fc.state) : NaN, left = this.hours("FilterRestStunden"), vf = this.$("v-filter");
@@ -5150,6 +5189,37 @@ class ProxonPanel extends HTMLElement {
       const lv = this.$("level"); if (lv) { lv.querySelectorAll("button").forEach(b => { b.disabled = auto; }); setHidden(this.$("level-note"), !auto); }
       if (this._levelSync) this._levelSync();
     });
+  }
+  // why the ventilation, the hot water or the cooling is as it is now (sensors "reason ..."): an automation at work as a box
+  // with a way to its settings; the weekly schedule or who set it last as a quiet line; else nothing
+  _whyDraw(kind) {
+    const box = this.$("why"); if (!box) return;
+    const W = this.t.why, st = this.st({ fan: "WarumLueftung", water: "WarumWarmwasser", cool: "WarumKuehlung" }[kind]), a = (st || {}).attributes || {}, r = st ? st.state : "";
+    const lang = this._hass.language || undefined;
+    const when = v => { if (!v || /^\d\d:\d\d$/.test(v)) return v || null;
+      const d = new Date(v); if (isNaN(d)) return null;
+      const hm = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+      return { hm, today: d.toDateString() === new Date().toDateString(), d: d.toLocaleDateString(lang, { day: "numeric", month: "short" }) }; };
+    const clock = v => { const w = when(v); return !w || typeof w === "string" ? w : w.today ? w.hm : `${w.d}, ${w.hm}`; };
+    const txt = W[kind][r], n = (v, d) => (typeof v === "number" ? this.fmt(v, d) : null);
+    let html = "";
+    if (txt) {
+      const room = a.room === undefined ? null : (this._room(a.room) || {}).name || String(a.room + 1);
+      const v = { r: room, h: n(a.humidity, 0), b: n(a.back, Number.isInteger(a.back) ? 0 : 1), i: n(a.inside, 1), o: n(a.outside, 1), u: clock(a.until), n: a.name,
+        v: n(a.value, r === "price" ? 1 : 0), s: clock(a.since), l: n(a.limit, 0), m: n(a.margin, 1) };
+      const facts = txt[1].split("|").filter(l => [...l.matchAll(/\{(\w)\}/g)].every(m => v[m[1]] !== null && v[m[1]] !== undefined));
+      const sec = { mold: "mold", night_cooling: "cooling", heat_protection: "cooling", party: "party", holiday: "holiday", quick: "quick", solar: kind === "cool" ? "pvcool" : "solar", price: "price",
+        boost: "boost", legionella: a.kind === "plan" ? "legplan" : "legsun", dew_point: "cooldew" }[r];
+      const there = sec === "quick" ? this._isAdmin() : SETTINGS.some(x => x.id === sec && x.rows.some(w => this.id(w[1])));  // the settings tab may not be built yet
+      html = `<div class="why-box"><small>${W.title}</small><b>${esc(fill(txt[0], v))}</b>${facts.map(l => `<p>${esc(fill(l, v))}</p>`).join("")}${there
+        ? `<button class="link" data-sec="${sec}">${esc(fill(W.open, { s: sec === "quick" ? this.t.qa.title : this.t.s[sec] }))}</button>` : ""}</div>`;
+    } else if (r === "schedule" && a.until) html = `<p class="why-line">${esc(fill(W.schedule, { u: a.until }))}</p>`;
+    else if (r === "set" && kind !== "cool") {
+      const w = when(a.at);
+      if (w) html = `<p class="why-line">${esc(fill(a.source === "ha" ? W.ha : W.other, { w: w.today ? fill(W.at, { t: w.hm }) : fill(W.day, { d: w.d, t: w.hm }) }))}</p>`;
+    }
+    box.pxHtml = html; setHidden(box, !html);
+    if (!box.onclick) box.onclick = e => { const b = e.target.closest("[data-sec]"); if (b) { this._closeSheet(); this._openSetting(b.dataset.sec); } };
   }
   _wireLevel() {  // four buttons, one per level: a tap chooses it (nothing to drag by accident)
     const lv = this.$("level"), buttons = [...lv.querySelectorAll("button")];
@@ -5194,7 +5264,7 @@ class ProxonPanel extends HTMLElement {
     const ticks = Array.from({ length: 9 }, (_, i) => { const a = A0 + i * 30, [x0, y0] = pt(a, 60), [x1, y1] = pt(a, i % 2 ? 55 : 52);
       return `<line class="tk" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }).join("");
     const gauges = this._hpGauges();
-    this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p>
+    this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p><div class="why" id="why" hidden></div>
       <div class="hpg">${gauges.map(g => `<button data-k="${g.k}" id="hpg-${g.k}" aria-label="${esc(g.n)}"><svg viewBox="0 0 160 118" aria-hidden="true">
         <path class="tr" d="${arc(A0, A1, 66)}"/><path class="ok" d="${arc(ang(g, g.a), ang(g, g.b), 66)}"/>${ticks}
         <line class="nd" x1="80" y1="80" x2="80" y2="30"/><circle class="hub" cx="80" cy="80" r="6"/>
@@ -5221,6 +5291,7 @@ class ProxonPanel extends HTMLElement {
       if (ice) { ice.addEventListener("click", iceOpen); ice.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); iceOpen(); } }); }
       this._hpDay = null; this._hpFetch();
     }, () => {
+      this._whyDraw("cool");
       const runs = (this.num("DrehzahlKompressor") || 0) > 0, list = this._hpGauges();
       let off = null;
       for (const g of list) {
@@ -5703,7 +5774,7 @@ class ProxonPanel extends HTMLElement {
   }
   _sheetWater(from) {
     const t = this.t, n = this.st("SollWassertemperatur");
-    this._openSheet(`<h3>${t.water}</h3><p class="sub" id="w-sub"></p><p class="hint" id="w-stop" hidden></p>
+    this._openSheet(`<h3>${t.water}</h3><p class="sub" id="w-sub"></p><div class="why" id="why" hidden></div><p class="hint" id="w-stop" hidden></p>
       ${n ? `<div class="row"><span class="row-label">${t.waterTarget}</span><div class="stepper"><button id="wt-dn" aria-label="${t.colder}">−</button><output class="num" id="wt-out"></output><button id="wt-up" aria-label="${t.warmer}">+</button></div></div>` : ""}
       ${this.id("T300Betriebsart") ? this._sw("s-pump", t.pump, t.pumpSub) : ""}${this.id("E-Heizstab") ? this._sw("s-heater", t.heater, t.heaterSub) : ""}
       ${this.st("T300Verdampfer") ? `<button class="day jump" id="w-t3"><span>${t.t3.title}</span><span class="num" id="w-t3-st"></span></button>` : ""}
@@ -5713,6 +5784,7 @@ class ProxonPanel extends HTMLElement {
       ["s-pump", "s-heater"].forEach((id, i) => { const b = this.$(id); if (b) b.addEventListener("click", () => (i ? this._rodToggle() : this._toggle("T300Betriebsart"))); });
       this.$("w-more").addEventListener("click", () => this._sheetAll("water", from));
     }, () => {
+      this._whyDraw("water");
       setText(this.$("w-sub"), `${this.$("w-temp").textContent}, ${t.bottom} ${this.$("w-bottom").textContent}`);
       // which temperature stops the heat pump on this unit (learned when it stops; "full at" follows it)
       const full = this.st("WarmwasserVollUm"), stop = full ? (full.attributes || {}).stop_sensor : undefined, has = !!full && !!this.st("WarmwasserUntenTemperatur");

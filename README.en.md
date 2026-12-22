@@ -52,6 +52,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Warm at** – a room below its target shows on its tile when it will be there; each room learns its pace.
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
 - **Window open** – seen from the falling temperature, sensor per room.
+- **Why right now?** – ventilation, hot water and cooling say which automation is at work, why and what comes next.
 - **Mould watch** – per room the humidity at the coldest spot of its walls; a notice when at risk, more ventilation if you like.
 - **Heating panel check** – a notice when a panel heats for over 3 h and the room doesn't get warmer.
 - **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
