@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target. Monthly and weekly report in the same style, pointing to the Review tab. Control desk on a phone: a bar to jump between unit, air, hot water and rooms; each page only as tall as its content. Fixed: singular for one day, setting, start or difference.
+**New in 2.1.1:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target. Monthly and weekly report in the same style, pointing to the Review tab. Control desk on a phone: a bar to jump between unit, air, hot water and rooms; each page only as tall as its content. Fixed: singular for one day, setting, start or difference.
 
 **New in 2.1.0:** contains everything from 2.1.0b1 and 2.1.0b2: quick actions on the start page; save and put back the unit's settings; settings check after a power cut; review: faults, changes (put back, effect after a week), filter changes; energy flow; bypass watch, cooling dew point watch, outdoor sensor check against the weather service; copy a room plan; T300 display standby; steadier hot water full at. Fixed: room plan showed the default plan for further rooms.
 
@@ -332,7 +332,8 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.1.1
+
 - Beschriftungen in normaler Schreibung statt gesperrter Großbuchstaben (Leitstand, Kachelwand, Energiefluss, Dashboard-Karte)
 - Texte ohne Mittelpunkte, Gedankenstriche und Pfeile hinter Links
 - Haus-Check und Meilensteine ohne Kasten in der Karte
