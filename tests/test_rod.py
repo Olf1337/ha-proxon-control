@@ -48,7 +48,7 @@ def test_report_line() -> None:
     days = [{"d": f"2026-11-{i:02d}", "t": 3.0, "kwh": 40.0, "cop": 4.0, "rod": 1, "rod_h": 0.5, "rod_kwh": 0.75, "rod_ct": 22.5,
              "rod_boost_h": 0.25} for i in range(1, 31)]
     title, text = REP.render(days, 2026, 11, "de")
-    assert "Heizstab: **22,5 kWh** in 15,0 h · 6,75 € · davon Boost 7,5 h" in text
+    assert "Heizstab: **22,5 kWh** in 15,0 h, 6,75 €, davon Boost 7,5 h" in text
     _, text_en = REP.render([{k: v for k, v in d.items() if not k.startswith("rod")} for d in days], 2026, 11, "en")
     assert "heater" not in text_en
 

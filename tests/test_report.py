@@ -29,13 +29,13 @@ def test_summary_of_a_month() -> None:
 def test_report_text_with_costs_gas_and_last_year() -> None:
     days = month(2025, 11, 30, cop=3.0) + month(2026, 11, 30)
     title, text = R.render(days, 2026, 11, "de", price_ct=30.0, compare_ct=12.0)
-    assert title == "Proxon – November 2026"
-    assert "Wärme: **1 050 kWh**" in text and "Strom: **300 kWh** · COP **3,5**" in text
-    assert "Kosten: **90,00 €** · 36 € weniger als mit Gas" in text  # 1050 kWh x 12 ct = 126 € against 90 €
+    assert title == "Proxon: November 2026"
+    assert "Wärme: **1 050 kWh**" in text and "Strom: **300 kWh**, COP **3,5**" in text
+    assert "Kosten: **90,00 €**, 36 € weniger als mit Gas" in text  # 1050 kWh x 12 ct = 126 € against 90 €
     assert "kältester Tag -2,0 °C am 05.11." in text and "Abtauen: 60-mal" in text
-    assert "Vorjahresmonat: COP 3,0, 1 050 kWh Wärme" in text and "aus 30 von 30 Tagen" in text and "Monatsrückblick" in text
+    assert "Vorjahresmonat: COP 3,0, 1 050 kWh Wärme" in text and "Aus 30 von 30 Tagen." in text and "Proxon → Rückblick" in text
     title, text = R.render(month(2026, 11, 30, cop=2.0), 2026, 11, "en", price_ct=40.0, compare_ct=8.0)
-    assert title == "Proxon – November 2026" and "126 € more than with gas" in text and "Same month" not in text
+    assert title == "Proxon: November 2026" and "126 € more than with gas" in text and "Same month" not in text
     _, text = R.render([{"d": f"2026-11-{i + 1:02d}", "kwh": 10.0} for i in range(10)], 2026, 11, "en")
     assert "Power" not in text and "Outdoor" not in text  # no COP and no outdoor temperature: only the heat
 
@@ -56,8 +56,8 @@ async def test_sent_once_on_the_first_and_to_the_phone(hass: HomeAssistant, devi
         await hass.async_block_till_done(wait_background_tasks=True)
         if when.startswith("2026-12-01 07"):
             assert notes() == [] and sent == []  # not before 8 am
-    assert len(notes()) == 1 and notes()[0]["title"] == "Proxon – November 2026"
-    assert len(sent) == 1 and sent[0].data["title"] == "Proxon – November 2026" and "**" not in sent[0].data["message"]
+    assert len(notes()) == 1 and notes()[0]["title"] == "Proxon: November 2026"
+    assert len(sent) == 1 and sent[0].data["title"] == "Proxon: November 2026" and "**" not in sent[0].data["message"]
 
 
 async def test_switched_off_but_the_button_still_sends(hass: HomeAssistant, device, freezer) -> None:

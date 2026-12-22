@@ -63,9 +63,9 @@ def week(start: date, cop: float = 4.0, rod_h: float = 0.0) -> list[dict]:
 def test_weekly_report() -> None:
     monday = date(2026, 12, 7)
     title, text = REP.render_week([*week(monday - timedelta(days=7), cop=5.0), *week(monday, rod_h=1.0)], monday, "de", 30.0)
-    assert title == "Proxon – Woche 07.12. bis 13.12."
-    assert "Wärme: **280 kWh**" in text and "Strom: **70 kWh** · COP **4,0** (Vorwoche COP 5,0)" in text and "Kosten: **21,00 €**" in text
-    assert "Heizstab: **10,5 kWh** in 7,0 h · davon Boost 3,5 h · Heizstab lief an 7 Tagen" in text and "Abtauen: 21-mal" in text
+    assert title == "Proxon: Woche 07.12. bis 13.12."
+    assert "Wärme: **280 kWh**" in text and "Strom: **70 kWh**, COP **4,0** (Vorwoche COP 5,0)" in text and "Kosten: **21,00 €**" in text
+    assert "Heizstab: **10,5 kWh** in 7,0 h, davon Boost 3,5 h, Heizstab lief an 7 Tagen" in text and "Abtauen: 21-mal" in text
     assert REP.render_week(week(monday)[:3], monday, "de") is None
     assert REP.last_monday(date(2026, 12, 17)) == date(2026, 12, 7)
 
@@ -82,7 +82,7 @@ async def test_weekly_report_sent_once_on_monday(hass: HomeAssistant, device) ->
     await rep._async_week_due(datetime(2026, 12, 14, 7, 0))  # before 8 am
     await rep._async_week_due(datetime(2026, 12, 14, 9, 0))
     await rep._async_week_due(datetime(2026, 12, 14, 10, 0))  # once only
-    assert sent == [("week", "Proxon – week Dec 07 to Dec 13")] or sent == [("week", "Proxon – Woche 07.12. bis 13.12.")]
+    assert sent == [("week", "Proxon: week Dec 07 to Dec 13")] or sent == [("week", "Proxon: Woche 07.12. bis 13.12.")]
     await rep._async_week_due(datetime(2026, 12, 17, 9, 0))  # Thursday: too late for a new one
     assert len(sent) == 1
     with pytest.raises(HomeAssistantError):  # the button with too few days

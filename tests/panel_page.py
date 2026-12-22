@@ -923,7 +923,8 @@ def check(page, data: dict) -> dict:
       // settings that differ after a break: one is "ist 1 Einstellung", more are "sind 2 Einstellungen"
       const o = p.id('EinstellungenNachAusfall'); res.outage = [];
       if (o) {{ const was = h.states[o];
-        for (const n of [1, 2]) {{ h.states = {{ ...h.states, [o]: {{ ...was, state: 'on', attributes: {{ ...was.attributes, on: new Date().toISOString(), changes: Array(n).fill({{}}) }} }} }}; p.hass = {{ ...h }}; await wait(100);
+        for (const n of [1, 2]) {{ const attributes = {{ ...was.attributes, on: new Date().toISOString(), changes: Array(n).fill({{}}) }};
+          h.states = {{ ...h.states, [o]: {{ ...was, state: 'on', attributes }} }}; p.hass = {{ ...h }}; await wait(100);
           const oe = [...R.querySelectorAll('#alerts .alert')].find(b => b.textContent.includes('Unterbrechung')); res.outage.push(oe ? oe.textContent.trim() : null); }}
         h.states = {{ ...h.states, [o]: was }}; p.hass = {{ ...h }}; }}
       return res; }}""")

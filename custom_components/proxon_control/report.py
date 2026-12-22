@@ -33,24 +33,24 @@ LAST_WEEKDAY_TO_SEND = 2  # the weekly report on Monday, or until Wednesday when
 TEXT: dict[str, dict[str, Any]] = {
     "de": {
         "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-        "title": "Proxon – {month}", "heat": "Wärme: **{v} kWh**", "power": "Strom: **{v} kWh**", "cop": "COP **{v}**",
+        "title": "Proxon: {month}", "heat": "Wärme: **{v} kWh**", "power": "Strom: **{v} kWh**", "cop": "COP **{v}**",
         "cost": "Kosten: **{v} €**", "saved": "{v} € weniger als mit Gas", "more": "{v} € mehr als mit Gas",
         "outside": "Außen Ø **{v} °C**", "cold": "kältester Tag {v} °C am {d}", "thaw": "Abtauen: {n}-mal",
         "rod": "Heizstab: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "davon Boost {h} h",
-        "last_year": "Vorjahresmonat: COP {cop}, {heat} kWh Wärme", "days": "aus {n} von {of} Tagen",
-        "page": "Alle Karten zum Monat: Seite Proxon → Energie → Monatsrückblick.",
-        "w_title": "Proxon – Woche {a} bis {b}", "w_cop_before": "Vorwoche COP {v}", "w_often": "Heizstab lief an {n} Tagen",
+        "last_year": "Vorjahresmonat: COP {cop}, {heat} kWh Wärme", "days": "Aus {n} von {of} Tagen.",
+        "page": "Alle Karten zum Monat: Seite Proxon → Rückblick.",
+        "w_title": "Proxon: Woche {a} bis {b}", "w_cop_before": "Vorwoche COP {v}", "w_often": "Heizstab lief an {n} Tagen",
         "w_page": "Mehr auf der Seite Proxon → Energie.",
     },
     "en": {
         "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-        "title": "Proxon – {month}", "heat": "Heat: **{v} kWh**", "power": "Power: **{v} kWh**", "cop": "COP **{v}**",
+        "title": "Proxon: {month}", "heat": "Heat: **{v} kWh**", "power": "Power: **{v} kWh**", "cop": "COP **{v}**",
         "cost": "Cost: **{v} €**", "saved": "{v} € less than with gas", "more": "{v} € more than with gas",
         "outside": "Outdoor avg. **{v} °C**", "cold": "coldest day {v} °C on {d}", "thaw": "Defrosts: {n}",
         "rod": "Immersion heater: **{kwh} kWh** in {h} h", "rod_cost": "{v} €", "rod_boost": "boost {h} h of it",
-        "last_year": "Same month last year: COP {cop}, {heat} kWh of heat", "days": "from {n} of {of} days",
-        "page": "All cards of the month: Proxon page → Energy → Month in review.",
-        "w_title": "Proxon – week {a} to {b}", "w_cop_before": "week before COP {v}", "w_often": "immersion heater ran on {n} days",
+        "last_year": "Same month last year: COP {cop}, {heat} kWh of heat", "days": "From {n} of {of} days.",
+        "page": "All cards of the month: Proxon page → Review.",
+        "w_title": "Proxon: week {a} to {b}", "w_cop_before": "week before COP {v}", "w_often": "immersion heater ran on {n} days",
         "w_page": "More on the Proxon page → Energy.",
     },
 }
@@ -113,17 +113,17 @@ def render(days: list[dict], year: int, month: int, language: str, price_ct: flo
     lines = [f"- {t['heat'].format(v=_num(s['heat'], 0, lang))}"]
     if s["power"] is not None:
         lines.append(f"- {t['power'].format(v=_num(s['power'], 0, lang))}"
-                     + (f" · {t['cop'].format(v=_num(s['cop'], 1, lang))}" if s["cop"] else ""))
+                     + (f", {t['cop'].format(v=_num(s['cop'], 1, lang))}" if s["cop"] else ""))
         if price_ct:
             cost = s["power"] * price_ct / 100
             line = f"- {t['cost'].format(v=_num(cost, 2, lang))}"
             if compare_ct:
                 diff = s["heat"] * compare_ct / 100 - cost
-                line += f" · {(t['saved'] if diff >= 0 else t['more']).format(v=_num(abs(diff), 0, lang))}"
+                line += f", {(t['saved'] if diff >= 0 else t['more']).format(v=_num(abs(diff), 0, lang))}"
             lines.append(line)
     if s["t"] is not None and s["cold"]:
         d = date.fromisoformat(s["cold"]["d"])
-        lines.append(f"- {t['outside'].format(v=_num(s['t'], 1, lang))} · "
+        lines.append(f"- {t['outside'].format(v=_num(s['t'], 1, lang))}, "
                      + t["cold"].format(v=_num(s["cold"]["t"], 1, lang), d=d.strftime("%d.%m." if lang == "de" else "%b %d")))
     if s["thaw"]:
         lines.append(f"- {t['thaw'].format(n=s['thaw'])}")
@@ -133,10 +133,10 @@ def render(days: list[dict], year: int, month: int, language: str, price_ct: flo
             parts.append(t["rod_cost"].format(v=_num(rod["cost"], 2, lang)))
         if rod["boost_hours"] > 0:
             parts.append(t["rod_boost"].format(h=_num(rod["boost_hours"], 1, lang)))
-        lines.append(f"- {' · '.join(parts)}")
+        lines.append(f"- {', '.join(parts)}")
     if (before := summary(days, year - 1, month)) and before["cop"]:
         lines.append(f"- {t['last_year'].format(cop=_num(before['cop'], 1, lang), heat=_num(before['heat'], 0, lang))}")
-    lines.append(f"\n_{t['days'].format(n=s['n'], of=s['of'])}_ · {t['page']}")
+    lines.append(f"\n_{t['days'].format(n=s['n'], of=s['of'])}_ {t['page']}")
     return title, "\n".join(lines)
 
 
@@ -166,22 +166,22 @@ def render_week(days: list[dict], monday: date, language: str, price_ct: float |
     title = t["w_title"].format(a=monday.strftime(fmt), b=(monday + timedelta(days=6)).strftime(fmt))
     lines = [f"- {t['heat'].format(v=_num(s['heat'], 0, lang))}"]
     if s["power"] is not None:
-        line = f"- {t['power'].format(v=_num(s['power'], 0, lang))}" + (f" · {t['cop'].format(v=_num(s['cop'], 1, lang))}" if s["cop"] else "")
+        line = f"- {t['power'].format(v=_num(s['power'], 0, lang))}" + (f", {t['cop'].format(v=_num(s['cop'], 1, lang))}" if s["cop"] else "")
         if (before := week_summary(days, monday - timedelta(days=7))) and before["cop"] and s["cop"]:
             line += f" ({t['w_cop_before'].format(v=_num(before['cop'], 1, lang))})"
         lines.append(line)
         if price_ct:
             lines.append(f"- {t['cost'].format(v=_num(s['power'] * price_ct / 100, 2, lang))}")
     if s["t"] is not None:
-        lines.append(f"- {t['outside'].format(v=_num(s['t'], 1, lang))}" + (f" · {t['thaw'].format(n=s['thaw'])}" if s["thaw"] else ""))
+        lines.append(f"- {t['outside'].format(v=_num(s['t'], 1, lang))}" + (f", {t['thaw'].format(n=s['thaw'])}" if s["thaw"] else ""))
     if (rod := s["rod"]) and rod["hours"] > 0:
         parts = [t["rod"].format(kwh=_num(rod["kwh"], 1, lang), h=_num(rod["hours"], 1, lang))]
         if rod["boost_hours"] > 0:
             parts.append(t["rod_boost"].format(h=_num(rod["boost_hours"], 1, lang)))
         if rod["days_on"] >= ROD.OFTEN_MIN:
             parts.append(t["w_often"].format(n=rod["days_on"]))
-        lines.append(f"- {' · '.join(parts)}")
-    lines.append(f"\n_{t['days'].format(n=s['n'], of=7)}_ · {t['w_page']}")
+        lines.append(f"- {', '.join(parts)}")
+    lines.append(f"\n_{t['days'].format(n=s['n'], of=7)}_ {t['w_page']}")
     return title, "\n".join(lines)
 
 
