@@ -254,6 +254,14 @@ def check(page, data: dict) -> dict:
       out.supply = r.getElementById('dk-v-T1Zuluft').textContent; out.water = r.getElementById('dk-w-mid').textContent;
       out.channels = r.querySelectorAll('#dk-chan .dk-ch').length; out.rooms = r.querySelectorAll('#floors .room').length;
       out.overflow = Math.max(document.documentElement.scrollWidth, p.scrollWidth) - innerWidth;
+      // the bar over the desk's pages (phone): a tap brings the page into view, the strip is as tall as that page
+      const nav = r.getElementById('dk-nav'), box = r.getElementById('dk-pages'), cur = () => (nav.querySelector('[aria-current="true"]') || {{ dataset: {{}} }}).dataset.go;
+      p._tab('home', true); p._dkPages(); out.nav = [nav.offsetWidth > 0, cur(), box.style.height];
+      if (nav.offsetWidth) {{ box.scrollTo({{ left: box.scrollWidth, behavior: 'instant' }}); p._dkPages();
+        const last = [...nav.children].filter(b => !b.hidden).sort((a, b) => a.style.order - b.style.order).pop().dataset.go;
+        out.navLast = [cur() === last, box.style.height === `${{r.getElementById('dk-' + last).offsetHeight}}px`];
+        box.scrollTo({{ left: 0, behavior: 'instant' }}); p._dkPages(); out.navFirst = cur() !== last;
+        p._dkGo('water'); out.navGo = new Promise(z => setTimeout(() => z(cur()), 900)); }}
       window.calls = [];
       r.querySelector('#dk-levels button[data-n="3"]').click();
       out.level = window.calls.filter(c => c[0] === 'number').map(c => c[2].value);
@@ -266,8 +274,8 @@ def check(page, data: dict) -> dict:
         setTimeout(() => {{ mo.disconnect(); out.quiet = n; out.seen = seen;
           p._config.look = 'glass'; p.hass = {{ ...window.hassFake }};
           out.back = !p.hasAttribute('desk') && r.getElementById('desk').hidden && !!r.getElementById('unit').closest('.top');
-          done(out); }}, 300);
-      }}, 100);
+          Promise.resolve(out.navGo).then(v => {{ out.navGo = v; p._tab('energy', true); done(out); }}); }}, 300);
+      }}, 1000);
     }})""")
     page.wait_for_timeout(200)
 

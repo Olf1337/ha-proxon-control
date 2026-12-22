@@ -18,7 +18,7 @@ const TEXT = {
         empty: "Noch keine Tage. Die Kurve füllt sich mit jedem Tag, an dem die Wärmepumpe läuft." },
       hrs: { t: "Betriebsstunden", heat: "Heizen", cool: "Kühlen", thaw: "Abtauen", pre: "Vorwärmung", share: "{p} % der Heizzeit" },
       ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "nach dem Verdampfer", sucSh: "Überhitzung {v} K", defrost: "Abtauen", ice: "Vereisung", iceSub: "Druckdifferenz am Verdampfer {p} Pa, abgetaut wird ab {s} Pa", iceSet: "Start bei {a}–{b} Pa (je nach Luftmenge), Ende bei Verdampfer {t}, frühestens alle {m} min, Kompressor dabei {c} %", supplyMax: "Zuluft höchstens {t} (Einstellung der Anlage)", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", heat: "Wärme", curve: "COP-Kennlinie", curveNote: "COP Gesamtgerät je Tag über der Außentemperatur. Punkte: deine Tage ({n}), hohl: heute. Linien: Datenblatt bei 320 m³/h, je Kompressordrehzahl (U/min)", curveEmpty: "Die Punkte kommen mit den Tagen: einer je Tag, sobald der Kompressor eine Weile gelaufen ist. Linien: Datenblatt bei 320 m³/h.", price: "Wärmepreis heute", compare: "(Vergleich {v} ct)", hx: "Wärmetauscher", hpHeat: "Wärmepumpe", fromHx: "aus dem Wärmetauscher", cop: "COP Wärmepumpe", copAll: "COP Gesamtgerät", todayHeat: "Wärme heute", copDay: "COP Wärmepumpe heute", flow: "gerechnet mit {v} m³/h", flowEst: "gerechnet mit geschätzten {v} m³/h. Echte Luftmenge in den Einstellungen unter Lüftung eintragen", defrost: "Abtauen", share: "{n} % der Laufzeit", avg: "Ø {n} min", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich, ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
-    dk: { air: "Luft", water: "Warmwasser", rooms: "Räume, Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft aus den Räumen", supply: "Zuluft in die Räume", fresh: "Frischluft von außen", exhaust: "Fortluft nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min" },
+    dk: { air: "Luft", water: "Warmwasser", rooms: "Räume, Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft aus den Räumen", supply: "Zuluft in die Räume", fresh: "Frischluft von außen", exhaust: "Fortluft nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min", jump: "Springen zu" },
     demo: "Demo: alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", tapValues: "Wert antippen: Verlauf", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t}. Die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage. Die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
@@ -78,6 +78,7 @@ const TEXT = {
         snap: ["Einstellungen sichern", "Raum-Sollwerte, Wochenplan, Warmwasser und mehr, jede Woche von selbst gesichert. Nach einem Service-Besuch mit einem Tipp zurückholen."],
         fx: ["Wirkung einer Änderung", "Eine Woche nach einer Änderung steht darunter, wie viel Strom am Tag danach gebraucht wurde, im Vergleich zur Woche davor, mit dem Wetter."],
         fwlog: ["Filterwechsel", "Jeder Filterwechsel mit Datum und Laufzeit, dazu wie oft im Schnitt gewechselt wird."],
+        dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
@@ -85,6 +86,7 @@ const TEXT = {
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung."],
         ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
+        ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen) und die Filterwechsel."],
         ["Einstellungen", "Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
@@ -236,7 +238,7 @@ const TEXT = {
         empty: "No days yet. The curve fills with every day the heat pump runs." },
       hrs: { t: "Operating hours", heat: "Heating", cool: "Cooling", thaw: "Defrosting", pre: "Preheater", share: "{p} % of the heating time" },
       ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "after the evaporator", sucSh: "superheat {v} K", defrost: "Defrost", ice: "Icing", iceSub: "pressure difference at the evaporator {p} Pa, defrosting starts at {s} Pa", iceSet: "starts at {a}–{b} Pa (by air volume), ends at evaporator {t}, at most every {m} min, compressor {c} % meanwhile", supplyMax: "supply air at most {t} (setting of the unit)", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", heat: "Heat", curve: "COP curve", curveNote: "COP of the whole unit per day over the outdoor temperature. Dots: your days ({n}), hollow: today. Lines: datasheet at 320 m³/h, by compressor speed (rpm)", curveEmpty: "The dots come with the days: one a day, once the compressor has run a while. Lines: datasheet at 320 m³/h.", price: "Heat price today", compare: "(compare {v} ct)", hx: "Heat exchanger", hpHeat: "Heat pump", fromHx: "from the heat exchanger", cop: "COP heat pump", copAll: "COP whole unit", todayHeat: "Heat today", copDay: "COP heat pump today", flow: "counted with {v} m³/h", flowEst: "counted with an estimated {v} m³/h. Enter the real air volume in Settings under Ventilation", defrost: "Defrosts", share: "{n} % of running time", avg: "avg. {n} min", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
-    dk: { air: "Air", water: "Hot water", rooms: "Rooms, actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract from the rooms", supply: "Supply into the rooms", fresh: "Fresh from outside", exhaust: "Exhaust to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm" },
+    dk: { air: "Air", water: "Hot water", rooms: "Rooms, actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract from the rooms", supply: "Supply into the rooms", fresh: "Fresh from outside", exhaust: "Exhaust to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm", jump: "Jump to" },
     demo: "Demo: all values are simulated, no unit is connected.", demoLink: "Connect your unit",
     tapUnit: "tap to adjust", tapValues: "tap a value: history", filterDue: "Filter change due", bypass: "Bypass", bypassOn: "open", offline: "No connection to the unit since {t}. The values are not current.", offlineNow: "No connection to the unit. The values are not current.", noConn: "No connection", filterSoon: "Filter change soon", pumpRuns: "Heat pump running", heaterRuns: "Heater heating", runToday: "today {h}{s}", runTap: "Tap: running time today", fullAt: "full about {t}", fresh: "Fresh air", supply: "Supply", extract: "Extract", exhaust: "Exhaust",
     out: "Outside", house: "House", fanSupply: "Supply fan", fanExhaust: "Extract fan", recovery: "Heat recovery",
@@ -296,6 +298,7 @@ const TEXT = {
         snap: ["Save settings", "Room targets, weekly schedule, hot water and more, saved by itself every week. Put back with one tap after a service visit."],
         fx: ["Effect of a change", "A week after a change it shows how much power a day was used afterwards, against the week before, with the weather."],
         fwlog: ["Filter changes", "Every filter change with date and running time, and how often they are changed on average."],
+        dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
@@ -303,6 +306,7 @@ const TEXT = {
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost."],
         ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
+        ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back) and the filter changes."],
         ["Settings", "Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
@@ -1650,6 +1654,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(230px, 280px); grid-template-rows: var(--dk-rw, auto minmax(430px, auto) auto);
   grid-template-areas: var(--dk-aw, "bar bar bar" "air unit water" "rooms rooms rooms"); color: var(--dk-ink); }
 .dk-pages { display: contents; }
+.dk-nav { display: none; }  /* on a phone only */
 .desk .dk-f { background: var(--dk-panel); min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
 .dk-k { font: 600 12px/1.1 var(--mono); color: var(--dk-ink-3); }
 .dk-n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -1731,7 +1736,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .desk button:focus-visible { outline: 2px solid var(--dk-air); outline-offset: 2px; }
 @media (hover: hover) { .dk-read:hover .v, .dk-over span:hover b, .dk-kv > *:hover b, .dk-stat:hover b { color: var(--dk-air); }
   .dk-levels button:hover:not(:disabled), .dk-btn:hover, .dk-step button:hover, .dk-ch-step button:hover:not(:disabled) { border-color: var(--dk-ink-2); color: var(--dk-ink); } }
-@media (hover: hover) { #dk-vent:hover { border-color: var(--dk-air); color: var(--dk-air); } }
+@media (hover: hover) { .dk-nav button:hover { color: var(--dk-air); } #dk-vent:hover { border-color: var(--dk-air); color: var(--dk-air); } }
 /* medium width: the unit across, air and water side by side under it */
 @media (max-width: 1100px) {
   :host([desk]) .desk { grid-template-columns: 1fr 1fr; grid-template-rows: var(--dk-rm, auto auto auto auto); grid-template-areas: var(--dk-am, "bar bar" "unit unit" "air water" "rooms rooms"); }
@@ -1739,12 +1744,17 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* phone: the lamps on top, the four fields as pages to swipe */
 @media (max-width: 600px) {
   :host([desk]) .desk { display: flex; flex-direction: column; }
-  :host([desk]) .dk-pages { display: flex; gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  :host([desk]) .dk-pages { display: flex; gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    overflow-y: hidden; align-items: flex-start; background: var(--dk-panel); }  /* as tall as the page in view (_dkPages) */
   :host([desk]) .dk-pages::-webkit-scrollbar { display: none; }
-  :host([desk]) .dk-pages > .dk-f { flex: 0 0 92%; scroll-snap-align: start; }
+  :host([desk]) .dk-pages > .dk-f { flex: 0 0 92%; scroll-snap-align: start; box-shadow: 1px 0 0 var(--dk-rule); }
+  .dk-nav { display: flex; background: var(--dk-panel); }
+  .dk-nav button { flex: 1 1 auto; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--dk-ink-2); font: 600 12px var(--mono); cursor: pointer; }
+  .dk-nav button[aria-current="true"] { color: var(--dk-ink); box-shadow: inset 0 -2px 0 var(--dk-air); }
+  .dk-nav button:focus-visible { outline-offset: -2px; }
   :host([desk]) .dk-pages > .dk-unit { order: -1; }  /* the unit first */
   .dk-big { font-size: 38px; }
-  /* the pages are as tall as the rooms: what is on them stays together at the top */
+  /* what is on a page stays together at the top */
   .dk-gauge { flex: none; min-height: 380px; }
   .dk-unit { justify-content: flex-start; }
   .dk-unit .unit-tap { flex: none; }
@@ -1860,11 +1870,11 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
-const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
+const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["home", "dk-nav"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
 const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
@@ -2005,7 +2015,9 @@ class ProxonPanel extends HTMLElement {
             <button class="dk-stat" id="dk-health"><i class="led" id="dk-health-led"></i>${t.hc.title}</button>
             <button class="dk-stat" data-k="T3Frischluft">${t.dk.outside} <b class="dk-n" id="dk-out">–</b></button>
           </div>
-          <div class="dk-pages">
+          <nav class="dk-nav" id="dk-nav" aria-label="${t.dk.jump}">${[["unit", t.dk.unit], ["air", t.dk.air], ["water", t.dk.water], ["rooms", t.rooms]].map(([k, n]) =>
+            `<button data-go="${k}">${n}</button>`).join("")}</nav>
+          <div class="dk-pages" id="dk-pages">
             <section class="dk-f dk-air" id="dk-air" aria-label="${t.dk.air}">
               <div class="dk-head"><span class="dk-k">${t.dk.air}</span><span class="dk-k dk-n" id="dk-air-sub" style="color: var(--dk-air)"></span></div>
               ${[["T7Abluft", "extract"], ["T1Zuluft", "supply"], ["T3Frischluft", "fresh"], ["T4Fortluft", "exhaust"]].map(([k, n]) =>
@@ -2208,6 +2220,10 @@ class ProxonPanel extends HTMLElement {
     this.$("tab-settings").addEventListener("click", () => this._tab("settings"));
     this.$("tab-review").addEventListener("click", () => this._tab("review"));
     // the ventilation sheet (level, mode, week program …) has its own key, besides a tap on the diagram's free area
+    this.$("dk-nav").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) this._dkGo(b.dataset.go); });
+    this.$("dk-pages").addEventListener("scroll", () => this._dkPages(), { passive: true });
+    this._dkRo = new ResizeObserver(() => this._dkPages());
+    for (const x of this.$("dk-pages").children) this._dkRo.observe(x);
     for (const k of ["vent-open", "dk-vent"]) this.$(k).addEventListener("click", () => this._sheetVentilation(this.$(k)));
     // the heat pump's sheet (heat, COP, cycles, defrosts) has its own key too: a tap on its tile or coils isn't obvious
     this.$("hp-open").addEventListener("click", () => this._sheetHeatPump(this.$("hp-open")));
@@ -2609,6 +2625,8 @@ class ProxonPanel extends HTMLElement {
     const dk = $("desk"), set = (k, v) => { if (dk.style.getPropertyValue(k) !== v) dk.style.setProperty(k, v); };
     set("--dk-aw", W.join(" ")); set("--dk-rw", hw.join(" ")); set("--dk-am", M.join(" ")); set("--dk-rm", hm.join(" "));
     $("dk-unit").style.order = pos("unit"); $("dk-air").style.order = String(+pos("unit") + 1); $("dk-water").style.order = pos("water"); $("dk-rooms").style.order = pos("rooms");
+    for (const b of $("dk-nav").children) { const o = $(`dk-${b.dataset.go}`).style.order; if (b.style.order !== o) b.style.order = o; }
+    this._dkPages();
     // single rooms and "all heating elements": dimmed while editing, with an eye to bring them back
     const rOrd = this._roomOrder(), setOrder = (el, n) => { const v = String(rOrd.indexOf(n)); if (el.style.order !== v) el.style.order = v; };
     for (const [n, tile] of this._rooms) { tog(tile.el, "lay-off", L.rooms.includes(n)); setOrder(tile.el, n); }
@@ -4010,8 +4028,27 @@ class ProxonPanel extends HTMLElement {
     const T = this.t.tour, N = this.t.news;
     this._tourNews = news || null;
     this._steps = news ? news.map(([k, tab, id, sec]) => ({ tab, id, sec, h: N.items[k][0], x: N.items[k][1] }))
-      : TOUR.map(([tab, id], i) => ({ tab, id, h: T.steps[i][0], x: T.steps[i][1] }));
+      : TOUR.map(([tab, id], i) => ({ tab, id, h: T.steps[i][0], x: T.steps[i][1] })).filter(s => s.id !== "dk-nav" || this._dkPhone());
     this._tour(0);
+  }
+  // the control desk on a phone: which of its pages is in view (the one nearest to the middle), marked in the bar above; the
+  // strip is only as tall as that page. Elsewhere the fields are a grid and nothing is set
+  _dkPages() {
+    const box = this.$("dk-pages"), nav = this.$("dk-nav"); if (!box || !nav) return;
+    const height = v => { if (box.style.height !== v) box.style.height = v; };
+    if (!nav.offsetWidth) { height(""); return; }
+    const r = box.getBoundingClientRect(), mid = r.left + r.width / 2; let at = null, dist = Infinity;
+    for (const x of box.children) { const q = x.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - mid); if (q.width && d < dist) { dist = d; at = x; } }
+    for (const b of nav.children) {
+      const x = this.$(`dk-${b.dataset.go}`), on = x === at;
+      setHidden(b, !x.offsetWidth); setAttr(b, "aria-current", on);
+    }
+    if (at) height(`${at.offsetHeight}px`);
+  }
+  _dkPhone() { return PHONE.matches && this.hasAttribute("desk"); }
+  _dkGo(k) {
+    const box = this.$("dk-pages"), x = this.$(`dk-${k}`);
+    box.scrollTo({ left: box.scrollLeft + x.getBoundingClientRect().left - box.getBoundingClientRect().left, behavior: reduceMotion.matches ? "auto" : "smooth" });
   }
   _tourTarget(i) {
     const { tab, id, sec } = this._steps[i]; if ((this._current || "home") !== tab) this._tab(tab, true);
@@ -4080,7 +4117,7 @@ class ProxonPanel extends HTMLElement {
       seen = [];
     }
     this._newsIds = seen;
-    const fresh = NEWS.filter(n => !seen.includes(n[0]) && (this.t.news.items[n[0]]));
+    const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()));
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
   }

@@ -109,6 +109,11 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert dk["on"] and dk["top"] == "none" and dk["supply"].startswith("46") and dk["water"][0].isdigit(), f"{width}: desk {dk}"
         assert dk["channels"] == dk["rooms"] > 0 and dk["overflow"] <= 0 and dk["level"] == [3], f"{width}: desk {dk}"
         assert dk["quiet"] == 0 and dk["back"], f"{width}: desk {dk}"
+        if width == "phone":
+            assert dk["nav"][0] and dk["nav"][1] and dk["nav"][2].endswith("px"), f"{width}: desk bar {dk}"
+            assert dk["navLast"] == [True, True] and dk["navFirst"] and dk["navGo"] == "water", f"{width}: desk bar {dk}"
+        else:
+            assert dk["nav"] == [False, None, ""], f"{width}: no desk bar {dk}"
         csv = r["energy_csv_cmp"]
         assert csv[0].endswith(";Summe (kWh);Vorwoche (kWh)") and csv[1].endswith(";10,000;5,000") and csv[2].endswith(";4,000;5,000"), csv
         assert r["water_gap"] < 40, f"{width}: empty strip below the hot-water target ({r['water_gap']} px)"
@@ -199,7 +204,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
                                                   "cooldew", "outage", "outdoor"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
-                                       "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor"]], f"{width}: news for a new user {nw_}"
+                                       "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
