@@ -920,6 +920,12 @@ def check(page, data: dict) -> dict:
         res.moldAlert = ma ? ma.textContent.trim() : null; if (ma) {{ ma.click(); await wait(600); }}
         res.moldGo = [p._current, !!R.getElementById('ah-mold')];
         h.states = {{ ...h.states, [m]: {{ ...h.states[m], state: 'off' }} }}; p.hass = {{ ...h }}; p._tab('home', true); }}
+      // settings that differ after a break: one is "ist 1 Einstellung", more are "sind 2 Einstellungen"
+      const o = p.id('EinstellungenNachAusfall'); res.outage = [];
+      if (o) {{ const was = h.states[o];
+        for (const n of [1, 2]) {{ h.states = {{ ...h.states, [o]: {{ ...was, state: 'on', attributes: {{ ...was.attributes, on: new Date().toISOString(), changes: Array(n).fill({{}}) }} }} }}; p.hass = {{ ...h }}; await wait(100);
+          const oe = [...R.querySelectorAll('#alerts .alert')].find(b => b.textContent.includes('Unterbrechung')); res.outage.push(oe ? oe.textContent.trim() : null); }}
+        h.states = {{ ...h.states, [o]: was }}; p.hass = {{ ...h }}; }}
       return res; }}""")
     # an update while the page is open: the new build in the panel's config reloads the page once
     r["reload"] = js("""async () => { const p = window.panel; let n = 0; p._reload = () => { n += 1; };

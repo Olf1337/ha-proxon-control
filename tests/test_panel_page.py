@@ -204,6 +204,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
         assert lm["mold"] and (lm["moldAlert"] or "").startswith("Schimmelgefahr ") and lm["moldGo"] == ["settings", True], f"{width}: mould {lm}"
+        assert "ist 1 Einstellung anders" in (lm["outage"][0] or "") and "sind 2 Einstellungen anders" in (lm["outage"][1] or ""), f"{width}: outage {lm}"
         assert lm["call"] == ["proxon_control", "set_room_limits", {"room": 0, "min_temp": 18, "max_temp": None}], f"{width}: limits {lm}"
         assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"
         nw = r["whats_new"]

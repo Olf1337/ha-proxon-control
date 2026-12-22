@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target.
+**Not released yet:** Page and dashboard card tidied: labels in normal case instead of spaced capitals (Control desk, Tile wall, energy flow); no middle dots, arrows after links or dashes in the texts; house check and milestones without a box inside the card; smallest chart type 11 px; bars and tour move without re-laying out the page, no movement with "reduce motion" in the Control desk; visible focus ring on the living area field. A room warming up shows "at 18:40" above its target. Fixed: singular for one setting or start in the notices and the heater card.
 
 **New in 2.1.0:** contains everything from 2.1.0b1 and 2.1.0b2: quick actions on the start page; save and put back the unit's settings; settings check after a power cut; review: faults, changes (put back, effect after a week), filter changes; energy flow; bypass watch, cooling dew point watch, outdoor sensor check against the weather service; copy a room plan; T300 display standby; steadier hot water full at. Fixed: room plan showed the default plan for further rooms.
 
@@ -339,6 +339,7 @@ nobody home).
 - Kleinste Schrift in Diagrammen jetzt 11 px
 - Balken und Tour bewegen sich flüssiger, im Leitstand ohne Bewegung bei „Bewegung reduzieren“
 - Feld „Wohnfläche“ mit sichtbarem Fokusrahmen
+- Behoben: „sind 1 Einstellungen“ und „1 Starts“, jetzt in der Einzahl
 - Raumkachel: „um 18:40“ über dem Soll, wenn der Raum gerade warm wird
 
 ### Neu in Version 2.1.0
