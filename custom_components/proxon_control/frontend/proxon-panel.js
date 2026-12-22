@@ -1009,6 +1009,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 .sa-item { min-width: 0; display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 9px 10px; border-radius: 18px; text-align: left; cursor: pointer; }
 .sa-item[aria-current="true"] { background: var(--glass-strong); box-shadow: 0 1px 3px var(--shade-08); }
 .sa-item::after { content: "›"; color: var(--fg-3); font-size: 1.2rem; }
+@media (hover: hover) { :host .sa-item:hover .sa-t b, :host .sa-item:hover::after { color: var(--accent); } }
 .sa-t { flex: 1; min-width: 0; }
 /* the search above the list: its hits take the list's place while something is typed */
 .sa-q { width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 4px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--fg); font: 1rem var(--font); }
