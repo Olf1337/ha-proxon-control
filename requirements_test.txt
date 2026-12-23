@@ -1,6 +1,6 @@
 # pinned so a new release of the test package does not break the checks unnoticed; updated by Dependabot
 pytest-homeassistant-custom-component==0.13.375
 # newer ones lack what the test package patches (recover_adapter); drop this line with a newer test package
-habluetooth==7.1.3
+habluetooth==9.0.0
 # the browser test of the Proxon page (tests/test_panel_page.py); it uses the installed Google Chrome, no browser download
 playwright==1.66.0
