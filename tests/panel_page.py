@@ -832,6 +832,17 @@ def check(page, data: dict) -> dict:
       p._tab('home'); await new Promise(r => setTimeout(r, 600)); return out;
     }}""")
     # the edit mode: hide the hot water, move the rooms to the top, hide a room; saved for the user, back to all with "Reset"
+    # tiles and buttons lean towards a mouse, not towards a finger, and lie flat again when the mouse leaves; the hot water card stays flat
+    r["tilt"] = js(f"""async () => {{
+      const R = {root}, out = [], wait = ms => new Promise(d => setTimeout(d, ms));
+      const move = async (el, type) => {{ const b = el.getBoundingClientRect();
+        el.dispatchEvent(new PointerEvent('pointermove', {{ bubbles: true, composed: true, pointerType: type, clientX: b.left + 1, clientY: b.top + 1 }})); await wait(250); }};
+      const room = R.querySelector('.rooms > .room'), chip = R.getElementById('c-chip'), water = R.getElementById('water');
+      await move(room, 'touch'); out.push(room.style.transform);
+      await move(room, 'mouse'); out.push(room.style.transform.includes('rotateX(-'));
+      await move(chip, 'mouse'); out.push(chip.style.transform.includes('rotateX(-'));
+      await move(water, 'mouse'); out.push(water.style.transform);
+      await wait(900); out.push(room.style.transform + chip.style.transform); return out; }}""")
     r["edit"] = js(f"""async () => {{
       const s = {root}, p = window.panel, top = id => s.getElementById(id).getBoundingClientRect().top, shown = el => getComputedStyle(el).display !== 'none';
       p._config.look = 'glass'; p._update(); window.ws = [];

@@ -1945,7 +1945,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   :host([tiles]) .unit-temps div { display: flex; flex-direction: column; justify-content: space-between; }
 }
 /* rooms: a row to swipe through, each tile in its own temperature; the tapped one grows and shows - and + */
-:host([tiles]) .rooms { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 10px; scrollbar-width: thin; }
+:host([tiles]) .rooms { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 6px; padding: 6px 6px 10px; margin: -4px -4px 0; scrollbar-width: thin; }
 :host([tiles]) .rooms > .room { flex: 0 0 var(--tile-w); scroll-snap-align: start; background: var(--rt, var(--surface)) !important; min-height: var(--tile-h);
   display: flex; flex-direction: column; justify-content: space-between; transition: flex-basis 260ms cubic-bezier(.22,1,.36,1), opacity 200ms ease-out; }
 :host([tiles]) .rooms > .room.open { flex-basis: 300px; border: 2px solid var(--accent) !important; }
@@ -2079,6 +2079,8 @@ let LOADED_BUILD = null;  // the build of this script (the first one the page sa
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
 const TOUR = [["home", "status"], ["home", "floors"], ["home", "unit-card"], ["home", "water"], ["home", "dk-nav"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
+// what leans towards the mouse: tiles and buttons, not the two large cards (unit, hot water), lists, text links and switches
+const TILT = ".room, .k-room, .chip, .fchip, .e-card, .yr-teaser, .hpg > button, .stepper button, .close, .tour-next, .sf-lv button, .sf-boost, .dk-btn, .dk-read, .dk-levels button, #e-cmp, #e-csv, #e-prev, #e-next, #hs-prev, #hs-next, #sv-dn, #sv-up";
 const PHONE = matchMedia("(max-width: 600px)");
 const tlBand = () => (PHONE.matches ? 160 : 112);  // a band of "all histories": taller on a phone, its labels are larger there
 const PHONE_ORDER = ["rooms", "water", "unit"], WIDE_ORDER = ["rooms", "unit", "water"];  // until the user moves a section: the rooms first
@@ -2105,7 +2107,7 @@ const TANK_L = 300;  // the hot-water heat pump T300 holds 300 litres
 class ProxonPanel extends HTMLElement {
   constructor() {
     super();
-    this.attachShadow({ mode: "open" });
+    this._tilt(this.attachShadow({ mode: "open" }));
     this._built = false; this._rooms = new Map(); this._fnCards = new Map(); this._pending = new Map();
   }
   set panel(p) { this._config = (p && p.config) || {}; this._checkBuild(this._config.build); if (this._hass) this._update(); }
@@ -3384,6 +3386,37 @@ class ProxonPanel extends HTMLElement {
     });
     el.addEventListener("keydown", e => { if (e.target === el && r && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); this._sheetRoom(n, el); } });
     return { el, render };
+  }
+  // with a mouse: tiles and buttons lean a little towards the pointer (not while editing, not with reduced motion). One
+  // listener for the whole page; the larger a tile, the smaller its angle, so every edge lifts by about the same few pixels
+  _tilt(root) {
+    const live = new Map(); let on = null, x = 0, y = 0, frame = 0, last = 0;
+    const step = now => {
+      const k = 1 - Math.exp(-Math.min(50, now - last || 16) / 70); last = now; frame = 0;
+      for (const [el, c] of live) {
+        let rx = 0, ry = 0, z = 1; const w = el.offsetWidth, h = el.offsetHeight, big = Math.max(w, h);
+        if (el === on && el.isConnected && big) {
+          const b = el.getBoundingClientRect(), room = el.classList.contains("room"), lift = room ? 14 : 8, cap = big < 140 ? 9 : room ? 8 : 5;  // the rooms move the most
+          const deg = size => Math.min(cap, Math.asin(Math.min(1, 2 * lift / size)) * 57.3);
+          rx = clamp((y - b.top) / b.height * 2 - 1, -1, 1) * deg(h); ry = clamp(1 - (x - b.left) / b.width * 2, -1, 1) * deg(w);
+          z = el.matches(":active") && el.matches("button, [role=button]") && !el.querySelector("button:active") ? .98 : 1 + Math.min(.02, (room ? 3.6 : 2.2) / big);
+        }
+        c.rx += (rx - c.rx) * k; c.ry += (ry - c.ry) * k; c.z += (z - c.z) * k;
+        const still = Math.abs(rx - c.rx) + Math.abs(ry - c.ry) < .02 && Math.abs(z - c.z) < .0005;
+        if (el !== on && (still || !el.isConnected)) { el.style.transform = ""; live.delete(el); continue; }
+        el.style.transform = `perspective(${Math.round(clamp(big * 3.9, 300, 1600))}px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) scale(${c.z.toFixed(4)})`;
+        if (!still) wake();
+      }
+    };
+    const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
+    const aim = el => { if (el !== on) { on = el; last = performance.now(); if (el && !live.has(el)) live.set(el, { rx: 0, ry: 0, z: 1 }); } if (live.size) wake(); };
+    root.addEventListener("pointermove", e => {
+      x = e.clientX; y = e.clientY;
+      const no = e.pointerType !== "mouse" || reduceMotion.matches || this.hasAttribute("editing");
+      aim(no || !e.target.closest ? null : e.target.closest(TILT));
+    });
+    for (const ev of ["pointerdown", "pointerup"]) root.addEventListener(ev, () => { if (on) wake(); });
+    this.addEventListener("pointerleave", () => aim(null));
   }
   // one step of a room's target: shown at once (tile and sheet); taps in a row are sent once, 0.6 s after the last
   _roomStep(n, d, done) {

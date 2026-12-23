@@ -294,6 +294,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert tl["before"] == [False, "none"] and tl["opened"] == [True, "block", True] and tl["details"], f"{width}: tap opens {tl}"
         assert tl["closed"] == [False, True], f"{width}: a second tap closes the tile again {tl}"
         assert tl["overflow"] <= 0, f"{width}: the tile wall runs out sideways {tl}"
+        assert r["tilt"] == ["", True, True, "", ""], f"{width}: tiles and buttons under the mouse {r['tilt']}"
         ed = r["edit"]
         assert ed["before"] == [True, False, False] and ed["editing"] == [True, True, 9] and not ed["sheet"], f"{width}: edit mode {ed}"
         assert ed["collapsed"] == [True, False], f"{width}: a hidden section shrinks to its bar while editing {ed}"
