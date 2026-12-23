@@ -14,7 +14,7 @@ const TEXT = {
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
-    hps: { thaw: { t: "Abtauen je Tag", y: "Abtauungen", note: "{n} {n|Tag|Tage}, letzte 7 Tage Ø {a} Abtauungen und {k} kWh am Tag{c}", cost: ", {v}",
+    hps: { eff: "Wärme und Effizienz", running: "Laufzeiten", thaw: { t: "Abtauen je Tag", y: "Abtauungen", note: "{n} {n|Tag|Tage}, letzte 7 Tage Ø {a} Abtauungen und {k} kWh am Tag{c}", cost: ", {v}",
         empty: "Noch keine Tage. Die Kurve füllt sich mit jedem Tag, an dem die Wärmepumpe läuft." },
       rp: { t: "Laufverhalten nach Außentemperatur", y: "Stunden am Tag", tip: "{a} bis {b} °C: {h} h am Tag, {n} {n|Start|Starts} am Tag{r}", run: ", je Lauf {m} min", through: "Läuft unter {t} °C fast durch.", short: "Ab {t} °C kurze Läufe, im Schnitt unter 30 Minuten.",
         mid: "Balken: Laufzeit am Tag. Zahl darüber: Starts am Tag. Aus {n} {n|Tag|Tagen}.", empty: "Noch zu wenig Daten. Je Temperaturbereich braucht es 6 Stunden." },
@@ -87,7 +87,7 @@ const TEXT = {
         find: ["Suche in den Einstellungen", "Tipp ein Wort ein, z. B. „Display“, „Bypass“ oder „Stromausfall“. Ein Treffer öffnet die Einstellung; was woanders liegt, steht mit dem Weg dabei."],
         why: ["Warum gerade?", "Tipp auf Lüftung, Warmwasser oder Wärmepumpe: Greift eine Automatik ein, steht dort welche, warum und was danach passiert, mit dem Weg zu ihrer Einstellung."],
         wlog: ["Warmwasser-Protokoll", "Jedes Aufheizen des Speichers mit Dauer, Temperaturen, geschätztem Strom und dem Anteil des Heizstabs."],
-        runs: ["Laufverhalten", "Tipp auf die Wärmepumpe: Dort steht, bei welcher Außentemperatur sie durchläuft und ab wann sie nur kurz läuft."],
+        runs: ["Laufverhalten", "Tipp auf die Wärmepumpe: Unter „Laufzeiten“ steht, bei welcher Außentemperatur sie durchläuft und ab wann sie nur kurz läuft."],
         trial: ["Spar-Versuch", "Findet heraus, ob eine andere Lüftungsstufe oder Warmwasser-Temperatur bei dir wirklich Strom spart. Die Anlage wechselt dafür zwei bis drei Wochen lang mittags hin und her."],
         trialn: ["Spar-Versuch: Nachtabsenkung", "Misst, ob die Nachtabsenkung bei dir Strom spart oder ob das Aufheizen am Morgen alles wieder verbraucht."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
@@ -112,9 +112,9 @@ const TEXT = {
         solar: ["Kühlen, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}"] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis, auch geänderte Einstellungen nach einem Stromausfall oder ein falsch messender Außenfühler."],
+        ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung. Greift eine Automatik ein, steht dort auch, warum."],
         ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
-        ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Spar-Versuch, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen), das Warmwasser-Protokoll und die Filterwechsel."],
@@ -282,7 +282,7 @@ const TEXT = {
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
-    hps: { thaw: { t: "Defrosts per day", y: "defrosts", note: "{n} {n|day|days}, last 7 days avg. {a} defrosts and {k} kWh a day{c}", cost: ", {v}",
+    hps: { eff: "Heat and efficiency", running: "Running times", thaw: { t: "Defrosts per day", y: "defrosts", note: "{n} {n|day|days}, last 7 days avg. {a} defrosts and {k} kWh a day{c}", cost: ", {v}",
         empty: "No days yet. The curve fills with every day the heat pump runs." },
       rp: { t: "Running by outdoor temperature", y: "hours a day", tip: "{a} to {b} °C: {h} h a day, {n} {n|start|starts} a day{r}", run: ", {m} min per run", through: "Runs almost without a stop below {t} °C.", short: "Short runs from {t} °C, under 30 minutes on average.",
         mid: "Bars: running time a day. Number above: starts a day. From {n} {n|day|days}.", empty: "Not enough data yet. Each temperature range needs 6 hours." },
@@ -355,7 +355,7 @@ const TEXT = {
         find: ["Search in the settings", "Type a word, e.g. “display”, “bypass” or “power cut”. A result opens the setting; what is set elsewhere shows the way there."],
         why: ["Why right now?", "Tap ventilation, hot water or the heat pump: while an automation is at work, it says which one, why and what comes next, with the way to its setting."],
         wlog: ["Hot water log", "Every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part."],
-        runs: ["How it runs", "Tap the heat pump: it shows at which outdoor temperature it runs through and from when its runs are short."],
+        runs: ["How it runs", "Tap the heat pump: “Running times” shows at which outdoor temperature it runs through and from when its runs are short."],
         trial: ["Savings test", "Finds out whether another ventilation level or hot-water temperature really saves power in your house. For two to three weeks the unit changes between the two at noon."],
         trialn: ["Savings test: night setback", "Measures whether the night setback saves power in your house, or whether heating up in the morning uses it all again."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
@@ -379,9 +379,9 @@ const TEXT = {
         solar: ["Cooling because of spare solar power", "Surplus now {v} W|Since {s}"] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice, also settings changed after a power cut or an outdoor sensor measuring wrong."],
+        ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost. While an automation is at work, it also says why."],
         ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
-        ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, savings test, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back), the hot water log and the filter changes."],
@@ -659,7 +659,7 @@ const SETTINGS = [
   // read only: how the page reaches the unit, how fast it answers, its last answer and its clock
   { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"]] },
 ];
-const AUTO_COLOR = "#1d8a7a";
+const AUTO_COLOR = "#187566";
 const icon = (id, color) => `<span class="ico" style="background:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg></span>`;
 
 // ---------------- springs ----------------
@@ -731,8 +731,8 @@ const STYLE = `
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 14px; --fs-l: 16px; --fs-xl: 19px; --fs-2xl: 22px; --fs-3xl: 28px; --fs-4xl: 34px;
   --on-accent: #fff; --ink-max: #000; --on-dark-14: rgba(255,255,255,.14); --veil: rgba(8,14,22,.55); --shade-08: rgba(0,0,0,.08); --shade-12: rgba(0,0,0,.12); --shade-18: rgba(0,0,0,.18); --shade-20: rgba(0,0,0,.2); --shade-25: rgba(0,0,0,.25); --shade-30: rgba(0,0,0,.3); --on-dark-90: rgba(255,255,255,.9); --on-dark-88: rgba(255,255,255,.88);
   --bg: #eef1f4; --surface: rgba(255,255,255,.78); --surface-solid: #fff; --line: rgba(20,32,45,.08); --fg: #14202d; --fg-2: #586675;
-  --fg-3: #5f6b77; --accent: #1d8a7a; --fresh: #3b8fd9; --supply: #e08a3c; --extract: #c26d7e; --exhaust: #8b97a4; --cold: #3b82d6;
-  --fine: #1f9d6c; --warm: #d8602f; --flame: #ff6a2b; --water-hot: #f07a3a; --water-cool: #f6c79a; --danger: #d64545;
+  --fg-3: #5f6b77; --accent: #187566; --fresh: #3b8fd9; --supply: #e08a3c; --extract: #c26d7e; --exhaust: #8b97a4; --cold: #3b82d6;
+  --fine: #1f9d6c; --ok-fill: #1a855b; --warm: #d8602f; --flame: #ff6a2b; --water-hot: #f07a3a; --water-cool: #f6c79a; --danger: #d64545;
   --tank-deep: #1c64ad; --tank-mid: #3a8fd6; --tank-top: #6cb8ea;
   --scrim: rgba(10,18,28,.32); --shadow: 0 1px 2px rgba(20,32,45,.06), 0 8px 24px rgba(20,32,45,.06); --sheet-shadow: 0 -10px 40px rgba(10,18,28,.18);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -744,7 +744,7 @@ const STYLE = `
 :host([dark]) {
   --bg: #0e1318; --surface: rgba(28,35,43,.78); --surface-solid: #1c232b; --line: rgba(255,255,255,.07); --fg: #eef2f5; --fg-2: #a3afbb;
   --fg-3: #8d99a6; --accent: #3cc3ab; --fresh: #5aa8ec; --supply: #f0a056; --extract: #d98a9a; --exhaust: #7d8a97; --cold: #5c9ceb;
-  --fine: #3cc08a; --warm: #f07b4a; --flame: #ff7a3d; --water-hot: #f58a4c; --water-cool: #7a5236; --danger: #f06a6a;
+  --fine: #3cc08a; --ok-fill: #1f8f63; --warm: #f07b4a; --flame: #ff7a3d; --water-hot: #f58a4c; --water-cool: #7a5236; --danger: #f06a6a;
   --tank-deep: #123f6e; --tank-mid: #2466a3; --tank-top: #4a95d2;
   --scrim: rgba(0,0,0,.5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); --sheet-shadow: 0 -10px 40px rgba(0,0,0,.5);
   --glass: rgba(34,42,52,.55); --glass-strong: rgba(40,49,60,.82); --edge: rgba(255,255,255,.16); --edge-low: rgba(255,255,255,.05);
@@ -902,7 +902,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .ms-next { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: var(--fs-s); color: var(--fg-2); margin-top: 4px; }
 .ms-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .ms-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
-.e-dash { margin: 2px 4px 0; } :host .e-dash .link:hover { color: var(--accent); }
+.e-dash { margin: 2px 4px 0; } .e-dash .link { padding: 0; font: inherit; font-weight: 600; } :host .e-dash .link:hover { color: var(--accent); }
 :host(:not([kiosk])) .kiosk { display: none !important; }
 :host([kiosk]) .head, :host([kiosk]) .view, :host([kiosk]) .demo, :host([kiosk]) .alerts { display: none !important; }
 :host([kiosk]) .page { max-width: none; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
@@ -1295,9 +1295,12 @@ svg.diagram .dg-hover.on { opacity: 1; }
 #air-wrap [data-k] { transition: color .16s ease; }
 @media (hover: hover) { #air-wrap [data-k]:hover { color: var(--accent); } }
 .c-chip { cursor: pointer; font-family: inherit; }
-.c-chip b, .c-chip #c-ok { transition: color .16s ease; }
-.c-chip #c-ok { color: var(--fg-2); font-weight: 500; }
-@media (hover: hover) { .c-chip:hover b, .c-chip:hover #c-ok { color: var(--accent); } .hc-row:hover b, .hc-row:hover .hc-n { color: var(--accent); } }
+.c-chip b { font-size: var(--fs-m); transition: color .16s ease; } .c-chip { gap: 8px; padding: 7px 14px 7px 8px; }
+.c-ico { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ok-fill); color: var(--on-accent); } .c-ico svg { stroke-width: 3; }
+.c-chip.warn .c-ico { background: var(--warm); } .c-chip.bad .c-ico { background: var(--danger); }
+.c-chip.warn { background: color-mix(in srgb, var(--warm) 16%, var(--glass)) !important; } .c-chip.bad { background: color-mix(in srgb, var(--danger) 20%, var(--glass)) !important; }
+.c-chip #c-op { color: var(--fg-2); font-weight: 500; }
+@media (hover: hover) { .c-chip:hover b { color: var(--accent); } .hc-row:hover b, .hc-row:hover .hc-n { color: var(--accent); } }
 .hc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
 .hc-row { display: grid; grid-template-columns: auto minmax(min-content, 1fr) minmax(0, auto); align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 14px;
   border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--line); color: var(--fg); font: inherit; cursor: pointer; }
@@ -1426,7 +1429,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .room-name { font-size: var(--fs-s); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .room-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-temp { font: 700 var(--fs-4xl)/1.05 var(--font-display); letter-spacing: -.03em; margin-top: 8px; }
-.room-temp small { font-size: var(--fs-l); color: var(--fg-2); font-weight: 600; }
+.room-temp small { font-size: 1em; color: var(--fg-2); font-weight: 600; }  /* as large as the figure: smaller it sat at its foot like an o */
 /* hover like everywhere else: the room's temperature (a tap opens the room) and the − / + keys turn to the accent */
 .room-temp, .rs-btn, .stepper button { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease, box-shadow 120ms ease; }
 @media (hover: hover) {
@@ -1454,7 +1457,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--fg-3); opacity: .5; margin: 4px auto 14px; }
 .sheet h3 { font: 700 var(--fs-xl)/1.15 var(--font-display); letter-spacing: -.02em; margin: 0 0 4px; }
 /* the heat pump sheet: gauges (the unit's range as the scale, the usual range green, the needle on the value now) and today's cycles */
-.hpg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hpg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 520px) { .hpg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hpg button { border: 0; background: color-mix(in srgb, var(--fg) 5%, transparent); border-radius: 16px; padding: 8px 8px 10px; text-align: center; cursor: pointer; color: inherit; min-width: 0; }
 .hpg svg { width: 100%; height: auto; display: block; }
@@ -1671,7 +1674,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpd.hs { touch-action: pan-y; cursor: crosshair; }
 @media (max-width: 600px) {
   .hpd:not(.cop) text, .hpd:not(.cop) .lim { font-size: 21px; }
-  .hpd:not(.cop) .curtx { font-size: 22px; }
+  .hpd:not(.cop) .curtx { font-size: 22px; } svg.hpd.tl .tl-n { font-size: 22px; }
   .hpd.cop text, .hpd.cop .ds-l { font-size: 20px; }
   .hpd.cop .pt { r: 7px; } .hpd.cop .pt.now { r: 8px; }
 }
@@ -1761,7 +1764,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 }
 :host([desk]:not([dark])) {
   --dk-bg: #dfe3e6; --dk-panel: #f6f7f8; --dk-rule: #c9d0d5; --dk-rule-hi: #aab3ba; --dk-ink: #111619; --dk-ink-2: #4b555d; --dk-ink-3: #5b666e;
-  --dk-air: #0a7ea3; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #2f66c8; color-scheme: light;
+  --dk-air: #086a8a; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #2f66c8; color-scheme: light;
 }
 :host([desk]) .backdrop, :host([desk]) .hero, :host([desk]) .top, :host([desk]) #floors, :host([desk]) #status > .chip { display: none !important; }
 :host([desk]) .page { max-width: 1600px; gap: 12px; }
@@ -1897,14 +1900,14 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hero { display: none; }
 :host([tiles]) {
   --bg: #eceef1; --surface: #ffffff; --surface-solid: #ffffff; --line: rgba(18,22,28,.09); --fg: #12161c; --fg-2: #3f4855; --fg-3: #5a6472;
-  --accent: #a8620e; --glass: #ffffff; --glass-strong: #ffffff; --edge: transparent; --edge-low: transparent; --tile-line: rgba(18,22,28,.1);
+  --accent: #965508; --glass: #ffffff; --glass-strong: #ffffff; --edge: transparent; --edge-low: transparent; --tile-line: rgba(18,22,28,.1);
   --shadow: none; --font-display: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif;
 }
 :host([tiles]) { --tile-w: 172px; --tile-h: 168px; --tile-num: 3.2rem; }
 :host([tiles][tl-size="small"]) { --tile-w: 140px; --tile-h: 136px; --tile-num: 2.6rem; }
 :host([tiles][tl-size="large"]) { --tile-w: 212px; --tile-h: 200px; --tile-num: 3.9rem; }
 :host([tiles][tl-accent="blue"]) { --accent: #1f6fb2; }
-:host([tiles][tl-accent="green"]) { --accent: #2e7d4f; }
+:host([tiles][tl-accent="green"]) { --accent: #297247; }
 :host([tiles][tl-accent="rose"]) { --accent: #b2456a; }
 :host([tiles][dark]) {
   --bg: #0c0f14; --surface: #12171e; --surface-solid: #12171e; --line: rgba(255,255,255,.08); --fg: #e9edf2; --fg-2: #c3cad4; --fg-3: #aeb7c4;
@@ -1990,9 +1993,24 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* room tiles with a symbol are as tall as those without */
 .room-name { min-height: 26px; }
 .tank-cap { fill: var(--fg-2); }
-/* a wide hot water card: the three facts side by side instead of an empty half */
-@container page (min-width: 760px) and (max-width: 1099.98px) {
-  #water .a-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 20px; }
+/* a wide hot water card (alone in its row, by its own width): facts, target and the T300's values beside the tank */
+.w-lay { display: contents; }
+@container (min-width: 660px) {
+  #water .w-lay { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; row-gap: 18px; align-content: center; margin-top: 14px; }
+  #water .a-body { display: contents; }
+  :host(:not([x])) #water .tankA { width: 118px; height: 260px; margin-right: 150px; grid-row: 1 / span 3; align-self: center; }
+  :host(:not([x])) #water .a-facts { grid-column: 2; padding-left: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; align-self: end; gap: 20px; }
+  :host(:not([x])) #water #w-temp { display: block; } :host(:not([x])) #water .w-mid-l, :host(:not([x])) #water .w-dot { display: inline; }
+  #water .water-set { grid-column: 2; margin-top: 0; }
+  :host(:not([x])) #water .w-chips { grid-column: 2; margin-top: 0; gap: 8px; align-self: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 1000px) { :host(:not([x])) #water .w-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 1200px) {  /* the target in one line with the facts */
+  #water .w-lay { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 26px; }
+  :host(:not([x])) #water .tankA { grid-row: 1 / span 2; }
+  :host(:not([x])) #water .a-facts .huge { font-size: var(--fs-4xl); }
+  #water .water-set { grid-column: 3; grid-row: 1; align-self: center; border-top: 0; padding-top: 0; }
+  :host(:not([x])) #water .w-chips { grid-column: 2 / -1; }
 }
 .e-tbl .nar { display: none; }
 /* phones: the whole table of months fits (the defrosts' energy only where there is room), and no label is cut off */
@@ -2002,6 +2020,28 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   .unit-chips #ch-hp { padding-right: 28px; } .unit-chips #ch-hp .chev { right: 6px; } .unit-chips .hp-comp { white-space: nowrap; letter-spacing: -.02em; }
 }
 @media (max-width: 374px) { #e-mon .e-tbl th, #e-mon .e-tbl td { padding-left: 4px; letter-spacing: -.01em; } .unit-chips .chip { padding-inline: 10px; } .unit-chips .cl { letter-spacing: -.035em; overflow: visible; } .hp-ice-row { gap: 4px; letter-spacing: -.03em; white-space: nowrap; } }
+/* the heat pump's sheet: the details in folds, the key figure on the closed line */
+.hps-folds { margin-top: 18px; border-bottom: 1px solid var(--line); }
+.hps-more { border-top: 1px solid var(--line); } .hps-more[open] { padding-bottom: 16px; }
+.hps-more summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; font-weight: 600; } .hps-more summary::-webkit-details-marker { display: none; }
+.hps-more summary b { margin-left: auto; font-size: var(--fs-s); font-weight: 500; color: var(--fg-2); }
+.hps-more summary::after { content: "›"; color: var(--fg-3); font-size: var(--fs-l); transition: transform 160ms ease; } .hps-more[open] summary::after { transform: rotate(90deg); }
+.hps-more .hps-h:first-of-type { margin-top: 6px; }
+@media (hover: hover) { .hps-more summary:hover span { color: var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .hps-more summary::after { transition: none; } }
+@media (min-width: 521px) { .hpg .v { font-size: var(--fs-l); } .hpg .s { white-space: normal; } .hpg button { align-self: stretch; align-content: start; display: grid; justify-items: center; } }
+/* the forecast: on a phone "COP" once above its row, not in each of the seven columns */
+.ol-days { grid-template-rows: repeat(7, auto); row-gap: 0; } .ol-day { grid-row: 1 / -1; grid-template-rows: subgrid; } .ol-day > * { margin-top: 3px; }
+.ol-day:nth-child(1) { grid-column: 1; } .ol-day:nth-child(2) { grid-column: 2; } .ol-day:nth-child(3) { grid-column: 3; } .ol-day:nth-child(4) { grid-column: 4; } .ol-day:nth-child(5) { grid-column: 5; } .ol-day:nth-child(6) { grid-column: 6; } .ol-day:nth-child(7) { grid-column: 7; }
+.ol-cop { grid-row: 6; } .ol-thaw { grid-row: 7; } .ol-cap { display: none; }
+@media (max-width: 600px) { .ol-k { display: none; } .ol-cap { display: block; grid-column: 1 / -1; grid-row: 5; margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--fg-2); } }
+/* wide pages: the floors share a line while they fit */
+@container page (min-width: 760px) {
+  #floors { display: flex; flex-wrap: wrap; gap: 20px 24px; } #floors > .ed-bar { flex: 1 0 100%; }
+  #floors > .floor { min-width: 0; align-content: start; flex: var(--n, 1) 1 calc(var(--n, 1) * (var(--tile-w, 168px) + 12px) - 12px); }
+  /* the switch for all panels and the history: under the rooms, not between two floors' headings */
+  .floor-head { display: contents; } .floor > .rooms { order: 1; } .floor-acts { order: 2; justify-self: start; justify-content: flex-start; margin-top: 4px; }
+}
 /* fingers: small buttons and links take a tap 44px high, without looking bigger */
 @media (pointer: coarse), (max-width: 600px) {
   .link, .edit-btn, .c-chip, .rooms-hist, #demo-link, .ch-back, #e-cost-link { position: relative; }
@@ -2022,6 +2062,7 @@ const ARROW_UP = ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'), ARROW_DOWN = ICON('<
 const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICON('<path d="M5 12h14M13 6l6 6-6 6"/>');
 const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
+const CHECK = ICON('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), ALERT = ICON('<path d="M12 5v8M12 18.5v.01"/>');
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
 const MS_SHOWN = 4;  // the milestones shown until "show all" (the newest first)
 const FL_SHOWN = 3;  // faults shown in the review before "show all"
@@ -2036,10 +2077,11 @@ const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
-const TOUR = [["home", "status"], ["home", "unit-card"], ["home", "water"], ["home", "floors"], ["home", "dk-nav"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
+const TOUR = [["home", "status"], ["home", "floors"], ["home", "unit-card"], ["home", "water"], ["home", "dk-nav"], ["energy", "e-grid"], ["review", "e-yr-card"], ["settings", "tab-settings"], ["home", "qa"], ["home", "edit-btn"]];
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 const PHONE = matchMedia("(max-width: 600px)");
-const PHONE_ORDER = ["rooms", "water", "unit"];  // a phone, until the user moves a section: the rooms first, the unit last
+const tlBand = () => (PHONE.matches ? 160 : 112);  // a band of "all histories": taller on a phone, its labels are larger there
+const PHONE_ORDER = ["rooms", "water", "unit"], WIDE_ORDER = ["rooms", "unit", "water"];  // until the user moves a section: the rooms first
 const normLayout = v => {
   const o = v && typeof v === "object" ? v : {}, list = x => (Array.isArray(x) ? x : []);
   const order = [...new Set([...list(o.order).filter(b => BLOCKS.includes(b)), ...BLOCKS])];
@@ -2162,7 +2204,7 @@ class ProxonPanel extends HTMLElement {
         <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
         <div class="status" id="status">
           <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
-          <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="dot" id="c-dot"></span><b id="c-op">–</b><span id="c-ok">${t.ok}</span></button>
+          <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="c-ico" id="c-dot" aria-hidden="true"></span><b id="c-ok">${t.ok}</b><span id="c-op">–</span></button>
         </div>
         <section class="card simple-fan" id="simple-fan" aria-label="${t.simple.fan}"><span class="label">${t.simple.fan}</span>
           <div class="sf-row"><div class="sf-lv" role="group" aria-label="${t.simple.fan}">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div>
@@ -2318,7 +2360,7 @@ class ProxonPanel extends HTMLElement {
               <button class="pill-switch pill-btn chip soft" id="rod" hidden>${ROD_ICON}<span class="pill-text">${t.heater}<small id="rod-left" hidden></small></span><span class="switch" id="rod-sw" aria-hidden="true" aria-checked="false"></span></button></span>
               <span class="working" id="w-working" hidden><svg width="14" height="14" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg><span id="w-who"></span></span>
               <span class="hint" id="w-hint">${t.tapUnit}</span></div>
-            <div class="a-body">
+            <div class="w-lay"><div class="a-body">
               <div class="tankA" data-k="WarmwasserIstTemperatur">
                 <svg viewBox="0 0 150 330" aria-hidden="true">
                   <defs><clipPath id="tank-clip"><rect x="6" y="6" width="138" height="318" rx="56"/></clipPath>
@@ -2350,7 +2392,7 @@ class ProxonPanel extends HTMLElement {
               <span class="chip soft" id="w-ch-fan" data-k="T300LuefterDrehzahl"><span class="cl">${t.t3.fan}</span><b class="num" id="w-fan">–</b></span>
               <span class="chip soft" id="w-ch-evap" data-k="T300Verdampfer"><span class="cl">${t.t3.evap}</span><b class="num" id="w-evap">–</b></span>
             </div>
-            <button class="w-t3-line" id="w-t3-line" aria-haspopup="dialog" aria-label="${t.t3.head}" hidden><i class="cdot" id="w-line-dot"></i><b>${t.t3.open}</b><span class="num" id="w-line-v"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button class="w-t3-line" id="w-t3-line" aria-haspopup="dialog" aria-label="${t.t3.head}" hidden><i class="cdot" id="w-line-dot"></i><b>${t.t3.open}</b><span class="num" id="w-line-v"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
           </div>
         </section>
         <div id="floors"></div>
@@ -2661,7 +2703,7 @@ class ProxonPanel extends HTMLElement {
     L[list] = L[list].includes(v) ? L[list].filter(x => x !== v) : [...L[list], v];
     this._setLayout(L);
   }
-  _order() { const L = this._layout; return L.moved ? L.order : PHONE.matches ? [...PHONE_ORDER] : [...BLOCKS]; }
+  _order() { const L = this._layout; return L.moved ? L.order : PHONE.matches ? [...PHONE_ORDER] : this.hasAttribute("desk") ? [...BLOCKS] : [...WIDE_ORDER]; }  // the control desk shows everything at once
   _hasBlock(b) { return b === "water" ? !this.$("water").hidden : b === "rooms" ? this._rooms.size > 0 : true; }
   _moveBlock(b, d) {  // past the neighbour that shows here (without a T300 the hot water isn't one)
     const L = normLayout(this._layout); L.order = this._order(); L.moved = true;  // from what the user sees (a phone's own start order)
@@ -2798,7 +2840,11 @@ class ProxonPanel extends HTMLElement {
       if (btn.disabled !== no) btn.disabled = no;
     });
     tog(this.shadowRoot.querySelector(".allel"), "lay-off", off("allel"));
-    this.shadowRoot.querySelectorAll("#floors .floor").forEach(f => tog(f, "lay-off", !f.querySelector(".room:not(.lay-off)")));
+    this.shadowRoot.querySelectorAll("#floors .floor").forEach(f => {
+      const n = String(Math.max(1, f.querySelectorAll(ed ? ".room" : ".room:not(.lay-off)").length));
+      tog(f, "lay-off", !f.querySelector(".room:not(.lay-off)"));
+      if (f.style.getPropertyValue("--n") !== n) f.style.setProperty("--n", n);  // floors share a line as wide as their rooms
+    });
     this.shadowRoot.querySelectorAll(".ed-eye").forEach(eye => {
       const n = eye.dataset.room ? +eye.dataset.room : null, hidden = n === null ? off("allel") : L.rooms.includes(n);
       icon(eye, hidden ? EYE_OFF : EYE);
@@ -2846,7 +2892,8 @@ class ProxonPanel extends HTMLElement {
     const by = (this.st("Bypass") || {}).state === "on";
     this.$("bypass").style.display = by ? "" : "none";
     this.shadowRoot.querySelector("svg.diagram").classList.toggle("by", by);
-    this.$("c-dot").style.background = fault || this._offline ? "var(--danger)" : filter || hcWarn ? "var(--warm)" : "var(--fg-3)";
+    const health = fault || this._offline ? "bad" : filter || hcWarn ? "warn" : "ok";  // colour and symbol: the page's first answer
+    setAttr(this.$("c-chip"), "class", `chip c-chip ${health}`); this.$("c-dot").pxHtml = health === "ok" ? CHECK : ALERT;
     // unit: the four airs at the pipe ends, the bands coloured from inlet to outlet
     const tc = this._tempColor.bind(this), tF = this.num("T3Frischluft"), tZ = this.num("T1Zuluft"), tA = this.num("T7Abluft"), tO = this.num("T4Fortluft");
     [["fresh", "T3Frischluft"], ["supply", "T1Zuluft"], ["extract", "T7Abluft"], ["exhaust", "T4Fortluft"]].forEach(([el, k]) => {
@@ -4227,8 +4274,8 @@ class ProxonPanel extends HTMLElement {
     this.$("ol-days").pxHtml = days.map(d => { const day = new Date(`${d.d}T12:00:00`), h = Math.round(((d.power || 0) / top) * 64), t = Math.round(d.t) || 0;
       return `<div class="ol-day${t <= 0 ? " frost" : ""}"><span class="ol-wd">${esc(day.toLocaleDateString(lang, { weekday: "short" }))}</span>
         <span class="ol-t">${this.fmt(t, 0)}°</span><span class="ol-bar"><i style="height:${Math.max(3, h)}px"></i></span>
-        <b>${this.fmt(d.power || 0, 1)}</b>${d.cop ? `<span class="ol-cop">COP ${this.fmt(d.cop, 1)}</span>` : ""}
-        ${d.thaw >= 1 ? `<span class="ol-thaw" title="${esc(fill(O.thaw, { n: d.thaw }))}">${flake}${this.fmt(d.thaw, 0)}</span>` : ""}</div>`; }).join("");
+        <b>${this.fmt(d.power || 0, 1)}</b>${d.cop ? `<span class="ol-cop"><span class="ol-k">COP </span>${this.fmt(d.cop, 1)}</span>` : ""}
+        ${d.thaw >= 1 ? `<span class="ol-thaw" title="${esc(fill(O.thaw, { n: d.thaw }))}">${flake}${this.fmt(d.thaw, 0)}</span>` : ""}</div>`; }).join("") + (days.some(d => d.cop) ? '<span class="ol-cap" aria-hidden="true">COP</span>' : "");
   }
   _updateYear() {
     const btn = this.$("yr-open"); if (!btn) return;
@@ -4236,13 +4283,13 @@ class ProxonPanel extends HTMLElement {
     setDisabled(btn, !ok); setHidden(this.$("yr-none"), ok);
     setText(this.$("yr-title"), fill(Y.title, { y: D.y }));
     setText(this.$("yr-since"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
-    const stats = ok ? `<span><b>${this._kwh(D.heat)}</b> kWh</span>${D.cop ? `<span>COP <b>${this.fmt(D.cop, 1)}</b></span>` : ""}${D.cold ? `<span><b>${this.fmt(D.cold.t, 1)}</b>°</span>` : ""}` : "";
+    const stats = ok ? `<span><b>${this._kwh(D.heat)}</b> kWh</span>${D.cop ? `<span>COP <b>${this.fmt(D.cop, 1)}</b></span>` : ""}${D.cold ? `<span><b>${this.fmt(D.cold.t, 1)}°</b></span>` : ""}` : "";
     this.$("yr-stats").pxHtml = stats;
     const M = this._yearData(this._monthSel()), mok = M.n >= 7;
     setDisabled(this.$("mo-open"), !mok); setHidden(this.$("mo-none"), mok);
     setText(this.$("mo-title"), this._yrPeriod(M));
     setText(this.$("mo-since"), M.n ? fill(M.soFar ? Y.mSoFar : Y.mDays, { n: M.n, o: M.of }) : "");
-    this.$("mo-stats").pxHtml = mok ? `<span><b>${this._kwh(M.heat)}</b> kWh</span>${M.cop ? `<span>COP <b>${this.fmt(M.cop, 1)}</b></span>` : ""}${M.cold ? `<span><b>${this.fmt(M.cold.t, 1)}</b>°</span>` : ""}` : "";
+    this.$("mo-stats").pxHtml = mok ? `<span><b>${this._kwh(M.heat)}</b> kWh</span>${M.cop ? `<span>COP <b>${this.fmt(M.cop, 1)}</b></span>` : ""}${M.cold ? `<span><b>${this.fmt(M.cold.t, 1)}°</b></span>` : ""}` : "";
     if (this._yrOpen) this._yrDraw();
   }
   _yrDay(d, opt = { day: "numeric", month: "long" }) { return new Date(`${d}T12:00:00`).toLocaleDateString(this._hass.language || undefined, opt); }
@@ -5490,35 +5537,34 @@ class ProxonPanel extends HTMLElement {
     const ang = (g, x) => A0 + (clamp(x, g.lo, g.hi) - g.lo) / (g.hi - g.lo) * (A1 - A0);
     const ticks = Array.from({ length: 9 }, (_, i) => { const a = A0 + i * 30, [x0, y0] = pt(a, 60), [x1, y1] = pt(a, i % 2 ? 55 : 52);
       return `<line class="tk" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`; }).join("");
-    const gauges = this._hpGauges();
-    this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p><div class="why" id="why" hidden></div>
-      <div class="hpg">${gauges.map(g => `<button data-k="${g.k}" id="hpg-${g.k}" aria-label="${esc(g.n)}"><svg viewBox="0 0 160 126" aria-hidden="true">
+    const gauges = this._hpGauges(), first = g => !["T11Sauggas", "DruckVerdampfer"].includes(g.k);  // the refrigerant's low side: folded away
+    const dials = list => `<div class="hpg">${list.map(g => `<button data-k="${g.k}" id="hpg-${g.k}" aria-label="${esc(g.n)}"><svg viewBox="0 0 160 126" aria-hidden="true">
         <path class="tr" d="${arc(A0, A1, 66)}"/><path class="ok" d="${arc(ang(g, g.a), ang(g, g.b), 66)}"/>${ticks}
         <line class="nd" x1="80" y1="80" x2="80" y2="30"/><circle class="hub" cx="80" cy="80" r="6"/>
         <text class="ends" x="18" y="123">${this.fmt(g.lo, 0)}</text><text class="ends" x="142" y="123" text-anchor="end">${this.fmt(g.hi, 0)}</text></svg>
-        <span class="v num"></span><span class="n">${esc(g.n)}</span><span class="s"></span></button>`).join("")}</div>
-      ${this.st("Vereisung") ? `<div class="hps-h">${h.defrost}</div><div class="hps-ice" id="hps-ice" data-k="Vereisung" role="button" tabindex="0">
-        <div class="hps-ice-top"><span>${h.ice}</span><b class="num" id="hps-ice-v">–</b></div><div class="hps-ice-bar"><i id="hps-ice-bar"></i></div>
-        <p class="hint" id="hps-ice-sub"></p></div><p class="hint" id="hps-ice-set"></p>
-        <div class="hps-h">${h.thaw.t}</div><svg class="hpd cop thaw" viewBox="0 0 680 230" id="hp-thaw" role="img" aria-label="${h.thaw.t}"></svg>
-        <p class="hps-note" id="hp-thaw-note"></p>` : ""}
-      <div class="hps-h">${h.heat}</div>
-      <div class="hps-sum" id="hps-heat"></div>
-      <div class="hps-h">${h.curve}</div>
-      <svg class="hpd cop" viewBox="0 0 680 230" id="hp-cop" role="img" aria-label="${h.curve}"></svg>
-      <p class="hps-note" id="hp-cop-note"></p>
-      ${this.st("KompressorLaufJeStart") ? `<div class="hps-h">${h.rp.t}</div><svg class="hpd cop runs" viewBox="0 0 680 230" id="hp-runs" role="img" aria-label="${h.rp.t}"></svg>
-        <p class="hps-note" id="hp-runs-note"></p>` : ""}
+        <span class="v num"></span><span class="n">${esc(g.n)}</span><span class="s"></span></button>`).join("")}</div>`;
+    const fold = (id, title, body) => `<details class="hps-more" id="${id}"><summary><span>${title}</span><b class="num"></b></summary>${body}</details>`;
+    this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p><div class="why" id="why" hidden></div>
+      ${dials(gauges.filter(first))}
       <div class="hps-h">${h.today}</div>
       <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
       <div class="hps-sum" id="hps-sum"></div>
-      ${this.id("StundenKompressorHeizen") ? `<div class="hps-h">${h.hrs.t}</div><div class="hps-sum" id="hps-hrs"></div>` : ""}
+      <div class="hps-folds">${fold("hps-eff", h.eff, `<div class="hps-sum" id="hps-heat"></div><div class="hps-h">${h.curve}</div>
+        <svg class="hpd cop" viewBox="0 0 680 230" id="hp-cop" role="img" aria-label="${h.curve}"></svg><p class="hps-note" id="hp-cop-note"></p>`)}
+      ${this.st("Vereisung") ? fold("hps-thaw", h.defrost, `<div class="hps-ice" id="hps-ice" data-k="Vereisung" role="button" tabindex="0">
+        <div class="hps-ice-top"><span>${h.ice}</span><b class="num" id="hps-ice-v">–</b></div><div class="hps-ice-bar"><i id="hps-ice-bar"></i></div>
+        <p class="hint" id="hps-ice-sub"></p></div><p class="hint" id="hps-ice-set"></p>
+        <div class="hps-h">${h.thaw.t}</div><svg class="hpd cop thaw" viewBox="0 0 680 230" id="hp-thaw" role="img" aria-label="${h.thaw.t}"></svg>
+        <p class="hps-note" id="hp-thaw-note"></p>`) : ""}
+      ${this.st("KompressorLaufJeStart") || this.id("StundenKompressorHeizen") ? fold("hps-run", h.running, `${this.st("KompressorLaufJeStart") ? `<div class="hps-h">${h.rp.t}</div><svg class="hpd cop runs" viewBox="0 0 680 230" id="hp-runs" role="img" aria-label="${h.rp.t}"></svg>
+        <p class="hps-note" id="hp-runs-note"></p>` : ""}${this.id("StundenKompressorHeizen") ? `<div class="hps-h">${h.hrs.t}</div><div class="hps-sum" id="hps-hrs"></div>` : ""}`) : ""}
+      ${gauges.some(g => !first(g)) ? fold("hps-circ", t.tl.groups.circ, dials(gauges.filter(g => !first(g)))) : ""}</div>
       <p class="hint" style="margin-top: 14px">${h.note}</p><div class="links"><button class="link" id="hps-tl">${t.tl.open}</button></div>`, from, () => {
       this.$("hps-tl").addEventListener("click", () => this._sheetTimeline(from));
       this.$("sheet-body").querySelectorAll(".hpg button").forEach(b => b.addEventListener("click", () => { const id = this.id(b.dataset.k); if (id) this._history(id, from); }));
       const ice = this.$("hps-ice"), iceOpen = () => { const id = this.id("Vereisung"); if (id) this._history(id, from); };  // the icing over the day
       if (ice) { ice.addEventListener("click", iceOpen); ice.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); iceOpen(); } }); }
-      this._hpDay = null; this._hpFetch();
+      this._hpDay = null; this._hpFetch(); this._hpCircOpen = false;
     }, () => {
       this._whyDraw("cool");
       const runs = (this.num("DrehzahlKompressor") || 0) > 0, list = this._hpGauges();
@@ -5533,6 +5579,10 @@ class ProxonPanel extends HTMLElement {
       }
       const cooling = (this.st("AktuellerBetrieb") || {}).state === "cooling";
       setText(this.$("hps-sub"), !runs ? h.idle : `${cooling ? t.hpCools : t.hpHeats}, ${off ? fill(off.high ? h.high : h.low, { n: off.g.n }) : h.ok}`);
+      if (off && !first(off.g) && !this._hpCircOpen) { this._hpCircOpen = true; this.$("hps-circ").open = true; }  // out of range: not hidden behind a fold
+      const side = (id, txt) => { const el = this.$(id); if (el) setText(el.querySelector("summary b"), txt); };
+      const cop = this.num("COPWaermepumpeHeute"), ice = this.num("Vereisung");
+      side("hps-eff", cop === null ? "" : `COP ${this.fmt(cop, 1)}`); side("hps-thaw", ice === null ? "" : `${h.ice} ${this.fmt(ice, 0)} %`);
       this._hpHeat();
       this._hpIce();
       this._hpThaw();
@@ -5922,27 +5972,27 @@ class ProxonPanel extends HTMLElement {
     ].map(b => ({ ...b, series: b.keys.map(([k, name], c) => ({ k, name, c, id: this.id(k) })).filter(x => x.id) })).filter(b => b.series.length);
     this._hs = { id: "timeline", rooms: bands.flatMap(b => b.series), bands, binary: false, day: 0, data: null };
     this._openSheet(`<h3>${t.tl.title}</h3><p class="sub">${t.tl.sub}</p>${this._hsHtml("timeline", t.tl.title)}`, from, () => {
-      setAttr(this.$("hsd"), "viewBox", `0 0 680 ${bands.length * 112 + 30}`);
+      setAttr(this.$("hsd"), "viewBox", `0 0 680 ${bands.length * tlBand() + (PHONE.matches ? 36 : 30)}`);
       this.$("hsd").classList.add("tl");
       this._hsWire();
       this.$("hs-sum").addEventListener("click", e => { const b = e.target.closest(".rleg"); if (b) this._history(b.dataset.id, from); });
     }, () => { if (this._hs && this._hs.bands && this._hs.day === 0) this._hsDraw(); });
   }
   _tlDraw({ svg, sum, hs, x, X0, W, now, today, endAt, toSegs, side, clock }) {
-    const h = this.t.hist, H = 112, bottom = hs.bands.length * H + 8, colors = ["var(--accent)", "#e8833a", "#5b8def", "#c95fb0"];
+    const h = this.t.hist, H = tlBand(), pad = PHONE.matches ? 32 : 22, bottom = hs.bands.length * H + 8, colors = ["var(--accent)", "#e8833a", "#5b8def", "#c95fb0"];
     let time = null;
     if (this._hsAt !== null && this._hsAt !== undefined) { const tm = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5; if (tm <= endAt) time = tm; }
     const valueAt = (l, tm) => { const sg = l.segs.find(([a, b]) => tm >= a && tm < b); return sg ? sg[2] : null; };
     let body = "", any = false, leg = "";
     hs.bands.forEach((b, i) => {
-      const top = i * H + 8, y0 = top + 22, y1 = top + H - 14;
+      const top = i * H + 8, y0 = top + pad, y1 = top + H - (PHONE.matches ? 32 : 14);
       const lines = b.series.map(r => {
         const st = this._hass.states[r.id], rows = (((hs.multi || {})[r.id]) || []).map(([a, v]) => [Math.max(a, hs.start), v]).filter(([a]) => a < endAt);
         if (today && rows.length && st) rows.push([now, st.state]);
         return { ...r, color: colors[r.c % colors.length], segs: toSegs(rows).map(([a, c, v]) => [a, c, parseFloat(v)]).filter(sg => Number.isFinite(sg[2])) };
       });
       const all = lines.flatMap(l => l.segs.map(sg => sg[2])), u = b.u === "°C" ? "°" : ` ${b.u}`, prec = b.u === "°C" ? 1 : 0, f = v => `${this.fmt(v, prec)}${u}`;
-      body += `<text class="tl-n" x="${X0}" y="${top + 10}">${esc(b.n)}</text>`;
+      body += `<text class="tl-n" x="${X0}" y="${top + (PHONE.matches ? 18 : 10)}">${esc(b.n)}</text>`;
       if (all.length) {
         any = true;
         const lo0 = Math.min(...all), hi0 = Math.max(...all), mid = (lo0 + hi0) / 2, half = Math.max((hi0 - lo0) * 1.08, b.least) / 2, lo = mid - half, hi = mid + half;
@@ -6025,7 +6075,7 @@ class ProxonPanel extends HTMLElement {
     this._openSheet(`<h3>${t.water}</h3><p class="sub" id="w-sub"></p><div class="why" id="why" hidden></div><p class="hint" id="w-stop" hidden></p>
       ${n ? `<div class="row"><span class="row-label">${t.waterTarget}</span><div class="stepper"><button id="wt-dn" aria-label="${t.colder}">−</button><output class="num" id="wt-out"></output><button id="wt-up" aria-label="${t.warmer}">+</button></div></div>` : ""}
       ${this.id("T300Betriebsart") ? this._sw("s-pump", t.pump, t.pumpSub) : ""}${this.id("E-Heizstab") ? this._sw("s-heater", t.heater, t.heaterSub) : ""}
-      ${this.st("T300Verdampfer") ? `<button class="day jump" id="w-t3"><span>${t.t3.title}</span><span class="num" id="w-t3-st"></span></button>` : ""}
+      ${this.st("T300Verdampfer") ? `<button class="day sched" id="w-t3"><span>${t.t3.title}</span><span class="num" id="w-t3-st"></span></button>` : ""}
       <button class="link" id="w-more">${t.more}</button>`, from, () => {
       const t3 = this.$("w-t3"); if (t3) t3.addEventListener("click", () => this._sheetT300(from));
       this._sheetCtl = n ? [this._stepper(this.$("wt-dn"), this.$("wt-up"), this.$("wt-out"), "SollWassertemperatur", { fmt: v => `${this.fmt(v, 0)} °C` })] : [];

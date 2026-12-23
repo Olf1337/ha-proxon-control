@@ -29,7 +29,7 @@ const CARD_VALUES = {
   leistung: ["LeistungGesamt", "power", 0, null],
 };
 const CARD_DEFAULT_SHOW = ["aussen", "zuluft", "cop"];
-const CARD_ACCENT = { teal: ["#1d8a7a", "#3cc3ab"], desk: ["#0a7ea3", "#5cc8e8"], amber: ["#a8620e", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#2e7d4f", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
+const CARD_ACCENT = { teal: ["#187566", "#3cc3ab"], desk: ["#086a8a", "#5cc8e8"], amber: ["#965508", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#297247", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
 
 // the tile wall's condensed face, served with the page (loaded once, like the page does)
 let cardFontDone = false;
@@ -148,7 +148,7 @@ class ProxonCard extends HTMLElement {
 }
 
 const CARD_CSS = `
-:host { --px-accent: #1d8a7a; display: block; }
+:host { --px-accent: #187566; display: block; }
 ha-card { padding: 14px 16px; display: grid; gap: 12px; height: 100%; box-sizing: border-box; }
 :host([look="glass"]) ha-card { backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
 :host([look="tiles"]) .name, :host([look="tiles"]) .tv, :host([look="tiles"]) #w-temp { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }

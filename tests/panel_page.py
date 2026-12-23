@@ -842,7 +842,7 @@ def check(page, data: dict) -> dict:
       const bar = s.querySelector('#floors > .ed-bar [data-d="-1"]'); bar.click(); bar.click();
       const room = s.querySelector('.room'); room.querySelector('.ed-eye').click();
       const sheet = !s.getElementById('sheet').hidden;
-      const collapsed = [shown(s.getElementById('water')), shown(s.querySelector('#water .a-body'))];
+      const collapsed = [shown(s.getElementById('water')), s.querySelector('#water .tankA').getClientRects().length > 0];
       s.getElementById('ed-done').click();
       const after = {{ water: shown(s.getElementById('water')), room: shown(room), roomsFirst: top('floors') < top('unit-card'),
         saved: window.ws.filter(m => m.type === 'frontend/set_user_data').map(m => m.value).pop() }};
