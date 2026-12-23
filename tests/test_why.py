@@ -21,7 +21,7 @@ BASE = {"Luefterstufe": 2, "IstLuefterstufe": 2, "Betriebsart": 1, "Intensivluef
 def unit(**data) -> NS:
     """What why.py reads of the coordinator, with nothing at work."""
     return NS(
-        data={**BASE, **data}, change_log=NS(events=[]), quick=NS(running=None), party=NS(active=False, until=None),
+        data={**BASE, **data}, change_log=NS(events=[]), quick=NS(running=None), trial=NS(run=None), party=NS(active=False, until=None),
         holiday=NS(active=False, back_on_at=None), mold_raised=None, mold=NS(at_risk=list, rooms={}), cool_paused_at=None, cool_dew=NS(margin=None),
         comfort=NS(cooling=NS(settings=C.CoolSettings(), state=C.CoolState()), boost=NS(settings=C.BoostSettings(), state=C.BoostState()),
                    pvcool=NS(state=C.PVCoolState())),
@@ -144,3 +144,11 @@ async def test_sensors_follow_a_real_setup(hass: HomeAssistant, device) -> None:
     c.async_update_listeners()
     st = hass.states.get(eid(hass, "sensor", "WarumLueftung"))
     assert st.state == "mold" and st.attributes["back"] == 2 and st.attributes["humidity"] == 83
+
+
+def test_a_savings_test_says_until_when() -> None:
+    c = unit(Luefterstufe=1)
+    c.trial.run = {"kind": "ventilation", "a": 2.0, "b": 1.0, "set": 1.0, "state": "running", "next": "x", "section": {"end": "noon"}}
+    assert W.fan(c) == {"reason": "trial", "until": "noon", "back": 2.0}
+    c.data["Luefterstufe"] = 3  # changed by somebody: no longer the test's
+    assert W.fan(c)["reason"] == "unknown"

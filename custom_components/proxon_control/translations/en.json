@@ -732,11 +732,23 @@
       "quick_action": {
         "name": "Quick action"
       },
+      "savings_test": {
+        "name": "Savings test",
+        "state": {
+          "off": "None",
+          "waiting": "Starts at noon",
+          "running": "Running",
+          "paused": "Paused",
+          "done": "Finished",
+          "ended": "Ended early"
+        }
+      },
       "why_ventilation": {
         "name": "Reason ventilation",
         "state": {
           "off": "Switched off",
           "quick": "Quick action",
+          "trial": "Savings test",
           "party": "Party mode",
           "boost": "Boost ventilation",
           "auto": "The unit chooses",
@@ -759,6 +771,7 @@
           "solar": "Solar surplus",
           "price": "Cheap power",
           "quick": "Quick action",
+          "trial": "Savings test",
           "set": "Set",
           "unknown": "Unchanged for long"
         }
@@ -1342,6 +1355,18 @@
     },
     "quick_unknown": {
       "message": "There is no quick action {n}."
+    },
+    "trial_blocked": {
+      "message": "The savings test can't begin now ({reason})."
+    },
+    "trial_value": {
+      "message": "Choose a whole number from {min} to {max} that differs from the value now."
+    },
+    "trial_no_result": {
+      "message": "There is no finished savings test to decide on."
+    },
+    "trial_changed": {
+      "message": "The setting is a different one now, so the savings test can't go on. Start a new one."
     }
   },
   "options": {
@@ -1602,6 +1627,48 @@
           "description": "At most 8, each with 1-6 steps."
         }
       }
+    },
+    "start_savings_test": {
+      "name": "Start a savings test",
+      "description": "The unit changes between the setting of now and the one to try at noon, for about two to three weeks, and works out what it saves. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "kind": {
+          "name": "Setting",
+          "description": "The ventilation level (16 days) or the hot-water target (24 days)."
+        },
+        "value": {
+          "name": "Value to try",
+          "description": "A ventilation level from 1 to 4 or a hot-water target from 40 to 55 °C."
+        }
+      }
+    },
+    "stop_savings_test": {
+      "name": "End the savings test",
+      "description": "Ends the running savings test without a result; the old value goes back, unless it was changed meanwhile. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        }
+      }
+    },
+    "finish_savings_test": {
+      "name": "Decide after the savings test",
+      "description": "Keeps one of the two settings, or extends the test once. Admins only.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "choice": {
+          "name": "Choice",
+          "description": "Keep the setting from before, keep the tried one, or extend."
+        }
+      }
     }
   },
   "selector": {
@@ -1650,6 +1717,19 @@
         "blue": "Blue",
         "green": "Green",
         "rose": "Rose"
+      }
+    },
+    "savings_test_kind": {
+      "options": {
+        "ventilation": "Ventilation level",
+        "water": "Hot-water target"
+      }
+    },
+    "savings_test_choice": {
+      "options": {
+        "a": "The setting from before",
+        "b": "The tried setting",
+        "extend": "Extend"
       }
     }
   },

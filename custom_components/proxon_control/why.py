@@ -19,9 +19,10 @@ from .cool_dew import PAUSE
 from .energy import SOLAR
 from .registers import MODE_COMFORT, MODE_OFF
 from .schedule import hhmm, running_phase
+from .trial import KINDS
 
-FAN_REASONS = ["off", "quick", "party", "boost", "auto", "holiday", "night_cooling", "heat_protection", "mold", "schedule", "set", "unknown"]
-WATER_REASONS = ["holiday", "off", "legionella", "boost", "solar", "price", "quick", "set", "unknown"]
+FAN_REASONS = ["off", "quick", "trial", "party", "boost", "auto", "holiday", "night_cooling", "heat_protection", "mold", "schedule", "set", "unknown"]
+WATER_REASONS = ["holiday", "off", "legionella", "boost", "solar", "price", "quick", "trial", "set", "unknown"]
 COOLING_REASONS = ["dew_point", "solar", "mode", "set", "unknown", "off"]
 
 Why = dict[str, Any]
@@ -51,6 +52,15 @@ def _quick(c: Any, data: dict, item: str) -> Why | None:
     if not run or item not in run["set"] or now is None or differs(now, float(run["set"][item])):
         return None
     return {"reason": "quick", "name": run["name"], "until": run.get("until"), "back": run["before"].get(item)}
+
+
+def _trial(c: Any, data: dict, item: str) -> Why | None:
+    """The savings test, while the value it set still holds."""
+    r, now = c.trial.run, _num(data, item)
+    if r is None or r["state"] != "running" or KINDS[r["kind"]]["key"] != item or now is None or differs(now, float(r["set"])):
+        return None
+    s = r["section"]
+    return {"reason": "trial", "until": s["end"] if s else r["next"], "back": r["a"]}
 
 
 def fan(c: Any) -> Why | None:
@@ -85,7 +95,7 @@ def fan(c: Any) -> Why | None:
     actual = _num(data, "IstLuefterstufe")
     if phase is not None and phase.level == (level if actual is None else actual):
         return {"reason": "schedule", "until": hhmm(phase.end)}
-    return _last_set(c, "Luefterstufe")
+    return _trial(c, data, "Luefterstufe") or _last_set(c, "Luefterstufe")
 
 
 def water(c: Any) -> Why | None:
@@ -108,7 +118,7 @@ def water(c: Any) -> Why | None:
         now = c.energy.surplus_w() if solar else c.energy.price_ct()
         return {"reason": "solar" if solar else "price", "since": _iso(st.since), "back": st.saved_target,
                 "value": None if now is None or (solar and now < 0) else round(now, 0 if solar else 1)}
-    return _quick(c, data, "SollWassertemperatur") or _last_set(c, "SollWassertemperatur")
+    return _quick(c, data, "SollWassertemperatur") or _trial(c, data, "SollWassertemperatur") or _last_set(c, "SollWassertemperatur")
 
 
 def cooling(c: Any) -> Why | None:

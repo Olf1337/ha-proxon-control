@@ -74,6 +74,7 @@ from .registers import (
 )
 from .schedule import DAYS, hhmm, read_day, summary, unit_clock
 from .settings_backup import diff
+from .trial import STATES as TRIAL_STATES
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -473,6 +474,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities.append(ProxonLastChange(coordinator))
     entities.append(ProxonSettingsSaved(coordinator))
     entities.append(ProxonQuickAction(coordinator))
+    entities.append(ProxonTrial(coordinator))
     entities += [ProxonWhy(coordinator, key, tk, why, options) for key, tk, why, options in (
         ("WarumLueftung", "why_ventilation", WHY.fan, WHY.FAN_REASONS),
         ("WarumWarmwasser", "why_hot_water", WHY.water, WHY.WATER_REASONS),
@@ -1242,6 +1244,30 @@ class ProxonQuickAction(ProxonEntity, SensorEntity):
         run = q.running
         return {"actions": [{**a, "steps": [dict(s) for s in a["steps"]]} for a in q.actions],
                 "index": run.get("index") if run else None, "until": run.get("until") if run else None}
+
+
+class ProxonTrial(ProxonEntity, SensorEntity):
+    """The savings test (trial.py): whether one runs; its plan, points and result as attributes for the page."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_options = TRIAL_STATES
+    _unrecorded_attributes = frozenset({MATCH_ALL})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "Sparversuch", "savings_test")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and getattr(self.coordinator, "trial", None) is not None
+
+    @property
+    def native_value(self) -> str:
+        return self.coordinator.trial.status
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return self.coordinator.trial.attributes()
 
 
 class ProxonWhy(ProxonEntity, SensorEntity):

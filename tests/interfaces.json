@@ -215,6 +215,7 @@
   "sensor.SaisonStatus",
   "sensor.Schieberposition",
   "sensor.Schnellaktion",
+  "sensor.Sparversuch",
   "sensor.StundenAbtauen",
   "sensor.StundenKompressorHeizen",
   "sensor.StundenKompressorKuehlen",
@@ -364,6 +365,10 @@
   "export_data": [
    "config_entry_id"
   ],
+  "finish_savings_test": [
+   "choice",
+   "config_entry_id"
+  ],
   "import_data": [
    "config_entry_id",
    "data"
@@ -409,7 +414,15 @@
    "phase",
    "start"
   ],
+  "start_savings_test": [
+   "config_entry_id",
+   "kind",
+   "value"
+  ],
   "stop_quick_action": [
+   "config_entry_id"
+  ],
+  "stop_savings_test": [
    "config_entry_id"
   ]
  },

@@ -88,6 +88,7 @@ const TEXT = {
         why: ["Warum gerade?", "Tipp auf Lüftung, Warmwasser oder Wärmepumpe: Greift eine Automatik ein, steht dort welche, warum und was danach passiert, mit dem Weg zu ihrer Einstellung."],
         wlog: ["Warmwasser-Protokoll", "Jedes Aufheizen des Speichers mit Dauer, Temperaturen, geschätztem Strom und dem Anteil des Heizstabs."],
         runs: ["Laufverhalten", "Tipp auf die Wärmepumpe: Dort steht, bei welcher Außentemperatur sie durchläuft und ab wann sie nur kurz läuft."],
+        trial: ["Spar-Versuch", "Findet heraus, ob eine andere Lüftungsstufe oder Warmwasser-Temperatur bei dir wirklich Strom spart. Die Anlage wechselt dafür zwei bis drei Wochen lang mittags hin und her."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -98,12 +99,14 @@ const TEXT = {
         night_cooling: ["Die Nachtkühlung lüftet mit kühler Außenluft", "Innen {i}°, außen {o}°|Danach zurück auf Stufe {b}"],
         heat_protection: ["Der Hitzeschutz lüftet nur auf Stufe 1", "Außen {o}°, innen {i}°|Danach zurück auf Stufe {b}"],
         party: ["Der Partymodus lüftet stärker", "Bis {u}"], holiday: ["Im Urlaubsmodus läuft die Lüftung auf Stufe 1", "Bis {u}"],
-        quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf Stufe {b}"] },
+        quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf Stufe {b}"],
+        trial: ["Ein Spar-Versuch wechselt mittags die Stufe", "Nächster Wechsel {u}|Vor dem Versuch war Stufe {b} eingestellt"] },
       water: { solar: ["Mehr Warmwasser, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}|Danach zurück auf {b}°"],
         price: ["Mehr Warmwasser, weil der Strom gerade günstig ist", "Preis gerade {v} ct/kWh|Seit {s}|Danach zurück auf {b}°"],
         boost: ["Der Boost heizt mit dem Heizstab", "Warmwasser war unter {l}°|Seit {s}|Danach zurück auf {b}°"],
         legionella: ["Der Legionellenschutz heizt auf 60°", "Seit {s}|Danach geht der Heizstab wieder in den Zustand von vorher"],
-        holiday: ["Im Urlaubsmodus ist das Warmwasser aus", "Bis {u}"], quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf {b}°"] },
+        holiday: ["Im Urlaubsmodus ist das Warmwasser aus", "Bis {u}"], quick: ["Die Schnellaktion „{n}“ läuft", "Bis {u}|Danach zurück auf {b}°"],
+        trial: ["Ein Spar-Versuch wechselt mittags die Temperatur", "Nächster Wechsel {u}|Vor dem Versuch waren {b}° eingestellt"] },
       cool: { dew_point: ["Die Kühlung pausiert, sonst könnte Tauwasser entstehen", "Zuluft war nur {m} K über dem Taupunkt|Bis {u}"],
         solar: ["Kühlen, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}"] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
@@ -113,7 +116,7 @@ const TEXT = {
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
-        ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen), das Warmwasser-Protokoll und die Filterwechsel."],
+        ["Rückblick", "Jahr und Monate, Spar-Rechner, Spar-Versuch, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen), das Warmwasser-Protokoll und die Filterwechsel."],
         ["Einstellungen", "Mit Suche oben. Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
         ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben. Gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
@@ -143,6 +146,23 @@ const TEXT = {
       times: "{x}-mal so viel Wärme wie Strom.", free: "{p} % davon holt die Wärmerückgewinnung gratis aus der Abluft zurück.", cop: "Wärmepumpe COP", water: "Warmwasser", cost: { day: "Kosten heute", week: "Kosten diese Woche", month: "Kosten diesen Monat" },
       colL: "Strom und Abluft", colR: "Wärme", gratis: "gratis", none: "Noch keine Werte für diesen Zeitraum. Die Wärme zählt die Integration ab heute.",
       n: { wrg: "Wärmerückgewinnung", wrgS: "Abluft", comp: "Kompressor", fan: "Lüftung", wwp: "Warmwasser-WP", wwpS: "Speicher-WP", rod: "Heizstab", rooms: "Räume", water: "Warmwasser", waterE: "Strom" } },
+    tr: { title: "Spar-Versuch", text: "Lohnt sich eine andere Einstellung bei dir? Die Anlage wechselt mittags zwischen beiden hin und her, und die Seite rechnet das Wetter heraus.",
+      kinds: { ventilation: "Lüftungsstufe", water: "Warmwasser" }, level: "Stufe {n}", now: "Jetzt", test: "Ausprobieren", less: "weniger", more: "mehr",
+      change: "Wechsel", daily: "jeden Tag um 12 Uhr", every: "alle {n} Tage um 12 Uhr", span: "Dauer", days: "{n} {n|Tag|Tage}", what: "Gemessen",
+      whatV: "Strom für Kompressor, Lüftung und Heizpanels", whatW: "Strom für Warmwasser, geschätzt", note: "Gestörte Abschnitte werden wiederholt, dann dauert es länger. Der Legionellenschutz bleibt unberührt.",
+      start: "Versuch starten", started: "Spar-Versuch gestartet", stop: "Beenden und zurückstellen", stopped: "Spar-Versuch beendet", versus: "{b} statt {a}",
+      begins: "Beginnt {w}", running: "Gerade {v}, bis {w}", paused: "Pausiert: {r}. Weiter ab dem nächsten Mittag ohne Störung.", waiting: "Weiter {w}", progress: "{n} von {m} Abschnitten fertig, noch etwa {d} {d|Tag|Tage}", again: "{n} {n|Abschnitt|Abschnitte} wiederholt",
+      later: "Das Ergebnis kommt am Ende, ein Zwischenstand würde anfangs oft täuschen.",
+      blocked: "Gerade nicht möglich: {r}.",
+      why: { read_only: "nur Lesen ist eingestellt", fault: "die Anlage meldet eine Störung", holiday: "der Urlaubsmodus ist an", party: "der Partymodus ist an", mode: "die Lüftungsstufe lässt sich nur im Sommer- und Winterbetrieb wählen",
+        schedule: "das Wochenprogramm der Lüftung ist an", cooling: "Nachtkühlung oder Hitzeschutz ist aktiv", mold: "in einem Raum droht Schimmel", water_off: "das Warmwasser ist aus", surplus: "Warmwasser mit Sonnenstrom oder günstigem Strom ist an",
+        boost: "der Warmwasser-Boost heizt", legionella: "der Speicher ist noch heiß vom Legionellenschutz", quick: "eine Schnellaktion läuft", putting_back: "der alte Wert wird noch zurückgestellt", missing: "der Wert fehlt" },
+      ended: { changed: "Vorzeitig beendet: Jemand hat die Einstellung geändert. Sie bleibt, wie sie jetzt ist.", mold: "Vorzeitig beendet: In einem Raum droht Schimmel. Die alte Einstellung gilt wieder.", disturbed: "Vorzeitig beendet: Der Versuch wurde zu oft gestört. Die alte Einstellung gilt wieder." },
+      saves: "{b} spart etwa {d} kWh am Tag", costs: "{b} braucht etwa {d} kWh am Tag mehr", unclear: "Kein klarer Unterschied", few: "Zu wenige Abschnitte für ein Ergebnis", range: "Unsicherheit {r} kWh", month: "bei diesem Wetter rund {e} im Monat",
+      measured: "Gemessen {d} kWh am Tag {w}, Unsicherheit {r} kWh", tip: "{v}: {k} kWh bei {t}°", axis: "kWh am Tag je nach Außentemperatur", axis0: "kWh am Tag",
+      rows: { kwh: "Strom am Tag", co2: "CO₂ im Schnitt", room: "Raumluft im Schnitt", shower: "Duschzeit im Schnitt", panel_h: "Heizpanels ohne eingetragene Leistung" }, same: "bei gleichem Wetter",
+      keep: "{v} behalten", stay: "Bei {v} bleiben", extend: "{n} Tage verlängern", close: "Schließen", done: "{v} bleibt eingestellt", extended: "Spar-Versuch verlängert",
+      last: "Letzter Versuch, {v}: {r}." },
     wl: { title: "Warmwasser-Protokoll", avg: "Letzte 30 Tage: {n} {n|Ladung|Ladungen}, im Schnitt {h} und {k} kWh{c}", cost: ", {v}", rod: "Heizstab bei {n} dabei", none: "Noch keine Ladung seit {d}. Jede kommt von selbst dazu.",
       speed: "Die Wärmepumpe erwärmt den Speicher zuletzt um {v}° je Stunde.", slower: "Die Wärmepumpe erwärmt den Speicher zuletzt nur noch um {v}° je Stunde, vorher waren es {b}°.",
       temps: "{a} auf {b}, {h}", with: "Heizstab {h}", cut: "unvollständig", on: "läuft", hm: "{h} h {m} min", m: "{m} min", hint: "Strom geschätzt aus Laufzeit und eingestellter Leistung." },
@@ -336,6 +356,7 @@ const TEXT = {
         why: ["Why right now?", "Tap ventilation, hot water or the heat pump: while an automation is at work, it says which one, why and what comes next, with the way to its setting."],
         wlog: ["Hot water log", "Every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part."],
         runs: ["How it runs", "Tap the heat pump: it shows at which outdoor temperature it runs through and from when its runs are short."],
+        trial: ["Savings test", "Finds out whether another ventilation level or hot-water temperature really saves power in your house. For two to three weeks the unit changes between the two at noon."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -345,12 +366,14 @@ const TEXT = {
         night_cooling: ["Night cooling ventilates with cool outdoor air", "Inside {i}°, outside {o}°|Then back to level {b}"],
         heat_protection: ["Heat protection ventilates at level 1 only", "Outside {o}°, inside {i}°|Then back to level {b}"],
         party: ["Party mode ventilates more", "Until {u}"], holiday: ["In holiday mode the ventilation runs at level 1", "Until {u}"],
-        quick: ["The quick action “{n}” is running", "Until {u}|Then back to level {b}"] },
+        quick: ["The quick action “{n}” is running", "Until {u}|Then back to level {b}"],
+        trial: ["A savings test changes the level at noon", "Next change {u}|Before the test it was level {b}"] },
       water: { solar: ["More hot water because of spare solar power", "Surplus now {v} W|Since {s}|Then back to {b}°"],
         price: ["More hot water because power is cheap now", "Price now {v} ct/kWh|Since {s}|Then back to {b}°"],
         boost: ["The boost heats with the immersion heater", "Hot water was below {l}°|Since {s}|Then back to {b}°"],
         legionella: ["The legionella protection heats to 60°", "Since {s}|Then the immersion heater goes back to how it was"],
-        holiday: ["In holiday mode the hot water is off", "Until {u}"], quick: ["The quick action “{n}” is running", "Until {u}|Then back to {b}°"] },
+        holiday: ["In holiday mode the hot water is off", "Until {u}"], quick: ["The quick action “{n}” is running", "Until {u}|Then back to {b}°"],
+        trial: ["A savings test changes the temperature at noon", "Next change {u}|Before the test it was {b}°"] },
       cool: { dew_point: ["Cooling is paused, else water could condense", "Supply air was only {m} K above the dew point|Until {u}"],
         solar: ["Cooling because of spare solar power", "Surplus now {v} W|Since {s}"] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
@@ -360,7 +383,7 @@ const TEXT = {
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
-        ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back), the hot water log and the filter changes."],
+        ["Review", "Year and months, savings calculator, savings test, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back), the hot water log and the filter changes."],
         ["Settings", "With a search at the top. Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
         ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it."],
         ["Customise", "Show, hide and move sections. Saved for your user. You find the tour again at the bottom of the settings."]] },
@@ -390,6 +413,23 @@ const TEXT = {
       times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
       colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet. The integration counts the heat from today on.",
       n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
+    tr: { title: "Savings test", text: "Is another setting worth it in your house? The unit changes between the two at noon, and the page takes the weather out of the figures.",
+      kinds: { ventilation: "Ventilation level", water: "Hot water" }, level: "level {n}", now: "Now", test: "Try", less: "less", more: "more",
+      change: "Changes", daily: "every day at 12:00", every: "every {n} days at 12:00", span: "Takes", days: "{n} {n|day|days}", what: "Measured",
+      whatV: "Power for compressor, ventilation and heating panels", whatW: "Power for hot water, estimated", note: "Disturbed sections are done again, then it takes longer. The legionella protection isn't touched.",
+      start: "Start the test", started: "Savings test started", stop: "End and put back", stopped: "Savings test ended", versus: "{b} instead of {a}",
+      begins: "Begins {w}", running: "Now {v}, until {w}", paused: "Paused: {r}. Goes on from the next noon without a disturbance.", waiting: "Goes on {w}", progress: "{n} of {m} sections done, about {d} {d|day|days} left", again: "{n} {n|section|sections} done again",
+      later: "The result comes at the end, an early one would often mislead.",
+      blocked: "Not possible right now: {r}.",
+      why: { read_only: "read only is set", fault: "the unit reports a fault", holiday: "holiday mode is on", party: "party mode is on", mode: "the ventilation level can only be chosen in summer and winter mode",
+        schedule: "the weekly ventilation schedule is on", cooling: "night cooling or heat protection is at work", mold: "a room is at risk of mould", water_off: "the hot water is off", surplus: "hot water with solar or cheap power is on",
+        boost: "the hot-water boost is heating", legionella: "the tank is still hot from the legionella protection", quick: "a quick action is running", putting_back: "the old value is still being put back", missing: "the value is missing" },
+      ended: { changed: "Ended early: somebody changed the setting. It stays as it is now.", mold: "Ended early: a room is at risk of mould. The old setting is back.", disturbed: "Ended early: the test was disturbed too often. The old setting is back." },
+      saves: "{b} saves about {d} kWh a day", costs: "{b} uses about {d} kWh a day more", unclear: "No clear difference", few: "Too few sections for a result", range: "Uncertainty {r} kWh", month: "in this weather about {e} a month",
+      measured: "Measured {d} kWh a day {w}, uncertainty {r} kWh", tip: "{v}: {k} kWh at {t}°", axis: "kWh a day by outdoor temperature", axis0: "kWh a day",
+      rows: { kwh: "Power a day", co2: "CO₂ on average", room: "Room air on average", shower: "Shower time on average", panel_h: "Heating panels without a power entered" }, same: "in the same weather",
+      keep: "Keep {v}", stay: "Stay with {v}", extend: "Extend by {n} days", close: "Close", done: "{v} stays set", extended: "Savings test extended",
+      last: "Last test, {v}: {r}." },
     wl: { title: "Hot water log", avg: "Last 30 days: {n} {n|charge|charges}, {h} and {k} kWh on average{c}", cost: ", {v}", rod: "heater helped in {n}", none: "No charge yet since {d}. Each one is added by itself.",
       speed: "The heat pump lately warms the tank by {v}° an hour.", slower: "The heat pump lately warms the tank by only {v}° an hour, before it was {b}°.",
       temps: "{a} to {b}, {h}", with: "heater {h}", cut: "incomplete", on: "running", hm: "{h} h {m} min", m: "{m} min", hint: "Power estimated from running time and the rated power set." },
@@ -797,6 +837,20 @@ svg.e-rec { width: 100%; height: 110px; display: block; overflow: visible; }
 .flow-foot b { color: var(--fg); font-weight: 600; }
 .flow-foot:empty { display: none; }
 #e-flow-card .e-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tr-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); }
+.tr-row > span { color: var(--fg-2); } .tr-row > b { font-weight: 600; text-align: right; } .tr-kinds { margin: 10px 0; width: fit-content; }
+#tr-body .sub { margin: 4px 0 10px; } #tr-body .hint { margin: 8px 0 0; } .tr-now { margin: 6px 0; font-weight: 600; } .tr-big { margin: 6px 0 0; font: 700 1.4rem/1.25 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+.tr-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .tr-acts .chip { min-height: 44px; padding: 8px 18px; font-weight: 600; color: var(--fg); cursor: pointer; }
+.tr-days { display: flex; gap: 4px; margin: 12px 0 8px; } .tr-days i { flex: 1; min-width: 0; max-width: 34px; height: 24px; border-radius: 5px; border: 1.5px solid var(--fg-3); opacity: .35; }
+.tr-days i.b { border-color: var(--accent); } .tr-days i.on, .tr-days i.cur { opacity: 1; } .tr-days i.on { background: var(--fg-3); } .tr-days i.b.on { background: var(--accent); }
+.tr-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: .875rem; color: var(--fg-2); }
+.tr-key i, .tr-tab i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; border: 2px solid var(--fg-3); box-sizing: border-box; } .tr-key i.b, .tr-tab i.b { border-color: var(--accent); background: var(--accent); }
+.tr-chart { display: block; width: 100%; height: auto; margin-top: 12px; } .tr-chart text { font-size: 13px; fill: var(--fg-2); } .tr-chart .grid { stroke: var(--line); }
+.tr-chart .ln { stroke: var(--fg-3); stroke-width: 2; } .tr-chart .ln.b { stroke: var(--accent); } .tr-chart circle { fill: var(--surface-solid); stroke: var(--fg-3); stroke-width: 2; } .tr-chart circle.b { fill: var(--accent); stroke: var(--accent); }
+@media (max-width: 600px) { .tr-chart text { font-size: 22px; } }
+.tr-tab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .9375rem; } .tr-tab th, .tr-tab td { padding: 8px 0 8px 10px; text-align: right; font-weight: 500; } .tr-tab tbody tr { border-top: 1px solid var(--line); }
+.tr-tab tbody th { padding-left: 0; text-align: left; color: var(--fg-2); font-weight: 400; } .tr-tab small { display: block; color: var(--fg-3); font-size: .8125rem; } .tr-tab thead th { font-weight: 600; white-space: nowrap; }
+@media (hover: hover) { :host #tr-body .tr-acts .chip:hover { color: var(--accent); border-color: var(--accent); } }
 .fl-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; }
 .fl-list[data-all="0"] > li:nth-child(n+6) { display: none; }
 .ch-list[data-all="0"] > li:nth-child(n+6), #fw-list[data-all="0"] > li:nth-child(n+6) { display: none; }
@@ -1942,7 +1996,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -3322,6 +3376,7 @@ class ProxonPanel extends HTMLElement {
         <p class="hint" id="hs-hint"></p></section>
       <section class="card e-card" id="e-mon-card"><span class="label">${e.months}</span>
         <div class="e-tw" id="e-mon"></div><p class="hint" id="e-mon-none" hidden>${e.monNone}</p><p class="hint">${e.monHint}</p></section>
+      <section class="card e-card" id="e-tr-card" hidden><span class="label">${t.tr.title}</span><div id="tr-body"></div></section>
       <section class="card e-card" id="e-ms-card" hidden><span class="label">${t.ms.title}</span><div class="sub num" id="ms-count"></div>
         <div class="ms-grid" id="ms-grid"></div><button class="link ms-all" id="ms-all" hidden></button><div class="ms-next" id="ms-next"></div></section>
       <section class="card e-card" id="e-fl-card" hidden><span class="label">${t.fl.title}</span><div class="sub" id="fl-sub"></div>
@@ -3334,7 +3389,7 @@ class ProxonPanel extends HTMLElement {
         <ol class="fl-list" id="fw-list" data-all="0"></ol><button class="link ms-all" id="fw-all" hidden></button></section>
       <div class="e-foot"><p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp}</a></p><p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go}</button></p>
       <p class="e-note">${e.note}</p></div>`;
-    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-wl-card", "e-fw-card"].map(id => this.$(id)));  // the looks back: their own tab
+    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-tr-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-wl-card", "e-fw-card"].map(id => this.$(id)));  // the looks back: their own tab
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
     }));
@@ -3824,6 +3879,95 @@ class ProxonPanel extends HTMLElement {
     const all = this.$("ch-all"), many = list.length > FL_SHOWN;
     setHidden(all, !many); setAttr(this.$("ch-list"), "data-all", many && this._chAll ? "1" : "0");
     setText(all, this._chAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
+  }
+  // the savings test (sensor "savings test"): set it up, how far it is, and what came out; admins start, end and decide
+  _updateTrial() {
+    const card = this.$("e-tr-card"); if (!card) return;
+    const st = this.st("Sparversuch"), a = (st || {}).attributes || {}, T = this.t.tr, kinds = a.kinds || {}, names = Object.keys(kinds), admin = this._isAdmin();
+    setHidden(card, !st || st.state === "unavailable" || (!a.kind && !a.last && !(admin && names.length))); if (card.hidden) return;
+    const lang = this._hass.language || undefined, val = (kind, v) => (kind === "ventilation" ? fill(T.level, { n: this.fmt(v, 0) }) : `${this.fmt(v, Number.isInteger(v) ? 0 : 1)}°`);
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1), row = (l, v) => `<div class="tr-row"><span>${esc(l)}</span><b class="num">${esc(v)}</b></div>`;
+    const when = iso => new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: this._tz() });
+    const said = (r, kind, x) => (!r ? T.few : !r.clear ? T.unclear : cap(fill(r.diff < 0 ? T.saves : T.costs, { b: val(kind, x.b), d: this.fmt(Math.abs(r.diff), 1) })));
+    const btn = (act, text) => `<button class="chip soft" data-act="${act}">${esc(text)}</button>`;
+    let h = "";
+    if (!a.kind) {
+      h = `<p class="sub">${esc(T.text)}</p>`;
+      if (admin && names.length) {
+        const kind = names.includes(this._trKind) ? this._trKind : names[0], k = kinds[kind], b = this._trialValue(kind, k);
+        if (names.length > 1) h += `<div class="seg tr-kinds" role="group" aria-label="${esc(T.title)}">${names.map(n => `<button data-act="kind" data-kind="${n}" aria-pressed="${n === kind}">${esc(T.kinds[n])}</button>`).join("")}</div>`;
+        h += `${row(T.now, val(kind, k.now))}<div class="tr-row"><span>${esc(T.test)}</span><div class="stepper"><button data-act="down" aria-label="${esc(T.less)}">−</button><output>${esc(val(kind, b))}</output><button data-act="up" aria-label="${esc(T.more)}">+</button></div></div>`
+          + row(T.change, k.len === 1 ? T.daily : fill(T.every, { n: k.len })) + row(T.span, fill(T.days, { n: k.len * k.sections })) + row(T.what, kind === "water" ? T.whatW : T.whatV)
+          + (k.blocker ? `<p class="hint tr-block">${esc(fill(T.blocked, { r: T.why[k.blocker] || k.blocker }))}</p>` : `<div class="tr-acts">${btn("start", T.start)}</div>`)
+          + `<p class="hint">${esc(T.note)}</p>`;
+      }
+      if (a.last) h += `<p class="hint">${esc(fill(T.last, { v: fill(T.versus, { a: val(a.last.kind, a.last.a), b: val(a.last.kind, a.last.b) }), r: said(a.last.result, a.last.kind, a.last) }))}</p>`;
+    } else {
+      const va = val(a.kind, a.a), vb = val(a.kind, a.b), pts = Array.isArray(a.points) ? a.points : [], over = st.state === "done" || st.state === "ended", r = a.result;
+      const key = `<p class="tr-key"><span><i></i>${esc(cap(va))}</span><span><i class="b"></i>${esc(cap(vb))}</span></p>`;
+      h = `<div class="sub">${esc(cap(fill(T.versus, { a: va, b: vb })))}</div>`;
+      if (!over) {
+        const w = a.next ? when(a.next) : "", left = Math.max(1, a.sections - pts.length) * a.len;
+        h += `<p class="tr-now">${esc(st.state === "paused" ? fill(T.paused, { r: T.why[a.why] || a.why }) : st.state === "running" ? fill(T.running, { v: a.side === "b" ? vb : va, w }) : fill(pts.length || a.repeats ? T.waiting : T.begins, { w }))}</p>
+          <div class="tr-days" aria-hidden="true">${Array.from({ length: a.sections }, (_, i) => `<i class="${i % 2 ? "b" : ""}${i < pts.length ? " on" : i === pts.length && a.side ? " cur" : ""}"></i>`).join("")}</div>${key}
+          <p class="hint">${esc(fill(T.progress, { n: pts.length, m: a.sections, d: left }))}${a.repeats ? `, ${esc(fill(T.again, { n: a.repeats }))}` : ""}</p><p class="hint">${esc(T.later)}</p>
+          ${admin ? `<div class="tr-acts">${btn("stop", T.stop)}</div>` : ""}`;
+      } else {
+        if (st.state === "ended") h += `<p class="tr-now">${esc(T.ended[a.why] || "")}</p>`;
+        h += `<p class="tr-big">${esc(said(r, a.kind, a))}</p>`;
+        if (r) {
+          const euro = r.clear && a.price_ct ? this._money(Math.abs(r.diff) * 30 * a.price_ct / 100) : "";
+          const unit = { kwh: "kWh", co2: "ppm", room: "°", shower: "min", panel_h: "h" }, dec = { kwh: 1, co2: 0, room: 1, shower: 0, panel_h: 1 };
+          const cell = (k, v) => `${this.fmt(v, dec[k])}${k === "room" ? "" : " "}${unit[k]}`, rows = [["kwh", [r.a, r.b]], ...["co2", "room", "shower", "panel_h"].filter(k => r[k] && (k !== "panel_h" || Math.max(...r[k]) >= 0.5)).map(k => [k, r[k]])];
+          h += `<p class="sub num">${esc(r.clear ? [fill(T.range, { r: this.fmt(r.range, 1) }), euro ? fill(T.month, { e: euro }) : ""].filter(Boolean).join(", ") : fill(T.measured, { d: this.fmt(Math.abs(r.diff), 1), w: r.diff < 0 ? T.less : T.more, r: this.fmt(r.range, 1) }))}</p>
+            ${this._trialChart(pts, r, va, vb)}<p class="hint">${esc(Number.isFinite(r.t) ? T.axis : T.axis0)}</p>
+            <table class="tr-tab num"><thead><tr><td></td><th scope="col"><i></i>${esc(cap(va))}</th><th scope="col"><i class="b"></i>${esc(cap(vb))}</th></tr></thead><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${esc(T.rows[k])}${k === "kwh" && Number.isFinite(r.t) ? `<small>${esc(T.same)}</small>` : ""}</th><td>${esc(cell(k, v[0]))}</td><td>${esc(cell(k, v[1]))}</td></tr>`).join("")}</tbody></table>`;
+        }
+        const k = kinds[a.kind];
+        if (admin) h += `<div class="tr-acts">${st.state === "ended" ? btn("a", T.close) : (r && r.clear && r.diff > 0 ? [btn("a", fill(T.stay, { v: va })), btn("b", fill(T.keep, { v: cap(vb) }))] : [btn("b", fill(T.keep, { v: cap(vb) })), btn("a", fill(T.stay, { v: va }))]).join("")
+          + (!a.extended && !(r && r.clear) && k ? btn("extend", fill(T.extend, { n: k.more * k.len })) : "")}</div>`;
+      }
+    }
+    const box = this.$("tr-body"), at = this.shadowRoot.activeElement, act = at && box.contains(at) ? [at.dataset.act, at.dataset.kind] : null;
+    box.pxHtml = h;
+    if (act && this.shadowRoot.activeElement !== at) { const n = [...box.querySelectorAll("[data-act]")].find(x => x.dataset.act === act[0] && x.dataset.kind === act[1]); if (n) n.focus({ preventScroll: true }); }
+    if (!box.onclick) box.onclick = ev => { const b = ev.target.closest("[data-act]"); if (b) this._trialAct(b.dataset.act, b.dataset.kind); };
+  }
+  // the value to try: as chosen, else one level lower (3° for the hot water); never the one set now
+  _trialValue(kind, k) {
+    const own = (this._trVal || {})[kind], ok = v => Number.isInteger(v) && v >= k.min && v <= k.max && v !== k.now;
+    if (ok(own)) return own;
+    const low = Math.round(k.now) - (kind === "water" ? 3 : 1);
+    return ok(low) ? low : clamp(Math.round(k.now) + 1, k.min, k.max);
+  }
+  _trialAct(act, picked) {
+    const a = (this.st("Sparversuch") || {}).attributes || {}, T = this.t.tr, kinds = a.kinds || {}, names = Object.keys(kinds), kind = names.includes(this._trKind) ? this._trKind : names[0], k = kinds[kind];
+    if (act === "kind") { this._trKind = picked; this._updateTrial(); return; }
+    if (act === "up" || act === "down") {
+      if (!k) return;
+      const step = act === "up" ? 1 : -1; let v = this._trialValue(kind, k) + step; if (v === k.now) v += step;
+      if (v >= k.min && v <= k.max) { this._trVal = { ...this._trVal, [kind]: v }; this._updateTrial(); }
+      return;
+    }
+    if (this._trBusy) return;
+    this._trBusy = true;
+    const v = x => { const s = a.kind === "ventilation" ? fill(T.level, { n: this.fmt(x, 0) }) : `${this.fmt(x, Number.isInteger(x) ? 0 : 1)}°`; return s.charAt(0).toUpperCase() + s.slice(1); };
+    const [service, data, text] = act === "start" ? ["start_savings_test", { kind, value: this._trialValue(kind, k) }, T.started] : act === "stop" ? ["stop_savings_test", {}, T.stopped]
+      : ["finish_savings_test", { choice: act }, act === "extend" ? T.extended : a.why ? null : fill(T.done, { v: v(act === "b" ? a.b : a.a) })];
+    this.call("proxon_control", service, data).then(() => { if (text) this._toast(text, null); }, () => {}).finally(() => { this._trBusy = false; this._updateTrial(); });
+  }
+  // each section as a dot (the tried setting filled) over its outdoor temperature, with a line for each side
+  _trialChart(pts, r, va, vb) {
+    const T = this.t.tr, use = Number.isFinite(r.t), W = 680, X0 = 44, X1 = 664, Y0 = 14, Y1 = 190, ts = use ? pts.map(p => p.t) : pts.map((_, i) => i);
+    const lo = Math.floor(Math.min(...ts)) - (use ? 1 : 0.5), hi = Math.ceil(Math.max(...ts)) + (use ? 1 : 0.5), top = Math.max(0.5, ...pts.map(p => p.kwh)) * 1.1, step = top > 12 ? 4 : top > 5 ? 2 : top > 2 ? 1 : 0.5;
+    const x = t => X0 + (t - lo) / (hi - lo) * (X1 - X0), y = v => Y1 - v / top * (Y1 - Y0), f = v => v.toFixed(1), every = Math.max(1, Math.ceil((hi - lo) / 8));
+    let g = "";
+    for (let v = 0; v <= top; v += step) g += `<line class="grid" x1="${X0}" y1="${f(y(v))}" x2="${X1}" y2="${f(y(v))}"/><text x="${X0 - 8}" y="${f(y(v))}" text-anchor="end" dominant-baseline="central">${this.fmt(v, step < 1 ? 1 : 0)}</text>`;
+    if (use) for (let t = Math.ceil(lo / every) * every; t <= hi; t += every) g += `<text x="${f(x(t))}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
+    const at = (base, t) => Math.max(0, base + (use ? r.slope * (t - r.t) : 0));
+    for (const [c, base] of [["a", r.a], ["b", r.b]]) g += `<line class="ln ${c}" x1="${f(x(lo))}" y1="${f(y(at(base, lo)))}" x2="${f(x(hi))}" y2="${f(y(at(base, hi)))}"/>`;
+    g += pts.map((p, i) => `<circle class="${p.side}" cx="${f(x(use ? p.t : i))}" cy="${f(y(p.kwh))}" r="5"><title>${esc(fill(T.tip, { v: p.side === "b" ? vb : va, k: this.fmt(p.kwh, 1), t: p.t === null ? "–" : this.fmt(p.t, 1) }))}</title></circle>`).join("");
+    return `<svg class="tr-chart" viewBox="0 0 ${W} 224" role="img" aria-label="${esc(use ? T.axis : T.axis0)}">${g}</svg>`;
   }
   // every heating of the hot-water tank (the sensor "last hot water charge"): how long, from and to which temperature, how much
   _updateCharges() {
@@ -4523,7 +4667,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateChanges(); this._updateCharges(); this._updateFilters(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
+    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateChanges(); this._updateTrial(); this._updateCharges(); this._updateFilters(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;

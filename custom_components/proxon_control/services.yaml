@@ -221,3 +221,51 @@ set_quick_actions:
       required: true
       selector:
         object:
+
+start_savings_test:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+    kind:
+      required: true
+      selector:
+        select:
+          translation_key: savings_test_kind
+          options:
+            - ventilation
+            - water
+    value:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 55
+          mode: box
+
+stop_savings_test:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+
+finish_savings_test:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+    choice:
+      required: true
+      selector:
+        select:
+          translation_key: savings_test_choice
+          options:
+            - a
+            - b
+            - extend

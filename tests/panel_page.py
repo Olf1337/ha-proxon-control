@@ -936,6 +936,27 @@ def check(page, data: dict) -> dict:
       res.bars = q('hp-runs').querySelectorAll('.bar').length; res.tip = q('hp-runs').querySelectorAll('title')[1].textContent; res.note = q('hp-runs-note').textContent;
       put('KompressorLaufJeStart', 'unknown', {{ classes: [], days: 0 }}); res.empty = [q('hp-runs').hasAttribute('hidden'), q('hp-runs-note').textContent.length > 0];
       h.states = was; p.hass = {{ ...h }}; p._closeSheet(); await wait(1200); return res; }}""")
+    # the savings test: set up (a value that isn't the one now), running, paused, and its result
+    r["trial"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, res = {{}}, q = id => R.getElementById(id), box = q('tr-body');
+      const was = h.states, user = p._hass.user, call = p.call, acts = () => [...box.querySelectorAll('.tr-acts .chip')].map(b => b.textContent);
+      const put = (state, attributes) => {{ const e = p.id('Sparversuch'); h.states = {{ ...h.states, [e]: {{ entity_id: e, state, attributes }} }}; p.hass = {{ ...h }}; p._updateTrial(); }};
+      const kinds = {{ ventilation: {{ now: 2, min: 1, max: 4, len: 1, sections: 16, more: 8, blocker: null }}, water: {{ now: 47, min: 40, max: 55, len: 3, sections: 8, more: 4, blocker: null }} }};
+      const click = a => box.querySelector(a).click(), out = () => box.querySelector('output').textContent;
+      p._tab('review', true); p._hass.user = {{ ...user, is_admin: true }}; h.user = p._hass.user; put('off', {{ kinds, last: null }});
+      res.setup = [[...box.querySelectorAll('.seg button')].map(b => b.textContent), out()]; click('[data-act=up]'); res.setup.push(out()); click('[data-kind=water]'); res.setup.push(out());
+      p.call = async (d, s, v) => {{ res.call = [s, v]; }}; click('[data-act=start]'); await new Promise(z => setTimeout(z, 50)); p.call = call;
+      p._trKind = null; put('off', {{ kinds: {{ ...kinds, ventilation: {{ ...kinds.ventilation, blocker: 'schedule' }} }}, last: null }}); res.block = box.textContent;
+      const next = new Date(Date.now() + 864e5).toISOString(), pt = i => ({{ side: 'ab'[i % 2], kwh: 6 - i % 2, t: i, start: next }});
+      const run = {{ kinds, last: null, kind: 'ventilation', a: 2, b: 1, len: 1, sections: 16, side: 'b', next, why: null, repeats: 0, extended: false,
+        points: [pt(0), pt(1), pt(2)], result: null, price_ct: 30 }};
+      put('running', run); res.run = [box.querySelectorAll('.tr-days i').length, box.querySelectorAll('.tr-days i.on').length, box.querySelector('.tr-now').textContent];
+      put('paused', {{ ...run, side: null, why: 'holiday' }}); res.paused = box.querySelector('.tr-now').textContent;
+      const result = {{ diff: -0.8, range: 0.3, clear: true, slope: -0.3, t: 3, a: 6, b: 5.2, n: 6, co2: [690, 790] }}, done = {{ ...run, side: null, points: [0, 1, 2, 3, 4, 5].map(pt), result }};
+      put('done', done); res.done = [box.querySelector('.tr-big').textContent, box.querySelectorAll('circle').length, acts()];
+      res.wide = q('e-tr-card').scrollWidth <= q('e-tr-card').clientWidth + 1;
+      put('done', {{ ...done, result: {{ ...result, clear: false, range: 1.2 }} }}); res.unclear = [box.querySelector('.tr-big').textContent, acts().length, acts()[2]];
+      p._hass.user = {{ ...user, is_admin: false }}; h.user = p._hass.user; put('done', done); res.guest = [acts().length]; put('off', {{ kinds, last: null }}); res.guest.push(q('e-tr-card').hidden);
+      h.user = user; h.states = was; p.hass = {{ ...h }}; p._tab('home', true); return res; }}""")
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];

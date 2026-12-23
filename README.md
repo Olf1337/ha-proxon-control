@@ -71,6 +71,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Haus-Check: Wärmebedarf je Grad (W/K), Heizgrenze, mit Wohnfläche eine grobe Einordnung
   - Meilensteine: Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung
   - Warmwasser-Protokoll: jedes Aufheizen mit Dauer, Temperaturen, Strom und Heizstab-Anteil
+  - Spar-Versuch: testet eine andere Lüftungsstufe oder Warmwasser-Temperatur und rechnet das Wetter heraus
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.

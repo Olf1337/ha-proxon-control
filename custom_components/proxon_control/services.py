@@ -18,6 +18,7 @@ from .energy_dashboard import async_add as async_add_energy
 from .entity import schedule_device
 from .registers import ROOM_COUNT
 from .schedule import DAYS, ScheduleError, plan_day, read_day, set_phase, unit_clock
+from .trial import KINDS as TRIAL_KINDS
 
 ATTR_CONFIG_ENTRY = "config_entry_id"
 SERVICE_SET_PHASE = "set_schedule_phase"
@@ -33,6 +34,9 @@ SERVICE_KEEP_SETTINGS = "keep_settings"
 SERVICE_RUN_QUICK = "run_quick_action"
 SERVICE_STOP_QUICK = "stop_quick_action"
 SERVICE_SET_QUICK = "set_quick_actions"
+SERVICE_START_TEST = "start_savings_test"
+SERVICE_STOP_TEST = "stop_savings_test"
+SERVICE_FINISH_TEST = "finish_savings_test"
 EXPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string})
 IMPORT_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("data"): dict})
 TEMP = vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=10, max=30)))
@@ -47,6 +51,9 @@ LIMITS_SCHEMA = vol.Schema(
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 QUICK_RUN_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("action"): vol.All(vol.Coerce(int), vol.Range(min=1, max=8))})
 QUICK_SET_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("actions"): list})
+TEST_START_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("kind"): vol.In(list(TRIAL_KINDS)),
+                                vol.Required("value"): vol.Coerce(float)})
+TEST_FINISH_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("choice"): vol.In(["a", "b", "extend"])})
 RESTORE_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("time"): cv.string})
 ROOM_PLAN_SCHEMA = vol.Schema(
     {
@@ -247,6 +254,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SERVICE_RUN_QUICK, run_quick_action, schema=QUICK_RUN_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_STOP_QUICK, stop_quick_action, schema=EXPORT_SCHEMA)
     async_register_admin_service(hass, DOMAIN, SERVICE_SET_QUICK, set_quick_actions, schema=QUICK_SET_SCHEMA)
+
+    # the savings test (trial.py); admins only: it changes a setting for weeks
+    async def start_savings_test(call: ServiceCall) -> None:
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).trial.async_begin(call.data["kind"], call.data["value"])
+
+    async def stop_savings_test(call: ServiceCall) -> None:
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).trial.async_stop()
+
+    async def finish_savings_test(call: ServiceCall) -> None:
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).trial.async_finish(call.data["choice"])
+
+    async_register_admin_service(hass, DOMAIN, SERVICE_START_TEST, start_savings_test, schema=TEST_START_SCHEMA)
+    async_register_admin_service(hass, DOMAIN, SERVICE_STOP_TEST, stop_savings_test, schema=EXPORT_SCHEMA)
+    async_register_admin_service(hass, DOMAIN, SERVICE_FINISH_TEST, finish_savings_test, schema=TEST_FINISH_SCHEMA)
     async_register_admin_service(hass, DOMAIN, SERVICE_ENERGY, add_to_energy_dashboard, schema=EXPORT_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, SERVICE_EXPORT, export_data, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.ONLY)

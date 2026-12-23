@@ -570,6 +570,9 @@
       "quick_action": {
         "default": "mdi:lightning-bolt-circle"
       },
+      "savings_test": {
+        "default": "mdi:scale-balance"
+      },
       "why_ventilation": {
         "default": "mdi:fan"
       },
@@ -726,6 +729,15 @@
     },
     "set_quick_actions": {
       "service": "mdi:playlist-edit"
+    },
+    "start_savings_test": {
+      "service": "mdi:scale-balance"
+    },
+    "stop_savings_test": {
+      "service": "mdi:stop-circle-outline"
+    },
+    "finish_savings_test": {
+      "service": "mdi:check-circle-outline"
     }
   }
 }

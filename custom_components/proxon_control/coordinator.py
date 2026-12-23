@@ -89,6 +89,7 @@ if TYPE_CHECKING:
     from .report import MonthlyReport
     from .room_plan import RoomPlan
     from .settings_backup import SettingsBackup
+    from .trial import Trial
 
 _LOGGER = logging.getLogger(__name__)
 LIMIT_RETRY = 300  # seconds: a room target outside its limits is put back at most this often
@@ -117,6 +118,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     room_plan: RoomPlan
     settings_backup: SettingsBackup
     quick: QuickActions
+    trial: Trial
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: HybridApi | DirectApi | BridgeApi | DemoApi) -> None:
         seconds = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
@@ -507,10 +509,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.filter_log.update(data.get("LaufzeitFilter"), dt_util.utcnow())
             self.water_log.update(data, dt_util.utcnow(), max(MAX_GAP_SECONDS, 3 * interval), price)
             self.run_profile.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval))
-            # the unit's settings once a week by themselves - not while holiday or party mode have changed them
+            # the unit's settings once a week by themselves - not while holiday or party mode or a savings test have changed them
             backup = getattr(self, "settings_backup", None)
-            holiday, party = getattr(self, "holiday", None), getattr(self, "party", None)
-            if backup is not None and not (holiday is not None and holiday.active) and not (party is not None and party.active):
+            holiday, party, trial = getattr(self, "holiday", None), getattr(self, "party", None), getattr(self, "trial", None)
+            if backup is not None and not (trial is not None and trial.holds) and not (holiday is not None and holiday.active) and not (party is not None and party.active):
                 backup.maybe_auto(data, rooms, dt_util.utcnow())
             if backup is not None:
                 data.update(self._outage(data, rooms, interval))

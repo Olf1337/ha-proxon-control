@@ -70,6 +70,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   - house check: heat need per degree (W/K), heating limit, with the living area a rough class
   - milestones: heat, CO₂ saved, cold days, best COP, days without a fault
   - hot water log: every heating with its duration, temperatures, power and the heater's part
+  - savings test: tries another ventilation level or hot-water target and takes the weather out of the result
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.

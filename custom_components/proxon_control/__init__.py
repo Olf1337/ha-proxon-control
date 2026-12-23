@@ -57,6 +57,7 @@ from .report import MonthlyReport
 from .room_plan import RoomPlan
 from .services import async_setup_services
 from .settings_backup import SettingsBackup
+from .trial import Trial
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -160,6 +161,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     coordinator.quick = QuickActions(hass, coordinator, entry.entry_id)
     await coordinator.quick.async_load()
     entry.async_on_unload(coordinator.quick.unload)
+    coordinator.trial = Trial(hass, coordinator, entry.entry_id)
+    await coordinator.trial.async_load()
     coordinator.energy = EnergyManager(hass, coordinator, entry)
     await coordinator.energy.async_load()
     coordinator.comfort = ComfortManager(hass, coordinator, entry)
@@ -202,6 +205,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     entry.async_on_unload(coordinator.holiday.async_start())
     # party mode: back by itself after its hours
     entry.async_on_unload(coordinator.party.async_start())
+    # savings test: changes between two settings at noon
+    entry.async_on_unload(coordinator.trial.async_start())
     # each room's own comfort and setback times
     entry.async_on_unload(coordinator.room_plan.async_start())
     # summer night cooling and hot-water boost
@@ -255,6 +260,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
+        await entry.runtime_data.trial.async_save()
         await entry.runtime_data.async_save_now()  # the new instance after a reload starts from the latest days and curves
         async_unregister_panel(hass, entry)
         remove_issues(hass, entry)

@@ -529,3 +529,17 @@ def demo_run_days(days: list[dict]) -> dict:
             c[0], c[1], c[2] = c[0] + 3600, c[1] + 3600 * share, c[2] + starts
         out.append({"d": p["d"], "c": {k: [w, round(r), round(n)] for k, (w, r, n) in classes.items()}})
     return {"days": out}
+
+
+def demo_trial(now) -> dict:
+    """A savings test that ended yesterday: ventilation level 1 against 2 over 16 days."""
+    points = []
+    for i in range(16):
+        side, t = "ab"[i % 2], 3.0 + 5.0 * math.sin(i * 0.9)
+        low = side == "b"
+        kwh = 7.6 - 0.31 * t - (0.8 if low else 0.0) + 0.3 * math.sin(i * 4.3)
+        points.append({"side": side, "start": (now - timedelta(days=17 - i)).isoformat(), "kwh": round(kwh, 2), "t": round(t, 1),
+                       "co2": round((790 if low else 690) + 25 * math.sin(i * 2.7), 1), "room": round((21.2 if low else 21.4) + 0.1 * math.sin(i), 1)})
+    return {"kind": "ventilation", "a": 2.0, "b": 1.0, "set": 2.0, "sections": 16, "points": points, "section": None,
+            "next": now.isoformat(), "state": "done", "why": None, "repeats": 0, "extended": False,
+            "begun": (now - timedelta(days=18)).isoformat(), "end": (now - timedelta(days=1)).isoformat()}

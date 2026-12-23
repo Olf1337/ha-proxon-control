@@ -732,11 +732,23 @@
       "quick_action": {
         "name": "Schnellaktion"
       },
+      "savings_test": {
+        "name": "Spar-Versuch",
+        "state": {
+          "off": "Keiner",
+          "waiting": "Beginnt mittags",
+          "running": "Läuft",
+          "paused": "Pausiert",
+          "done": "Fertig",
+          "ended": "Vorzeitig beendet"
+        }
+      },
       "why_ventilation": {
         "name": "Grund Lüftung",
         "state": {
           "off": "Ausgeschaltet",
           "quick": "Schnellaktion",
+          "trial": "Spar-Versuch",
           "party": "Partymodus",
           "boost": "Intensivlüftung",
           "auto": "Die Anlage wählt",
@@ -759,6 +771,7 @@
           "solar": "Sonnenstrom",
           "price": "Günstiger Strom",
           "quick": "Schnellaktion",
+          "trial": "Spar-Versuch",
           "set": "Eingestellt",
           "unknown": "Lange unverändert"
         }
@@ -1342,6 +1355,18 @@
     },
     "quick_unknown": {
       "message": "Es gibt keine Schnellaktion {n}."
+    },
+    "trial_blocked": {
+      "message": "Der Spar-Versuch kann gerade nicht beginnen ({reason})."
+    },
+    "trial_value": {
+      "message": "Bitte eine ganze Zahl von {min} bis {max} wählen, die sich vom jetzigen Wert unterscheidet."
+    },
+    "trial_no_result": {
+      "message": "Es gibt keinen fertigen Spar-Versuch, über den zu entscheiden wäre."
+    },
+    "trial_changed": {
+      "message": "Die Einstellung ist inzwischen eine andere, deshalb kann der Spar-Versuch nicht weitergehen. Bitte einen neuen starten."
     }
   },
   "options": {
@@ -1602,6 +1627,48 @@
           "description": "Höchstens 8, jede mit 1–6 Schritten."
         }
       }
+    },
+    "start_savings_test": {
+      "name": "Spar-Versuch starten",
+      "description": "Die Anlage wechselt mittags zwischen der jetzigen und der neuen Einstellung, etwa zwei bis drei Wochen lang, und rechnet aus, was es spart. Nur für Administratoren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig, wenn es mehrere Anlagen gibt."
+        },
+        "kind": {
+          "name": "Einstellung",
+          "description": "Die Lüftungsstufe (16 Tage) oder die Warmwasser-Solltemperatur (24 Tage)."
+        },
+        "value": {
+          "name": "Neuer Wert",
+          "description": "Eine Lüftungsstufe von 1 bis 4 oder eine Warmwasser-Solltemperatur von 40 bis 55 °C."
+        }
+      }
+    },
+    "stop_savings_test": {
+      "name": "Spar-Versuch beenden",
+      "description": "Beendet den laufenden Spar-Versuch ohne Ergebnis; der alte Wert kommt zurück, wenn ihn niemand geändert hat. Nur für Administratoren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig, wenn es mehrere Anlagen gibt."
+        }
+      }
+    },
+    "finish_savings_test": {
+      "name": "Nach dem Spar-Versuch entscheiden",
+      "description": "Behält eine der beiden Einstellungen oder verlängert den Versuch einmal. Nur für Administratoren.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig, wenn es mehrere Anlagen gibt."
+        },
+        "choice": {
+          "name": "Auswahl",
+          "description": "Die alte Einstellung behalten, die neue behalten oder verlängern."
+        }
+      }
     }
   },
   "selector": {
@@ -1650,6 +1717,19 @@
         "blue": "Blau",
         "green": "Grün",
         "rose": "Rosé"
+      }
+    },
+    "savings_test_kind": {
+      "options": {
+        "ventilation": "Lüftungsstufe",
+        "water": "Warmwasser-Solltemperatur"
+      }
+    },
+    "savings_test_choice": {
+      "options": {
+        "a": "Die alte Einstellung",
+        "b": "Die neue Einstellung",
+        "extend": "Verlängern"
       }
     }
   },
