@@ -48,6 +48,12 @@ def test_nothing_answers_says_it_is_the_unit(tmp_path) -> None:
     assert text.startswith("- ❌ **Search in the home network:**") and "❌ **Proxon server:** servers could not be reached" in text
 
 
+def test_a_unit_that_refuses_is_not_called_offline(tmp_path) -> None:
+    api = A.HybridApi(A.MODE_AUTO, Way(A.RefusedError("code 32772"), host="10.0.0.5"), None)
+    steps, closing = C.run_check(api, "abc", str(tmp_path), "de", discover=found("10.0.0.5"), portal=lambda: None)
+    assert keys(steps)["local"] is False and "lehnt die Verbindung aber ab" in closing and "offline" not in closing
+
+
 def test_fixed_address_without_broadcast_and_no_cloud(tmp_path) -> None:
     """Docker without host network: no broadcast answers, the entered address is tried directly; no Nabto library."""
     api = A.HybridApi(A.MODE_AUTO, Way(host="10.0.0.5"), None)

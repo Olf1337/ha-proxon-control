@@ -24,6 +24,7 @@ PORTAL_SIGN_URL = "https://lscontrol.nabto.com/service/register"
 KEY_BITS = 1024  # as the original app; the portal signs these (the key only identifies, the home network data is not encrypted)
 CERT_FILE = "certificate.pem"
 KEY_FILE = "key.pem"
+ACCEPTED_FILE = "accepted"  # there once the unit has let this certificate in
 BEGIN, END = "-----BEGIN CERTIFICATE-----", "-----END CERTIFICATE-----"
 
 
@@ -94,6 +95,7 @@ def fetch(storage_dir: str, device_id: str, password: str, timeout: float = 30) 
     except (urllib.error.URLError, OSError) as err:
         raise CertificateError(f"the portal is not reachable: {err}") from err
     cert_pem = parse_answer(body)
+    forget(storage_dir, device_id)
     folder = _folder(storage_dir, device_id)
     os.makedirs(folder, exist_ok=True)
     key_path = os.path.join(folder, KEY_FILE)
@@ -124,9 +126,24 @@ def age(storage_dir: str, device_id: str) -> float | None:
         return None
 
 
+def set_accepted(storage_dir: str, device_id: str) -> None:
+    """Remember that the unit has let the stored certificate in."""
+    path = os.path.join(_folder(storage_dir, device_id), ACCEPTED_FILE)
+    try:
+        if not os.path.exists(path):
+            with open(path, "w", encoding="ascii"):
+                pass
+    except OSError as err:
+        _LOGGER.debug("Not noted that the certificate works: %s", err)
+
+
+def was_accepted(storage_dir: str, device_id: str) -> bool:
+    return os.path.exists(os.path.join(_folder(storage_dir, device_id), ACCEPTED_FILE))
+
+
 def forget(storage_dir: str, device_id: str) -> None:
     """Delete the stored certificate (e.g. when the unit no longer accepts it), so a new one is fetched."""
-    for name in (CERT_FILE, KEY_FILE):
+    for name in (CERT_FILE, KEY_FILE, ACCEPTED_FILE):
         try:
             os.remove(os.path.join(_folder(storage_dir, device_id), name))
         except OSError:

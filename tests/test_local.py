@@ -75,7 +75,7 @@ class FakeUnit:
             ok = fp == self.accepted_fp
             if ok:
                 self.sessions += 1
-            notify = struct.pack("!I", L.NOTIFY_CONNECT_OK if ok else 0x0002) + (b"\x00\x00\x00\x07" if ok else b"\x00" * 4)
+            notify = struct.pack("!I", L.NOTIFY_CONNECT_OK if ok else 0x8004) + (b"\x00\x00\x00\x07" if ok else b"\x00" * 4)
             return L.packet(client_id, b"\x00" * 4, L.PKT_U_CONNECT, 1, L._payload(L.PL_NOTIFY, notify), False)
         if ptype != L.PKT_DATA:
             return None
@@ -189,8 +189,9 @@ def test_write_not_acknowledged(unit: FakeUnit) -> None:
 
 def test_unknown_certificate_is_refused(unit: FakeUnit) -> None:
     client = L.LocalClient("127.0.0.1", unit.port, DEVICE_ID, b"\x01" * 16)
-    with pytest.raises(L.LocalRejected):
+    with pytest.raises(L.LocalRejected) as err:
         client.read_set_points([(1, 0)])
+    assert err.value.code == 0x8004 and err.value.certificate
 
 
 def test_no_answer(unit: FakeUnit) -> None:
@@ -250,15 +251,44 @@ def test_local_api(unit: FakeUnit, stored_cert) -> None:
 def test_local_api_renews_a_refused_certificate_at_most_daily(unit: FakeUnit, stored_cert) -> None:
     unit.accepted_fp = b"\x02" * 16
     api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), "127.0.0.1", unit.port)
-    with pytest.raises(A.ProxonError, match="noch nicht"):
+    C.set_accepted(str(stored_cert), DEVICE_ID)  # it worked before
+    with pytest.raises(A.RefusedError, match="bleibt gespeichert"):
         api.read()
-    assert C.load(str(stored_cert), DEVICE_ID) == CERT  # just fetched: kept, the unit learns it while online
+    assert C.load(str(stored_cert), DEVICE_ID) == CERT
     cert = stored_cert / "local" / DEVICE_ID / "certificate.pem"
     old = cert.stat().st_mtime - A.CERT_RENEW_AFTER - 60
     os.utime(cert, (old, old))
-    with pytest.raises(A.ProxonError, match="neues Zertifikat"):
+    with pytest.raises(A.ProxonError, match="ein neues"):
         api.read()
     assert C.load(str(stored_cert), DEVICE_ID) is None  # fetched anew next time
+    assert not C.was_accepted(str(stored_cert), DEVICE_ID)
+
+
+def test_local_api_keeps_a_new_certificate_for_a_week(unit: FakeUnit, stored_cert) -> None:
+    """Issue 17: refused since it was fetched. A new one every day would never give the unit the time to learn it."""
+    unit.accepted_fp = b"\x02" * 16
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), "127.0.0.1", unit.port)
+    cert = stored_cert / "local" / DEVICE_ID / "certificate.pem"
+    now = cert.stat().st_mtime
+    os.utime(cert, (now - 6 * 86400, now - 6 * 86400))
+    with pytest.raises(A.RefusedError, match="bleibt gespeichert"):
+        api.read()
+    assert C.load(str(stored_cert), DEVICE_ID) == CERT
+    unit.accepted_fp = FP  # learned meanwhile
+    api.read()
+    assert C.was_accepted(str(stored_cert), DEVICE_ID)
+    unit.accepted_fp = b"\x02" * 16
+    with pytest.raises(A.RefusedError, match="ein neues"):  # it worked before: a day is enough
+        api.read()
+
+
+def test_a_busy_unit_costs_no_certificate(unit: FakeUnit, stored_cert) -> None:
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), "127.0.0.1", unit.port)
+    cert = stored_cert / "local" / DEVICE_ID / "certificate.pem"
+    os.utime(cert, (0, 0))
+    with patch.object(L.LocalClient, "connect", side_effect=L.LocalRejected("busy", 0x8009)), pytest.raises(A.RefusedError, match="gerade keine"):
+        api.read()
+    assert C.load(str(stored_cert), DEVICE_ID) == CERT
 
 
 def test_local_api_wrong_password_at_the_portal(tmp_path) -> None:

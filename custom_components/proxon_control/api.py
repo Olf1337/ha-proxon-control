@@ -26,11 +26,16 @@ MODE_CLOUD = "cloud"  # Proxon server / Nabto cloud only
 MODES = [MODE_AUTO, MODE_LOCAL, MODE_CLOUD]
 LOCAL_RETRY = 600  # seconds: after a failed local attempt, the auto mode uses the cloud this long before trying again
 CERT_RENEW_AFTER = 24 * 3600  # seconds: a refused certificate younger than this is kept
+CERT_RENEW_NEW_AFTER = 7 * 24 * 3600  # one the unit has never accepted is kept longer: a new one would start from the beginning
 PATH_KEY = "Verbindung"  # value added to the data: "local" or "cloud"
 
 
 class ProxonError(Exception):
     """Could not talk to the unit."""
+
+
+class RefusedError(ProxonError):
+    """The unit answers in the home network, but refuses the connection."""
 
 
 class AuthError(ProxonError):
@@ -124,6 +129,7 @@ class LocalApi:
         self.host = self._fixed_host
         self.port = port
         self._fp: bytes | None = None
+        self._accepted = False
         self._lock = threading.Lock()
         self._names = registers.NameCache()
 
@@ -150,16 +156,23 @@ class LocalApi:
         with self._lock:
             client = local.LocalClient(self._address(), self.port, self.device_id, self._certificate())
             try:
-                return fn(client)
+                result = fn(client)
+                if not self._accepted:
+                    local_cert.set_accepted(self._dir, self.device_id)
+                    self._accepted = True
+                return result
             except local.LocalRejected as err:
-                # the unit doesn't know this certificate. A new one only helps if this one is older (the unit learns certificates
-                # while online); renewed at most once a day, so the portal isn't asked again and again.
+                if not err.certificate:  # e.g. busy: nothing a new certificate would change
+                    raise RefusedError(f"{err}. Die Anlage antwortet, nimmt aber gerade keine Verbindung an.") from err
+                # the unit gives this certificate no access. One that worked before is renewed (at most once a day, so the portal
+                # isn't asked again and again); one that never did is kept for a week, so the unit has time to learn it.
                 age = local_cert.age(self._dir, self.device_id)
-                if age is None or age > CERT_RENEW_AFTER:
+                worked = local_cert.was_accepted(self._dir, self.device_id)
+                if age is None or age > (CERT_RENEW_AFTER if worked else CERT_RENEW_NEW_AFTER):
                     local_cert.forget(self._dir, self.device_id)
-                    self._fp = None
-                    raise ProxonError(f"{err}. Ein neues Zertifikat wird beim nächsten Versuch geholt.") from err
-                raise ProxonError(f"{err}. Die Anlage kennt das neue Zertifikat noch nicht - sie lernt es, wenn sie online ist.") from err
+                    self._fp, self._accepted = None, False
+                    raise RefusedError(f"{err}. Die Anlage gibt dem Zertifikat keinen Zugriff. Beim nächsten Versuch wird ein neues geholt.") from err
+                raise RefusedError(f"{err}. Die Anlage antwortet, gibt dem Zertifikat aber noch keinen Zugriff. Es bleibt gespeichert.") from err
             except local.LocalError as err:
                 if not self._fixed_host:
                     self.host = None  # the unit may have a new address: look again next time

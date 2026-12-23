@@ -58,12 +58,22 @@ CONNECT_TIMEOUT = 3.0
 RPC_TIMEOUT = 2.0
 
 
+# certificate didn't verify, no access granted, unexpected ID in it, self-signed, no access granted by the base station
+CERTIFICATE_REFUSALS = (0x8003, 0x8004, 0x8006, 0x800C, 0x800D)
+
+
 class LocalError(Exception):
     """The unit could not be reached in the home network, or answered unexpectedly."""
 
 
 class LocalRejected(LocalError):
-    """The unit refused the connection (certificate not accepted)."""
+    """The unit answered, but refused the connection. `code` is its reason (NP_PAYLOAD_NOTIFY_ERROR_... in Nabto's uNabto
+    source); `certificate` says whether the reason is the certificate, not e.g. a busy unit."""
+
+    def __init__(self, message: str, code: int | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.certificate = code in CERTIFICATE_REFUSALS
 
 
 class WriteNotAcknowledged(LocalError):
@@ -236,7 +246,7 @@ class LocalClient:
             pos += plen
         if notify != NOTIFY_CONNECT_OK or not session or session == b"\x00" * 4:
             self.close()
-            raise LocalRejected(f"the unit refused the connection (code {notify})")
+            raise LocalRejected(f"the unit refused the connection (code {notify})", notify)
         self._server_id = session
 
     def close(self) -> None:

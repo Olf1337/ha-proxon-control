@@ -21,7 +21,7 @@ from homeassistant.helpers.selector import (
 )
 import voluptuous as vol
 
-from .api import MODE_LOCAL, AuthError, BridgeApi, HybridApi, ProxonError, TokenError, connect
+from .api import MODE_LOCAL, AuthError, BridgeApi, HybridApi, ProxonError, RefusedError, TokenError, connect
 from .check import render, run_check
 from .const import (
     AIRFLOW_OPTIONS,
@@ -242,6 +242,8 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             return "invalid_token"
         except ProxonError as err:
             _LOGGER.warning("Proxon connection test failed: %s", err)
+            if isinstance(err, RefusedError):
+                return "refused_local"
             return "cannot_connect_local" if local_only else "cannot_connect"
         except Exception:  # noqa: BLE001 - shown as a generic error in the dialog
             _LOGGER.exception("Unexpected error while testing the Proxon connection")

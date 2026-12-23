@@ -106,6 +106,7 @@
       "cannot_connect": "Die Anlage ist nicht erreichbar. Bitte Device ID und Internetverbindung prüfen.",
       "unknown": "Unerwarteter Fehler, siehe Protokoll.",
       "invalid_token": "Die Bridge hat den Zugriffsschlüssel abgelehnt. Bitte denselben Schlüssel wie in der Bridge eintragen.",
+      "refused_local": "Die Anlage ist im Heimnetz erreichbar, lehnt die Verbindung aber ab. Netzwerk und Adresse stimmen also. Möglicherweise kennt sie das Zertifikat von Home Assistant noch nicht; es bleibt gespeichert. Bitte die Anlage online lassen und es später noch einmal versuchen. Der genaue Grund steht im Protokoll von Home Assistant.",
       "cannot_connect_local": "Die Anlage hat im Heimnetz nicht geantwortet. Bitte prüfen, ob sie eingeschaltet und im selben Netz ist, oder ihre IP-Adresse eintragen. Für den allerersten Kontakt braucht sie einmal Internet."
     },
     "abort": {

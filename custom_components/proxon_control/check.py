@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 
 from . import local, local_cert
-from .api import HybridApi, ProxonError
+from .api import HybridApi, ProxonError, RefusedError
 
 PORTAL_URL = "https://lscontrol.nabto.com/"
 
@@ -23,6 +23,7 @@ class Step:
     key: str
     ok: bool | None  # None: not used / only for information
     detail: str
+    refused: bool = False  # the unit answered, but refused the connection
 
 
 TEXT = {
@@ -42,6 +43,8 @@ TEXT = {
         "offline": "Weder im Heimnetz noch über den Proxon-Server erreichbar. Meist liegt es an der Anlage selbst: einmal stromlos "
                    "machen (Sicherung ein paar Minuten aus), Netzwerkkabel bzw. WLAN prüfen. Geht auch die Proxon-App nicht, ist die "
                    "Anlage offline.",
+        "refused": "Die Anlage ist im Heimnetz erreichbar, lehnt die Verbindung aber ab. Netzwerk und Adresse stimmen also. Das "
+                   "Zertifikat bleibt gespeichert: Anlage online lassen und später noch einmal prüfen.",
     },
     "en": {
         "search": "Search in the home network", "cert": "Certificate", "portal": "Proxon portal", "local": "Home network connection",
@@ -59,6 +62,8 @@ TEXT = {
         "offline": "Reachable neither in the home network nor through the Proxon server. Mostly it is the unit itself: switch it off "
                    "for a few minutes (fuse), check its network cable or Wi-Fi. If the Proxon app doesn't work either, the unit is "
                    "offline.",
+        "refused": "The unit can be reached in the home network but refuses the connection. So network and address are right. The "
+                   "certificate is kept: leave the unit online and check again later.",
     },
 }
 
@@ -79,7 +84,7 @@ def _answer(api, t: dict[str, str]) -> Step:
     try:
         api.test()
     except ProxonError as err:
-        return Step("", False, str(err))
+        return Step("", False, str(err), isinstance(err, RefusedError))
     return Step("", True, t["answer"].format(ms=round((time.monotonic() - started) * 1000)))
 
 
@@ -109,7 +114,7 @@ def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = 
         reason = (portal or (lambda: _portal(PORTAL_URL, 10)))()
         steps.append(Step("portal", reason is None, t["portal_ok"] if reason is None else t["portal_bad"].format(e=reason)))
         res = _answer(api.local, t)
-        steps.append(Step("local", res.ok, res.detail))
+        steps.append(Step("local", res.ok, res.detail, res.refused))
     else:
         steps.append(Step("local", None, t["unused"]))
     if api.cloud is not None:
@@ -118,7 +123,7 @@ def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = 
     else:
         steps.append(Step("cloud", None, t["unused"] if api.mode == "local" else t["no_lib"]))
     reached = any(s.ok for s in steps if s.key in ("local", "cloud"))
-    return steps, t["fine"] if reached else t["offline"]
+    return steps, t["fine"] if reached else t["refused"] if any(s.refused for s in steps) else t["offline"]
 
 
 def render(steps: list[Step], closing: str, language: str = "en") -> str:

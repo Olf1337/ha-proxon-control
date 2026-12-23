@@ -106,6 +106,7 @@
       "cannot_connect": "Could not reach the unit. Check the Device ID and the internet connection.",
       "unknown": "Unexpected error, see the log.",
       "invalid_token": "The bridge rejected the access key. Enter the same key as in the bridge.",
+      "refused_local": "The unit can be reached in the home network but refuses the connection. The network and its address are right. It may not know Home Assistant's certificate yet; that one is kept. Leave the unit online and try again later. The exact reason is in the Home Assistant log.",
       "cannot_connect_local": "The unit didn't answer in the home network. Check that it is switched on and in the same network, or enter its IP address. Its first contact needs the internet once."
     },
     "abort": {

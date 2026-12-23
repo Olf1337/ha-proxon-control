@@ -13,7 +13,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.proxon_control.api import AuthError
+from custom_components.proxon_control.api import AuthError, RefusedError
 from custom_components.proxon_control.const import DOMAIN
 
 DATA = {"connection": "direct", "device_id": "abc123", "password": "secret"}
@@ -86,6 +86,15 @@ async def test_unit_not_found_in_the_home_network(hass: HomeAssistant, device) -
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "direct"})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"device_id": "abc123", "password": "secret"})
     assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "cannot_connect_local"}
+
+
+async def test_a_unit_that_refuses_is_said_to_be_reachable(hass: HomeAssistant, device) -> None:
+    with patch("custom_components.proxon_control.config_flow.library_supported", return_value=False), \
+            patch("custom_components.proxon_control.api.LocalApi.test", side_effect=RefusedError("code 32772")):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "direct"})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"device_id": "abc123", "password": "secret"})
+    assert result["type"] is FlowResultType.FORM and result["errors"] == {"base": "refused_local"}
 
 
 async def test_bridge_dialog(hass: HomeAssistant, device) -> None:
