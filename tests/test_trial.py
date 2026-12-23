@@ -206,6 +206,38 @@ async def test_hot_water_counts_from_the_second_day(hass: HomeAssistant, device)
     assert tr.status == "paused" and tr.why == "legionella"
 
 
+NIGHT = {"NachtabsenkungTemperatur": 18.0, "NachtabsenkungStartH": 22.0, "NachtabsenkungStartM": 0.0, "NachtabsenkungEndeH": 6.0, "NachtabsenkungEndeM": 0.0}
+
+
+async def test_night_setback_on_and_off(hass: HomeAssistant, device) -> None:
+    c = await ready(hass, **NIGHT)
+    await c.async_write("NachtabsenkungAktiv", 0)
+    c.data = {**c.data, **NIGHT, "Betriebsart": MODE_WINTER, "ZeitprogrammAktiv": 1, "T3Frischluft": 3.0}  # the ventilation's schedule doesn't matter here
+    tr = c.trial
+    for key, value, why in (("Betriebsart", 1, "no_heating"), ("T3Frischluft", 17.0, "too_warm"), ("NachtabsenkungEndeH", 22.0, "no_night")):
+        before = c.data
+        c.data = {**before, key: value}
+        assert tr.blocker("night") == why
+        c.data = before
+    await tr.async_begin("night", 1)
+    now = await go(c, datetime.fromisoformat(tr.run["next"]) - STEP, 25, **NIGHT)
+    assert len(tr.run["points"]) == 1 and c.data["NachtabsenkungAktiv"] == 1 and "co2" not in tr.run["points"][0]
+    # other times midway: the days don't belong together any more
+    await go(c, now, 0.5, **{**NIGHT, "NachtabsenkungEndeH": 5.0})
+    assert (tr.status, tr.run["why"]) == ("ended", "changed_night") and c.data["NachtabsenkungAktiv"] == 0 and tr.back is None
+
+
+async def test_night_setback_ends_at_mould_risk(hass: HomeAssistant, device) -> None:
+    c = await ready(hass, **NIGHT)
+    await c.async_write("NachtabsenkungAktiv", 0)
+    c.data = {**c.data, **NIGHT, "Betriebsart": MODE_WINTER, "T3Frischluft": 3.0}
+    await c.trial.async_begin("night", 1)
+    now = await go(c, datetime.fromisoformat(c.trial.run["next"]) - STEP, 25, **NIGHT)
+    c.mold.at_risk, c.mold_vent, c.mold_raised = (lambda: [0]), True, (2, 3)  # the mould watch keeps its raised level
+    await go(c, now, 0.5, **NIGHT)
+    assert (c.trial.status, c.trial.run["why"]) == ("ended", "mold") and c.data["NachtabsenkungAktiv"] == 0 and c.mold_raised == (2, 3)
+
+
 async def test_what_keeps_it_from_beginning(hass: HomeAssistant, device) -> None:
     c = await ready(hass)
     c.data = {**c.data, "ZeitprogrammAktiv": 1}

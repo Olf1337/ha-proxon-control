@@ -3,9 +3,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 import logging
+import platform
 from typing import Any
 
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
+from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -18,11 +20,14 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
 )
+from homeassistant.loader import async_get_integration
 import voluptuous as vol
 
 from .api import MODE_LOCAL, AuthError, BridgeApi, HybridApi, ProxonError, RefusedError, TokenError, connect
-from .check import render, run_check
+from .check import render, report, run_check
 from .const import (
     AIRFLOW_OPTIONS,
     CONF_BASEMENT,
@@ -216,6 +221,7 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
 class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = ENTRY_VERSION
     MINOR_VERSION = ENTRY_MINOR_VERSION
+    _tried: dict[str, Any] | None = None  # what was entered when the login failed, offered again
 
     @staticmethod
     @callback
@@ -255,6 +261,23 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
     def _login_api(self, device: str, password: str, mode: str, host: str | None) -> HybridApi:
         return connect(device, password, self.hass.config.path(DOMAIN), mode, host, library_supported())
 
+    async def _checked(self, step_id: str, api: HybridApi, device: str) -> ConfigFlowResult:
+        """The connection check's result, readable and as a text to copy."""
+        lang = self.hass.config.language or "en"
+        steps, closing = await self.hass.async_add_executor_job(
+            lambda: run_check(api, device, self.hass.config.path(DOMAIN), lang, failures=api.failures))
+        version = (await async_get_integration(self.hass, DOMAIN)).version
+        about = [f"Proxon Control {version}, Home Assistant {HA_VERSION}, {platform.system()} {platform.machine()}, {api.mode}"]
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=vol.Schema({vol.Optional("report", description={"suggested_value": report(steps, closing, lang, device, about)}):
+                                    TextSelector(TextSelectorConfig(multiline=True))}),
+            description_placeholders={"result": render(steps, closing, lang)})
+
+    async def async_step_login_failed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The login didn't reach the unit: which part worked and which didn't. Then back to the login, as it was filled in."""
+        return await self.async_step_direct()
+
     async def async_step_direct(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Device ID + password. Where Nabto's library doesn't exist (e.g. Raspberry Pi), the home network only."""
         errors: dict[str, str] = {}
@@ -276,6 +299,9 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
                 if demo is not None:
                     return await self._async_leave_demo(demo, device.lower(), f"Proxon {device}", data)
                 return self.async_create_entry(title=f"Proxon {device}", data=data)
+            if err in ("cannot_connect", "cannot_connect_local", "refused_local"):
+                self._tried = user_input
+                return await self._checked("login_failed", api, device)
             errors["base"] = err
         fields: dict[Any, Any] = {vol.Required(CONF_DEVICE_ID): str, vol.Required(CONF_PASSWORD): str}
         if cloud_possible:
@@ -283,7 +309,7 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         fields[vol.Optional(CONF_LOCAL_HOST)] = str
         return self.async_show_form(
             step_id="direct" if cloud_possible else "local",
-            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input or self._tried),
             errors=errors,
         )
 
@@ -338,14 +364,10 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         current = {**entry.data, **entry.options}
         api = self._login_api(entry.data[CONF_DEVICE_ID], entry.data[CONF_PASSWORD], current.get(CONF_MODE) or DEFAULT_MODE,
                               current.get(CONF_LOCAL_HOST))
-        lang = self.hass.config.language or "en"
         try:
-            steps, closing = await self.hass.async_add_executor_job(
-                run_check, api, entry.data[CONF_DEVICE_ID], self.hass.config.path(DOMAIN), lang)
+            return await self._checked("check", api, entry.data[CONF_DEVICE_ID])
         finally:
             await self.hass.async_add_executor_job(api.close)
-        return self.async_show_form(step_id="check", data_schema=vol.Schema({}),
-                                    description_placeholders={"result": render(steps, closing, lang)})
 
     async def async_step_reconfigure_login(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Password, connection and IP address of a Device ID login; tested before saving."""

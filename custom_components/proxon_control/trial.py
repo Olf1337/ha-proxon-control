@@ -1,4 +1,4 @@
-"""Savings test: does another ventilation level or hot-water target save anything in this house?
+"""Savings test: does another ventilation level, hot-water target or the night setback save anything in this house?
 
 The unit changes between the setting of now ("a") and the one to try ("b") at noon, in sections of the same length, so both
 meet the same weather. Each section gives one point: electricity per day, outdoor temperature and what it cost in comfort.
@@ -25,7 +25,7 @@ from homeassistant.util import dt as dt_util
 from .change_log import differs
 from .comfort import COOLING, PROTECTING
 from .const import DOMAIN
-from .registers import MODE_SUMMER, MODE_WINTER, ROOM_COUNT
+from .registers import MODE_COMFORT, MODE_SUMMER, MODE_WINTER, ROOM_COUNT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,7 +33,11 @@ _LOGGER = logging.getLogger(__name__)
 KINDS: dict[str, dict[str, Any]] = {
     "ventilation": {"key": "Luefterstufe", "min": 1, "max": 4, "len": 1, "sections": 16, "settle": 3, "more": 8},
     "water": {"key": "SollWassertemperatur", "min": 40, "max": 55, "len": 3, "sections": 8, "settle": 24, "more": 4},
+    "night": {"key": "NachtabsenkungAktiv", "min": 0, "max": 1, "len": 1, "sections": 16, "settle": 3, "more": 8},
 }
+# the night setback's temperature and times: another one of these midway, and the days don't belong together any more
+NIGHT_KEYS = ("NachtabsenkungTemperatur", "NachtabsenkungStartH", "NachtabsenkungStartM", "NachtabsenkungEndeH", "NachtabsenkungEndeM")
+TOO_WARM = 15.0  # outdoor temperature from which there is hardly any heating a night setback could save
 STATES = ["off", "waiting", "running", "paused", "done", "ended"]
 NOON = time(12, 0)
 SEEN_SHARE = 0.75  # of a section's counted hours have to be seen
@@ -100,6 +104,11 @@ def next_noon(now: datetime) -> datetime:
     return noon if noon > now else datetime.combine(now.date() + timedelta(days=1), NOON, now.tzinfo)
 
 
+def risks_mold(kind: str, a: float, b: float) -> bool:
+    """Whether b makes mould more likely than a: less ventilation, or colder rooms at night."""
+    return (kind == "ventilation" and b < a) or (kind == "night" and b > a)
+
+
 def disturbed(c: Any, kind: str, max_target: float = 60.0) -> str | None:
     """What keeps this kind of test from saying anything right now, or None."""
     data = c.data or {}
@@ -111,10 +120,13 @@ def disturbed(c: Any, kind: str, max_target: float = 60.0) -> str | None:
         return "holiday"
     if c.party.active:
         return "party"
-    if kind == "ventilation":
-        if _num(data, "Betriebsart") not in (MODE_SUMMER, MODE_WINTER):
+    if kind in ("ventilation", "night"):
+        mode = _num(data, "Betriebsart")
+        if kind == "night" and mode not in (MODE_WINTER, MODE_COMFORT):
+            return "no_heating"
+        if kind == "ventilation" and mode not in (MODE_SUMMER, MODE_WINTER):
             return "mode"
-        if data.get("ZeitprogrammAktiv"):
+        if kind == "ventilation" and data.get("ZeitprogrammAktiv"):
             return "schedule"
         if c.comfort.cooling.state.mode in (COOLING, PROTECTING):
             return "cooling"
@@ -214,7 +226,17 @@ class Trial:
         why = disturbed(self.coordinator, kind)
         if why is None and self.coordinator.quick.running:
             return "quick"
-        return "mold" if why is None and kind == "ventilation" and self.coordinator.mold.at_risk() else why
+        if why is None and kind == "night":
+            if None in (night := self._night()):
+                return "missing"
+            if night[1:3] == night[3:]:
+                return "no_night"
+            if (_num(self.coordinator.data or {}, "T3Frischluft") or 0.0) >= TOO_WARM:
+                return "too_warm"
+        return "mold" if why is None and kind != "water" and self.coordinator.mold.at_risk() else why
+
+    def _night(self) -> list[float | None]:
+        return [_num(self.coordinator.data or {}, k) for k in NIGHT_KEYS]
 
     def attributes(self) -> dict[str, Any]:
         c, data = self.coordinator, self.coordinator.data or {}
@@ -244,7 +266,7 @@ class Trial:
         now = dt_util.now()
         self.run = {"kind": kind, "a": a, "b": float(b), "set": a, "sections": k["sections"], "points": [], "section": None,
                     "next": next_noon(now).isoformat(), "state": "running", "why": None, "repeats": 0, "extended": False,
-                    "begun": now.isoformat()}
+                    "begun": now.isoformat(), "night": self._night() if kind == "night" else None}
         self.why = self._disturbed_at = self._wrote_at = self._tried_at = self._other_since = self._seen = None
         await self._changed()
 
@@ -268,6 +290,8 @@ class Trial:
             if why := self.blocker(r["kind"]):
                 raise HomeAssistantError(translation_domain=DOMAIN, translation_key="trial_blocked", translation_placeholders={"reason": why})
             if now is None or differs(now, float(r["a"])):  # another setting than the test's: its points wouldn't fit
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="trial_changed")
+            if r.get("night") and r["night"] != self._night():
                 raise HomeAssistantError(translation_domain=DOMAIN, translation_key="trial_changed")
             r.update(sections=r["sections"] + k["more"], extended=True, state="running", why=None, end=None, set=r["a"], repeats=0,
                      next=next_noon(dt_util.now()).isoformat())
@@ -293,7 +317,10 @@ class Trial:
         """The old value back: not while holiday mode or another automation holds the value, and again until it worked."""
         if (b := self.back) is None or (self._tried_at is not None and now - self._tried_at < RETRY):
             return
-        if disturbed(self.coordinator, b["kind"]) in ("holiday", "read_only", "cooling", "mold", "surplus", "boost") or self._quick(b["key"]):
+        why = disturbed(self.coordinator, b["kind"])
+        # nothing else ever sets the night setback: there only "read only" is in the way
+        waits = ("read_only",) if b["kind"] == "night" else ("holiday", "read_only", "cooling", "mold", "surplus", "boost")
+        if why in waits or self._quick(b["key"]):
             self._disturbed_at = now
             return
         if self._disturbed_at is not None and now - self._disturbed_at < GRACE:
@@ -327,8 +354,11 @@ class Trial:
         value = _num(data, k["key"])
         if value is None:
             return
-        if kind == "ventilation" and r["b"] < r["a"] and self.coordinator.mold.at_risk():
+        if risks_mold(kind, r["a"], r["b"]) and self.coordinator.mold.at_risk():
             await self._mold()
+            return
+        if r.get("night") and None not in (night := self._night()) and night != r["night"]:
+            await self._end("ended", "changed_night", now)
             return
         before, self.why = self.why, disturbed(self.coordinator, kind, max(r["a"], r["b"]))
         if self.why:
@@ -424,14 +454,14 @@ class Trial:
         if now - datetime.fromisoformat(s["start"]) <= timedelta(hours=KINDS[r["kind"]]["settle"]):
             return
         hours = seconds / 3600
-        if r["kind"] == "ventilation":
+        if r["kind"] != "water":
             power = [_num(data, "LeistungKompressor"), _num(data, "LeistungLueftung")]
             if power[0] is None and power[1] is None:
                 return
             panels = [n for n in range(ROOM_COUNT) if data.get(f"NBE{n}Heizt")]
             known = [self.coordinator.panel_power[n] for n in panels if self.coordinator.panel_power.get(n)]
             watts = sum(max(0.0, p or 0.0) for p in power) + sum(known)
-            extra = {"co2": _num(data, "CurrentCO2") if data.get("HasCO2") else None, "room": _num(data, "T7Abluft"),
+            extra = {"co2": _num(data, "CurrentCO2") if data.get("HasCO2") and r["kind"] == "ventilation" else None, "room": _num(data, "T7Abluft"),
                      "panel": float(len(panels) - len(known))}  # heating panels whose power isn't entered
         else:
             if _num(data, "LeistungWarmwasserWP") is None:
@@ -474,12 +504,12 @@ class Trial:
         await self._try_back(now)
 
     async def _mold(self) -> None:
-        """A room at risk of mould while b ventilates less: over, with the old level. Where the mould watch has raised the
+        """A room at risk of mould while b ventilates less or cools the rooms at night: over, with the old value. Where the mould watch has raised the
         fans meanwhile, the level goes to the old one now, not to the lower one afterwards."""
         c, r = self.coordinator, self.run
         if c._mold_busy or r is None:  # noqa: SLF001 - it is writing the level right now: at the next reading
             return
-        lower = differs(float(r["set"]), float(r["a"]))
+        lower = r["kind"] == "ventilation" and differs(float(r["set"]), float(r["a"]))
         if lower and c.mold_raised is not None:
             before, raised = c.mold_raised
             if before == r["set"]:

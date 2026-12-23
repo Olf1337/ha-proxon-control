@@ -36,6 +36,16 @@
           "local_host": "Leave empty to find the unit automatically. Enter its address if it isn't found (e.g. a different subnet or VLAN); a fixed address in the router helps."
         }
       },
+      "login_failed": {
+        "title": "The unit could not be reached",
+        "description": "{result}\n\nNext comes the login again; what you entered is kept.",
+        "data": {
+          "report": "Report to copy"
+        },
+        "data_description": {
+          "report": "For an issue on GitHub or the forum. Without password, Device ID and full IP addresses."
+        }
+      },
       "bridge": {
         "title": "Proxon Bridge add-on",
         "description": "Address and port of the Proxon Bridge (port 8765 by default) – the add-on on this Home Assistant, or the bridge container on another computer (e.g. a NAS, for Home Assistant on a Raspberry Pi).",
@@ -98,7 +108,13 @@
       },
       "check": {
         "title": "Connection check",
-        "description": "{result}\n\nSubmit to go back."
+        "description": "{result}\n\nNext comes the menu again.",
+        "data": {
+          "report": "Report to copy"
+        },
+        "data_description": {
+          "report": "For an issue on GitHub or the forum. Without password, Device ID and full IP addresses."
+        }
       }
     },
     "error": {
@@ -1639,11 +1655,11 @@
         },
         "kind": {
           "name": "Setting",
-          "description": "The ventilation level (16 days) or the hot-water target (24 days)."
+          "description": "The ventilation level (16 days), the hot-water target (24 days) or the night setback (16 days)."
         },
         "value": {
           "name": "Value to try",
-          "description": "A ventilation level from 1 to 4 or a hot-water target from 40 to 55 °C."
+          "description": "A ventilation level from 1 to 4, a hot-water target from 40 to 55 °C, or the night setback: 1 on, 0 off."
         }
       }
     },
@@ -1723,7 +1739,8 @@
     "savings_test_kind": {
       "options": {
         "ventilation": "Ventilation level",
-        "water": "Hot-water target"
+        "water": "Hot-water target",
+        "night": "Night setback"
       }
     },
     "savings_test_choice": {

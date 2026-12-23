@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Check report in the setup dialog: when the login doesn't reach the unit, it shows the search, certificate, portal and connection one by one, with a text to copy for an issue (without password, Device ID and full IP addresses; also under "Check the connection"); the certificate's age and whether the unit has ever accepted it. Savings test for the night setback: 16 days with and without in turn, in winter and comfort mode; ends when somebody changes its temperature or times, or at mould risk.
+
 **New in 2.2.0b2 (beta):** Hot water log in the review tab: every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part; says when the heat pump warms the tank slower than before; sensor "Last hot water charge". Running by outdoor temperature in the heat pump's sheet: hours and starts a day per 2 °C, below which temperature it runs through and from which its runs are short; sensor "Heat pump run per start". Savings test in the review tab: does another ventilation level or hot-water target really save power? Changes between the old and the new setting at noon (ventilation 16 days, hot water 24 days); result with the weather taken out, its uncertainty, euros a month, CO₂, room air and shower time; disturbed sections are done again; ends at mould risk or when somebody changes the setting; sensor "Savings test", actions `start_savings_test`, `stop_savings_test`, `finish_savings_test` (admins). Setup and connection check: a message of its own when the unit can be reached but refuses the connection (#17); a new certificate the unit has never accepted is kept for 7 days instead of 24 hours; a busy unit no longer leads to a new certificate.
 
 **New in 2.2.0b1 (beta):** "Why right now?": the sheets of ventilation, hot water and heat pump (cooling) say which automation is at work, why and what comes next, with the way to its setting; else the weekly schedule or when it was last set. New sensors "Reason ventilation", "Reason hot water" and "Reason cooling". With a mouse, the entries of the settings list and the search results take the accent colour.
@@ -337,6 +339,14 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Prüfbericht bei der Einrichtung**: erreicht die Anmeldung die Anlage nicht, zeigt der Dialog Suche, Zertifikat, Portal und Verbindung einzeln
+- Dazu ein Text zum Kopieren für ein Issue, ohne Passwort, Device ID und vollständige IP-Adressen; auch bei „Verbindung prüfen“
+- Zeigt beim Zertifikat das Alter und ob die Anlage es schon einmal angenommen hat
+- **Spar-Versuch für die Nachtabsenkung**: 16 Tage im Wechsel mit und ohne, nur im Winter- und Komfortbetrieb
+- Endet, wenn jemand Nachttemperatur oder Zeiten ändert oder Schimmel droht
 
 ### Neu in Version 2.2.0b2 (Beta)
 

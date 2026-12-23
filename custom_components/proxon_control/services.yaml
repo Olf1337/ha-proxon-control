@@ -237,11 +237,12 @@ start_savings_test:
           options:
             - ventilation
             - water
+            - night
     value:
       required: true
       selector:
         number:
-          min: 1
+          min: 0
           max: 55
           mode: box
 

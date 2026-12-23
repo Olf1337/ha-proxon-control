@@ -70,7 +70,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   - house check: heat need per degree (W/K), heating limit, with the living area a rough class
   - milestones: heat, CO₂ saved, cold days, best COP, days without a fault
   - hot water log: every heating with its duration, temperatures, power and the heater's part
-  - savings test: tries another ventilation level or hot-water target and takes the weather out of the result
+  - savings test: tries another ventilation level, another hot-water target or the night setback and takes the weather out of the result
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
@@ -193,9 +193,9 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
   answer, a notice shows under *Repairs*.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
-- **Login fails:** the reason is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
+- **Login fails:** the dialog shows what works and what doesn't, with a text to copy. More is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
 - **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
-  without password and IP address). While the integration doesn't start there are no diagnostics – use the debug log
+  without password and IP address). While the integration doesn't start there are no diagnostics – use the report from *Check the connection* and the debug log
   (*⋮ → Logs → Enable debug logging*, *Reload*, switch it off after 1–2 minutes).
 
 ## Removal

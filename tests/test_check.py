@@ -6,6 +6,8 @@ from types import SimpleNamespace
 from custom_components.proxon_control import api as A
 from custom_components.proxon_control import check as C
 
+from .test_local import CERT
+
 
 class Way:
     def __init__(self, error: Exception | None = None, host: str | None = None) -> None:
@@ -94,3 +96,24 @@ def test_the_portal_answering_with_an_error_status_is_reachable(monkeypatch) -> 
             return False
     monkeypatch.setattr(C.urllib.request, "urlopen", lambda *a, **k: Ok())
     assert C._portal("https://x", 1) is None
+
+
+def test_a_unit_found_by_the_search_is_not_called_offline(tmp_path) -> None:
+    for host, said in (("192.168.1.7", "IP address entered is not right"), (None, "answers the search")):
+        way = Way(A.ProxonError("no answer"), host=host)
+        _steps, closing = C.run_check(A.HybridApi(A.MODE_LOCAL, way, None), "abc", str(tmp_path), "en", discover=found("192.168.1.9"),
+                                      portal=lambda: None)
+        assert said in closing and "offline" not in closing
+
+
+def test_the_report_to_copy_holds_nothing_personal(tmp_path) -> None:
+    folder = tmp_path / "local" / "Abc.123"
+    folder.mkdir(parents=True)
+    (folder / "certificate.pem").write_text(CERT)
+    failures = {"local": A.RefusedError("the unit refused the connection (code 32772)"), "cloud": A.ProxonError("user-abc.123@phc.proxon.de unknown at 80.1.2.3")}
+    way = Way(AssertionError("tried again"), host="192.168.178.99")
+    steps, closing = C.run_check(A.HybridApi(A.MODE_AUTO, way, way), "Abc.123", str(tmp_path), "de", discover=found("192.168.178.99"),
+                                 portal=lambda: None, failures=failures)
+    text = C.report(steps, closing, "de", "Abc.123", ["Proxon Control 9.9"])
+    assert "0 Std. alt, von der Anlage noch nie angenommen" in text and "code 32772" in text and "192.168.x.x" in text
+    assert "178" not in text and "abc.123" not in text.lower() and "@" not in text and "80.1.2" not in text

@@ -71,7 +71,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Haus-Check: Wärmebedarf je Grad (W/K), Heizgrenze, mit Wohnfläche eine grobe Einordnung
   - Meilensteine: Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung
   - Warmwasser-Protokoll: jedes Aufheizen mit Dauer, Temperaturen, Strom und Heizstab-Anteil
-  - Spar-Versuch: testet eine andere Lüftungsstufe oder Warmwasser-Temperatur und rechnet das Wetter heraus
+  - Spar-Versuch: testet eine andere Lüftungsstufe, eine andere Warmwasser-Temperatur oder die Nachtabsenkung und rechnet das Wetter heraus
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.
@@ -200,9 +200,9 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
   steht ein Hinweis unter *Reparaturen*.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.
-- **Anmeldung schlägt fehl:** Grund steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
+- **Anmeldung schlägt fehl:** Der Dialog zeigt, was klappt und was nicht, mit einem Text zum Kopieren. Mehr steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
 - **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;
-  ohne Passwort und IP-Adresse). Startet die Integration nicht, gibt es keine Diagnosedaten – dann das Debug-Protokoll
+  ohne Passwort und IP-Adresse). Startet die Integration nicht, gibt es keine Diagnosedaten – dann den Bericht aus *Verbindung prüfen* und das Debug-Protokoll
   (*⋮ → Protokolle → Debug-Protokollierung aktivieren*, *Neu laden*, nach 1–2 Minuten wieder ausschalten).
 
 ## Entfernen

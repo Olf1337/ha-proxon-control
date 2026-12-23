@@ -211,6 +211,7 @@ class HybridApi:
         self.local = local_api
         self.cloud = cloud_api
         self.path: str | None = None
+        self.failures: dict[str, ProxonError] = {}  # why each way failed when the last call reached the unit on none of them
         self._local_failed_at: float | None = None
         # reading and writing can run at the same time (in different worker threads): the shared state is guarded
         self._state = threading.Lock()
@@ -255,6 +256,7 @@ class HybridApi:
                     self._local_failed_at = None
                 self.path = path
             return result, path
+        self.failures = failed
         if len(failed) > 1:
             raise ProxonError(f"Heimnetz: {failed['local']} · Proxon-Server: {failed['cloud']}") from last
         raise last or ProxonError("keine Verbindung")

@@ -36,6 +36,16 @@
           "local_host": "Leer lassen, dann wird die Anlage automatisch gesucht. Adresse eintragen, wenn sie nicht gefunden wird (z. B. anderes Subnetz oder VLAN); eine feste Adresse im Router hilft."
         }
       },
+      "login_failed": {
+        "title": "Die Anlage ist nicht erreichbar",
+        "description": "{result}\n\nDanach geht es zurück zur Anmeldung, die Eingaben bleiben erhalten.",
+        "data": {
+          "report": "Bericht zum Kopieren"
+        },
+        "data_description": {
+          "report": "Für ein Issue auf GitHub oder das Forum. Ohne Passwort, Device ID und vollständige IP-Adressen."
+        }
+      },
       "bridge": {
         "title": "Proxon-Bridge-Add-on",
         "description": "Adresse und Port der Proxon-Bridge (Standard-Port 8765) – das Add-on auf diesem Home Assistant oder der Bridge-Container auf einem anderen Rechner (z. B. NAS, für Home Assistant auf einem Raspberry Pi).",
@@ -98,7 +108,13 @@
       },
       "check": {
         "title": "Verbindung prüfen",
-        "description": "{result}\n\nMit „Absenden“ geht es zurück."
+        "description": "{result}\n\nDanach geht es zurück zum Menü.",
+        "data": {
+          "report": "Bericht zum Kopieren"
+        },
+        "data_description": {
+          "report": "Für ein Issue auf GitHub oder das Forum. Ohne Passwort, Device ID und vollständige IP-Adressen."
+        }
       }
     },
     "error": {
@@ -1639,11 +1655,11 @@
         },
         "kind": {
           "name": "Einstellung",
-          "description": "Die Lüftungsstufe (16 Tage) oder die Warmwasser-Solltemperatur (24 Tage)."
+          "description": "Die Lüftungsstufe (16 Tage), die Warmwasser-Solltemperatur (24 Tage) oder die Nachtabsenkung (16 Tage)."
         },
         "value": {
           "name": "Neuer Wert",
-          "description": "Eine Lüftungsstufe von 1 bis 4 oder eine Warmwasser-Solltemperatur von 40 bis 55 °C."
+          "description": "Eine Lüftungsstufe von 1 bis 4, eine Warmwasser-Solltemperatur von 40 bis 55 °C oder die Nachtabsenkung: 1 an, 0 aus."
         }
       }
     },
@@ -1723,7 +1739,8 @@
     "savings_test_kind": {
       "options": {
         "ventilation": "Lüftungsstufe",
-        "water": "Warmwasser-Solltemperatur"
+        "water": "Warmwasser-Solltemperatur",
+        "night": "Nachtabsenkung"
       }
     },
     "savings_test_choice": {

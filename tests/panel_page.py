@@ -940,7 +940,8 @@ def check(page, data: dict) -> dict:
     r["trial"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, res = {{}}, q = id => R.getElementById(id), box = q('tr-body');
       const was = h.states, user = p._hass.user, call = p.call, acts = () => [...box.querySelectorAll('.tr-acts .chip')].map(b => b.textContent);
       const put = (state, attributes) => {{ const e = p.id('Sparversuch'); h.states = {{ ...h.states, [e]: {{ entity_id: e, state, attributes }} }}; p.hass = {{ ...h }}; p._updateTrial(); }};
-      const kinds = {{ ventilation: {{ now: 2, min: 1, max: 4, len: 1, sections: 16, more: 8, blocker: null }}, water: {{ now: 47, min: 40, max: 55, len: 3, sections: 8, more: 4, blocker: null }} }};
+      const kinds = {{ ventilation: {{ now: 2, min: 1, max: 4, len: 1, sections: 16, more: 8, blocker: null }}, water: {{ now: 47, min: 40, max: 55, len: 3, sections: 8, more: 4, blocker: null }},
+        night: {{ now: 0, min: 0, max: 1, len: 1, sections: 16, more: 8, blocker: null }} }};
       const click = a => box.querySelector(a).click(), out = () => box.querySelector('output').textContent;
       p._tab('review', true); p._hass.user = {{ ...user, is_admin: true }}; h.user = p._hass.user; put('off', {{ kinds, last: null }});
       res.setup = [[...box.querySelectorAll('.seg button')].map(b => b.textContent), out()]; click('[data-act=up]'); res.setup.push(out()); click('[data-kind=water]'); res.setup.push(out());
@@ -955,6 +956,9 @@ def check(page, data: dict) -> dict:
       put('done', done); res.done = [box.querySelector('.tr-big').textContent, box.querySelectorAll('circle').length, acts()];
       res.wide = q('e-tr-card').scrollWidth <= q('e-tr-card').clientWidth + 1;
       put('done', {{ ...done, result: {{ ...result, clear: false, range: 1.2 }} }}); res.unclear = [box.querySelector('.tr-big').textContent, acts().length, acts()[2]];
+      put('off', {{ kinds, last: null }}); click('[data-kind=night]'); res.night = [!box.querySelector('.stepper'), box.textContent.includes('mit Nachtabsenkung')];
+      p.call = async (d, s, v) => {{ res.night.push([s, v]); }}; click('[data-act=start]'); await new Promise(z => setTimeout(z, 50)); p.call = call; p._trKind = null;
+      put('done', {{ ...done, kind: 'night', a: 0, b: 1 }}); res.night.push(box.querySelector('.tr-big').textContent, acts(), [...box.querySelectorAll('thead th')].map(e => e.textContent));
       p._hass.user = {{ ...user, is_admin: false }}; h.user = p._hass.user; put('done', done); res.guest = [acts().length]; put('off', {{ kinds, last: null }}); res.guest.push(q('e-tr-card').hidden);
       h.user = user; h.states = was; p.hass = {{ ...h }}; p._tab('home', true); return res; }}""")
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));

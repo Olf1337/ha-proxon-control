@@ -45,7 +45,7 @@ body:
     id: logs
     attributes:
       label: Log-Auszug / Log excerpt
-      description: Einstellungen → System → Protokolle, nach „proxon“ filtern. Nur den relevanten Teil.
+      description: Einstellungen → System → Protokolle, nach „proxon“ filtern. Nur den relevanten Teil. Bei Problemen mit Einrichtung oder Verbindung den „Bericht zum Kopieren“ aus dem Dialog. / Setup or connection problems - paste the "Report to copy" from the dialog.
       render: text
   - type: textarea
     id: diagnostics
