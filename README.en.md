@@ -59,7 +59,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
 - **Heater balance** – the immersion heater's energy, cost, hours and boost share per month.
 - **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
-  per day, operating hours.
+  per day, operating hours, running by outdoor temperature.
 - **Energy** – now and running time, per day, week, month, year; forecast, comparison, CSV export, costs, week ahead.
 - **Energy dashboard with one click** – adds the unit's electricity to Home Assistant's energy dashboard.
 - **Review** – its own tab:
@@ -69,6 +69,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   - months with COP, power, cost, defrosts and heat recovery
   - house check: heat need per degree (W/K), heating limit, with the living area a rough class
   - milestones: heat, CO₂ saved, cold days, best COP, days without a fault
+  - hot water log: every heating with its duration, temperatures, power and the heater's part
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact.

@@ -60,7 +60,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
 - **Heizstab-Bilanz** – Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat.
 - **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
-  Vereisung und Abtauen je Tag, Betriebsstunden.
+  Vereisung und Abtauen je Tag, Betriebsstunden, Laufverhalten nach Außentemperatur.
 - **Energie** – Jetzt und Laufzeit, je Tag, Woche, Monat, Jahr; Hochrechnung, Vergleich, CSV-Export, Kosten, Wochen-Ausblick.
 - **Energie-Dashboard per Klick** – trägt den Strom der Anlage ins Energie-Dashboard von Home Assistant ein.
 - **Rückblick** – eigener Tab:
@@ -70,6 +70,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Monate mit COP, Strom, Kosten, Abtauen und Wärmerückgewinnung
   - Haus-Check: Wärmebedarf je Grad (W/K), Heizgrenze, mit Wohnfläche eine grobe Einordnung
   - Meilensteine: Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung
+  - Warmwasser-Protokoll: jedes Aufheizen mit Dauer, Temperaturen, Strom und Heizstab-Anteil
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.

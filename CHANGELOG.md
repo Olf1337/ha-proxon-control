@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Hot water log in the review tab: every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part; says when the heat pump warms the tank slower than before; sensor "Last hot water charge". Running by outdoor temperature in the heat pump's sheet: hours and starts a day per 2 °C, below which temperature it runs through and from which its runs are short; sensor "Heat pump run per start".
+
 **New in 2.2.0b1 (beta):** "Why right now?": the sheets of ventilation, hot water and heat pump (cooling) say which automation is at work, why and what comes next, with the way to its setting; else the weekly schedule or when it was last set. New sensors "Reason ventilation", "Reason hot water" and "Reason cooling". With a mouse, the entries of the settings list and the search results take the accent colour.
 
 **New in 2.2.0b0 (beta):** Search in the settings: type a word (also another word for it, e.g. "power cut" or "display"), a result opens the setting and marks it; settings of the rooms and options of the integration are found with the way there. Fixed: on a phone the edge of the settings list was drawn too large.
@@ -335,6 +337,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- **Warmwasser-Protokoll** im Rückblick: jedes Aufheizen des Speichers mit Dauer, Temperaturen, geschätztem Strom und Anteil des Heizstabs
+- Hinweis dort, wenn die Wärmepumpe den Speicher langsamer erwärmt als vorher
+- **Laufverhalten nach Außentemperatur** bei der Wärmepumpe: Stunden und Starts am Tag je 2 °C, unter welcher Temperatur sie durchläuft und ab wann sie nur kurz läuft
+- Neue Sensoren „Letzte Warmwasser-Ladung“ und „Wärmepumpe Laufzeit je Start“
 
 ### Neu in Version 2.2.0b1 (Beta)
 

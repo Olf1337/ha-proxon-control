@@ -16,6 +16,8 @@ const TEXT = {
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
     hps: { thaw: { t: "Abtauen je Tag", y: "Abtauungen", note: "{n} {n|Tag|Tage}, letzte 7 Tage Ø {a} Abtauungen und {k} kWh am Tag{c}", cost: ", {v}",
         empty: "Noch keine Tage. Die Kurve füllt sich mit jedem Tag, an dem die Wärmepumpe läuft." },
+      rp: { t: "Laufverhalten nach Außentemperatur", y: "Stunden am Tag", tip: "{a} bis {b} °C: {h} h am Tag, {n} {n|Start|Starts} am Tag{r}", run: ", je Lauf {m} min", through: "Läuft unter {t} °C fast durch.", short: "Ab {t} °C kurze Läufe, im Schnitt unter 30 Minuten.",
+        mid: "Balken: Laufzeit am Tag. Zahl darüber: Starts am Tag. Aus {n} {n|Tag|Tagen}.", empty: "Noch zu wenig Daten. Je Temperaturbereich braucht es 6 Stunden." },
       hrs: { t: "Betriebsstunden", heat: "Heizen", cool: "Kühlen", thaw: "Abtauen", pre: "Vorwärmung", share: "{p} % der Heizzeit" },
       ok: "alle Werte im üblichen Bereich", high: "{n} über dem üblichen Bereich", low: "{n} unter dem üblichen Bereich", idle: "Kompressor steht", comp: "Kompressor", load: "{n} % Leistung", power: "Leistung", powerSub: "Kompressor", warmer: "Zuluft wärmer", cooler: "Zuluft kühler", hot: "Druckgas", hotSub: "hinter dem Kompressor", suc: "Sauggas", sucSub: "nach dem Verdampfer", sucSh: "Überhitzung {v} K", defrost: "Abtauen", ice: "Vereisung", iceSub: "Druckdifferenz am Verdampfer {p} Pa, abgetaut wird ab {s} Pa", iceSet: "Start bei {a}–{b} Pa (je nach Luftmenge), Ende bei Verdampfer {t}, frühestens alle {m} min, Kompressor dabei {c} %", supplyMax: "Zuluft höchstens {t} (Einstellung der Anlage)", p: "Verdampferdruck", pSub: "Fortluft {v}", today: "Takte heute", starts: "Starts", run: "Laufzeit", energy: "Energie", longest: "längster Lauf", heat: "Wärme", curve: "COP-Kennlinie", curveNote: "COP Gesamtgerät je Tag über der Außentemperatur. Punkte: deine Tage ({n}), hohl: heute. Linien: Datenblatt bei 320 m³/h, je Kompressordrehzahl (U/min)", curveEmpty: "Die Punkte kommen mit den Tagen: einer je Tag, sobald der Kompressor eine Weile gelaufen ist. Linien: Datenblatt bei 320 m³/h.", price: "Wärmepreis heute", compare: "(Vergleich {v} ct)", hx: "Wärmetauscher", hpHeat: "Wärmepumpe", fromHx: "aus dem Wärmetauscher", cop: "COP Wärmepumpe", copAll: "COP Gesamtgerät", todayHeat: "Wärme heute", copDay: "COP Wärmepumpe heute", flow: "gerechnet mit {v} m³/h", flowEst: "gerechnet mit geschätzten {v} m³/h. Echte Luftmenge in den Einstellungen unter Lüftung eintragen", defrost: "Abtauen", share: "{n} % der Laufzeit", avg: "Ø {n} min", now: "jetzt", noHist: "Für heute ist noch kein Verlauf aufgezeichnet.", note: "Grün ist der übliche Bereich, ein Richtwert, Proxon nennt dafür keine Grenzen. Ein Tipp auf eine Anzeige öffnet ihren Verlauf.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Luft", water: "Warmwasser", rooms: "Räume, Ist / Soll", op: "Betrieb", fault: "Störung", none: "keine", on: "ja", filter: "Filter", outside: "Außen", level: "Stufe", boost: "Intensivlüftung", extract: "Abluft aus den Räumen", supply: "Zuluft in die Räume", fresh: "Frischluft von außen", exhaust: "Fortluft nach außen", rec: "Rückgew.", hum: "Feuchte", hp: "Wärmepumpe", power: "Leistung", hot: "Druckgas", suc: "Sauggas", bypass: "Bypass", mid: "Mitte", bottom: "Unten", charge: "Ladung", shower: "Duschen", warm: "Warm", full: "Voll um", target: "Soll", loads: "lädt", heater: "Heizstab", idle: "steht", days: "{n} T", unit: "Anlage", rpm: "U/min", jump: "Springen zu" },
@@ -84,6 +86,8 @@ const TEXT = {
         fwlog: ["Filterwechsel", "Jeder Filterwechsel mit Datum und Laufzeit, dazu wie oft im Schnitt gewechselt wird."],
         find: ["Suche in den Einstellungen", "Tipp ein Wort ein, z. B. „Display“, „Bypass“ oder „Stromausfall“. Ein Treffer öffnet die Einstellung; was woanders liegt, steht mit dem Weg dabei."],
         why: ["Warum gerade?", "Tipp auf Lüftung, Warmwasser oder Wärmepumpe: Greift eine Automatik ein, steht dort welche, warum und was danach passiert, mit dem Weg zu ihrer Einstellung."],
+        wlog: ["Warmwasser-Protokoll", "Jedes Aufheizen des Speichers mit Dauer, Temperaturen, geschätztem Strom und dem Anteil des Heizstabs."],
+        runs: ["Laufverhalten", "Tipp auf die Wärmepumpe: Dort steht, bei welcher Außentemperatur sie durchläuft und ab wann sie nur kurz läuft."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -109,7 +113,7 @@ const TEXT = {
         ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
-        ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen) und die Filterwechsel."],
+        ["Rückblick", "Jahr und Monate, Spar-Rechner, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen), das Warmwasser-Protokoll und die Filterwechsel."],
         ["Einstellungen", "Mit Suche oben. Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
         ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben. Gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
@@ -139,6 +143,9 @@ const TEXT = {
       times: "{x}-mal so viel Wärme wie Strom.", free: "{p} % davon holt die Wärmerückgewinnung gratis aus der Abluft zurück.", cop: "Wärmepumpe COP", water: "Warmwasser", cost: { day: "Kosten heute", week: "Kosten diese Woche", month: "Kosten diesen Monat" },
       colL: "Strom und Abluft", colR: "Wärme", gratis: "gratis", none: "Noch keine Werte für diesen Zeitraum. Die Wärme zählt die Integration ab heute.",
       n: { wrg: "Wärmerückgewinnung", wrgS: "Abluft", comp: "Kompressor", fan: "Lüftung", wwp: "Warmwasser-WP", wwpS: "Speicher-WP", rod: "Heizstab", rooms: "Räume", water: "Warmwasser", waterE: "Strom" } },
+    wl: { title: "Warmwasser-Protokoll", avg: "Letzte 30 Tage: {n} {n|Ladung|Ladungen}, im Schnitt {h} und {k} kWh{c}", cost: ", {v}", rod: "Heizstab bei {n} dabei", none: "Noch keine Ladung seit {d}. Jede kommt von selbst dazu.",
+      speed: "Die Wärmepumpe erwärmt den Speicher zuletzt um {v}° je Stunde.", slower: "Die Wärmepumpe erwärmt den Speicher zuletzt nur noch um {v}° je Stunde, vorher waren es {b}°.",
+      temps: "{a} auf {b}, {h}", with: "Heizstab {h}", cut: "unvollständig", on: "läuft", hm: "{h} h {m} min", m: "{m} min", hint: "Strom geschätzt aus Laufzeit und eingestellter Leistung." },
     fw: { title: "Filterwechsel", avg: "im Schnitt alle {n} Tage", sooner: "zuletzt früher gewechselt als sonst", later: "zuletzt später gewechselt als sonst", usual: "zuletzt wie üblich", after: "nach {n} {n|Tag|Tagen}", hours: "{n} h" },
     qa: { title: "Schnellaktionen", text: "Eigene Knöpfe auf der Startseite: jede setzt ein paar Werte und stellt sie nach ihren Minuten zurück (0 = bis zum Beenden). Was inzwischen jemand anders verstellt, bleibt.",
       add: "+ Neue Schnellaktion", save: "Speichern", saved: "Schnellaktionen gespeichert", none: "Noch keine Schnellaktion.", newName: "Neue Aktion", name: "Name", minutes: "Minuten", minShort: "min (0 = offen)",
@@ -257,6 +264,8 @@ const TEXT = {
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
     hps: { thaw: { t: "Defrosts per day", y: "defrosts", note: "{n} {n|day|days}, last 7 days avg. {a} defrosts and {k} kWh a day{c}", cost: ", {v}",
         empty: "No days yet. The curve fills with every day the heat pump runs." },
+      rp: { t: "Running by outdoor temperature", y: "hours a day", tip: "{a} to {b} °C: {h} h a day, {n} {n|start|starts} a day{r}", run: ", {m} min per run", through: "Runs almost without a stop below {t} °C.", short: "Short runs from {t} °C, under 30 minutes on average.",
+        mid: "Bars: running time a day. Number above: starts a day. From {n} {n|day|days}.", empty: "Not enough data yet. Each temperature range needs 6 hours." },
       hrs: { t: "Operating hours", heat: "Heating", cool: "Cooling", thaw: "Defrosting", pre: "Preheater", share: "{p} % of the heating time" },
       ok: "all values in their usual range", high: "{n} above its usual range", low: "{n} below its usual range", idle: "Compressor idle", comp: "Compressor", load: "{n} % load", power: "Power", powerSub: "compressor", warmer: "Supply warmer", cooler: "Supply cooler", hot: "Hot gas", hotSub: "after the compressor", suc: "Suction gas", sucSub: "after the evaporator", sucSh: "superheat {v} K", defrost: "Defrost", ice: "Icing", iceSub: "pressure difference at the evaporator {p} Pa, defrosting starts at {s} Pa", iceSet: "starts at {a}–{b} Pa (by air volume), ends at evaporator {t}, at most every {m} min, compressor {c} % meanwhile", supplyMax: "supply air at most {t} (setting of the unit)", p: "Evaporator pressure", pSub: "exhaust {v}", today: "Cycles today", starts: "Starts", run: "Running", energy: "Energy", longest: "longest run", heat: "Heat", curve: "COP curve", curveNote: "COP of the whole unit per day over the outdoor temperature. Dots: your days ({n}), hollow: today. Lines: datasheet at 320 m³/h, by compressor speed (rpm)", curveEmpty: "The dots come with the days: one a day, once the compressor has run a while. Lines: datasheet at 320 m³/h.", price: "Heat price today", compare: "(compare {v} ct)", hx: "Heat exchanger", hpHeat: "Heat pump", fromHx: "from the heat exchanger", cop: "COP heat pump", copAll: "COP whole unit", todayHeat: "Heat today", copDay: "COP heat pump today", flow: "counted with {v} m³/h", flowEst: "counted with an estimated {v} m³/h. Enter the real air volume in Settings under Ventilation", defrost: "Defrosts", share: "{n} % of running time", avg: "avg. {n} min", now: "now", noHist: "No history recorded for today yet.", note: "Green is the usual range - a guide only, Proxon gives no limits. A tap on a gauge opens its history.", hm: "{h} h {m} min", m: "{m} min" },
     dk: { air: "Air", water: "Hot water", rooms: "Rooms, actual / target", op: "Operation", fault: "Fault", none: "none", on: "yes", filter: "Filter", outside: "Outside", level: "Level", boost: "Boost ventilation", extract: "Extract from the rooms", supply: "Supply into the rooms", fresh: "Fresh from outside", exhaust: "Exhaust to outside", rec: "Recovery", hum: "Humidity", hp: "Heat pump", power: "Power", hot: "Hot gas", suc: "Suction", bypass: "Bypass", mid: "Middle", bottom: "Bottom", charge: "Charge", shower: "Showers", warm: "Warm", full: "Full at", target: "Target", loads: "heating", heater: "heater", idle: "idle", days: "{n} d", unit: "Unit", rpm: "rpm", jump: "Jump to" },
@@ -325,6 +334,8 @@ const TEXT = {
         fwlog: ["Filter changes", "Every filter change with date and running time, and how often they are changed on average."],
         find: ["Search in the settings", "Type a word, e.g. “display”, “bypass” or “power cut”. A result opens the setting; what is set elsewhere shows the way there."],
         why: ["Why right now?", "Tap ventilation, hot water or the heat pump: while an automation is at work, it says which one, why and what comes next, with the way to its setting."],
+        wlog: ["Hot water log", "Every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part."],
+        runs: ["How it runs", "Tap the heat pump: it shows at which outdoor temperature it runs through and from when its runs are short."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -344,12 +355,12 @@ const TEXT = {
         solar: ["Cooling because of spare solar power", "Surplus now {v} W|Since {s}"] } },
     tour: { start: "Tour of the page", step: "{n} of {m}", next: "Next", back: "Back", done: "Done", skip: "End",
       steps: [["Everything at a glance", "Here you see whether everything runs. Real problems show above it as a notice, also settings changed after a power cut or an outdoor sensor measuring wrong."],
-        ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost. While an automation is at work, it also says why. While an automation is at work, it also says why."],
+        ["The unit", "The air paths with their temperatures. A value opens its history; at the top you set ventilation, heat pump and boost. While an automation is at work, it also says why."],
         ["Hot water", "Temperature, shower time and when the tank is full. Tap to set it."],
         ["Rooms", "Every room with current and target. A tap opens the room with its thermostat and heating panel."],
         ["Jump in the control desk", "Unit, air, hot water and rooms lie side by side. Swipe, or tap here."],
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
-        ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back) and the filter changes."],
+        ["Review", "Year and months, savings calculator, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back), the hot water log and the filter changes."],
         ["Settings", "With a search at the top. Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
         ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it."],
         ["Customise", "Show, hide and move sections. Saved for your user. You find the tour again at the bottom of the settings."]] },
@@ -379,6 +390,9 @@ const TEXT = {
       times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
       colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet. The integration counts the heat from today on.",
       n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
+    wl: { title: "Hot water log", avg: "Last 30 days: {n} {n|charge|charges}, {h} and {k} kWh on average{c}", cost: ", {v}", rod: "heater helped in {n}", none: "No charge yet since {d}. Each one is added by itself.",
+      speed: "The heat pump lately warms the tank by {v}° an hour.", slower: "The heat pump lately warms the tank by only {v}° an hour, before it was {b}°.",
+      temps: "{a} to {b}, {h}", with: "heater {h}", cut: "incomplete", on: "running", hm: "{h} h {m} min", m: "{m} min", hint: "Power estimated from running time and the rated power set." },
     fw: { title: "Filter changes", avg: "every {n} days on average", sooner: "changed sooner than usual last time", later: "changed later than usual last time", usual: "as usual last time", after: "after {n} {n|day|days}", hours: "{n} h" },
     qa: { title: "Quick actions", text: "Buttons of your own on the start page: each sets a few values and puts them back after its minutes (0 = until ended). What somebody else changes meanwhile stays.",
       add: "+ New quick action", save: "Save", saved: "Quick actions saved", none: "No quick action yet.", newName: "New action", name: "Name", minutes: "Minutes", minShort: "min (0 = open)",
@@ -1414,6 +1428,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpd.cop .ds { fill: none; stroke: var(--fg-3); stroke-width: 1.4; stroke-dasharray: 5 4; }
 .hpd.cop .ds-l { font-size: 11px; fill: var(--fg-3); }
 .hpd.cop .pt { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 1.5; }
+.hpd.cop .n { fill: var(--fg-2); font-variant-numeric: tabular-nums; }
 .hpd.cop .pt.now { fill: none; stroke: var(--accent); stroke-width: 2.2; }
 /* the history sheet: one value over a day, drawn like the heat pump's cycles */
 .hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 2px; }
@@ -1927,7 +1942,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -3313,11 +3328,13 @@ class ProxonPanel extends HTMLElement {
         <ol class="fl-list" id="fl-list" data-all="0"></ol><button class="link ms-all" id="fl-all" hidden></button></section>
       <section class="card e-card" id="e-ch-card" hidden><span class="label">${t.ch.title}</span><div class="sub" id="ch-sub"></div>
         <ol class="fl-list ch-list" id="ch-list" data-all="0"></ol><button class="link ms-all" id="ch-all" hidden></button></section>
+      <section class="card e-card" id="e-wl-card" hidden><span class="label">${t.wl.title}</span><div class="sub num" id="wl-sub"></div>
+        <ol class="fl-list wl-list" id="wl-list" data-all="0"></ol><button class="link ms-all" id="wl-all" hidden></button><p class="hint" id="wl-hint"></p></section>
       <section class="card e-card" id="e-fw-card" hidden><span class="label">${t.fw.title}</span><div class="sub num" id="fw-sub"></div>
         <ol class="fl-list" id="fw-list" data-all="0"></ol><button class="link ms-all" id="fw-all" hidden></button></section>
       <div class="e-foot"><p class="hint e-cost-line" id="e-cost-line" hidden>${e.noPriceLine} <a href="/config/integrations/integration/proxon_control" id="e-cost-link">${e.setUp}</a></p><p class="hint e-dash" id="e-dash" hidden>${t.edash.text} <button class="link" id="e-dash-go">${t.edash.go}</button></p>
       <p class="e-note">${e.note}</p></div>`;
-    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-fw-card"].map(id => this.$(id)));  // the looks back: their own tab
+    this.$("v-review").append(...["e-yr-card", "e-mon-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-wl-card", "e-fw-card"].map(id => this.$(id)));  // the looks back: their own tab
     this.$("v-energy").querySelectorAll("#e-per button").forEach(b => b.addEventListener("click", () => {
       this._ePer = b.dataset.p; this._eOff = 0; this._eSel = null; this._updateEnergy();
     }));
@@ -3338,6 +3355,7 @@ class ProxonPanel extends HTMLElement {
     this.$("ms-all").addEventListener("click", () => { this._msAll = !this._msAll; this._updateMilestones(); });
     this.$("fl-all").addEventListener("click", () => { this._flAll = !this._flAll; this._updateFaults(); });
     this.$("ch-all").addEventListener("click", () => { this._chAll = !this._chAll; this._updateChanges(); });
+    this.$("wl-all").addEventListener("click", () => { this._wlAll = !this._wlAll; this._updateCharges(); });
     this.$("fw-all").addEventListener("click", () => { this._fwAll = !this._fwAll; this._updateFilters(); });
     this.$("ch-list").addEventListener("click", ev => { const b = ev.target.closest(".ch-back"); if (b && this._chBack[+b.dataset.i]) this._chPutBack(this._chBack[+b.dataset.i]); });
     this.$("v-energy").querySelectorAll("#flow-per button").forEach(b => b.addEventListener("click", () => { this._flowPer = b.dataset.p; this._updateFlow(); }));
@@ -3806,6 +3824,26 @@ class ProxonPanel extends HTMLElement {
     const all = this.$("ch-all"), many = list.length > FL_SHOWN;
     setHidden(all, !many); setAttr(this.$("ch-list"), "data-all", many && this._chAll ? "1" : "0");
     setText(all, this._chAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
+  }
+  // every heating of the hot-water tank (the sensor "last hot water charge"): how long, from and to which temperature, how much
+  _updateCharges() {
+    const card = this.$("e-wl-card"); if (!card) return;
+    const st = this.st("LetzteWarmwasserLadung"), a = (st || {}).attributes || {}, W = this.t.wl, past = Array.isArray(a.history) ? a.history : [];
+    setHidden(card, !st || !a.history_since); if (card.hidden) return;
+    const lang = this._hass.language || undefined, list = [...(a.running ? [{ ...a.running, on: true }] : []), ...past];
+    const span = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? fill(W.m, { m }) : m % 60 ? fill(W.hm, { h: Math.floor(m / 60), m: m % 60 }) : `${m / 60} h`; };
+    const long = e => (new Date(e.end) - new Date(e.start)) / 1000, kwh = e => (e.wh_pump + e.wh_rod) / 1000;
+    const month = past.filter(e => !e.cut && Date.now() - new Date(e.end) < 30 * 864e5), avg = f => month.reduce((x, e) => x + f(e), 0) / month.length;
+    const rods = month.filter(e => e.rod > 0).length;
+    setText(this.$("wl-sub"), month.length ? [fill(W.avg, { n: month.length, h: span(avg(long)), k: this.fmt(avg(kwh), 1), c: month.every(e => e.ct > 0) ? fill(W.cost, { v: this._money(avg(e => e.ct) / 100) }) : "" }),
+      rods ? fill(W.rod, { n: rods }) : ""].filter(Boolean).join(", ") : list.length ? "" : fill(W.none, { d: new Date(a.history_since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) }));
+    const when = iso => new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const what = e => [fill(W.temps, { a: `${this.fmt(e.from, 0)}°`, b: `${this.fmt(e.to, 0)}°`, h: span(long(e)) }), e.rod > 0 ? fill(W.with, { h: span(e.rod) }) : "", e.on ? W.on : e.cut ? W.cut : ""].filter(Boolean).join(", ");
+    this.$("wl-list").pxHtml = list.map(e => `<li><span class="num fl-when">${esc(when(e.start))}</span><span class="fl-what num">${esc(what(e))}</span><span class="num fl-dur">${esc(this.fmt(kwh(e), 1))} kWh</span></li>`).join("");
+    const all = this.$("wl-all"), many = list.length > FL_SHOWN, v = a.speed;
+    setHidden(all, !many); setAttr(this.$("wl-list"), "data-all", many && this._wlAll ? "1" : "0");
+    setText(all, this._wlAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
+    setText(this.$("wl-hint"), [v ? fill(v.slower ? W.slower : W.speed, { v: this.fmt(v.now, 1), b: this.fmt(v.before, 1) }) : "", W.hint].filter(Boolean).join(" "));
   }
   // every filter change (the sensor "filters changed"): when, after how many days of that filter, and how the last one compares
   _updateFilters() {
@@ -4485,7 +4523,7 @@ class ProxonPanel extends HTMLElement {
     this._updateCosts(parts);
     this._updateRecovery(P);
     this._updateMonths();
-    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateChanges(); this._updateFilters(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
+    this._updateFlow(); this._updateYear(); this._updateOutlook(); this._updateSavings(); this._updateMilestones(); this._updateFaults(); this._updateChanges(); this._updateCharges(); this._updateFilters(); this._updateRod(); this._updateHouse(); this._checkEnergyDash();
     // now
     const power = parts.map(p => this._eSum(p.power));
     this.$("e-now").pxHtml = `${this.fmt(power.reduce((a, b) => a + (b || 0), 0), 0)}<small>W</small>`;
@@ -5280,6 +5318,8 @@ class ProxonPanel extends HTMLElement {
       <div class="hps-h">${h.curve}</div>
       <svg class="hpd cop" viewBox="0 0 680 230" id="hp-cop" role="img" aria-label="${h.curve}"></svg>
       <p class="hps-note" id="hp-cop-note"></p>
+      ${this.st("KompressorLaufJeStart") ? `<div class="hps-h">${h.rp.t}</div><svg class="hpd cop runs" viewBox="0 0 680 230" id="hp-runs" role="img" aria-label="${h.rp.t}"></svg>
+        <p class="hps-note" id="hp-runs-note"></p>` : ""}
       <div class="hps-h">${h.today}</div>
       <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
       <div class="hps-sum" id="hps-sum"></div>
@@ -5307,6 +5347,7 @@ class ProxonPanel extends HTMLElement {
       this._hpHeat();
       this._hpIce();
       this._hpThaw();
+      this._hpRuns();
       this._hpHours();
       this._hpDraw();
     });
@@ -5388,6 +5429,24 @@ class ProxonPanel extends HTMLElement {
     const ct = last.filter(p => Number.isFinite(p.thaw_ct)), cost = ct.length ? ct.reduce((a, p) => a + p.thaw_ct, 0) / ct.length / 100 : null;
     setText(note, !last.length ? T.empty : fill(T.note, { n: days.length, a: this.fmt(avg("thaw"), 1), k: this.fmt(avg("thaw_kwh"), 2),
       c: cost === null ? "" : fill(T.cost, { v: this._money(cost) }) }));
+  }
+  // how it runs by outdoor temperature (the sensor "run per start"): a bar per 2 degrees, the hours it runs a day, its starts above
+  _hpRuns() {
+    const svg = this.$("hp-runs"), note = this.$("hp-runs-note"); if (!svg) return;
+    const R = this.t.hps.rp, a = (this.st("KompressorLaufJeStart") || {}).attributes || {}, list = (Array.isArray(a.classes) ? a.classes : []).filter(c => Number.isFinite(c.t));
+    svg.toggleAttribute("hidden", !list.length); if (!list.length) { setText(note, R.empty); return; }
+    const X0 = 44, X1 = 660, Y0 = 26, Y1 = 196, lo = list[0].t, n = (list[list.length - 1].t - lo) / 2 + 1, w = Math.min(90, (X1 - X0) / n);
+    const x = t => X0 + (t - lo) / 2 * w, y = h => Y1 - h / 24 * (Y1 - Y0), every = Math.ceil(44 / w);
+    let g = "";
+    for (let h = 0; h <= 24; h += 6) g += `<line class="grid" x1="${X0}" y1="${y(h)}" x2="${X1}" y2="${y(h)}"/><text x="${X0 - 8}" y="${y(h)}" text-anchor="end" dominant-baseline="central">${h}</text>`;
+    for (let i = 0; i <= n; i += every) g += `<text x="${x(lo + 2 * i).toFixed(1)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${lo + 2 * i}°</text>`;
+    const bars = list.map(c => { const h = c.share * 0.24, top = y(h);
+      const tip = fill(R.tip, { a: c.t, b: c.t + 2, h: this.fmt(h, 1), n: this.fmt(c.per_day, c.per_day < 10 ? 1 : 0), r: c.run_min ? fill(R.run, { m: this.fmt(c.run_min, 0) }) : "" });
+      return `<g><title>${esc(tip)}</title><rect class="bar" x="${(x(c.t) + 2).toFixed(1)}" y="${top.toFixed(1)}" width="${(w - 4).toFixed(1)}" height="${(Y1 - top).toFixed(1)}" rx="3"/>
+        <text class="n" x="${(x(c.t) + w / 2).toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${this.fmt(c.per_day, 0)}</text></g>`; }).join("");
+    const html = `${g}${bars}`;
+    if (svg.innerHTML !== html) svg.innerHTML = html;
+    setText(note, [Number.isFinite(a.through_below) ? fill(R.through, { t: a.through_below }) : "", Number.isFinite(a.short_from) ? fill(R.short, { t: a.short_from }) : "", fill(R.mid, { n: a.days || 0 })].filter(Boolean).join(" "));
   }
   // the unit's lifetime counters: heating, cooling, defrosting (with its share of the heating), preheater
   _hpHours() {

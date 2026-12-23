@@ -211,6 +211,12 @@
       "hot_water_full_at": {
         "name": "Warmwasser voll um"
       },
+      "last_water_charge": {
+        "name": "Letzte Warmwasser-Ladung"
+      },
+      "run_length": {
+        "name": "Wärmepumpe Laufzeit je Start"
+      },
       "filter_changed": {
         "name": "Filter zuletzt gewechselt"
       },

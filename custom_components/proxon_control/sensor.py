@@ -481,7 +481,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     if "LaufzeitFilter" in data:
         entities.append(ProxonFilterChanged(coordinator))
     if "T300RelaisKompressor" in data and "WarmwasserIstTemperatur" in data:
-        entities.append(ProxonWaterFullAt(coordinator))
+        entities += [ProxonWaterFullAt(coordinator), ProxonWaterCharge(coordinator)]
+    if "DrehzahlKompressor" in data and "T3Frischluft" in data:
+        entities.append(ProxonRunLength(coordinator))
     # when each room below its target will be warm (room devices)
     def warm_at(values: dict, i: int) -> list:
         return [ProxonRoomWarmAt(coordinator, i)] if isinstance(values.get(f"NBE{i}Temperatur"), (int, float)) else []
@@ -1348,6 +1350,60 @@ class ProxonFilterChanged(ProxonEntity, RestoreSensor):
     def extra_state_attributes(self) -> dict:
         # every change seen (newest first): when, and after how many running hours of that filter
         return {"estimated": self._estimated, "history": list(reversed(self.coordinator.filter_log.events))}
+
+
+class ProxonWaterCharge(ProxonEntity, SensorEntity):
+    """When the hot-water tank was last heated up; every charge (newest first), the one running now and how fast the heat pump
+    warms the tank as attributes (water_log.py). The electricity is estimated from the rated powers."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({"history", "history_since", "running"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "LetzteWarmwasserLadung", "last_water_charge")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self):
+        events = self.coordinator.water_log.events
+        return dt_util.parse_datetime(events[-1]["end"]) if events else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        log = self.coordinator.water_log
+        return {"history": list(reversed(log.events)), "history_since": log.since, "running": log.running(), "speed": log.speed()}
+
+
+class ProxonRunLength(ProxonEntity, SensorEntity):
+    """How long the heat pump runs per start (average of the last 7 days); how it runs by outdoor temperature as attributes
+    (run_profile.py)."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_suggested_display_precision = 1
+    _unrecorded_attributes = frozenset({"classes"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "KompressorLaufJeStart", "run_length")
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.run_profile.run_hours()
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        profile = self.coordinator.run_profile
+        return {"classes": profile.classes(), **profile.summary(), "days": len(profile.days)}
 
 
 class ProxonWaterFullAt(ProxonEntity, SensorEntity):

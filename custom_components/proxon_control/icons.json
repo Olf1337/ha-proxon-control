@@ -312,6 +312,12 @@
       "hot_water_full_at": {
         "default": "mdi:water-boiler-alert"
       },
+      "last_water_charge": {
+        "default": "mdi:water-boiler"
+      },
+      "run_length": {
+        "default": "mdi:timer-play-outline"
+      },
       "filter_changed": {
         "default": "mdi:air-filter"
       },

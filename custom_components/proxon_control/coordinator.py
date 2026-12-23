@@ -68,10 +68,12 @@ from .registers import (
 )
 from .repairs_watch import note_reachable
 from .room_eta import RoomEta
+from .run_profile import RunProfile
 from .runtime import MAX_GAP_SECONDS, RuntimeTracker
 from .schedule import clock_drift
 from .settings_backup import take as take_settings
 from .trace import ChangeTrace
+from .water_log import WaterLog
 from .windows import WindowWatch
 
 if TYPE_CHECKING:
@@ -155,6 +157,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.change_log = ChangeLog()
         # every filter change (kept across restarts), for the page's review
         self.filter_log = FilterLog()
+        # every heating of the hot-water tank, and how the heat pump runs by outdoor temperature (both kept across restarts)
+        self.water_log = WaterLog()
+        self.run_profile = RunProfile()
         # cooling near the dew point; with the protection on (switch), the cooling is paused meanwhile
         self.cool_dew = CoolDew()
         # after a break (power cut, no network, Home Assistant off): settings that differ from before it (kept across restarts)
@@ -221,6 +226,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.fault_log.load(stored.get(FAULT_LOG_STORE_KEY) if isinstance(stored, dict) else None)
         self.change_log.load(stored.get(CHANGE_LOG_STORE_KEY) if isinstance(stored, dict) else None)
         self.filter_log.load(stored.get(FILTER_LOG_STORE_KEY) if isinstance(stored, dict) else None)
+        self.water_log.load(stored.get(WATER_LOG_STORE_KEY) if isinstance(stored, dict) else None)
+        self.run_profile.load(stored.get(RUN_PROFILE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outage.load(stored.get(OUTAGE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
         cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
@@ -241,7 +248,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.change_log.load(demo_changes(dt_util.utcnow()))
             if not self.filter_log.events:
                 self.filter_log.load(demo_filters(dt_util.utcnow()))
-            from .demo import demo_outdoor_hours
+            from .demo import demo_charges, demo_outdoor_hours, demo_run_days
+
+            if not self.water_log.events:
+                self.water_log.load(demo_charges(dt_util.utcnow()))
+            if len(self.run_profile.days) < 14:
+                self.run_profile.load(demo_run_days(self.heat.days))
 
             if not self.outdoor_check.hours:
                 self.outdoor_check.load(demo_outdoor_hours(dt_util.now()))
@@ -277,7 +289,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 COMFORT_STORE_KEY: self.comfort_days.dump(), ROOM_ETA_STORE_KEY: self.room_eta.dump(),
                 FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
                 FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
-                OUTDOOR_STORE_KEY: self.outdoor_check.dump(),
+                OUTDOOR_STORE_KEY: self.outdoor_check.dump(), WATER_LOG_STORE_KEY: self.water_log.dump(),
+                RUN_PROFILE_STORE_KEY: self.run_profile.dump(),
                 COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None}
 
     @property
@@ -492,6 +505,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data.update(self.bypass_watch.update(data, dt_util.utcnow()))
             self.change_log.update(data, dt_util.utcnow(), rooms)
             self.filter_log.update(data.get("LaufzeitFilter"), dt_util.utcnow())
+            self.water_log.update(data, dt_util.utcnow(), max(MAX_GAP_SECONDS, 3 * interval), price)
+            self.run_profile.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval))
             # the unit's settings once a week by themselves - not while holiday or party mode have changed them
             backup = getattr(self, "settings_backup", None)
             holiday, party = getattr(self, "holiday", None), getattr(self, "party", None)
@@ -834,6 +849,8 @@ WATER_STORE_KEY = "_water"  # kept with the runtime counters
 COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
 COOL_STORE_KEY = "_cool_paused"  # since when the dew point protection pauses the cooling
 FILTER_LOG_STORE_KEY = "_filters"  # every filter change
+WATER_LOG_STORE_KEY = "_water_log"  # every heating of the hot-water tank
+RUN_PROFILE_STORE_KEY = "_run_profile"  # how the heat pump runs by outdoor temperature
 OUTAGE_STORE_KEY = "_outage"  # the settings of the last reading and a break found after it
 OUTDOOR_STORE_KEY = "_outdoor"  # the outdoor sensor's hourly differences to the weather
 WEATHER_MAX_AGE = timedelta(hours=3)  # an older weather value is not compared

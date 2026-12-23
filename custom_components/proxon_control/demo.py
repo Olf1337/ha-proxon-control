@@ -495,3 +495,37 @@ def demo_before_outage(snap: dict) -> dict:
         first = sorted(rooms)[0]
         rooms[first] = float(rooms[first]) + 1
     return {**snap, "values": values, "rooms": rooms}
+
+
+def demo_charges(now) -> dict:
+    """Five weeks of heating the hot-water tank for the demo's review (times in UTC, relative to now): most by the heat pump
+    alone, now and then with the immersion heater."""
+    out = []
+    for back in range(36, 0, -1):
+        rod = back % 9 == 4
+        start = now - timedelta(days=back) + timedelta(minutes=round(50 * math.sin(back * 1.9)))
+        first, low = 41.5 + 2.0 * math.sin(back * 1.3), 31.0 + 4.0 * math.sin(back * 0.8)
+        rise = (50.0 - first + 47.0 - low) / 2
+        pump, heater = rise / (5.4 if rod else 3.9 + 0.2 * math.sin(back * 2.1)), 0.6 if rod else 0.0
+        wh_pump, wh_rod = pump * 430, heater * 1500
+        out.append({"start": start.isoformat(), "end": (start + timedelta(hours=pump)).isoformat(), "from": round(first, 1), "to": 50.0,
+                    "low_from": round(low, 1), "low_to": 47.0, "pump": round(pump * 3600), "rod": round(heater * 3600),
+                    "wh_pump": round(wh_pump, 1), "wh_rod": round(wh_rod, 1), "ct": round((wh_pump + wh_rod) / 1000 * 31, 1), "cut": False})
+    return {"since": out[0]["start"], "events": out}
+
+
+def demo_run_days(days: list[dict]) -> dict:
+    """How the demo's heat pump ran on its past heating days: through when it is cold, short runs when it is mild."""
+    out = []
+    for p in days:
+        if not isinstance(t := p.get("t"), (int, float)) or t > 14:
+            continue
+        classes: dict[str, list[float]] = {}
+        for hour in range(24):
+            now = t + 3.0 * math.sin((hour - 9) * math.pi / 12)
+            share = min(1.0, max(0.03, 1.0 - (now - 1.0) / 14))
+            starts = 0.0 if share >= 0.97 else share * 60 / max(14.0, 150 - 12 * (now - 1.0))  # runs of 2.5 h down to 14 min
+            c = classes.setdefault(str(math.floor(now / 2) * 2), [0.0, 0.0, 0])
+            c[0], c[1], c[2] = c[0] + 3600, c[1] + 3600 * share, c[2] + starts
+        out.append({"d": p["d"], "c": {k: [w, round(r), round(n)] for k, (w, r, n) in classes.items()}})
+    return {"days": out}

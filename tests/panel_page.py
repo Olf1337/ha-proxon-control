@@ -918,6 +918,24 @@ def check(page, data: dict) -> dict:
       put('WarumKuehlung', 'set', {{ at: new Date().toISOString(), source: 'ha' }}); p._sheetHeatPump(null); await wait(400); const none = box().hidden;
       put('WarumKuehlung', 'dew_point', {{ until: new Date().toISOString(), margin: 0.6 }}); res.cool = [none, box().textContent];
       h.states = was; p.hass = {{ ...h }}; p._closeSheet(); await wait(1200); res.closed = R.getElementById('sheet').hidden; return res; }}""")
+    # the hot water log in the review tab and how the heat pump runs by outdoor temperature in its sheet
+    r["runs"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, res = {{}}, wait = ms => new Promise(z => setTimeout(z, ms)), q = id => R.getElementById(id);
+      const was = h.states, put = (k, state, attributes) => {{ const e = p.id(k); h.states = {{ ...h.states, [e]: {{ entity_id: e, state, attributes }} }}; p.hass = {{ ...h }}; }};
+      const e = (d, rod, more) => {{ const t = Date.now() - d * 864e5; return {{ start: new Date(t).toISOString(), end: new Date(t + 7.2e6).toISOString(), from: 40.6, to: 50, low_from: 30, low_to: 47,
+        pump: 7200, rod, wh_pump: 860, wh_rod: rod / 3600 * 1500, ct: 30, cut: false, ...more }}; }};
+      p._tab('review', true); put('LetzteWarmwasserLadung', 'unknown', {{ history: [], history_since: new Date().toISOString(), running: null, speed: null }});
+      p._updateEnergy(); res.none = [q('e-wl-card').hidden, q('wl-sub').textContent.length > 0, q('wl-list').children.length];
+      put('LetzteWarmwasserLadung', new Date().toISOString(), {{ history: [e(1, 1800), e(2, 0), e(3, 0, {{ cut: true }}), e(4, 0), e(5, 0), e(6, 0), e(7, 0)], history_since: new Date().toISOString(),
+        running: null, speed: {{ now: 3.3, before: 5, slower: true }} }});
+      p._updateEnergy(); res.list = [...q('wl-list').children].slice(0, 3).map(x => x.querySelector('.fl-what').textContent + ' ' + x.querySelector('.fl-dur').textContent);
+      res.sub = q('wl-sub').textContent; res.hint = q('wl-hint').textContent; const seen = () => [...q('wl-list').children].filter(x => x.offsetHeight).length;
+      res.shown = seen(); q('wl-all').click(); res.all = seen(); q('wl-all').click();
+      p._tab('home', true); put('KompressorLaufJeStart', '3.2', {{ classes: [{{ t: -4, h: 30, share: 100, starts: 0, per_day: 0, run_min: null }},
+        {{ t: 12, h: 20, share: 20, starts: 12, per_day: 14.4, run_min: 20 }}],
+        through_below: -2, short_from: 12, days: 9 }}); p._sheetHeatPump(null); await wait(400);
+      res.bars = q('hp-runs').querySelectorAll('.bar').length; res.tip = q('hp-runs').querySelectorAll('title')[1].textContent; res.note = q('hp-runs-note').textContent;
+      put('KompressorLaufJeStart', 'unknown', {{ classes: [], days: 0 }}); res.empty = [q('hp-runs').hasAttribute('hidden'), q('hp-runs-note').textContent.length > 0];
+      h.states = was; p.hass = {{ ...h }}; p._closeSheet(); await wait(1200); return res; }}""")
     r["news"] = js(f"""async () => {{ const p = window.panel, R = {root}, res = {{}}, tour = R.getElementById('tour'), wait = ms => new Promise(z => setTimeout(z, ms));
       const conf = p._config, saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_news').pop() || {{}}).value;
       p._config = {{ ...conf, demo: false }}; p._newsIds = [];

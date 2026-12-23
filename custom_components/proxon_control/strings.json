@@ -211,6 +211,12 @@
       "hot_water_full_at": {
         "name": "Hot water full at"
       },
+      "last_water_charge": {
+        "name": "Last hot water charge"
+      },
+      "run_length": {
+        "name": "Heat pump run per start"
+      },
       "filter_changed": {
         "name": "Filters last changed"
       },
