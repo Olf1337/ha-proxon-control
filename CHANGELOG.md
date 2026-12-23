@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Hot water log in the review tab: every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part; says when the heat pump warms the tank slower than before; sensor "Last hot water charge". Running by outdoor temperature in the heat pump's sheet: hours and starts a day per 2 °C, below which temperature it runs through and from which its runs are short; sensor "Heat pump run per start". Savings test in the review tab: does another ventilation level or hot-water target really save power? Changes between the old and the new setting at noon (ventilation 16 days, hot water 24 days); result with the weather taken out, its uncertainty, euros a month, CO₂, room air and shower time; disturbed sections are done again; ends at mould risk or when somebody changes the setting; sensor "Savings test", actions `start_savings_test`, `stop_savings_test`, `finish_savings_test` (admins). Setup and connection check: a message of its own when the unit can be reached but refuses the connection (#17); a new certificate the unit has never accepted is kept for 7 days instead of 24 hours; a busy unit no longer leads to a new certificate.
+**New in 2.2.0b2 (beta):** Hot water log in the review tab: every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part; says when the heat pump warms the tank slower than before; sensor "Last hot water charge". Running by outdoor temperature in the heat pump's sheet: hours and starts a day per 2 °C, below which temperature it runs through and from which its runs are short; sensor "Heat pump run per start". Savings test in the review tab: does another ventilation level or hot-water target really save power? Changes between the old and the new setting at noon (ventilation 16 days, hot water 24 days); result with the weather taken out, its uncertainty, euros a month, CO₂, room air and shower time; disturbed sections are done again; ends at mould risk or when somebody changes the setting; sensor "Savings test", actions `start_savings_test`, `stop_savings_test`, `finish_savings_test` (admins). Setup and connection check: a message of its own when the unit can be reached but refuses the connection (#17); a new certificate the unit has never accepted is kept for 7 days instead of 24 hours; a busy unit no longer leads to a new certificate.
 
 **New in 2.2.0b1 (beta):** "Why right now?": the sheets of ventilation, hot water and heat pump (cooling) say which automation is at work, why and what comes next, with the way to its setting; else the weekly schedule or when it was last set. New sensors "Reason ventilation", "Reason hot water" and "Reason cooling". With a mouse, the entries of the settings list and the search results take the accent colour.
 
@@ -338,7 +338,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.2.0b2 (Beta)
 
 - **Warmwasser-Protokoll** im Rückblick: jedes Aufheizen des Speichers mit Dauer, Temperaturen, geschätztem Strom und Anteil des Heizstabs
 - Hinweis dort, wenn die Wärmepumpe den Speicher langsamer erwärmt als vorher

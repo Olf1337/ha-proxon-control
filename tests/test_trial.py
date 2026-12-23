@@ -149,6 +149,7 @@ async def test_mould_ends_it_with_the_old_level(hass: HomeAssistant, device) -> 
     now = await go(c, await begin(c), 24)
     assert c.data["Luefterstufe"] == 1
     c.mold.at_risk = lambda: [0]
+    c.mold_vent = True  # its automation is on, or it would take the level back by itself
     c.mold_raised = (1, 2)  # the mould watch has raised the fans: they must not go down to 1 again afterwards
     await c.async_write("Luefterstufe", 2)
     await go(c, now, 0.5)
