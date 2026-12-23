@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Check report in the setup dialog: when the login doesn't reach the unit, it shows the search, certificate, portal and connection one by one, with a text to copy for an issue (without password, Device ID and full IP addresses; also under "Check the connection"); the certificate's age and whether the unit has ever accepted it. Savings test for the night setback: 16 days with and without in turn, in winter and comfort mode; ends when somebody changes its temperature or times, or at mould risk.
+**Not released yet:** Check report in the setup dialog: when the login doesn't reach the unit, it shows the search, certificate, portal and connection one by one, with a text to copy for an issue (without password, Device ID and full IP addresses; also under "Check the connection"); the certificate's age and whether the unit has ever accepted it. Savings test for the night setback: 16 days with and without in turn, in winter and comfort mode; ends when somebody changes its temperature or times, or at mould risk. Page polish: fixed text sizes with nothing below 12 px, larger tap areas on phones, aligned lists, room tiles and spacing, a shorter review (three entries per list, no empty columns in the months), the hot water card uses its full width.
 
 **New in 2.2.0b2 (beta):** Hot water log in the review tab: every heating of the tank with its duration, temperatures, estimated power and the immersion heater's part; says when the heat pump warms the tank slower than before; sensor "Last hot water charge". Running by outdoor temperature in the heat pump's sheet: hours and starts a day per 2 °C, below which temperature it runs through and from which its runs are short; sensor "Heat pump run per start". Savings test in the review tab: does another ventilation level or hot-water target really save power? Changes between the old and the new setting at noon (ventilation 16 days, hot water 24 days); result with the weather taken out, its uncertainty, euros a month, CO₂, room air and shower time; disturbed sections are done again; ends at mould risk or when somebody changes the setting; sensor "Savings test", actions `start_savings_test`, `stop_savings_test`, `finish_savings_test` (admins). Setup and connection check: a message of its own when the unit can be reached but refuses the connection (#17); a new certificate the unit has never accepted is kept for 7 days instead of 24 hours; a busy unit no longer leads to a new certificate.
 
@@ -347,6 +347,12 @@ nobody home).
 - Zeigt beim Zertifikat das Alter und ob die Anlage es schon einmal angenommen hat
 - **Spar-Versuch für die Nachtabsenkung**: 16 Tage im Wechsel mit und ohne, nur im Winter- und Komfortbetrieb
 - Endet, wenn jemand Nachttemperatur oder Zeiten ändert oder Schimmel droht
+- **Polish der Seite**: feste Schriftstufen, nichts mehr unter 12 Pixel
+- Kleine Knöpfe und Links lassen sich am Handy leichter treffen (44 Pixel hoch)
+- Listen im Rückblick, Raumkacheln und Abstände in den Karten sind ausgerichtet
+- Rückblick kürzer: Listen zeigen drei Einträge, die Monatstabelle lässt leere Spalten weg und passt aufs Handy
+- Warmwasser nutzt am breiten Bildschirm die ganze Karte, „300 l“ im Speicher ist lesbar
+- Hinweis zu den Luftmengen nur noch einmal, Minuten überall als „min“
 
 ### Neu in Version 2.2.0b2 (Beta)
 

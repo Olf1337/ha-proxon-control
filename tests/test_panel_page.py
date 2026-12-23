@@ -195,9 +195,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert eo["ids"][:4] == ["e-grid", "e-main", "e-flow-card", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
         assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
         assert eo["review"] == ["e-yr-card", "e-mon-card", "e-tr-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-wl-card", "e-fw-card"], f"{width}: review tab {eo}"
-        assert eo["two"] and eo["before"] == [5, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
+        assert eo["two"] and eo["before"] == [4, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
         ru = r["runs"]
-        assert ru["none"] == [False, True, 0] and ru["shown"] == 5 and ru["all"] == 7, f"{width}: hot water log {ru}"
+        assert ru["none"] == [False, True, 0] and ru["shown"] == 3 and ru["all"] == 7, f"{width}: hot water log {ru}"
         assert "41°" in ru["list"][0] and "30 min" in ru["list"][0] and ru["list"][1].endswith("kWh") and "6" in ru["sub"] and "5" in ru["hint"], f"{width}: hot water log {ru}"
         assert ru["bars"] == 2 and "12" in ru["tip"] and "20 min" in ru["tip"] and "-2" in ru["note"] and ru["empty"] == [True, True], f"{width}: run profile {ru}"
         tr_ = r["trial"]
@@ -283,7 +283,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert cmp["pressed"] == "true" and "+40 % (+1,00\xa0€) gegenüber Vorwoche" in cmp["sub"] and cmp["marks"] == 2, cmp
         assert cmp["head"] == ["", "Summe", "Ø Tag", "Min.", "Max."] and cmp["total"] == ["Gesamt", "14,0", "2,00", "0,00 Mi", "10,0 Mo"], cmp
         assert r["energy_cmp_off"] == [0, False], r["energy_cmp_off"]
-        assert r["shower_card"] == ["Duschvorrat", "0 Min.", "Mehr"], f"{width}: {r['shower_card']}"
+        assert r["shower_card"] == ["Duschvorrat", "0 min", "Mehr"], f"{width}: {r['shower_card']}"
         assert r["shower_calls"] == [["number", "set_value", {"entity_id": r["shower_ids"][0], "value": 35}]], r["shower_calls"]
         assert r["temp_card"] == ["Soll", "34°", "Wärmer"], f"{width}: {r['temp_card']}"
         esc = r["escaped"]
