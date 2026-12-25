@@ -11,7 +11,7 @@ from .test_integration import setup
 
 async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_client) -> None:
     entry = await setup(hass)
-    assert P.panel_config(hass, entry)["look"] == "glass"
+    assert P.panel_config(hass, entry)["look"] == "soft"
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "desk"})
     assert (await client.receive_json())["result"]["look"] == "desk" and entry.options["panel_look"] == "desk"
@@ -24,7 +24,7 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     assert msg["result"]["tiles"] == {"layout": "grid", "size": "large", "accent": "blue"}
     assert P.panel_config(hass, entry)["tiles"] == {"layout": "grid", "size": "large", "accent": "blue"}
     # back to the defaults: nothing of it is kept in the options
-    await client.send_json_auto_id({"type": "proxon_control/look", "look": "glass", "tiles_layout": "row", "tiles_size": "medium", "tiles_accent": "amber"})
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "soft", "tiles_layout": "row", "tiles_size": "medium", "tiles_accent": "amber"})
     assert (await client.receive_json())["success"]
     assert not any(k == "panel_look" or k.startswith("tiles_") for k in entry.options)
 
@@ -34,14 +34,14 @@ async def test_the_registered_page_carries_the_new_look(hass: HomeAssistant, dev
     entry = await setup(hass)
 
     class Panel:
-        config = {"look": "glass", "tiles": {}, "_panel_custom": {"name": "proxon-panel"}}
+        config = {"look": "soft", "tiles": {}, "_panel_custom": {"name": "proxon-panel"}}
 
     hass.data["frontend_panels"] = {P.PANEL_PATH: Panel}
     hass.data[P._OWNER] = entry.entry_id
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "proxon_control/look", "look": "soft"})
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     assert (await client.receive_json())["success"]
-    assert Panel.config["look"] == "soft" and Panel.config["_panel_custom"] == {"name": "proxon-panel"}
+    assert Panel.config["look"] == "tiles" and Panel.config["_panel_custom"] == {"name": "proxon-panel"}
 
 
 async def test_wrong_values_and_non_admins_are_refused(hass: HomeAssistant, device, hass_ws_client, hass_read_only_access_token) -> None:
@@ -91,3 +91,14 @@ async def test_the_retired_look_mist_becomes_the_desk(hass: HomeAssistant, devic
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "mist"})
     msg = await client.receive_json()
     assert msg["success"] and msg["result"]["look"] == "desk" and entry.options["panel_look"] == "desk"
+
+
+async def test_the_retired_glass_becomes_the_relief(hass: HomeAssistant, device, hass_ws_client) -> None:
+    """"Liquid Glass" (until 2.2.0) is gone: whoever had it gets the relief, also when an old page still asks for it."""
+    entry = await setup(hass)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "panel_look": "glass"})
+    assert P.panel_config(hass, entry)["look"] == "soft"
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "proxon_control/look", "look": "glass"})
+    msg = await client.receive_json()
+    assert msg["success"] and msg["result"]["look"] == "soft" and "panel_look" not in entry.options

@@ -1709,8 +1709,7 @@
     },
     "panel_look": {
       "options": {
-        "glass": "Liquid glass",
-        "soft": "Soft",
+        "soft": "Relief",
         "desk": "Control desk",
         "tiles": "Tile wall"
       }

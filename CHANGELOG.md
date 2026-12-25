@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour.
+
 **New in 2.2.0:** contains everything from 2.2.0b0 to 2.2.0b3: "Why right now?" for ventilation, hot water and heat pump; savings test (ventilation level, hot-water target, night setback); hot water log; heat pump running by outdoor temperature; search in the settings; check report for setup and connection with a text to copy for an issue; new sensors. Design: rooms first, hot water card fills wide screens, tiles and buttons lean slightly towards the mouse, status in green, orange or red, shorter heat pump window and review, larger tap areas on phones. A message of its own when the unit refuses the connection (#17); a new certificate is kept for 7 days.
 
 **New in 2.2.0b3 (beta):** Check report in the setup dialog: when the login doesn't reach the unit, it shows the search, certificate, portal and connection one by one, with a text to copy for an issue (without password, Device ID and full IP addresses; also under "Check the connection"); the certificate's age and whether the unit has ever accepted it. Savings test for the night setback: 16 days with and without in turn, in winter and comfort mode; ends when somebody changes its temperature or times, or at mould risk. Page polish: fixed text sizes with nothing below 12 px, larger tap areas on phones, aligned lists, room tiles and spacing, a shorter review (three entries per list, no empty columns in the months), the hot water card uses its full width. Rooms first on desktop and tablet too, floors side by side where they fit (your own order and the control desk stay). Hot water card fills wide screens; the switch for all panels and the history sit below the rooms there. Tiles and buttons lean slightly towards the mouse (not with reduced motion). "All good" with a green check mark, orange for a notice, red for a fault. Heat pump window half as long, details fold out. "All histories" and the 7-day forecast readable on phones. Slightly darker links in the light looks.
@@ -341,6 +343,18 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Neues Design „Relief“: ersetzt Liquid Glass und Soft und ist der Standard. Wer eines davon eingestellt hatte, wechselt automatisch; Leitstand und Kachelwand bleiben, wie sie sind.
+- Gewölbte Karten und Knöpfe mit feiner Lichtkante.
+- Aktiver Tab, Schalter sowie − und + sind helle Tasten in Mulden. Beim Tabwechsel gleitet die Taste weiter, beim Tippen drückt sie sich ein.
+- Soll-Temperatur in einer Mulde zwischen den beiden Tasten.
+- Heizende Räume glühen von unten orange.
+- Lüftungsbild, Speicher und Diagramme sind in die Karte eingelassen.
+- Neigt sich eine Kachel zur Maus, wandern Licht und Schatten mit.
+- Kleine Texte und Akzentfarbe im hellen Modus dunkler, besser lesbar.
+- Gilt für alle Tabs, Fenster und die Dashboard-Karte; Hinweis in der Neuigkeiten-Tour.
 
 ### Neu in Version 2.2.0
 

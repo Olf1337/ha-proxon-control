@@ -10,7 +10,7 @@ const TEXT = {
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} min", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
+    lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
@@ -90,6 +90,7 @@ const TEXT = {
         runs: ["Laufverhalten", "Tipp auf die Wärmepumpe: Unter „Laufzeiten“ steht, bei welcher Außentemperatur sie durchläuft und ab wann sie nur kurz läuft."],
         trial: ["Spar-Versuch", "Findet heraus, ob eine andere Lüftungsstufe oder Warmwasser-Temperatur bei dir wirklich Strom spart. Die Anlage wechselt dafür zwei bis drei Wochen lang mittags hin und her."],
         trialn: ["Spar-Versuch: Nachtabsenkung", "Misst, ob die Nachtabsenkung bei dir Strom spart oder ob das Aufheizen am Morgen alles wieder verbraucht."],
+        relief: ["Neues Aussehen: Relief", "Gewölbte Karten, helle Tasten in Mulden, und heizende Räume glühen von unten. Relief ersetzt Liquid Glass und Soft; hier wählst du auch Leitstand oder Kachelwand."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -278,7 +279,7 @@ const TEXT = {
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
-    lookO: { glass: "Liquid Glass", soft: "Soft", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
+    lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
@@ -358,6 +359,7 @@ const TEXT = {
         runs: ["How it runs", "Tap the heat pump: “Running times” shows at which outdoor temperature it runs through and from when its runs are short."],
         trial: ["Savings test", "Finds out whether another ventilation level or hot-water temperature really saves power in your house. For two to three weeks the unit changes between the two at noon."],
         trialn: ["Savings test: night setback", "Measures whether the night setback saves power in your house, or whether heating up in the morning uses it all again."],
+        relief: ["New look: Relief", "Domed cards, bright keys in wells, and heating rooms glow from below. Relief replaces Liquid Glass and Soft; choose Control desk or Tile wall here too."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -605,7 +607,7 @@ const NOW_OF = { GrenzwertFeuchte: "LuftfeuchteRel", GrenzwertCO2: "CurrentCO2" 
 // the settings tab, like the iPad's settings: a list of sections on the left, the chosen one on the right (on a phone the
 // list, and a section pushed over it). Sections hold rows (shown when their entities exist); the automatic functions are
 // one section ("auto"), each a row with its status that opens its limits in place; `main` is the switch in that row.
-const LOOKS = ["glass", "soft", "desk", "tiles"];  // the page's looks (Settings → Look)
+const LOOKS = ["soft", "desk", "tiles"];  // the page's looks (Settings → Look)
 const ICONS = {
   quick: "M13 2 4 14h7l-1 8 9-12h-7z",
   data: "M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
@@ -737,8 +739,7 @@ const STYLE = `
   --scrim: rgba(10,18,28,.32); --shadow: 0 1px 2px rgba(20,32,45,.06), 0 8px 24px rgba(20,32,45,.06); --sheet-shadow: 0 -10px 40px rgba(10,18,28,.18);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
-  --glass: rgba(255,255,255,.55); --glass-strong: rgba(255,255,255,.78); --edge: rgba(255,255,255,.85); --edge-low: rgba(20,32,45,.07);
-  --blob-a: #ffb27a; --blob-b: #8fc3ff; --blob-c: #b9e6d3;
+  --glass: rgba(255,255,255,.55); --glass-strong: rgba(255,255,255,.78); --edge: rgba(255,255,255,.85);
   display: block; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); -webkit-tap-highlight-color: transparent;
 }
 :host([dark]) {
@@ -747,27 +748,16 @@ const STYLE = `
   --fine: #3cc08a; --ok-fill: #1f8f63; --warm: #f07b4a; --flame: #ff7a3d; --water-hot: #f58a4c; --water-cool: #7a5236; --danger: #f06a6a;
   --tank-deep: #123f6e; --tank-mid: #2466a3; --tank-top: #4a95d2;
   --scrim: rgba(0,0,0,.5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); --sheet-shadow: 0 -10px 40px rgba(0,0,0,.5);
-  --glass: rgba(34,42,52,.55); --glass-strong: rgba(40,49,60,.82); --edge: rgba(255,255,255,.16); --edge-low: rgba(255,255,255,.05);
-  --blob-a: #7a3a14; --blob-b: #14365c; --blob-c: #134437;
+  --glass: rgba(34,42,52,.55); --glass-strong: rgba(40,49,60,.82); --edge: rgba(255,255,255,.16);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
 .num { font-variant-numeric: tabular-nums; }
-/* liquid glass: translucent surfaces over a soft coloured backdrop, a bright edge where light catches them, a highlight on top */
-.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.backdrop i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .5; }
-.backdrop i:nth-child(1) { width: 46vw; height: 46vw; left: -8vw; top: 4vh; background: var(--blob-a); }
-.backdrop i:nth-child(2) { width: 40vw; height: 40vw; right: -10vw; top: 36vh; background: var(--blob-b); }
-.backdrop i:nth-child(3) { width: 34vw; height: 34vw; left: 22vw; bottom: -10vh; background: var(--blob-c); }
-.card, .chip, .fchip, .toast { background: var(--glass) !important; border: 0 !important; backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
+/* surfaces: the looks fill in their colours, an edge where light catches them */
+.card, .chip, .fchip, .toast { background: var(--glass) !important; border: 0 !important; }
 .chip, .fchip { position: relative; }
-.card::before, .chip::before, .fchip::before, .toast::before, .sheet::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(160deg, var(--edge), var(--edge-low) 40%, var(--edge-low) 70%, var(--edge));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.card::after { content: ""; position: absolute; inset: 0 0 60% 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, var(--on-dark-14), transparent); }
 .card { border-radius: 28px !important; }
 .page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; container: page / inline-size;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -1038,7 +1028,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 @media (max-width: 600px) {
   .page { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; z-index: 15; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 4px; padding: 5px;
-    border-radius: 999px; background: var(--glass-strong); box-shadow: var(--sheet-shadow); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
+    border-radius: 999px; background: var(--glass-strong); box-shadow: var(--sheet-shadow); }
   .tabs button { display: grid; justify-items: center; gap: 2px; min-width: 76px; padding: 7px 10px 6px; border-radius: 999px; font-size: var(--fs-xs); }
   .tabs button[aria-selected="true"] { color: var(--accent); }
   .tabs svg { display: block; }
@@ -1092,7 +1082,6 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 :host(:not([tiles])) .unit-temps div { padding: 9px 14px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); }
 :host(:not([tiles])) .unit-temps span { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
 :host(:not([tiles])) .unit-temps b { font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; color: var(--fg); }
-:host([softui]) .unit-temps div { background: var(--bg); border-color: transparent; box-shadow: var(--raised); }
 .view { display: grid; gap: 20px; }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .group { display: grid; gap: 6px; }
@@ -1168,7 +1157,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 .menu { width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; cursor: pointer; display: grid; place-items: center; margin-left: -8px; }
 .menu svg { width: 24px; height: 24px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
-  font-size: var(--fs-s); color: var(--fg-2); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
+  font-size: var(--fs-s); color: var(--fg-2); }
 .chip b { color: var(--fg); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fine); }
 .top { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; }
@@ -1177,7 +1166,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 @container page (max-width: 1099px) { .top { grid-template-columns: minmax(0,1fr); } }
 @container page (max-width: 1299px) { :host([tiles]) .top { grid-template-columns: minmax(0,1fr); } }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
-  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); padding: 18px 18px 16px; text-align: left;
+  padding: 18px 18px 16px; text-align: left;
   width: 100%; display: block; }
 button.card { cursor: pointer; touch-action: manipulation; transition: transform 120ms ease-out; }
 button.card:active { transform: scale(.985); }
@@ -1288,7 +1277,7 @@ svg.diagram .dg-hover.on { opacity: 1; }
 .unit-chips .chip b { font-size: var(--fs-m); max-width: 100%; overflow-wrap: anywhere; }  /* a long value (the compressor's) wraps on a phone */
 /* the drawn diagram shows the recovery at the heat exchanger already */
 :host(:not([tiles])) .unit-chips #rec-wrap { display: none; }
-.chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.chip.soft { font-weight: 500; color: var(--fg-2); background: var(--glass-strong) !important; }
 .chip.soft b { color: var(--fg); font-weight: 600; }
 /* the chips under the diagram open their value's history, the heat pump's chip its sheet */
 .unit-chips .chip[data-k], .unit-chips #ch-hp, #air-wrap [data-k] { cursor: pointer; }
@@ -1449,7 +1438,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; z-index: 20; }
 @media (prefers-reduced-motion: reduce) { .sheet, .scrim { transition: opacity 200ms ease; } }
 .sheet { position: fixed; left: 50%; bottom: -48px; z-index: 21; width: min(560px, 100%); max-height: 86%; overflow: auto; transform: translate(-50%, 110%);
-  background: var(--glass-strong); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border-radius: 26px 26px 0 0; box-shadow: var(--sheet-shadow); touch-action: none; overscroll-behavior: contain;
+  background: var(--glass-strong); border-radius: 26px 26px 0 0; box-shadow: var(--sheet-shadow); touch-action: none; overscroll-behavior: contain;
   padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(72px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
 /* a sheet longer than the screen scrolls; then only the handle and the title drag it closed */
 .sheet.scrolls { touch-action: pan-y; }
@@ -1712,45 +1701,100 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .link { border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 14px 0 0; }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: flex; align-items: center; gap: 14px;
   padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--sheet-shadow);
-  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); transform: translate(-50%, 160%); max-width: calc(100% - 32px);
+  transform: translate(-50%, 160%); max-width: calc(100% - 32px);
   font-size: var(--fs-s); font-weight: 600; }
 .toast span { overflow: hidden; text-overflow: ellipsis; }
 .toast button { flex: none; border: 0; background: var(--line); padding: 7px 12px; border-radius: 10px; font-weight: 600; color: var(--accent); cursor: pointer; }
 [hidden] { display: none !important; }
-/* ---------- the look "Soft" (option): one calm surface colour, cards raised by a light and a dark shadow from the top
-   left, buttons and switches pressed in; full-contrast text, a fine edge and coloured states stay as in the glass look ---------- */
+/* ---------- the look "Relief" (default): everything is formed out of one surface. Cards and keys are domed (light from the
+   top left, a fine bright edge), controls sit in wells, the pressed or movable part is a bright key; a heating room glows
+   from below ---------- */
 :host([softui]) {
-  --bg: #e7ecf1; --s-hi: #ffffff; --s-lo: #c2cad3; --edge: rgba(20,32,45,.07); --edge-low: rgba(20,32,45,.07);
-  --glass: var(--bg); --glass-strong: var(--bg); --surface: var(--bg);
-  --shadow: 6px 6px 14px var(--s-lo), -6px -6px 14px var(--s-hi);
-  --raised: 3px 3px 7px var(--s-lo), -3px -3px 7px var(--s-hi);
-  --pressed: inset 3px 3px 7px var(--s-lo), inset -3px -3px 7px var(--s-hi);
+  --bg: #e1e6ec; --s-hi: #ffffff; --s-lo: #b4bec9; --face-hi: #edf1f5; --face-lo: #d6dde4; --rim: #ffffffd0; --edge: rgba(20,32,45,.07);
+  --fg-2: #4b5866; --fg-3: #505d6a; --accent: #125c4f; --warm: #a5410f; --fine: #0f6b47; --danger: #b02e2e; --cold: #1f5fae;
+  --glass: var(--bg); --glass-strong: var(--bg); --surface: var(--bg); --surface-solid: var(--face-hi);
+  --face: linear-gradient(145deg, var(--face-hi), var(--face-lo)); --well: linear-gradient(145deg, var(--face-lo), var(--face-hi));
+  --sh-d: color-mix(in srgb, var(--s-lo) 85%, transparent); --sh-l: #ffffffcc;
+  --shadow: 10px 10px 24px var(--sh-d), -8px -8px 20px var(--sh-l), inset 1px 1px 0 var(--rim);
+  --raised: 4px 4px 10px var(--sh-d), -4px -4px 9px var(--sh-l), inset 1px 1px 0 var(--rim);
+  --low: 2px 2px 4px var(--sh-d), -2px -2px 4px var(--sh-l), inset 1px 1px 0 var(--rim);
+  --pressed: inset 3px 3px 8px var(--s-lo), inset -3px -3px 7px var(--sh-l);
+  --cap: linear-gradient(#ffffff, #eef2f5); --cap-ink: var(--accent); --key-ink: #14202d;
+  --lift: 1px 1px 1px #14202d1f, 2px 3px 5px #14202d2b, 5px 8px 14px #14202d2e;
+  --sunk: inset 2px 2px 5px #14202d4d, inset -1px -1px 3px #ffffffcc;
+  --sheen: #ffffffb3; --carve: drop-shadow(-1.5px -1.5px 1px var(--s-lo)) drop-shadow(1.5px 1.5px 1px var(--s-hi));
 }
-:host([softui][dark]) { --bg: #272e36; --s-hi: #343d47; --s-lo: #161a1f; --edge: rgba(255,255,255,.05); --edge-low: rgba(255,255,255,.05);
-  --shadow: 8px 8px 18px var(--s-lo), -6px -6px 16px var(--s-hi); }
-:host([softui]) .backdrop { display: none; }
-:host([softui]) .card, :host([softui]) .chip, :host([softui]) .fchip, :host([softui]) .toast, :host([softui]) .sheet {
-  background: var(--bg) !important; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--shadow); }
-:host([softui]) .sheet { box-shadow: 0 -8px 24px var(--s-lo); }
-:host([softui]) .unit-chips .chip, :host([softui]) .w-chips .chip { box-shadow: 1px 1px 3px var(--s-lo), -1px -1px 3px var(--s-hi); }
-:host([softui]) .chip, :host([softui]) .fchip { box-shadow: var(--raised); }
-:host([softui]) .fchip.run { background: color-mix(in srgb, var(--tint) 16%, var(--bg)) !important; }
-:host([softui]) .card::after { display: none; }
-/* buttons stand out and press in */
-:host([softui]) .stepper button, :host([softui]) .rs-btn, :host([softui]) .e-nav button, :host([softui]) .close, :host([softui]) .toast button {
-  background: var(--bg); box-shadow: var(--raised); transition: box-shadow 120ms ease; }
-:host([softui]) .stepper button:active, :host([softui]) .rs-btn:active, :host([softui]) .e-nav button:active { box-shadow: var(--pressed); transform: none; }
-:host([softui]) .stepper button:disabled, :host([softui]) .rs-btn:disabled { box-shadow: none; }
-/* wells: segmented controls, the tabs, the switch's track, the chart */
-:host([softui]) .seg, :host([softui]) .tabs, :host([softui]) .e-chart { background: var(--bg); box-shadow: var(--pressed); }
-:host([softui]) .e-chart { border-radius: 14px; }
-:host([softui]) .seg button[aria-pressed="true"], :host([softui]) .tabs button[aria-selected="true"] { background: var(--bg); box-shadow: var(--raised); }
-:host([softui]) .switch { background: var(--bg); box-shadow: var(--pressed); }
-:host([softui]) .switch[aria-checked="true"] { background: var(--accent); box-shadow: inset 2px 2px 5px var(--shade-25); }
-:host([softui]) .pill-switch { background: var(--bg); box-shadow: var(--raised); border-color: transparent; }
-:host([softui]) .sa-item[aria-current="true"] { background: var(--bg); box-shadow: var(--pressed); }
-@media (max-width: 600px) { :host([softui]) .tabs { box-shadow: var(--shadow); } :host([softui]) .tabs button[aria-selected="true"] { box-shadow: var(--pressed); } }
-/* ---------- fourth look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
+:host([softui][dark]) {
+  --bg: #20272f; --s-hi: #39444f; --s-lo: #0c1014; --face-hi: #2b343e; --face-lo: #181e24; --rim: #ffffff17; --edge: rgba(255,255,255,.05);
+  --fg-2: #a3afbb; --fg-3: #98a4b0; --accent: #3cc3ab; --warm: #f07b4a; --fine: #3cc08a; --danger: #f47c7c; --cold: #6fa8ef;
+  --sh-d: #0b0f13d9; --sh-l: #36414c80; --pressed: inset 3px 3px 8px #0a0d11, inset -2px -2px 6px #3a455080;
+  --cap: linear-gradient(#dfe5ea, #c6ced6); --cap-ink: #0d5a43;
+  --lift: 1px 1px 1px #0006, 3px 4px 7px #0007, 5px 8px 14px #0006;
+  --sunk: inset 2px 2px 5px #0009, inset -1px -1px 3px #ffffff80;
+  --sheen: #ffffff1a; --carve: drop-shadow(-1.5px -1.5px 1px #080b0e) drop-shadow(1px 1px 0 #44505c);
+}
+:host([softui]) .card, :host([softui]) .chip, :host([softui]) .fchip, :host([softui]) .toast, :host([softui]) .pill-switch {
+  background: var(--face) !important; border-color: transparent; box-shadow: var(--raised); }
+:host([softui]) .card, :host([softui]) .toast { box-shadow: var(--shadow), var(--glow, 0 0 transparent); }
+:host([softui]) .sheet { background: linear-gradient(var(--face-hi), var(--bg)); box-shadow: 0 -8px 24px var(--sh-d), inset 0 1px 0 var(--rim); }
+:host([softui]) .unit-chips .chip, :host([softui]) .w-chips .chip { box-shadow: var(--low); }
+:host([softui]) .unit-temps div { background: var(--face); border-color: transparent; box-shadow: var(--raised); }
+:host([softui]) .fchip.run { background: linear-gradient(145deg, color-mix(in srgb, var(--tint) 24%, var(--face-hi)), color-mix(in srgb, var(--tint) 22%, var(--face-lo))) !important; }
+/* wells: the tabs, choices, − and +, switches, search and number fields, charts, the open section */
+:host([softui]) .tabs, :host([softui]) .seg, :host([softui]) .stepper, :host([softui]) .room-step, :host([softui]) .switch, :host([softui]) .sa-q, :host([softui]) .tin, :host([softui]) .hs-in input,
+:host([softui]) .sa-item[aria-current="true"], :host([softui]) .hpg button, :host([softui]) svg.e-rec, :host([softui]) .tr-chart, :host([softui]) svg.hpd {
+  background: var(--well); border-color: transparent; box-shadow: var(--pressed); }
+:host([softui]) .tabs { padding: 5px; border-radius: 17px; isolation: isolate; }
+:host([softui]) .seg { padding: 4px; border-radius: 15px; isolation: isolate; }
+:host([softui]) .stepper, :host([softui]) .room-step { padding: 4px; border-radius: 999px; }
+:host([softui]) .room-step { margin-inline: -4px; }
+:host([softui]) svg.e-rec, :host([softui]) .tr-chart, :host([softui]) svg.hpd { border-radius: 16px; padding: 10px 12px; }
+:host([softui]) svg.e-rec { height: 96px; }
+:host([softui]) .e-chart { isolation: isolate; margin-top: 20px; }
+:host([softui]) .e-chart::before { content: ""; position: absolute; inset: -10px 0 0; z-index: -1; border-radius: 16px; background: var(--well); box-shadow: var(--pressed); }
+:host([softui]) .e-cols { left: 12px; right: 12px; } :host([softui]) .e-xl { margin-left: 46px; margin-right: 12px; padding-top: 4px; }
+:host([softui]) .stepper output { padding: 0 6px; }
+:host([softui]) .w-t3-line { background: var(--face); border-color: transparent; box-shadow: var(--low); }
+:host([softui]) .dg-house { fill: var(--face-lo); stroke: transparent; filter: var(--carve); }
+:host([softui]) .tankA { border-radius: 80px; box-shadow: var(--pressed), 0 0 0 7px var(--face-lo), 8px 9px 14px 5px var(--sh-l), -4px -4px 9px 6px var(--sh-d); }
+/* the bright key: the open tab and the chosen value (drawn below the labels, so it can glide along the well), − and +, the switch */
+:host([softui]) .tabs button, :host([softui]) .seg button { position: relative; border-radius: 12px; }
+:host([softui]) .tabs button[aria-selected="true"], :host([softui]) .seg button[aria-pressed="true"] { background: none; color: var(--cap-ink); box-shadow: none; }
+:host([softui]) .tabs button[aria-selected="true"]::before, :host([softui]) .seg button[aria-pressed="true"]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--cap); box-shadow: var(--lift); }
+:host([softui]) .switch::after { background: var(--cap); box-shadow: var(--lift); }
+:host([softui]) .switch[aria-checked="true"] { background: var(--ok-fill); box-shadow: inset 2px 2px 6px var(--shade-30); }
+:host([softui]) .stepper button, :host([softui]) .rs-btn, :host([softui]) .e-nav button, :host([softui]) .close, :host([softui]) .toast button,
+:host([softui]) .k-btn, :host([softui]) .sf-lv button, :host([softui]) .sf-boost {
+  background: var(--cap); border-color: transparent; color: var(--key-ink); box-shadow: var(--lift); transition: box-shadow 160ms ease, transform 160ms ease, color 160ms ease; }
+:host([softui]) .k-btn[aria-pressed="true"], :host([softui]) .sf-lv button[aria-pressed="true"], :host([softui]) .sf-boost[aria-pressed="true"] { background: var(--accent); color: var(--on-key); box-shadow: inset 2px 2px 6px var(--shade-30); }
+:host([softui]) .e-nav { gap: 8px; }
+:host([softui]) .e-nav button[aria-pressed="true"] { color: var(--cap-ink); box-shadow: var(--sunk); }
+@media (hover: hover) {
+  :host([softui]) .stepper button:not(:disabled):hover, :host([softui]) .rs-btn:not(:disabled):hover, :host([softui]) .e-nav button:not(:disabled):hover, :host([softui]) .close:hover { background: var(--cap); color: var(--cap-ink); } }
+/* a tap presses in at once and comes back softly */
+:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .close, .toast button, .k-btn, .sf-lv button, .sf-boost):not(:disabled):active { box-shadow: var(--sunk); transform: scale(.94); transition-duration: 0s; }
+:host([softui]) .tabs button:active::before, :host([softui]) .seg button:active::before { box-shadow: var(--sunk); }
+:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .k-btn, .sf-lv button, .sf-boost):disabled { box-shadow: none; }
+/* a tile or button leaning towards the mouse: its shadow grows on the near side, the light follows the pointer */
+:host([softui]) .leaning { transition: color 160ms ease; }
+:host([softui]) .card.leaning { box-shadow: calc(10px + var(--lx) * 8px) calc(10px + var(--ly) * 8px) 26px var(--sh-d), calc(-8px + var(--lx) * 5px) calc(-8px + var(--ly) * 5px) 20px var(--sh-l), inset 1px 1px 0 var(--rim), var(--glow, 0 0 transparent); }
+:host([softui]) :is(.chip, .fchip).leaning { box-shadow: calc(4px + var(--lx) * 4px) calc(4px + var(--ly) * 4px) 11px var(--sh-d), calc(-4px + var(--lx) * 2px) calc(-4px + var(--ly) * 2px) 9px var(--sh-l), inset 1px 1px 0 var(--rim); }
+:host([softui]) .card.leaning::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(70% 70% at calc(50% + var(--lx) * 50%) calc(50% + var(--ly) * 50%), var(--sheen), transparent); opacity: var(--la); }
+:host([softui]) :is(button.chip, .chip[role="button"], button.fchip, button.card, .pill-switch):not(:disabled):active { box-shadow: var(--pressed); }
+/* a heating room glows from below (its overlay lies under the text and the keys) */
+:host([softui]) .room { isolation: isolate; }
+:host([softui]) .room .state { z-index: -1; }
+:host([softui]) .room.heat, :host([softui]) .k-room.heat { --glow: 0 12px 34px -6px color-mix(in srgb, var(--flame) 55%, transparent); }
+:host([softui]) .room.heat .state { background: var(--ember); }
+:host([softui]) .k-room.heat { background: var(--ember), var(--face) !important; }
+:host([softui]) .k-room.heat :is(.k-rs, .k-rn) { color: var(--fg); }
+:host([softui]) { --on-key: #ffffff; --ember: radial-gradient(120% 95% at 50% 112%, color-mix(in srgb, var(--flame) 78%, transparent), color-mix(in srgb, var(--flame) 38%, transparent) 38%, transparent 72%); }
+:host([softui][dark]) { --on-key: #0c1a17; }
+:host([softui]) .room.heat .elem { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--flame) 80%, transparent)); }
+@media (max-width: 600px) { :host([softui]) .tabs { padding: 5px; border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host([softui]) .tabs button { border-radius: 999px; } }
+/* ---------- the look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
    left, the unit in the middle, the hot water on the right as a level gauge, the rooms below like the channels of a mixing
    desk; figures in monospaced digits, states as small lamps; on a phone the four fields are pages to swipe ---------- */
 .desk { display: none; }
@@ -1760,22 +1804,20 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --bg: var(--dk-bg); --fg: var(--dk-ink); --fg-2: var(--dk-ink-2); --fg-3: var(--dk-ink-3); --line: var(--dk-rule); --accent: var(--dk-air);
   --surface: var(--dk-panel); --surface-solid: var(--dk-panel); --glass: var(--dk-panel); --glass-strong: var(--dk-panel); --shadow: none;
-  --edge: var(--dk-rule); --edge-low: var(--dk-rule); color-scheme: dark;
+  --edge: var(--dk-rule); color-scheme: dark;
 }
 :host([desk]:not([dark])) {
   --dk-bg: #dfe3e6; --dk-panel: #f6f7f8; --dk-rule: #c9d0d5; --dk-rule-hi: #aab3ba; --dk-ink: #111619; --dk-ink-2: #4b555d; --dk-ink-3: #5b666e;
   --dk-air: #086a8a; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #2f66c8; color-scheme: light;
 }
-:host([desk]) .backdrop, :host([desk]) .hero, :host([desk]) .top, :host([desk]) #floors, :host([desk]) #status > .chip { display: none !important; }
+:host([desk]) .hero, :host([desk]) .top, :host([desk]) #floors, :host([desk]) #status > .chip { display: none !important; }
 :host([desk]) .page { max-width: 1600px; gap: 12px; }
 :host([desk]) .head h1 { font: 700 var(--fs-m)/1 var(--mono); }
 :host([desk]) .tabs { border: 1px solid var(--dk-rule-hi); border-radius: 4px; background: none; padding: 0; gap: 0; }
 :host([desk]) .tabs button { border-radius: 0; font: 600 var(--fs-xs) var(--mono); padding: 9px 14px; }
 :host([desk]) .tabs button[aria-selected="true"] { background: var(--dk-ink); color: var(--dk-bg); box-shadow: none; }
 :host([desk]) .card, :host([desk]) .chip, :host([desk]) .fchip, :host([desk]) .toast, :host([desk]) .sheet { background: var(--dk-panel) !important;
-  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: 1px solid var(--dk-rule) !important; border-radius: 6px !important; }
-:host([desk]) .card::before, :host([desk]) .card::after, :host([desk]) .chip::before, :host([desk]) .fchip::before, :host([desk]) .toast::before,
-:host([desk]) .sheet::before { display: none; }
+  box-shadow: none; border: 1px solid var(--dk-rule) !important; border-radius: 6px !important; }
 :host([desk]) .fchip { font: 600 var(--fs-xs) var(--mono); }
 :host([desk]) .switch[aria-checked="true"] { background: var(--dk-air); }
 :host([desk]) .seg, :host([desk]) .stepper button, :host([desk]) .sa-q { border-radius: 4px; }
@@ -1890,17 +1932,13 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   .dk-unit { justify-content: flex-start; }
   .dk-unit .unit-tap { flex: none; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .card, .chip, .fchip, .toast, .sheet { background: var(--surface-solid) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .backdrop { display: none; }
-}
 @media (prefers-reduced-motion: reduce) { .live { animation: none; } button.card, .card.tap, .rs-btn, .fchip, .switch::after, .stepper button, .unit-tap, .pill-switch, .auto-more, .disc { transition: none; } }
 /* third look "Kachelwand" (tile wall): a calm wall of tiles in rows per job, numbers and headings in a condensed face, one
    amber accent; rooms tinted by their own temperature, the tapped room grows and shows its target, the others step back */
 .hero { display: none; }
 :host([tiles]) {
   --bg: #eceef1; --surface: #ffffff; --surface-solid: #ffffff; --line: rgba(18,22,28,.09); --fg: #12161c; --fg-2: #3f4855; --fg-3: #5a6472;
-  --accent: #965508; --glass: #ffffff; --glass-strong: #ffffff; --edge: transparent; --edge-low: transparent; --tile-line: rgba(18,22,28,.1);
+  --accent: #965508; --glass: #ffffff; --glass-strong: #ffffff; --edge: transparent; --tile-line: rgba(18,22,28,.1);
   --shadow: none; --font-display: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif;
 }
 :host([tiles]) { --tile-w: 172px; --tile-h: 168px; --tile-num: 3.2rem; }
@@ -1913,13 +1951,10 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   --bg: #0c0f14; --surface: #12171e; --surface-solid: #12171e; --line: rgba(255,255,255,.08); --fg: #e9edf2; --fg-2: #c3cad4; --fg-3: #aeb7c4;
   --accent: #e8a33d; --glass: #12171e; --glass-strong: #161c25; --tile-line: #1f2836;
 }
-:host([tiles]) .backdrop { display: none; }
 :host([tiles]) .card, :host([tiles]) .chip, :host([tiles]) .fchip, :host([tiles]) .toast {
-  background: var(--surface) !important; border: 1px solid var(--tile-line) !important; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-:host([tiles]) .card::before, :host([tiles]) .chip::before, :host([tiles]) .fchip::before, :host([tiles]) .toast::before, :host([tiles]) .sheet::before,
-:host([tiles]) .card::after { display: none; }
+  background: var(--surface) !important; border: 1px solid var(--tile-line) !important; box-shadow: none; }
 :host([tiles]) .card { border-radius: 16px !important; }
-:host([tiles]) .sheet { background: var(--surface-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+:host([tiles]) .sheet { background: var(--surface-solid); }
 :host([tiles]) .head h1, :host([tiles]) .floor h2 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .01em; font-weight: 700; }
 :host([tiles]) .head h1 { font-size: var(--fs-3xl); }
 :host([tiles]) .floor h2 { font-size: var(--fs-2xl); font-weight: 600; }
@@ -2073,7 +2108,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2107,7 +2142,7 @@ const TANK_L = 300;  // the hot-water heat pump T300 holds 300 litres
 class ProxonPanel extends HTMLElement {
   constructor() {
     super();
-    this._tilt(this.attachShadow({ mode: "open" }));
+    this._tilt(this.attachShadow({ mode: "open" })); this._glide(this.shadowRoot);
     this._built = false; this._rooms = new Map(); this._fnCards = new Map(); this._pending = new Map();
   }
   set panel(p) { this._config = (p && p.config) || {}; this._checkBuild(this._config.build); if (this._hass) this._update(); }
@@ -2175,7 +2210,6 @@ class ProxonPanel extends HTMLElement {
     this._built = true;
     const t = this.t;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-      <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="page">
         <header class="head">
           <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span></h1>
@@ -2865,11 +2899,10 @@ class ProxonPanel extends HTMLElement {
     this._updateOffline();
     const t = this.t, dark = this._hass.themes && this._hass.themes.darkMode;
     this.toggleAttribute("dark", !!dark);
-    const look = (this._config || {}).look;  // the look chosen in the options
-    this.toggleAttribute("softui", look === "soft");
+    const look = (this._config || {}).look;  // the look chosen in the settings; relief unless another one is shown
     this.toggleAttribute("tiles", look === "tiles");
     const desk = look === "desk" && !(this._layout || {}).simple;  // the simple view: the control desk's plain sections
-    this.toggleAttribute("desk", desk);
+    this.toggleAttribute("desk", desk); this.toggleAttribute("softui", !desk && look !== "tiles");
     this._deskPlace(desk);
     this._updateSimple();
     this._updateKiosk();
@@ -3351,6 +3384,7 @@ class ProxonPanel extends HTMLElement {
     const render = () => {
       r = this._room(n); if (!r) return;
       setText($(".nm"), r.name);
+      el.classList.toggle("heat", r.element === "heating");
       $(".icon").pxHtml = r.element === "heating" ? `<svg class="elem" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg>`
         : `<svg class="elem ${r.element === "off" ? "off" : ""}" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg>`;
       setAttr($(".icon"), "title", t.element[r.element] || "");
@@ -3394,22 +3428,28 @@ class ProxonPanel extends HTMLElement {
     const step = now => {
       const k = 1 - Math.exp(-Math.min(50, now - last || 16) / 70); last = now; frame = 0;
       for (const [el, c] of live) {
-        let rx = 0, ry = 0, z = 1; const w = el.offsetWidth, h = el.offsetHeight, big = Math.max(w, h);
+        let rx = 0, ry = 0, z = 1, lx = 0, ly = 0; const w = el.offsetWidth, h = el.offsetHeight, big = Math.max(w, h);
         if (el === on && el.isConnected && big) {
           const b = el.getBoundingClientRect(), room = el.classList.contains("room"), lift = room ? 14 : 8, cap = big < 140 ? 9 : room ? 8 : 5;  // the rooms move the most
           const deg = size => Math.min(cap, Math.asin(Math.min(1, 2 * lift / size)) * 57.3);
-          rx = clamp((y - b.top) / b.height * 2 - 1, -1, 1) * deg(h); ry = clamp(1 - (x - b.left) / b.width * 2, -1, 1) * deg(w);
+          lx = clamp((x - b.left) / b.width * 2 - 1, -1, 1); ly = clamp((y - b.top) / b.height * 2 - 1, -1, 1); rx = ly * deg(h); ry = -lx * deg(w);
           z = el.matches(":active") && el.matches("button, [role=button]") && !el.querySelector("button:active") ? .98 : 1 + Math.min(.02, (room ? 3.6 : 2.2) / big);
         }
         c.rx += (rx - c.rx) * k; c.ry += (ry - c.ry) * k; c.z += (z - c.z) * k;
+        c.lx += (lx - c.lx) * k; c.ly += (ly - c.ly) * k; c.la += ((el === on ? 1 : 0) - c.la) * k;  // light and shadow follow (relief)
         const still = Math.abs(rx - c.rx) + Math.abs(ry - c.ry) < .02 && Math.abs(z - c.z) < .0005;
-        if (el !== on && (still || !el.isConnected)) { el.style.transform = ""; live.delete(el); continue; }
+        if (el !== on && (still || !el.isConnected)) {
+          el.style.transform = ""; for (const p of ["--lx", "--ly", "--la"]) el.style.removeProperty(p);
+          el.classList.remove("leaning"); live.delete(el); continue;
+        }
         el.style.transform = `perspective(${Math.round(clamp(big * 3.9, 300, 1600))}px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${c.ry.toFixed(2)}deg) scale(${c.z.toFixed(4)})`;
+        for (const p of ["lx", "ly", "la"]) el.style.setProperty(`--${p}`, c[p].toFixed(3));
+        el.classList.add("leaning");
         if (!still) wake();
       }
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
-    const aim = el => { if (el !== on) { on = el; last = performance.now(); if (el && !live.has(el)) live.set(el, { rx: 0, ry: 0, z: 1 }); } if (live.size) wake(); };
+    const aim = el => { if (el !== on) { on = el; last = performance.now(); if (el && !live.has(el)) live.set(el, { rx: 0, ry: 0, z: 1, lx: 0, ly: 0, la: 0 }); } if (live.size) wake(); };
     root.addEventListener("pointermove", e => {
       x = e.clientX; y = e.clientY;
       const no = e.pointerType !== "mouse" || reduceMotion.matches || this.hasAttribute("editing");
@@ -3417,6 +3457,22 @@ class ProxonPanel extends HTMLElement {
     });
     for (const ev of ["pointerdown", "pointerup"]) root.addEventListener(ev, () => { if (on) wake(); });
     this.addEventListener("pointerleave", () => aim(null));
+  }
+  // relief: the bright key of the tabs and choices glides from the old place to the new one (it is the chosen button's ::before)
+  _glide(root) {
+    const chosen = box => box.querySelector('[aria-selected="true"], [aria-pressed="true"]');
+    root.addEventListener("click", e => {
+      const box = e.target.closest && e.target.closest(".tabs, .seg"), old = box && chosen(box);
+      if (!old || !this.hasAttribute("softui") || reduceMotion.matches) return;
+      const a = old.getBoundingClientRect(), o = box.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        const now = box.isConnected ? box : box.id && root.getElementById(box.id), el = now && chosen(now);  // a view may draw its choice anew
+        if (!el || el === old) return;
+        const b = el.getBoundingClientRect(), n = now.getBoundingClientRect(); if (!b.width) return;
+        el.animate([{ transformOrigin: "0 0", transform: `translate(${a.left - o.left - b.left + n.left}px, ${a.top - o.top - b.top + n.top}px) scale(${a.width / b.width}, ${a.height / b.height})` },
+          { transformOrigin: "0 0", transform: "none" }], { duration: 340, easing: "cubic-bezier(.3, 1.25, .5, 1)", pseudoElement: "::before" });
+      });
+    }, true);
   }
   // one step of a room's target: shown at once (tile and sheet); taps in a row are sent once, 0.6 s after the last
   _roomStep(n, d, done) {
@@ -5018,7 +5074,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- the page's look (Settings → Look): saved in the integration, shown at once ----------
   _lookNow() {
     const c = this._config || {}, tl = c.tiles || {};
-    return { look: c.look || "glass", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber" };
+    return { look: LOOKS.includes(c.look) ? c.look : "soft", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber" };
   }
   _drawLook() {
     const now = this._lookNow();

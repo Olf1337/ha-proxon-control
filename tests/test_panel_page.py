@@ -102,9 +102,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         c = r["cost"]
         assert not c["hint"] and len(c["rows"]) == 4, f"{width}: costs so far {c}"
         assert c["today"] == 4 and "1,00" in c["rows"][0], f"{width}: today 4 kWh x 25 ct = 1,00 € {c}"
-        soft = r["soft"]
-        assert soft["on"] and soft["backdrop"] == "none" and soft["card"] in ("none", "") and soft["overflow"] <= 0, f"{width}: soft {soft}"
-        assert r["glass_again"] is False
+        rf = r["relief"]
+        assert rf["on"] == [True, True, True] and rf["others"] == [False, False] and rf["key"] and rf["well"] and rf["glide"] and rf["overflow"] <= 0, f"{width}: relief {rf}"
+        assert rf["heat"] and all(has == heats for has, heats in rf["heat"]), f"{width}: heating rooms {rf}"
         dk = r["desk"]
         assert dk["on"] and dk["top"] == "none" and dk["supply"].startswith("46") and dk["water"][0].isdigit(), f"{width}: desk {dk}"
         assert dk["channels"] == dk["rooms"] > 0 and dk["overflow"] <= 0 and dk["level"] == [3], f"{width}: desk {dk}"
@@ -224,15 +224,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 21" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 22" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
-                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn"]] \
+                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -252,7 +252,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["call"][:2] == ["number", "set_value"] and c["call"][2]["entity_id"] == eid(hass, "number", "Luefterstufe"), f"{width}: {c}"
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
-        assert c["look"] == "glass" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
+        assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
         assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card"], f"{width}: card picker {c}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
@@ -274,8 +274,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert dh[0] is False and dh[1] is True and dh[2] == dh[3] == 48 and dh[4] is False, dh
         assert r["diagram_box"] == ("140 104 480 214" if width == "phone" else "100 96 560 248"), r["diagram_box"]
         lp = r["look_page"]
-        assert lp["page"] and lp["soft"] and lp["tilesHidden"] and lp["tiles"] and lp["pressed"] == "tiles", lp
-        assert lp["sent"] and lp["sent"][0]["look"] == "soft" and lp["reverted"] and lp["back"], lp
+        assert lp["page"] and lp["desk"] and lp["tilesHidden"] and lp["tiles"] and lp["pressed"] == "tiles", lp
+        assert lp["sent"] and lp["sent"][0]["look"] == "desk" and lp["reverted"] and lp["back"], lp
         to = r["tiles_opts"]
         assert to["display"] == "grid" and to["width"] == "212px" and to["accent"] == "#1f6fb2" and to["overflow"] <= 0, to
         assert "Duschen bei 38 °C" in to["shower"], to

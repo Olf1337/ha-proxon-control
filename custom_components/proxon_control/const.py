@@ -35,12 +35,13 @@ CONF_WATER_HEATER_POWER = "hot_water_heater_power"
 DEFAULT_WATER_PUMP_POWER = 430
 DEFAULT_WATER_HEATER_POWER = 1500
 CONF_FIXED_PRICE = "fixed_price"  # ct/kWh of a fixed tariff: for the electricity cost when no price sensor is chosen
-# the look of the page "Proxon": liquid glass (translucent over colour), soft (raised and pressed, one surface colour) or the
+# the look of the page "Proxon": relief (stored as "soft": raised and pressed out of one surface), the control desk or the
 # tile wall (rows of tiles, condensed numbers, one amber accent)
 CONF_PANEL_LOOK = "panel_look"
-PANEL_LOOKS = ["glass", "soft", "desk", "tiles"]
-RETIRED_LOOKS = {"mist": "desk"}  # 1.2.6b1's "Nebel" became the control desk ("Leitstand")
-DEFAULT_PANEL_LOOK = "glass"
+PANEL_LOOKS = ["soft", "desk", "tiles"]
+# 1.2.6b1's "Nebel" became the control desk ("Leitstand"), "Liquid Glass" (until 2.2.0) the relief
+RETIRED_LOOKS = {"mist": "desk", "glass": "soft"}
+DEFAULT_PANEL_LOOK = "soft"
 # the tile wall: rooms as a row to swipe or all in a grid, the size of the tiles, the accent colour
 CONF_TILES_LAYOUT = "tiles_layout"
 TILES_LAYOUTS = ["row", "grid"]

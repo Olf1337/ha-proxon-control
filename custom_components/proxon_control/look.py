@@ -1,4 +1,4 @@
-"""The look of the page "Proxon" (liquid glass, soft, tile wall and the tile wall's layout, size and accent), chosen on the
+"""The look of the page "Proxon" (relief, control desk, tile wall and the tile wall's layout, size and accent), chosen on the
 page itself under Settings → Look. Kept in the entry's options like before (only what differs from the default); changing
 it reloads nothing: the open page shows it at once, every page opened later starts with it."""
 from __future__ import annotations

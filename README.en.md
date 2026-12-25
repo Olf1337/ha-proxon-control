@@ -31,11 +31,11 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 
 <p align="center">
   <img src="docs/panel-tiles.png" width="49%" alt="Page Proxon, look Tile wall">
-  <img src="docs/panel-glass.png" width="49%" alt="Page Proxon, look Liquid Glass">
+  <img src="docs/panel-relief.png" width="49%" alt="Page Proxon, look Relief">
 </p>
 <p align="center">
   <img src="docs/panel-tiles-phone.png" width="24%" alt="Tile wall on a phone">
-  <img src="docs/panel-soft-phone.png" width="24%" alt="Soft on a phone">
+  <img src="docs/panel-relief-phone.png" width="24%" alt="Relief on a phone">
   <img src="docs/panel-energy.png" width="49%" alt="Energy: now, running time and chart">
 </p>
 <p align="center">
@@ -47,7 +47,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 ## Features
 
 - **Own page "Proxon"** – tabs Home, Energy, Review, Settings; the unit as an animated diagram.
-  Four looks (Liquid Glass, Soft, Control desk, Tile wall), light and dark, phone to desktop.
+  Three looks (Relief, Control desk, Tile wall), light and dark, phone to desktop.
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
 - **Warm at** – a room below its target shows on its tile when it will be there; each room learns its pace.
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
@@ -87,7 +87,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 
 - Card "Proxon" for your own dashboards: edit dashboard → add card → Proxon.
 - Shows operation, values to choose (outdoor, supply, extract, COP, CO₂, humidity, power), fan level 1–4 and hot water.
-- Size normal or compact, in the page's look (Liquid Glass, Soft, Control desk, Tile wall); comes with the integration, no resource needed. A tap opens the "Proxon" page.
+- Size normal or compact, in the page's look (Relief, Control desk, Tile wall); comes with the integration, no resource needed. A tap opens the "Proxon" page.
 
 ```yaml
 type: custom:proxon-card

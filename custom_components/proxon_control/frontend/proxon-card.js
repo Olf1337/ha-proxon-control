@@ -29,7 +29,7 @@ const CARD_VALUES = {
   leistung: ["LeistungGesamt", "power", 0, null],
 };
 const CARD_DEFAULT_SHOW = ["aussen", "zuluft", "cop"];
-const CARD_ACCENT = { teal: ["#187566", "#3cc3ab"], desk: ["#086a8a", "#5cc8e8"], amber: ["#965508", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#297247", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
+const CARD_ACCENT = { teal: ["#125c4f", "#3cc3ab"], desk: ["#086a8a", "#5cc8e8"], amber: ["#965508", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#297247", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
 
 // the tile wall's condensed face, served with the page (loaded once, like the page does)
 let cardFontDone = false;
@@ -97,7 +97,7 @@ class ProxonCard extends HTMLElement {
 
   _update(show, hasFan, hasWater, compact) {
     const t = this.t, R = this.shadowRoot, $ = id => R.getElementById(id);
-    const look = (this._page.config || {}).look || "glass", acc = look === "tiles" ? ((this._page.config.tiles || {}).accent || "amber") : look === "desk" ? "desk" : "teal";
+    const set = (this._page.config || {}).look, look = set === "tiles" || set === "desk" ? set : "soft", acc = look === "tiles" ? ((this._page.config.tiles || {}).accent || "amber") : look === "desk" ? "desk" : "teal";
     const dark = !!(this._hass.themes && this._hass.themes.darkMode);
     const color = (CARD_ACCENT[acc] || CARD_ACCENT.teal)[dark ? 1 : 0];
     if (this.style.getPropertyValue("--px-accent") !== color) this.style.setProperty("--px-accent", color);
@@ -148,9 +148,8 @@ class ProxonCard extends HTMLElement {
 }
 
 const CARD_CSS = `
-:host { --px-accent: #187566; display: block; }
+:host { --px-accent: #125c4f; display: block; }
 ha-card { padding: 14px 16px; display: grid; gap: 12px; height: 100%; box-sizing: border-box; }
-:host([look="glass"]) ha-card { backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
 :host([look="tiles"]) .name, :host([look="tiles"]) .tv, :host([look="tiles"]) #w-temp { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; letter-spacing: .02em; }
 :host([look="tiles"]) .tv { font-size: 1.6rem; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
@@ -196,23 +195,18 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) { .fan button, .bar i { transition: none; } }
 /* the page's looks: the card takes the look chosen for the page "Proxon" (surfaces, corners, type), light and dark */
 :host([look]) ha-card { color: var(--px-fg); border: 0; position: relative; }
-:host([look="glass"]) { --px-track: rgba(20,32,45,.1); --px-fg: #14202d; --px-fg2: #586675; --px-tile: rgba(255,255,255,.55); --px-line: rgba(20,32,45,.08); }
-:host([look="glass"][dark]) { --px-track: rgba(255,255,255,.1); --px-fg: #eef2f5; --px-fg2: #a3afbb; --px-tile: rgba(255,255,255,.07); --px-line: rgba(255,255,255,.08); }
-:host([look="glass"]) ha-card { background: rgba(255,255,255,.55); border-radius: 28px; box-shadow: 0 1px 2px rgba(20,32,45,.06), 0 8px 24px rgba(20,32,45,.08); }
-:host([look="glass"][dark]) ha-card { background: rgba(28,35,43,.6); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-:host([look="glass"]) ha-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(20,32,45,.07) 40%, rgba(20,32,45,.07) 70%, rgba(255,255,255,.85));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-:host([look="glass"][dark]) ha-card::before { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.04) 40%, rgba(255,255,255,.04) 70%, rgba(255,255,255,.14)); }
-:host([look="glass"]) .tile, :host([look="glass"]) .fan button { border-radius: 16px; }
-:host([look="soft"]) { --px-fg: #14202d; --px-fg2: #586675; --px-bg: #e7ecf1; --px-hi: #ffffff; --px-lo: #c2cad3; --px-tile: var(--px-bg); --px-line: rgba(20,32,45,.08); }
-:host([look="soft"][dark]) { --px-fg: #eef2f5; --px-fg2: #a3afbb; --px-bg: #272e36; --px-hi: #343d47; --px-lo: #161a1f; --px-line: rgba(255,255,255,.06); }
-:host([look="soft"]) ha-card { background: var(--px-bg); border-radius: 28px; box-shadow: 6px 6px 14px var(--px-lo), -6px -6px 14px var(--px-hi); }
-:host([look="soft"]) .tile { border-radius: 16px; box-shadow: inset 3px 3px 7px var(--px-lo), inset -3px -3px 7px var(--px-hi); }
-:host([look="soft"]) .fan button { border-radius: 14px; box-shadow: 3px 3px 7px var(--px-lo), -3px -3px 7px var(--px-hi); }
-:host([look="soft"]) .fan button[aria-pressed="true"] { box-shadow: inset 2px 2px 5px rgba(0,0,0,.25), inset -2px -2px 5px rgba(255,255,255,.12); }
+/* relief: a domed card, values and choices in wells, the chosen level is a bright key */
+:host([look="soft"]) { --px-track: rgba(20,32,45,.1); --px-fg: #14202d; --px-fg2: #4b5866; --px-bg: #e1e6ec; --px-hi: #ffffffcc; --px-lo: #b4bec9; --px-up: #edf1f5; --px-dn: #d6dde4; --px-rim: #ffffffd0; --px-line: rgba(20,32,45,.08);
+  --px-cap: linear-gradient(#ffffff, #eef2f5); --px-cap-ink: #125c4f; --px-lift: 1px 1px 1px #14202d1f, 2px 3px 5px #14202d2b, 5px 8px 14px #14202d2e; }
+:host([look="soft"][dark]) { --px-track: rgba(255,255,255,.1); --px-fg: #eef2f5; --px-fg2: #a3afbb; --px-bg: #20272f; --px-hi: #36414c80; --px-lo: #0c1014; --px-up: #2b343e; --px-dn: #181e24; --px-rim: #ffffff17; --px-line: rgba(255,255,255,.06);
+  --px-cap: linear-gradient(#dfe5ea, #c6ced6); --px-cap-ink: #0d5a43; --px-lift: 1px 1px 1px #0006, 3px 4px 7px #0007, 5px 8px 14px #0006; }
+:host([look="soft"]) ha-card { background: linear-gradient(145deg, var(--px-up), var(--px-dn)); border-radius: 28px; box-shadow: 4px 5px 14px #0000002e, inset 1px 1px 0 var(--px-rim); }
+:host([look="soft"]) .tile, :host([look="soft"]) .fan { background: linear-gradient(145deg, var(--px-dn), var(--px-up)); border-radius: 16px; box-shadow: inset 3px 3px 8px var(--px-lo), inset -3px -3px 7px var(--px-hi); }
+:host([look="soft"]) .fan { padding: 5px; gap: 4px; }
+:host([look="soft"]) .fan button { background: none; border-radius: 12px; }
+:host([look="soft"]) .fan button[aria-pressed="true"] { background: var(--px-cap); color: var(--px-cap-ink); box-shadow: var(--px-lift); }
+:host([look="soft"]) .fan button:not(:disabled):active { box-shadow: inset 2px 2px 5px #0000004d; transform: scale(.96); }
 :host([look="soft"]) .bar { box-shadow: inset 1px 1px 2px var(--px-lo), inset -1px -1px 2px var(--px-hi); }
-:host([look="soft"]) .chip { box-shadow: 1px 1px 3px var(--px-lo), -1px -1px 3px var(--px-hi); }
 :host([look="desk"]) { --px-track: var(--px-line); --px-fg: #111619; --px-fg2: #4b555d; --px-tile: transparent; --px-line: #c9d0d5; --px-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
 :host([look="desk"][dark]) { --px-fg: #e8edf0; --px-fg2: #a3afb8; --px-line: #262d33; }
 :host([look="desk"]) ha-card { background: #f6f7f8; border: 1px solid var(--px-line); border-radius: 6px; box-shadow: none; }

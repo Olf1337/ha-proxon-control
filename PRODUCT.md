@@ -35,7 +35,7 @@ Values arrive every 10 seconds; every write is read back from the unit and can t
   room temperatures.
 - No sliders or drag gestures for set points (a swipe while scrolling once changed the hot-water target): − and + only.
 - Must adapt to any number of rooms and to missing parts (no T300, no CO₂, no cooling) without empty holes.
-- Two existing looks the user can switch under Configure: Liquid Glass (default) and Soft; a third look is planned for 1.1.
+- Three looks the user can switch under Settings → Look: Relief (default), Control desk and Tile wall.
 - German and English UI.
 
 ## Brand Commitments

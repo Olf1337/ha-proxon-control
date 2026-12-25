@@ -1709,8 +1709,7 @@
     },
     "panel_look": {
       "options": {
-        "glass": "Liquid Glass",
-        "soft": "Soft",
+        "soft": "Relief",
         "desk": "Leitstand",
         "tiles": "Kachelwand"
       }

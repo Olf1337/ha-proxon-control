@@ -235,14 +235,18 @@ def check(page, data: dict) -> dict:
     js("() => { window.panel._config.price = null; window.panel._updateEnergy(); }")
     page.wait_for_timeout(300)
 
-    # the look "Soft" (option): set on the page, the glass backdrop gone, nothing runs out sideways
-    js("() => { window.panel._config.look = 'soft'; window.panel.hass = { ...window.hassFake }; }")
-    page.wait_for_timeout(200)
-    r["soft"] = js(f"""() => ({{ on: window.panel.hasAttribute('softui'), backdrop: getComputedStyle({root}.querySelector('.backdrop')).display,
-      card: getComputedStyle({root}.querySelector('.card')).backdropFilter, overflow: Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth }})""")
-    js("() => { window.panel._config.look = 'glass'; window.panel.hass = { ...window.hassFake }; }")
-    page.wait_for_timeout(200)
-    r["glass_again"] = js("() => window.panel.hasAttribute('softui')")
+    # the look "Relief" is the default (also for the retired glass): a heating room carries its class, the chosen tab is a
+    # bright key that glides to its new place, the room's target sits in a well; nothing runs out sideways
+    r["relief"] = js(f"""async () => {{ const p = window.panel, s = {root}, out = {{}}, css = (q, x, w) => getComputedStyle(s.querySelector(q), w)[x];
+      out.on = [undefined, 'soft', 'glass'].map(l => {{ p._config.look = l; p.hass = {{ ...window.hassFake }}; return p.hasAttribute('softui'); }});
+      out.others = ['desk', 'tiles'].map(l => {{ p._config.look = l; p.hass = {{ ...window.hassFake }}; return p.hasAttribute('softui'); }});
+      p._config.look = 'soft'; p._tab('home', true); p.hass = {{ ...window.hassFake }};
+      out.heat = [...p._rooms].map(([n, t]) => [t.el.classList.contains('heat'), p._room(n).element === 'heating']);
+      out.key = css('#tab-home', 'boxShadow', '::before') !== 'none'; out.well = css('.room-step', 'boxShadow').includes('inset');
+      s.getElementById('tab-energy').click(); await new Promise(z => requestAnimationFrame(() => requestAnimationFrame(z)));
+      out.glide = s.getElementById('tab-energy').getAnimations({{ subtree: true }}).some(a => a.effect.pseudoElement === '::before');
+      p._tab('home', true); p._tab('energy', true);  // settled: while a view slides in, the page counts as wider
+      await new Promise(z => setTimeout(z, 200)); out.overflow = Math.max(document.documentElement.scrollWidth, p.scrollWidth) - innerWidth; return out; }}""")
     # the look "Leitstand" (control desk): its own home view - the page's diagram moved into the middle field, the air,
     # hot water and rooms as fields with their own controls; back in its card in the other looks; an unchanged update changes
     # nothing in the desk (iOS resets the scroll position on relayouts)
@@ -272,7 +276,7 @@ def check(page, data: dict) -> dict:
         mo.observe(r.getElementById('desk'), {{ subtree: true, childList: true, characterData: true, attributes: true }});
         p.hass = {{ ...window.hassFake }}; p.hass = {{ ...window.hassFake }};
         setTimeout(() => {{ mo.disconnect(); out.quiet = n; out.seen = seen;
-          p._config.look = 'glass'; p.hass = {{ ...window.hassFake }};
+          p._config.look = 'soft'; p.hass = {{ ...window.hassFake }};
           out.back = !p.hasAttribute('desk') && r.getElementById('desk').hidden && !!r.getElementById('unit').closest('.top');
           Promise.resolve(out.navGo).then(v => {{ out.navGo = v; p._tab('energy', true); done(out); }}); }}, 300);
       }}, 1000);
@@ -311,15 +315,15 @@ def check(page, data: dict) -> dict:
         overflow: Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth }};
     }}""")
     js("""() => { const h = window.hassFake, te = window.panel._config.entities.DuschTemperatur; h.states = { ...h.states, [te]: window.showerWas };
-      window.panel._config.tiles = null; window.panel._config.look = 'glass'; window.panel.hass = { ...h }; }""")
+      window.panel._config.tiles = null; window.panel._config.look = 'soft'; window.panel.hass = { ...h }; }""")
     page.wait_for_timeout(200)
     # Settings → Look: the page's look is chosen here (admins), shown at once and saved through the integration's command;
     # a refused save puts the old look back
     r["look_page"] = js(f"""async () => {{
       const r = {root}, p = window.panel, out = {{ page: !!r.getElementById('page-look') }};
-      window.ws = []; window.wsAnswer = m => ({{ look: m.look || 'glass', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
-      r.querySelector('#look-look button[data-o=soft]').click();
-      out.soft = p.hasAttribute('softui'); out.sent = window.ws.filter(m => m.type === 'proxon_control/look');
+      window.ws = []; window.wsAnswer = m => ({{ look: m.look || 'soft', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
+      r.querySelector('#look-look button[data-o=desk]').click();
+      out.desk = p.hasAttribute('desk') && !p.hasAttribute('softui'); out.sent = window.ws.filter(m => m.type === 'proxon_control/look');
       out.tilesHidden = r.getElementById('look-tiles').hidden;
       await new Promise(res => setTimeout(res, 50));
       r.querySelector('#look-look button[data-o=tiles]').click();
@@ -327,13 +331,13 @@ def check(page, data: dict) -> dict:
       out.pressed = r.querySelector('#look-look button[aria-pressed=true]').dataset.o;
       await new Promise(res => setTimeout(res, 50));
       window.wsAnswer = () => {{ throw new Error('refused'); }};
-      r.querySelector('#look-look button[data-o=glass]').click();
+      r.querySelector('#look-look button[data-o=soft]').click();
       await new Promise(res => setTimeout(res, 50));
       out.reverted = p.hasAttribute('tiles') && r.querySelector('#look-look button[aria-pressed=true]').dataset.o === 'tiles';
-      window.wsAnswer = m => ({{ look: m.look || 'glass', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
-      r.querySelector('#look-look button[data-o=glass]').click();
+      window.wsAnswer = m => ({{ look: m.look || 'soft', tiles: {{ layout: 'row', size: 'medium', accent: 'amber' }} }});
+      r.querySelector('#look-look button[data-o=soft]').click();
       await new Promise(res => setTimeout(res, 50));
-      out.back = !p.hasAttribute('tiles') && !p.hasAttribute('softui');
+      out.back = !p.hasAttribute('tiles') && p.hasAttribute('softui');
       window.wsAnswer = null;
       return out;
     }}""")
@@ -356,7 +360,7 @@ def check(page, data: dict) -> dict:
             items_out: items.filter(b => b.right > list.right + 1).length,
             rows_out: rows.filter(b => b.right > innerWidth + 1 || b.left < -1).length,
             rows: rows.length, shown: !page.hidden && page.getBoundingClientRect().width > 0,
-            wide: [...r.querySelectorAll('*')].filter(e => !e.closest('.backdrop') && e.getBoundingClientRect().right > innerWidth + 1)
+            wide: [...r.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 1)
               .slice(0, 5).map(e => `${{e.tagName}}.${{e.className}}#${{e.id}}`),  // what sticks out, for the message
           }};
         }}""")
@@ -785,7 +789,7 @@ def check(page, data: dict) -> dict:
     page.wait_for_timeout(300)
     r["escaped"]["xss"] = js("() => window.__xss || 0")
     # closing a sheet keeps the page where it was (focus went back to the opener and scrolled the page to it)
-    r["sheet_keep"] = js(f"""async () => {{ const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
+    r["sheet_keep"] = js(f"""async () => {{ const s = {root}, p = window.panel; p._config.look = 'soft'; p._update(); p._tab('home');
       const t = s.getElementById('by-wrap'); t.scrollIntoView({{block: 'end'}}); const top0 = Math.round(t.getBoundingClientRect().top);
       t.click(); await new Promise(r => setTimeout(r, 500)); const open = !s.getElementById('sheet').hidden;
       s.getElementById('sheet-close').click(); await new Promise(r => setTimeout(r, 600)); return [open, top0, Math.round(t.getBoundingClientRect().top)]; }}""")
@@ -806,7 +810,7 @@ def check(page, data: dict) -> dict:
     # the review's changes: no outside chip while the picture shows it, a notice for a fault (none while all is well),
     # allowing the heating rod says so with undo, on a phone the T300 in one line instead of tiles
     r["ux"] = js(f"""async () => {{ const s = {root}, p = window.panel, h = window.hassFake, E = p._config.entities;
-      p._config.look = 'glass'; p._update(); p._tab('home'); const shown = el => !!el && getComputedStyle(el).display !== 'none' && !el.hidden;
+      p._config.look = 'soft'; p._update(); p._tab('home'); const shown = el => !!el && getComputedStyle(el).display !== 'none' && !el.hidden;
       const out = {{ outChip: s.getElementById('c-out-wrap').hidden, noAlert: !(p._alerts || []).some(a => a.k === 't300' || a.k === 'unit') }};
       const st0 = h.states[E.Stoerung];
       h.states = {{ ...h.states, [E.Stoerung]: {{ ...st0, state: 'on', attributes: {{ ...st0.attributes, hot_water_module: ['Hochdruckstörung'] }} }} }}; p.hass = {{ ...h }};
@@ -819,7 +823,7 @@ def check(page, data: dict) -> dict:
       return out; }}""")
     # the T300's own heat pump: its sheet from the hot water card, a drawing with the values in place; the connection section
     r["t3"] = js(f"""async () => {{
-      const s = {root}, p = window.panel; p._config.look = 'glass'; p._update(); p._tab('home');
+      const s = {root}, p = window.panel; p._config.look = 'soft'; p._update(); p._tab('home');
       window.calls = []; const rod = s.getElementById('rod'), rodShown = !rod.hidden; rod.click(); await new Promise(r => setTimeout(r, 200));
       const rodCalls = window.calls.map(c => [c[0], c[1], c[2].entity_id === p.id('E-Heizstab')]), rodSheet = !s.getElementById('sheet').hidden;
       const tiles = [...s.querySelectorAll('#w-chips .chip:not([hidden])')].map(c => c.querySelector('b').textContent), fan = s.getElementById('w-fan-rpm').textContent;
@@ -845,7 +849,7 @@ def check(page, data: dict) -> dict:
       await wait(900); out.push(room.style.transform + chip.style.transform); return out; }}""")
     r["edit"] = js(f"""async () => {{
       const s = {root}, p = window.panel, top = id => s.getElementById(id).getBoundingClientRect().top, shown = el => getComputedStyle(el).display !== 'none';
-      p._config.look = 'glass'; p._update(); window.ws = [];
+      p._config.look = 'soft'; p._update(); window.ws = [];
       const before = [shown(s.getElementById('edit-btn')), shown(s.getElementById('ed-banner')), shown(s.querySelector('.ed-bar'))];
       s.getElementById('edit-btn').click();
       const editing = [p.hasAttribute('editing'), shown(s.getElementById('ed-banner')), s.querySelectorAll('#v-home .ed-bar').length];

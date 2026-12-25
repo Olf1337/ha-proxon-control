@@ -31,11 +31,11 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 
 <p align="center">
   <img src="docs/panel-tiles.png" width="49%" alt="Seite Proxon, Design Kachelwand">
-  <img src="docs/panel-glass.png" width="49%" alt="Seite Proxon, Design Liquid Glass">
+  <img src="docs/panel-relief.png" width="49%" alt="Seite Proxon, Design Relief">
 </p>
 <p align="center">
   <img src="docs/panel-tiles-phone.png" width="24%" alt="Kachelwand auf dem Handy">
-  <img src="docs/panel-soft-phone.png" width="24%" alt="Soft auf dem Handy">
+  <img src="docs/panel-relief-phone.png" width="24%" alt="Relief auf dem Handy">
   <img src="docs/panel-energy.png" width="49%" alt="Energie: Jetzt, Laufzeit und Diagramm">
 </p>
 <p align="center">
@@ -48,7 +48,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 ## Funktionen
 
 - **Eigene Seite „Proxon“** – Tabs Zuhause, Energie, Rückblick, Einstellungen; Anlage als animiertes Schaubild.
-  Vier Designs (Liquid Glass, Soft, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
+  Drei Designs (Relief, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
 - **Warm um** – liegt ein Raum unter Soll, zeigt die Kachel, wann er es erreicht; jeder Raum lernt sein Tempo.
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
@@ -88,7 +88,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 
 - Karte „Proxon“ für eigene Dashboards: Dashboard bearbeiten → Karte hinzufügen → Proxon.
 - Zeigt Betrieb, wählbare Werte (Außen, Zuluft, Abluft, COP, CO₂, Feuchte, Leistung), Lüfterstufe 1–4 und Warmwasser.
-- Größe Normal oder Kompakt, im Look der Seite (Liquid Glass, Soft, Leitstand, Kachelwand); kommt mit der Integration, keine Ressource nötig. Ein Tipp öffnet die Seite „Proxon“.
+- Größe Normal oder Kompakt, im Look der Seite (Relief, Leitstand, Kachelwand); kommt mit der Integration, keine Ressource nötig. Ein Tipp öffnet die Seite „Proxon“.
 
 ```yaml
 type: custom:proxon-card
