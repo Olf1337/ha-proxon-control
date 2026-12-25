@@ -10,7 +10,7 @@ const TEXT = {
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} min", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe" },
-    lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
+    lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" }, reliefO: { amber: "Kupfer", rose: "Himbeere" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
@@ -91,8 +91,9 @@ const TEXT = {
         trial: ["Spar-Versuch", "Findet heraus, ob eine andere Lüftungsstufe oder Warmwasser-Temperatur bei dir wirklich Strom spart. Die Anlage wechselt dafür zwei bis drei Wochen lang mittags hin und her."],
         trialn: ["Spar-Versuch: Nachtabsenkung", "Misst, ob die Nachtabsenkung bei dir Strom spart oder ob das Aufheizen am Morgen alles wieder verbraucht."],
         relief: ["Neues Aussehen: Relief", "Gewölbte Karten, helle Tasten in Mulden, und heizende Räume glühen von unten. Relief ersetzt Liquid Glass und Soft; hier wählst du auch Leitstand oder Kachelwand."],
-        accent: ["Farbe wählen", "Relief gibt es in Grün, Blau, Bernstein und Rosé. Die Farbe gilt auch für die Dashboard-Karten."],
-        roomcard: ["Neue Karten fürs Dashboard", "Räume und Warmwasser gibt es jetzt als Karten: Dashboard bearbeiten, Karte hinzufügen, „Proxon Räume“, „Proxon Raum“ oder „Proxon Warmwasser“."],
+        accent: ["Farbe wählen", "Relief gibt es in Grün, Blau, Kupfer und Himbeere. Die Farbe gilt auch für die Dashboard-Karten."],
+        roomcard: ["Neue Karten fürs Dashboard", "Räume, Warmwasser und Energie gibt es jetzt als Karten: Dashboard bearbeiten, Karte hinzufügen, nach „Proxon“ suchen."],
+        ktank: ["Speicher auf dem Wand-Tablet", "Das Wand-Tablet zeigt jetzt den Speicher: Füllstand und Duschminuten. Beim Laden glüht er."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -281,7 +282,7 @@ const TEXT = {
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour" },
-    lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
+    lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" }, reliefO: { amber: "Copper", rose: "Raspberry" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
@@ -362,8 +363,9 @@ const TEXT = {
         trial: ["Savings test", "Finds out whether another ventilation level or hot-water temperature really saves power in your house. For two to three weeks the unit changes between the two at noon."],
         trialn: ["Savings test: night setback", "Measures whether the night setback saves power in your house, or whether heating up in the morning uses it all again."],
         relief: ["New look: Relief", "Domed cards, bright keys in wells, and heating rooms glow from below. Relief replaces Liquid Glass and Soft; choose Control desk or Tile wall here too."],
-        accent: ["Choose the colour", "Relief comes in green, blue, amber and rose. The colour applies to the dashboard cards too."],
-        roomcard: ["New dashboard cards", "Rooms and hot water now come as cards: edit dashboard, add card, \"Proxon rooms\", \"Proxon room\" or \"Proxon hot water\"."],
+        accent: ["Choose the colour", "Relief comes in green, blue, copper and raspberry. The colour applies to the dashboard cards too."],
+        roomcard: ["New dashboard cards", "Rooms, hot water and energy now come as cards: edit dashboard, add card, search for \"Proxon\"."],
+        ktank: ["The tank on the wall tablet", "The wall tablet now shows the tank: its level and the shower minutes. It glows while heating up."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -926,7 +928,13 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .k-time { font-size: clamp(4rem, 13vw, 9rem); font-weight: 650; line-height: 1; letter-spacing: -.03em; }
 .k-date { color: var(--fg-2); font-size: var(--fs-l); } .k-line { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 600; margin-top: 14px; }
 .k-sub { color: var(--fg-2); font-size: var(--fs-m); } .k-foot { display: flex; gap: 18px; margin-top: 18px; font-size: var(--fs-s); }
-.k-side { display: grid; gap: 16px; grid-auto-rows: 1fr; } .k-box { display: grid; align-content: center; gap: 10px; }
+.k-side { display: grid; gap: 16px; grid-auto-rows: auto; } .k-box { display: grid; align-content: center; gap: 10px; }
+.k-tank { position: relative; display: block; width: 74px; height: 156px; border-radius: 40px; background: var(--line); overflow: hidden; }
+.k-tank i { position: absolute; inset: 0; background: linear-gradient(0deg, var(--tank-deep), var(--tank-mid) 55%, var(--tank-top)); transition: transform .8s cubic-bezier(.2, .8, .2, 1); } .k-tank[hidden], .k-big[hidden] { display: none; }
+:host #k-water:not([hidden]):has(> .k-tank:not([hidden])) { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 24px; row-gap: 6px; } #k-water > .label { align-self: end; } #k-water > .k-tank { grid-row: 1 / span 4; align-self: center; margin: 6px 4px; }
+.k-big { font-size: var(--fs-4xl); font-weight: 650; line-height: 1.1; } #k-water > :not(.k-tank) { position: relative; z-index: 1; }
+@media (max-height: 800px) and (orientation: landscape) { .k-tank { width: 60px; height: 126px; border-radius: 30px; } :host #k-water:not([hidden]):has(> .k-tank:not([hidden])) { row-gap: 2px; } #k-water .k-big { font-size: var(--fs-3xl); } }
+@media (prefers-reduced-motion: reduce) { .k-tank i { transition: none; } }
 .k-row { display: flex; gap: 10px; align-items: center; } .k-note { color: var(--fg-2); font-size: var(--fs-s); min-height: 1.2em; }
 .k-btn { flex: 1; min-height: 56px; border-radius: 16px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; }
 .k-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
@@ -1826,6 +1834,10 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   background: radial-gradient(140% 34% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 55%, transparent) 45%, transparent 100%); }
 :host([softui]) .tankA { transition: box-shadow 900ms ease; }
 :host([softui]) .tankA.heat { box-shadow: var(--pressed), 0 0 0 7px var(--face-lo), 0 14px 44px 14px color-mix(in srgb, var(--flame) 85%, transparent), -4px -4px 9px 6px var(--sh-d); }
+:host([softui]) .k-tank { box-shadow: 0 0 0 5px var(--face-lo), 6px 7px 11px 3px var(--sh-l), -3px -3px 7px 4px var(--sh-d); transition: box-shadow 900ms ease; }
+:host([softui]) .k-tank::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--pressed); }
+:host([softui]) .k-tank.heat { box-shadow: 0 0 0 5px var(--face-lo), 0 10px 34px 11px color-mix(in srgb, var(--flame) 85%, transparent), -3px -3px 7px 4px var(--sh-d); }
+:host([softui]) .k-tank.heat::after { background: radial-gradient(140% 42% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 55%, transparent) 45%, transparent 100%); }
 :host([softui]) .tankA.heat::before { opacity: 1; animation: glow 3.6s ease-in-out infinite alternate; }
 @keyframes glow { from { opacity: 1; } to { opacity: .55; } }
 :host([softui]) #boost[aria-pressed="true"] { overflow: hidden; background: linear-gradient(145deg, color-mix(in srgb, var(--fresh) 38%, var(--face-hi)), color-mix(in srgb, var(--fresh) 48%, var(--face-lo))) !important;
@@ -1834,6 +1846,19 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([softui]) #boost[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); animation: shimmer 2.8s ease-in-out infinite;
   background: linear-gradient(100deg, transparent 20%, var(--gleam) 50%, transparent 80%); }
 @keyframes shimmer { 55%, to { transform: translateX(100%); } }
+/* the same in the control desk and the tile wall, flatter: rooms from below, the tank all around */
+:host(:not([softui])) { --ember: radial-gradient(130% 90% at 50% 112%, color-mix(in srgb, var(--flame) 72%, transparent), color-mix(in srgb, var(--flame) 30%, transparent) 42%, transparent 76%); --halo: 0 0 26px 2px color-mix(in srgb, var(--flame) 70%, transparent); }
+:host([tiles]) .rooms > .room.heat { background: var(--ember), var(--rt, var(--surface)) !important; box-shadow: 0 2px 9px color-mix(in srgb, var(--flame) 55%, transparent); }
+:host([tiles]) .room.heat .rs-v small { color: var(--fg); }
+:host([desk]) .dk-ch.heat { background: var(--ember), var(--dk-panel); } :host([desk]) .dk-ch.heat .dk-ch-step button { color: var(--dk-ink); }
+:host([desk]) .dk-tube { transition: box-shadow 900ms ease; } :host([desk]) .dk-tube.heat { box-shadow: var(--halo); }
+:host(:not([softui])) .k-room.heat { background: var(--ember), var(--surface) !important; } :host(:not([softui])) .k-room.heat :is(.k-rs, .k-rn) { color: var(--fg); }
+:host(:not([softui])) :is(.k-tank, .tankA) { transition: box-shadow 900ms ease; } :host(:not([softui])) .tankA { border-radius: 56px; }
+:host(:not([softui])) :is(.k-tank, .tankA).heat { box-shadow: var(--halo); }
+:host(:not([softui])) .k-tank.heat::after, :host(:not([softui])) .tankA.heat::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(140% 36% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 50%, transparent) 45%, transparent 100%); }
+:host(:not([softui])) .tankA.heat::before { inset: 5px; }
+@media (prefers-reduced-motion: reduce) { :host(:not([softui])) :is(.k-tank, .tankA), :host([desk]) .dk-tube { transition: none; } }
 @media (prefers-reduced-motion: reduce) { :host([softui]) .tankA.heat::before, :host([softui]) #boost[aria-pressed="true"]::before { animation: none; } }
 @media (max-width: 600px) { :host([softui]) .tabs { padding: 5px; border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host([softui]) .tabs button { border-radius: 999px; } }
 /* ---------- the look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
@@ -2038,6 +2063,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* wide screens: the tabs as a bar on the left */
 @media (min-width: 821px) {
   :host([tiles]) .page { max-width: 1320px; grid-template-columns: 176px minmax(0, 1fr); column-gap: 36px; align-items: start; }
+  :host([tiles][kiosk]) .page { max-width: none; align-items: stretch; }  /* the wall tablet fills its screen */
   :host([tiles]) .page > .head { grid-row: 1 / span 20; position: sticky; top: 20px; flex-direction: column; align-items: stretch; gap: 26px; }
   :host([tiles]) .page > :not(.head) { grid-column: 2; }
   :host([tiles]) .head h1 { margin: 0; }
@@ -2150,7 +2176,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2267,7 +2293,7 @@ class ProxonPanel extends HTMLElement {
           <div class="k-side">
             <section class="card k-box"><span class="label">${t.kiosk.fan}</span><div class="k-row"><button class="k-btn" id="k-dn" aria-label="${t.kiosk.less}">−</button>
               <output class="k-lv num" id="k-lv">–</output><button class="k-btn" id="k-up" aria-label="${t.kiosk.more}">+</button></div><span class="k-note" id="k-fan-note"></span></section>
-            <section class="card k-box" id="k-water"><span class="label">${t.kiosk.water}</span><div class="k-row"><button class="k-btn k-tog" id="k-rod" aria-pressed="false">${t.kiosk.rod}</button></div>
+            <section class="card k-box" id="k-water"><span class="k-tank" id="k-tank" aria-hidden="true"><i id="k-fill"></i></span><span class="label">${t.kiosk.water}</span><b class="k-big num" id="k-min"></b><div class="k-row" id="k-rod-row"><button class="k-btn k-tog" id="k-rod" aria-pressed="false">${t.kiosk.rod}</button></div>
               <span class="k-note num" id="k-water-note"></span></section>
             <section class="card k-box" id="k-air"><span class="label">${t.kiosk.air}</span><div class="k-row"><button class="k-btn k-tog" id="k-boost" aria-pressed="false">${t.kiosk.boost}</button>
               <button class="k-btn k-tog" id="k-party" aria-pressed="false">${t.kiosk.party}</button></div></section>
@@ -2819,7 +2845,12 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("k-lv"), set === null ? "–" : String(Math.round(set)));
     setDisabled(this.$("k-dn"), fixed || set === null || set <= 1); setDisabled(this.$("k-up"), fixed || set === null || set >= 4);
     setText(this.$("k-fan-note"), fixed ? K.auto : "");
-    setHidden(this.$("k-water"), !this.id("E-Heizstab"));
+    const tw = this.num("WarmwasserIstTemperatur"), ch = this.num("WarmwasserLadezustand"), tank = tw !== null || ch !== null;
+    setHidden(this.$("k-water"), !this.id("E-Heizstab") && !tank); setHidden(this.$("k-tank"), !tank); setHidden(this.$("k-rod-row"), !this.id("E-Heizstab"));
+    rollText(this.$("k-min"), mins !== null ? `${this.fmt(mins, 0)} min` : tw !== null ? `${this.fmt(tw, 1)}°` : ""); setHidden(this.$("k-min"), !tank);
+    const level = `translateY(${+(100 - Math.max(0, Math.min(100, ch ?? (tw === null ? 0 : (tw - 20) / 35 * 100)))).toFixed(1)}%)`;
+    if (this.$("k-fill").style.transform !== level) this.$("k-fill").style.transform = level;
+    this.$("k-tank").classList.toggle("heat", ["T300RelaisHeizstab", "T300RelaisKompressor"].some(k => this.swOn(k)));
     setAttr(this.$("k-rod"), "aria-pressed", String(this.swOn("E-Heizstab")));
     const full = this.st("WarmwasserVollUm"), at = full && !isNaN(new Date(full.state)) ? new Date(full.state) : null;
     const rodOn = this.swOn("E-Heizstab"), rodRuns = this.swOn("T300RelaisHeizstab");
@@ -3171,7 +3202,7 @@ class ProxonPanel extends HTMLElement {
       const sh = this.num("WarmwasserDuschminuten"); hide($("dk-w-shower-wrap"), sh === null); setText($("dk-w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
       setText($("dk-w-liters"), $("w-liters").textContent); hide($("dk-w-liters-wrap"), $("w-liters-wrap").hidden);
       const relayHp = this.swOn("T300RelaisKompressor"), relayEl = this.swOn("T300RelaisHeizstab");
-      led($("dk-w-led"), relayHp || relayEl ? "water" : ""); setText($("dk-w-st"), relayEl ? d.heater : relayHp ? d.loads : d.idle);
+      led($("dk-w-led"), relayHp || relayEl ? "water" : ""); $("dk-w-fill").parentNode.classList.toggle("heat", !!(relayHp || relayEl)); setText($("dk-w-st"), relayEl ? d.heater : relayHp ? d.loads : d.idle);
       const full = this.st("WarmwasserVollUm"), at = full ? Date.parse(full.state) : NaN, showFull = (relayHp || relayEl) && Number.isFinite(at) && at > Date.now();
       hide($("dk-w-full-wrap"), !showFull);
       setText($("dk-w-full"), showFull ? new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "");
@@ -3197,7 +3228,7 @@ class ProxonPanel extends HTMLElement {
       const r = this._room(n), ch = $(`dk-ch-${n}`); if (!r || !ch) continue;
       const digits = r.step < 1 && !Number.isInteger(r.target) ? 1 : 0;
       setText(ch.querySelector(".dk-ch-nm span"), r.name);
-      led(ch.querySelector(".dk-ch-nm .led"), r.element === "heating" ? "heat" : "");
+      led(ch.querySelector(".dk-ch-nm .led"), r.element === "heating" ? "heat" : ""); ch.classList.toggle("heat", r.element === "heating");
       if (r.element === "heating") heating++;
       setText(ch.querySelector(".ist"), r.temp == null ? "–" : this.fmt(r.temp));
       setText(ch.querySelector(".soll"), ` / ${this.fmt(r.target, Math.max(digits, 1))}`);
@@ -3273,7 +3304,7 @@ class ProxonPanel extends HTMLElement {
     const full = this.st("WarmwasserVollUm"), fullAt = full ? Date.parse(full.state) : NaN;
     if (who && relay && !(runs && Date.now() < (this._wDetail || 0)) && Number.isFinite(fullAt) && fullAt > Date.now())
       who = `${who}, ${fill(t.fullAt, { t: new Date(fullAt).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) })}`;
-    this.shadowRoot.querySelector(".tankA").classList.toggle("heat", !!relay);  // relief: the tank glows
+    this.shadowRoot.querySelector(".tankA").classList.toggle("heat", !!relay);  // the tank glows
     setHidden(chip, !who); setText(this.$("w-who"), who); setHidden(this.$("w-hint"), !!who);
   }
   _warmAt(n) {  // "18:40": when the room, below its target now, will probably be warm (sensor per room), or null
@@ -4956,7 +4987,7 @@ class ProxonPanel extends HTMLElement {
     // the page's look (it applies to everyone, so admins choose it - like the integration's options before)
     if (this._hass.user && this._hass.user.is_admin) {
       const seg = (key, opts) => `<div class="row"><span class="row-label">${t.lookL[key]}</span><div class="seg" id="look-${key}">${opts.map(o =>
-        `<button data-o="${o}" aria-pressed="false">${t.lookO[o]}</button>`).join("")}</div></div>`;
+        `<button data-o="${o}" aria-pressed="false">${(key === "relief_accent" && t.reliefO[o]) || t.lookO[o]}</button>`).join("")}</div></div>`;
       pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>

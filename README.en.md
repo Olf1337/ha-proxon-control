@@ -72,7 +72,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   - hot water log: every heating with its duration, temperatures, power and the heater's part
   - savings test: tries another ventilation level, another hot-water target or the night setback and takes the weather out of the result
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
-- **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
+- **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, tank level, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact; plus "Proxon room", "Proxon rooms" and "Proxon hot water".
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
@@ -110,11 +110,18 @@ type: custom:proxon-rooms-card
 floor: all          # or "0" (ground floor), "1" (upper floor), "-1" (basement)
 ```
 
-- Card "Proxon hot water": tank level, shower minutes, temperatures, target with − and +. The tank glows while heating up (Relief).
+- Card "Proxon hot water": tank level, shower minutes, temperatures, target with − and +. The tank glows while heating up.
 
 ```yaml
 type: custom:proxon-water-card
 name: Hot water     # optional
+```
+
+- Card "Proxon energy": today's electricity and heat, COP of the heat pump, electricity of the last seven days with the hot water's part.
+
+```yaml
+type: custom:proxon-energy-card
+name: Energy        # optional
 ```
 
 ## Assist (voice and chat)

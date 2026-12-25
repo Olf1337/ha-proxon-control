@@ -1,5 +1,5 @@
 // Proxon Control: cards for your own dashboards: the unit ("custom:proxon-card"), one room ("custom:proxon-room-card"),
-// all rooms ("custom:proxon-rooms-card") and the hot water ("custom:proxon-water-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
+// all rooms ("custom:proxon-rooms-card"), the hot water ("custom:proxon-water-card") and energy ("custom:proxon-energy-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
 // the "Proxon" page's configuration (hass.panels.proxon), and changes things only through the entities' normal actions.
 // Every update writes only what changed (no jumping on phones).
 
@@ -14,6 +14,7 @@ const CARD_TEXT = {
     rooms: { name: "Proxon Räume", desc: "Alle Räume auf einmal, auf Wunsch nur ein Stockwerk.", pick: "Stockwerk", all: "Alle", none: "Hier gibt es keine Räume.", floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" } },
     hot: { name: "Proxon Warmwasser", desc: "Der Speicher: Füllstand, Duschminuten und Soll mit − und +, glüht beim Laden.", none: "Die Anlage meldet kein Warmwasser.", shower: "Duschen bei {t} °C", mid: "Mitte", low: "unten",
       charge: "{n} % geladen", pump: "Wärmepumpe läuft", rod: "Heizstab heizt", full: "voll ca. {t}", supply: "Duschvorrat", less: "weniger", more: "mehr", title: "Name (leer: Warmwasser)" },
+    energy: { name: "Proxon Energie", desc: "Strom und Wärme von heute, COP und die letzten sieben Tage.", head: "Energie heute", power: "Strom", hot: "davon Warmwasser {v}", heat: "Wärme", cop: "COP Wärmepumpe", days: "Strom der letzten sieben Tage", none: "Die Anlage meldet keinen Stromverbrauch.", title: "Name (leer: Energie heute)" },
     e: { size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
   },
   en: {
@@ -26,6 +27,7 @@ const CARD_TEXT = {
     rooms: { name: "Proxon rooms", desc: "All rooms at once, or one floor only.", pick: "Floor", all: "All", none: "There are no rooms here.", floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" } },
     hot: { name: "Proxon hot water", desc: "The tank: how full it is, shower minutes and target with − and +, glows while heating up.", none: "The unit reports no hot water.", shower: "showering at {t} °C", mid: "middle", low: "bottom",
       charge: "{n} % charged", pump: "Heat pump running", rod: "Immersion heater on", full: "full around {t}", supply: "Shower supply", less: "less", more: "more", title: "Name (empty: Hot water)" },
+    energy: { name: "Proxon energy", desc: "Today's electricity and heat, COP and the last seven days.", head: "Energy today", power: "Electricity", hot: "hot water {v}", heat: "Heat", cop: "COP heat pump", days: "Electricity of the last seven days", none: "The unit reports no electricity use.", title: "Name (empty: Energy today)" },
     e: { size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
   },
 };
@@ -331,6 +333,68 @@ class ProxonWaterCard extends ProxonStepCard {
   }
 }
 
+// today's electricity and heat, the COP and the last seven days (Home Assistant's own statistics, today live from the sensors)
+const CARD_ENERGY = ["EnergieGesamt", "EnergieWarmwasserWP", "EnergieHeizstab"];
+class ProxonEnergyCard extends ProxonCard {
+  static getConfigElement() { return document.createElement("proxon-energy-card-editor"); }
+  static getStubConfig() { return {}; }
+  getCardSize() { return 4; }
+  getGridOptions() { return { columns: 6, rows: "auto", min_columns: 6 }; }
+  _sum(keys) { const v = keys.map(k => this._num(k)).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) : null; }
+
+  _render() {
+    if (!this._hass) return;
+    const t = this.t, e = t.energy, state = !this._page ? "page" : !this._st("EnergieGesamtHeute") ? "none" : "ok";
+    const hasHeat = !!this._st("WaermeWaermepumpeHeute"), hasCop = !!this._st("COPWaermepumpeHeute"), sig = [state, hasHeat, hasCop, this._hass.language].join("|");
+    if (sig !== this._sig) {
+      this._sig = sig;
+      this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style><ha-card class="rc">${state !== "ok" ? `<div class="miss">${state === "page" ? t.noPage : e.none}</div>` : `
+        <button class="n-top" id="n-open"><span class="r-n"><span id="n-name"></span></span>
+          <span class="n-vals"><span><small>${e.power}</small><b class="r-t" id="n-kwh">–</b></span>
+            ${hasHeat ? `<span><small>${e.heat}</small><b class="n-v" id="n-heat">–</b></span>` : ""}${hasCop ? `<span><small>${e.cop}</small><b class="n-v" id="n-cop">–</b></span>` : ""}</span>
+          <small class="n-hot" id="n-hot"><i></i><span id="n-hot-t"></span></small></button>
+        <div class="n-days" id="n-days" role="img">${Array.from({ length: 7 }, () => "<span><b></b><u><i></i><i class=\"hot\"></i></u><small></small></span>").join("")}</div>`}</ha-card>`;
+      const open = this.shadowRoot.getElementById("n-open"); if (open) open.addEventListener("click", () => this._go());
+    }
+    if (this._page) this._paint();
+    if (state === "ok") { this._load(); this._draw(); }
+  }
+
+  _load() {  // the six days before today, once an hour
+    const now = new Date(), key = `${now.toDateString()}${now.getHours()}`;
+    if (this._key === key || !this._hass.callWS || Date.now() < (this._retry || 0)) return;
+    this._key = key;
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6), ids = CARD_ENERGY.map(k => this._id(k)).filter(Boolean);
+    this._hass.callWS({ type: "recorder/statistics_during_period", start_time: start.toISOString(), statistic_ids: ids, period: "day", types: ["change"] }).then(r => {
+      const days = {}, unit = this._id(CARD_ENERGY[0]);  // per day: [everything, the hot water's part]
+      ids.forEach(id => ((r || {})[id] || []).forEach(x => {
+        const d = days[new Date(x.start).toDateString()] ||= [0, 0], v = Number.isFinite(x.change) ? x.change : 0;
+        d[0] += v; if (id !== unit) d[1] += v;
+      }));
+      this._days = days; this._draw();
+    }, () => { this._key = ""; this._retry = Date.now() + 60000; });  // not on every update
+  }
+
+  _draw() {
+    const e = this.t.energy, $ = id => this.shadowRoot.getElementById(id), kwh = v => (v === null ? "–" : `${this._fmt(v, 1)} kWh`);
+    const water = this._sum(["EnergieWarmwasserWPHeute", "EnergieHeizstabHeute"]), today = this._sum(["EnergieGesamtHeute", "EnergieWarmwasserWPHeute", "EnergieHeizstabHeute"]);
+    cardSet($("n-name"), "textContent", this._cfg.name || e.head);
+    cardRoll($("n-kwh"), kwh(today));
+    cardRoll($("n-heat"), kwh(this._sum(["WaermeWaermepumpeHeute", "WaermeWaermetauscherHeute"])));
+    const cop = this._num("COPWaermepumpeHeute"); cardRoll($("n-cop"), cop === null ? "–" : this._fmt(cop, 1));
+    const now = new Date(), days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + i));
+    const vals = days.map((d, i) => (i === 6 ? [today, water || 0] : (this._days || {})[d.toDateString()] || [null, 0])), top = Math.max(...vals.map(v => v[0] || 0), .1), lang = this._hass.language || undefined, hot = vals.some(v => v[1] >= .05);
+    cardSet($("n-hot-t"), "textContent", hot ? cardFill(e.hot, { v: kwh(water || 0) }) : ""); cardAttr($("n-hot"), "hidden", !hot);
+    const lift = (bar, v) => { const move = `translateY(${v ? +(100 - v / top * 100).toFixed(1) : 105}%)`; if (bar.style.transform !== move) bar.style.transform = move; };
+    [...$("n-days").children].forEach((c, i) => {
+      const [num, tube, day] = c.children, [all, part] = vals[i];
+      cardSet(num, "textContent", all === null ? "–" : this._fmt(all, 1)); lift(tube.firstChild, all); lift(tube.lastChild, part);
+      cardSet(day, "textContent", days[i].toLocaleDateString(lang, { weekday: "short" }).replace(".", "")); cardAttr(c, "class", i === 6 ? "now" : null);
+    });
+    cardAttr($("n-days"), "aria-label", `${e.days}: ${days.map((d, i) => `${d.toLocaleDateString(lang, { weekday: "long" })} ${kwh(vals[i][0])}${vals[i][1] >= .05 ? ` (${cardFill(e.hot, { v: kwh(vals[i][1]) })})` : ""}`).join(", ")}`);
+  }
+}
+
 const cardRooms = hass => (((((hass || {}).panels || {}).proxon || {}).config || {}).rooms) || [];
 const cardRoomName = (hass, n) => {
   const id = ((((hass.panels || {}).proxon || {}).config || {}).entities || {})[`NBE${n}Thermostat`];
@@ -361,6 +425,8 @@ const ProxonRoomsCardEditor = cardEditor((hass, t, c) => ({ labels: { floor: t.r
   schema: [{ name: "floor", required: true, selector: { select: { mode: "dropdown", options: [{ value: "all", label: t.rooms.all },
     ...["0", "1", "-1"].filter(f => cardRooms(hass).some(r => String(r.floor) === f)).map(f => ({ value: f, label: t.rooms.floors[f] }))] } } }] }));
 const ProxonWaterCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.hot.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
+
+const ProxonEnergyCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.energy.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
 
 const CARD_CSS = `
 :host { --px-accent: #125c4f; display: block; }
@@ -424,6 +490,23 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .h-facts [hidden] { display: none; }
 @media (hover: hover) { .h-top:hover .r-t { color: var(--px-accent); } }
 @media (prefers-reduced-motion: reduce) { .h-tank i { transition: none; } }
+/* energy: today's figures, below them seven days */
+.n-top { display: grid; gap: 2px; min-width: 0; width: 100%; }
+.n-vals { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; } .n-vals > span { display: grid; gap: 1px; }
+.n-top small { font-size: .8125rem; line-height: 1.35; color: var(--px-fg2, var(--secondary-text-color)); } .n-hot[hidden] { display: none; }
+.n-v { font-size: 1.25rem; line-height: 1.7; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .n-vals .r-t { font-size: 1.75rem; white-space: nowrap; }
+.n-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.n-days > span { display: grid; justify-items: center; gap: 4px; min-width: 0; font-size: .75rem; color: var(--px-fg2, var(--secondary-text-color)); }
+.n-days b { font-weight: 500; font-variant-numeric: tabular-nums; } .n-days small { font-size: .75rem; }
+.n-days u { position: relative; display: block; width: 100%; max-width: 30px; height: 112px; border-radius: 9px; background: var(--px-track, rgba(127,127,127,.15)); overflow: hidden; }
+.n-days i { position: absolute; inset: 0; border-radius: 9px; background: color-mix(in srgb, var(--px-accent) 50%, var(--n-calm)); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.n-days .now { color: var(--px-fg); } .n-days .now :is(b, small) { font-weight: 700; } .n-days .now i { background: var(--px-accent); }
+.n-days i.hot { border-radius: 0; background: color-mix(in srgb, var(--n-hot) 62%, var(--n-calm)); box-shadow: 0 -2px 0 var(--n-gap); } .n-days .now i.hot { background: var(--n-hot); }
+:host { --n-hot: #f07a3a; --n-calm: #c3cad1; --n-gap: #f3f5f7; } :host([dark]) { --n-hot: #f58a4c; --n-calm: #1b2128; --n-gap: #171d23; }
+:host([look="tiles"]) { --n-hot: #d9412b; } :host([look="tiles"][dark]) { --n-hot: #ff6a4d; }  /* its own accent is amber */
+.n-hot { display: flex; align-items: center; gap: 6px; } .n-hot i { width: 10px; height: 10px; border-radius: 3px; background: var(--n-hot); }
+@media (hover: hover) { .n-top:hover .r-t { color: var(--px-accent); } }
+@media (prefers-reduced-motion: reduce) { .n-days i { transition: none; } }
 /* the room card */
 .rc { gap: 10px; align-content: space-between; }
 .r-top { display: grid; gap: 4px; min-width: 0; }
@@ -460,10 +543,18 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="soft"]) .r-step button:not(:disabled):active { box-shadow: inset 2px 2px 5px #14202d4d; }
 @media (hover: hover) { :host([look="soft"]) .r-step button:not(:disabled):hover { color: var(--px-cap-ink); } }
 :host([look="soft"][heat]) ha-card { background: radial-gradient(130% 105% at 50% 110%, #ff6a2b, #ff6a2b94 40%, transparent 78%), linear-gradient(145deg, var(--px-up), var(--px-dn)); box-shadow: 4px 5px 14px #0000002e, 0 10px 36px -2px #ff6a2bd9, inset 1px 1px 0 var(--px-rim); }
+:host(:is([look="desk"], [look="tiles"])[heat]) ha-card { background-image: radial-gradient(130% 90% at 50% 112%, #ff6a2bb8, #ff6a2b4d 42%, transparent 76%) !important; }
+:host([look="tiles"][heat]) ha-card { box-shadow: 0 2px 14px #ff6a2b8c; } :host(:is([look="desk"], [look="tiles"])[heat]) .r-step small { color: var(--px-fg); }
+:host(:is([look="desk"], [look="tiles"])) .h-tank { transition: box-shadow .9s; } :host(:is([look="desk"], [look="tiles"])[charging]) .h-tank { box-shadow: 0 0 24px 2px #ff6a2bb3; }
+:host(:is([look="desk"], [look="tiles"])[charging]) .h-tank::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(140% 36% at 50% 104%, #ff6a2b, #ff6a2b80 45%, transparent 100%); }
 :host([look="soft"]) .h-tank { box-shadow: 0 0 0 5px var(--px-dn), 5px 6px 10px 3px var(--px-hi), -2px -2px 6px 4px var(--px-lo); margin: 5px; transition: box-shadow .9s; }
 :host([look="soft"]) .h-tank::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 3px 3px 8px #14202d59; }
 :host([look="soft"][charging]) .h-tank { box-shadow: 0 0 0 5px var(--px-dn), 0 10px 34px 11px #ff6a2bd9, -2px -2px 6px 4px var(--px-lo); }
 :host([look="soft"][charging]) .h-tank::after { background: radial-gradient(140% 42% at 50% 104%, #ff6a2b, #ff6a2b8c 45%, transparent 100%); }
+:host([look="soft"]) .n-days u { box-shadow: inset 2px 2px 5px var(--px-lo), inset -2px -2px 5px var(--px-hi); }
+:host([look="desk"]) .n-vals .r-t { font-size: 1.375rem; } :host([look="desk"]) .n-v { font-size: 1rem; } :host([look="desk"]) .n-vals { column-gap: 8px; }
+:host([look="desk"]) .n-days :is(u, i) { border-radius: 2px; } :host([look="desk"]) :is(.n-v, .n-days > span) { font-family: var(--px-mono); }
+:host([look="tiles"]) .n-v { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; font-size: 1.6rem; line-height: 1.35; } :host([look="tiles"]) .n-vals .r-t { font-size: 2.125rem; line-height: 1.3; }
 :host([look="desk"]) .h-tank { border-radius: 4px; border: 1px solid var(--px-line); }
 :host([look="desk"]) .h-tank i { background: color-mix(in srgb, var(--px-accent) 62%, var(--px-line)); } :host([look="desk"]) .h-facts small { font-family: var(--px-mono); font-size: .75rem; }
 :host([look="soft"]) .r-fl { filter: drop-shadow(0 0 10px #ff6a2b); }
@@ -517,10 +608,11 @@ class ProxonCardEditor extends HTMLElement {
 }
 
 for (const [type, cls] of Object.entries({ "proxon-card": ProxonCard, "proxon-card-editor": ProxonCardEditor, "proxon-room-card": ProxonRoomCard, "proxon-room-card-editor": ProxonRoomCardEditor,
-  "proxon-rooms-card": ProxonRoomsCard, "proxon-rooms-card-editor": ProxonRoomsCardEditor, "proxon-water-card": ProxonWaterCard, "proxon-water-card-editor": ProxonWaterCardEditor }))
+  "proxon-rooms-card": ProxonRoomsCard, "proxon-rooms-card-editor": ProxonRoomsCardEditor, "proxon-water-card": ProxonWaterCard, "proxon-water-card-editor": ProxonWaterCardEditor,
+  "proxon-energy-card": ProxonEnergyCard, "proxon-energy-card-editor": ProxonEnergyCardEditor }))
   if (!customElements.get(type)) customElements.define(type, cls);
 window.customCards = window.customCards || [];
-for (const [type, part] of [["proxon-card", null], ["proxon-room-card", "room"], ["proxon-rooms-card", "rooms"], ["proxon-water-card", "hot"]]) {
+for (const [type, part] of [["proxon-card", null], ["proxon-room-card", "room"], ["proxon-rooms-card", "rooms"], ["proxon-water-card", "hot"], ["proxon-energy-card", "energy"]]) {
   if (window.customCards.some(c => c.type === type)) continue;
   const de = (navigator.language || "").startsWith("de"), text = CARD_TEXT[de ? "de" : "en"], own = part ? text[part] : text;
   window.customCards.push({ type, name: own.name, description: own.desc, preview: true,

@@ -40,13 +40,17 @@ BOOT = """([config, states, narrow]) => {
 }"""
 
 
-def run(data: dict) -> dict:
+SIZES = {"phone": ({"width": 375, "height": 812}, True), "wide": ({"width": 1100, "height": 800}, False)}
+
+
+def run(data: dict, names: list[str]) -> dict:
     out: dict = {}
     script = Path(data["script"]).read_text(encoding="utf-8")
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
         try:
-            for name, size, narrow in (("phone", {"width": 375, "height": 812}, True), ("wide", {"width": 1100, "height": 800}, False)):
+            for name in names:
+                size, narrow = SIZES[name]
                 page = browser.new_page(viewport=size, has_touch=narrow)
                 errors: list[str] = []
                 page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
@@ -677,6 +681,11 @@ def check(page, data: dict) -> dict:
           head: shown(R.querySelector('.head')), home: shown(q('v-home')), lv: q('k-lv').textContent,
           rooms: [...R.querySelectorAll('.k-room')].map(b => [b.querySelector('.k-rn').textContent, b.querySelector('.k-rt').textContent,
             b.querySelector('.k-rn').getBoundingClientRect().bottom <= b.querySelector('.k-rt').getBoundingClientRect().top + 1]) };
+        // the tank: its level and shower minutes, the glow while a T300 relay is on
+        const rel = el.id('T300RelaisKompressor'), hs = window.hassFake,
+          glow = v => { el.hass = { ...hs, states: { ...hs.states, [rel]: { ...hs.states[rel], state: v } } }; return q('k-tank').classList.contains('heat'); };
+        out.tank = [q('k-fill').style.transform, q('k-min').textContent, q('k-tank').getBoundingClientRect().right <= q('k-min').getBoundingClientRect().left];
+        out.glow = rel && hs.states[rel] ? [glow('on'), glow('off')] : null; el.hass = hs;
         window.calls = []; (+out.lv >= 4 ? q('k-dn') : q('k-up')).click(); q('k-rod').click(); await new Promise(z => setTimeout(z, 50));
         out.calls = window.calls.map(c => [c[0], c[1], c[2].entity_id === el.id('Luefterstufe') ? 'level' : c[2].entity_id === el.id('E-Heizstab') ? 'rod' : '?']);
         el.remove();
@@ -1103,6 +1112,23 @@ def check_card(page, data: dict) -> dict:
       hw.hass = { ...hass }; await new Promise(z => setTimeout(z, 60)); mo3.disconnect(); wa.quiet = k;
       const rel = config.entities.T300RelaisKompressor, hot = v => { hw.hass = { ...hass, states: { ...hass.states, [rel]: { ...hass.states[rel], state: v } } }; return hw.hasAttribute('charging'); };
       wa.heat = rel && hass.states[rel] ? [hot('on'), hot('off')] : null; hw.remove();
+      // energy: today from the sensors, the days before from the statistics (asked once), a failed answer is not asked again at once
+      const en = document.createElement('proxon-energy-card'), day = new Date(), asked = []; day.setHours(0, 0, 0, 0); day.setDate(day.getDate() - 1);
+      const stat = ok => ({ ...hass, callWS: x => { asked.push(x.type);
+        return ok ? Promise.resolve({ [config.entities.EnergieGesamt]: [{ start: day.getTime(), change: 740.7 }],
+          [config.entities.EnergieWarmwasserWP]: [{ start: day.getTime(), change: 246.9 }] }) : Promise.reject(new Error('no')); } });
+      en.setConfig({ name: 'Strom' }); en.hass = stat(true); document.body.appendChild(en); await new Promise(z => setTimeout(z, 60));
+      const N = en.shadowRoot, bars = [...N.querySelectorAll('#n-days > span')], ea = res.room.energy = {
+        name: N.getElementById('n-name').textContent, kwh: N.getElementById('n-kwh').textContent, n: bars.length,
+        yesterday: bars[5].querySelector('b').textContent, full: bars[5].querySelector('i').style.transform,
+        hot: bars[5].querySelector('.hot').style.transform, key: !N.getElementById('n-hot').hidden,
+        empty: bars[0].querySelector('b').textContent, now: bars[6].className,
+        wide: en.scrollWidth - en.offsetWidth };
+      let q0 = 0; const mo4 = new MutationObserver(l => { q0 += l.length; }); mo4.observe(N, { subtree: true, childList: true, characterData: true, attributes: true });
+      en.hass = stat(true); await new Promise(z => setTimeout(z, 60)); mo4.disconnect(); ea.quiet = q0; ea.asked = asked.length; en.remove();
+      const bad = document.createElement('proxon-energy-card'); bad.setConfig({}); asked.length = 0; bad.hass = stat(false); await new Promise(z => setTimeout(z, 30));
+      bad.hass = stat(false); ea.retry = asked.length;
+      const noE = { ...hass, states: { ...hass.states } }; delete noE.states[config.entities.EnergieGesamtHeute]; bad.hass = noE; ea.none = !!bad.shadowRoot.querySelector('.miss');
       const ed = customElements.get('proxon-rooms-card').getConfigElement(); ed.setConfig({ floor: 'all' }); ed.hass = hass;
       let got = null; ed.addEventListener('config-changed', e => { got = e.detail.config; });
       ed.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { floor: '1' } } })); wa.edit = !!got && got.floor === '1';
@@ -1111,4 +1137,4 @@ def check_card(page, data: dict) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))))
+    print(json.dumps(run(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")), sys.argv[2:] or list(SIZES))))

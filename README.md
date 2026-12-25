@@ -73,7 +73,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Warmwasser-Protokoll: jedes Aufheizen mit Dauer, Temperaturen, Strom und Heizstab-Anteil
   - Spar-Versuch: testet eine andere Lüftungsstufe, eine andere Warmwasser-Temperatur oder die Nachtabsenkung und rechnet das Wetter heraus
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
-- **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
+- **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Speicher mit Füllstand, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“, „Proxon Räume“ und „Proxon Warmwasser“.
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
@@ -111,11 +111,18 @@ type: custom:proxon-rooms-card
 floor: all          # oder "0" (Erdgeschoss), "1" (Obergeschoss), "-1" (Keller)
 ```
 
-- Karte „Proxon Warmwasser“: Füllstand, Duschminuten, Temperaturen, Soll mit − und +. Der Speicher glüht beim Laden (Relief).
+- Karte „Proxon Warmwasser“: Füllstand, Duschminuten, Temperaturen, Soll mit − und +. Der Speicher glüht beim Laden.
 
 ```yaml
 type: custom:proxon-water-card
 name: Warmwasser    # optional
+```
+
+- Karte „Proxon Energie“: Strom und Wärme von heute, COP der Wärmepumpe, Strom der letzten sieben Tage mit Warmwasser-Anteil.
+
+```yaml
+type: custom:proxon-energy-card
+name: Energie       # optional
 ```
 
 ## Assist (Sprache und Chat)

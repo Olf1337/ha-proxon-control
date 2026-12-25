@@ -7,6 +7,7 @@ in its own process (tests/panel_page.py).
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
 from pathlib import Path
@@ -30,10 +31,16 @@ HERE = Path(__file__).parent
 
 def _browse(data: dict, tmp: Path) -> dict:
     (tmp / "input.json").write_text(json.dumps(data), encoding="utf-8")
-    done = subprocess.run([sys.executable, str(HERE / "panel_page.py"), str(tmp / "input.json")],  # noqa: S603 - our own script
-                          capture_output=True, text=True, timeout=400, check=False)
-    assert done.returncode == 0, done.stderr[-2000:]
-    return json.loads(done.stdout)
+
+    def one(width: str) -> dict:
+        done = subprocess.run([sys.executable, str(HERE / "panel_page.py"), str(tmp / "input.json"), width],  # noqa: S603 - our own script
+                              capture_output=True, text=True, timeout=400, check=False)
+        assert done.returncode == 0, done.stderr[-2000:]
+        return json.loads(done.stdout)
+
+    with ThreadPoolExecutor() as pool:  # each width in its own browser, at the same time
+        phone, wide = pool.map(one, ("phone", "wide"))
+    return {**phone, **wide}
 
 
 @pytest.mark.timeout(480)
@@ -185,6 +192,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert k["on"] and ":" in k["time"] and "Lüftung Stufe" in k["line"] and "Außen" in k["sub"] and not k["head"] and not k["home"], f"{width}: kiosk {k}"
         assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
+        assert k["tank"][0].startswith("translateY(") and any(c.isdigit() for c in k["tank"][1]) and k["tank"][2] and k["glow"] in (None, [True, False]), f"{width}: kiosk tank {k}"
         rod = r["rod"]
         assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2 Starts in 2,4 h" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
         assert rod[3] >= 3 and rod[4] is False and "5 der letzten 7 Tage" in rod[5], f"{width}: heater days {rod}"
@@ -227,15 +235,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 24" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 25" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
-                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard"]] \
+                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief", "accent", "roomcard"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard", "ktank"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -256,7 +264,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
-        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card"], f"{width}: card picker {c}"
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card"], f"{width}: card picker {c}"
         rc = c["room"]
         assert rc["first"] != rc["shown"] and rc["temp"].endswith("°") and rc["quiet"] == 0 and rc["none"] and rc["stub"], f"{width}: room card {rc}"
         assert len(rc["calls"]) == 1 and rc["calls"][0][:2] == ["climate", "set_temperature"], f"{width}: room card sends once {rc}"
@@ -265,6 +273,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         wa = rc["water"]
         assert wa["fill"].startswith("translateY(") and wa["heat"] in (None, [True, False]) and wa["quiet"] == 0 and wa["edit"], f"{width}: hot water card {wa}"
         assert wa["first"] != wa["shown"] and len(wa["calls"]) == 1 and wa["calls"][0][:2] == ["number", "set_value"], f"{width}: hot water card sends once {wa}"
+        ea = rc["energy"]
+        assert ea["name"] == "Strom" and ea["kwh"].endswith(" kWh") and ea["n"] == 7 and ea["now"] == "now" and ea["wide"] <= 0, f"{width}: energy card {ea}"
+        assert ea["yesterday"] == "987,6" and ea["full"] == "translateY(0%)" and ea["hot"] == "translateY(75%)" and ea["key"] and ea["empty"] == "–", f"{width}: energy card days {ea}"
+        assert ea["quiet"] == 0 and ea["asked"] == 1 and ea["retry"] == 1 and ea["none"], f"{width}: energy card asks once {ea}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"
