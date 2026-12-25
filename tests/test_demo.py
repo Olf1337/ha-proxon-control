@@ -107,6 +107,21 @@ def test_the_installation_lives() -> None:
     assert all(clock.run(api, 5)["DrehzahlKompressor"] == 0 for _ in range(20))
 
 
+def test_a_day_of_the_demo_passes_the_health_check() -> None:
+    """The page warns from 20 compressor starts a day and from 1.5 defrosts an hour of running; the demo stays below both."""
+    clock = Clock(datetime(2026, 12, 7, 0, 0, tzinfo=TZ))
+    api = DemoApi(clock)
+    starts = thaws = minutes = 0
+    hp = thaw = True  # what runs at midnight isn't a start
+    for _ in range(24 * 60):
+        v = clock.run(api, 1)
+        runs, thawing = v["DrehzahlKompressor"] > 0, v["Magnetventil"] == 1
+        starts, thaws, minutes = starts + (runs and not hp), thaws + (thawing and not thaw), minutes + runs
+        hp, thaw = runs, thawing
+    assert 10 <= starts < 20
+    assert 0 < thaws <= 1.5 * minutes / 60
+
+
 def test_a_long_pause_is_not_simulated_in_one_jump() -> None:
     clock = Clock(datetime(2026, 12, 7, 12, 0, tzinfo=TZ))
     api = DemoApi(clock)

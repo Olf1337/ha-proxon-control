@@ -35,7 +35,7 @@ PANEL_TURN_ROOM = 4  # Kinderzimmer
 PANEL_TURN_AFTER = timedelta(minutes=1)
 FAN_RPM = {0: 0.0, 1: 1150.0, 2: 1600.0, 3: 2020.0, 4: 2650.0}  # by the level the unit runs at
 RECOVERY = 0.8  # share of the heat the exchanger takes from the extract air
-HP_ON_MINUTES, HP_OFF_MINUTES = 35, 15  # the heat pump's cycle while it heats
+HP_ON_MINUTES, HP_OFF_MINUTES = 60, 30  # the heat pump's cycle while it heats: 16 starts a day (the page warns from 20)
 DEFROST_MINUTES, DEFROST_BELOW = 7, 5.0  # the last minutes of a run defrost the evaporator when it is this cold outside
 WATER_RISE = 0.06  # K a minute while the hot-water heat pump runs (a real one: about 0.03; quicker, so a visit sees it)
 HEATER_RISE = 0.15  # K a minute with the immersion heater

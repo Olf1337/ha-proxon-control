@@ -5,6 +5,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Demo: the health check no longer warns about frequent compressor starts and defrosts. New README pictures.
+
 **New in 2.3.0b0 (beta):** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, copper, raspberry). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. New dashboard cards "Proxon rooms" (all rooms or one floor) and "Proxon hot water" (tank level, shower minutes, target; glows while heating up). New dashboard card "Proxon energy": today's electricity and heat, COP, the last seven days with the hot water's part. Heating rooms and the charging tank glow in the control desk and the tile wall too (page, wall tablet, cards). Wall tablet: the tank with its level and shower minutes, glows while heating up. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value, on the dashboard cards too (not with reduced motion). Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall.
 
 **New in 2.2.0:** contains everything from 2.2.0b0 to 2.2.0b3: "Why right now?" for ventilation, hot water and heat pump; savings test (ventilation level, hot-water target, night setback); hot water log; heat pump running by outdoor temperature; search in the settings; check report for setup and connection with a text to copy for an issue; new sensors. Design: rooms first, hot water card fills wide screens, tiles and buttons lean slightly towards the mouse, status in green, orange or red, shorter heat pump window and review, larger tap areas on phones. A message of its own when the unit refuses the connection (#17); a new certificate is kept for 7 days.
@@ -343,6 +345,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Demo: Gesundheitscheck meldet nicht mehr zu häufige Kompressor-Starts und Abtauungen.
+- README: neue Bilder, dazu eines der Dashboard-Karten.
 
 ### Neu in Version 2.3.0b0 (Beta)
 
