@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Fixed in the new design:
+**New in 2.3.1:** Fixes and small changes to the new design:
 - Control desk on a phone: the bar at the bottom is no longer see-through
 - Wall tablet at night: dark look also with a light theme; a tap lifts the dimming, the page stays dark
 - "1 point to check" now also in the tile wall and on the wall tablet instead of "All good"; a tap on the tile wall's headline opens the health check
@@ -361,7 +361,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.3.1
 
 - Leitstand am Handy: Die Leiste unten ist nicht mehr durchsichtig
 - Wand-Tablet nachts: dunkles Design auch bei hellem Thema; ein Tipp hebt nur die Abdunklung auf
