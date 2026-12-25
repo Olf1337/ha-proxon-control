@@ -448,6 +448,7 @@
   "price_sensor",
   "quick_actions",
   "read_only",
+  "relief_accent",
   "report_notify",
   "room_limits",
   "scan_interval",

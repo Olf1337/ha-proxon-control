@@ -9,7 +9,7 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} min", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
-    lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe" },
+    lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe" },
     lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
@@ -91,6 +91,8 @@ const TEXT = {
         trial: ["Spar-Versuch", "Findet heraus, ob eine andere Lüftungsstufe oder Warmwasser-Temperatur bei dir wirklich Strom spart. Die Anlage wechselt dafür zwei bis drei Wochen lang mittags hin und her."],
         trialn: ["Spar-Versuch: Nachtabsenkung", "Misst, ob die Nachtabsenkung bei dir Strom spart oder ob das Aufheizen am Morgen alles wieder verbraucht."],
         relief: ["Neues Aussehen: Relief", "Gewölbte Karten, helle Tasten in Mulden, und heizende Räume glühen von unten. Relief ersetzt Liquid Glass und Soft; hier wählst du auch Leitstand oder Kachelwand."],
+        accent: ["Farbe wählen", "Relief gibt es in Grün, Blau, Bernstein und Rosé. Die Farbe gilt auch für die Dashboard-Karten."],
+        roomcard: ["Raumkarte fürs Dashboard", "Jeder Raum als eigene Karte: Dashboard bearbeiten, Karte hinzufügen, „Proxon Raum“. Mit Temperatur, Soll und den beiden Tasten."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -278,7 +280,7 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
-    lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour" },
+    lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour" },
     lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
@@ -360,6 +362,8 @@ const TEXT = {
         trial: ["Savings test", "Finds out whether another ventilation level or hot-water temperature really saves power in your house. For two to three weeks the unit changes between the two at noon."],
         trialn: ["Savings test: night setback", "Measures whether the night setback saves power in your house, or whether heating up in the morning uses it all again."],
         relief: ["New look: Relief", "Domed cards, bright keys in wells, and heating rooms glow from below. Relief replaces Liquid Glass and Soft; choose Control desk or Tile wall here too."],
+        accent: ["Choose the colour", "Relief comes in green, blue, amber and rose. The colour applies to the dashboard cards too."],
+        roomcard: ["Room card for dashboards", "Every room as a card of its own: edit dashboard, add card, \"Proxon room\". With temperature, target and the two keys."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -682,6 +686,26 @@ function loadTileFont(base) {
 // write only what changed: every live update rewrote all texts, and iOS resets the scroll position when the page is laid
 // out again while it bounces at its end (the settings jumped back up)
 function setText(el, v) { const s = v == null ? "" : String(v); if (el && el.textContent !== s) el.textContent = s; }
+// a measured or set value: where a digit changed, the old one rolls out and the new one in (up when it rises). The text is
+// right at once, only its picture moves; the first value, hidden places and reduced motion just change
+function rollText(el, v) {
+  const s = v == null ? "" : String(v), old = el ? el.textContent : s;
+  if (old === s) return;
+  el.textContent = s;
+  if (reduceMotion.matches || document.hidden || !/\d/.test(old) || !/\d/.test(s) || !el.offsetWidth) return;
+  const val = x => Number(x.replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], off = b.length - a.length, runs = [];
+  const parts = b.map((ch, i) => {
+    const o = a[i - off];
+    if (!/\d/.test(ch) || !/\d/.test(o || "") || o === ch) return ch;
+    const box = document.createElement("span"), one = document.createElement("span");
+    box.className = `roll ${up ? "" : "down"}`; one.dataset.o = o; one.textContent = ch; box.append(one); runs.push(one); return box;
+  });
+  if (!runs.length) return;
+  el.replaceChildren(...parts);
+  const turn = el._roll = {};
+  Promise.all(runs.map(x => x.animate([{ transform: `translateY(${up ? 100 : -100}%)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" }).finished))
+    .then(() => { if (el._roll === turn) el.textContent = el.textContent; }, () => {});
+}
 function setAttr(el, k, v) { const s = String(v); if (el && el.getAttribute(k) !== s) el.setAttribute(k, s); }
 function setHidden(el, v) { if (el && el.hidden !== !!v) el.hidden = !!v; }
 function setDisabled(el, v) { if (el && el.disabled !== !!v) el.disabled = !!v; }
@@ -1418,6 +1442,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .room-name { font-size: var(--fs-s); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .room-name span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-temp { font: 700 var(--fs-4xl)/1.05 var(--font-display); letter-spacing: -.03em; margin-top: 8px; }
+.roll { display: inline-block; clip-path: inset(0 -.08em); } .roll > span { display: inline-block; position: relative; }
+.roll > span::before { content: attr(data-o); position: absolute; left: 0; top: -100%; } .roll.down > span::before { top: 100%; }
 .room-temp small { font-size: 1em; color: var(--fg-2); font-weight: 600; }  /* as large as the figure: smaller it sat at its foot like an o */
 /* hover like everywhere else: the room's temperature (a tap opens the room) and the − / + keys turn to the accent */
 .room-temp, .rs-btn, .stepper button { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease, box-shadow 120ms ease; }
@@ -1763,7 +1789,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([softui]) .tabs button[aria-selected="true"]::before, :host([softui]) .seg button[aria-pressed="true"]::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--cap); box-shadow: var(--lift); }
 :host([softui]) .switch::after { background: var(--cap); box-shadow: var(--lift); }
-:host([softui]) .switch[aria-checked="true"] { background: var(--ok-fill); box-shadow: inset 2px 2px 6px var(--shade-30); }
+:host([softui]) .switch[aria-checked="true"] { background: var(--sw-on); box-shadow: inset 2px 2px 6px var(--shade-30); }
 :host([softui]) .stepper button, :host([softui]) .rs-btn, :host([softui]) .e-nav button, :host([softui]) .close, :host([softui]) .toast button,
 :host([softui]) .k-btn, :host([softui]) .sf-lv button, :host([softui]) .sf-boost {
   background: var(--cap); border-color: transparent; color: var(--key-ink); box-shadow: var(--lift); transition: box-shadow 160ms ease, transform 160ms ease, color 160ms ease; }
@@ -1790,9 +1816,23 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([softui]) .room.heat .state { background: var(--ember); }
 :host([softui]) .k-room.heat { background: var(--ember), var(--face) !important; }
 :host([softui]) .k-room.heat :is(.k-rs, .k-rn) { color: var(--fg); }
-:host([softui]) { --on-key: #ffffff; --ember: radial-gradient(120% 95% at 50% 112%, color-mix(in srgb, var(--flame) 78%, transparent), color-mix(in srgb, var(--flame) 38%, transparent) 38%, transparent 72%); }
-:host([softui][dark]) { --on-key: #0c1a17; }
+:host([softui]) { --on-key: #ffffff; --sw-on: var(--accent); --ember: radial-gradient(120% 95% at 50% 112%, color-mix(in srgb, var(--flame) 78%, transparent), color-mix(in srgb, var(--flame) 38%, transparent) 38%, transparent 72%); }
+:host([softui][dark]) { --on-key: #0c1a17; --sw-on: color-mix(in srgb, var(--accent) 72%, #000000); }
 :host([softui]) .room.heat .elem { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--flame) 80%, transparent)); }
+:host([softui][rl-accent="blue"]) { --accent: #1a5488; } :host([softui][rl-accent="amber"]) { --accent: #774205; } :host([softui][rl-accent="rose"]) { --accent: #8c2f54; }
+:host([softui][dark][rl-accent="blue"]) { --accent: #6aaee6; --cap-ink: #14497a; } :host([softui][dark][rl-accent="amber"]) { --accent: #e8a33d; --cap-ink: #6b3c05; } :host([softui][dark][rl-accent="rose"]) { --accent: #e58ba6; --cap-ink: #832a4f; }
+/* the tank glows from below while it is heated; a blue shimmer runs over the boost key while it is on */
+:host([softui]) .tankA::before { content: ""; position: absolute; inset: 5px; border-radius: 60px; pointer-events: none; opacity: 0; transition: opacity 900ms ease;
+  background: radial-gradient(130% 30% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 45%, transparent) 45%, transparent 100%); }
+:host([softui]) .tankA { transition: box-shadow 900ms ease; }
+:host([softui]) .tankA.heat { box-shadow: var(--pressed), 0 0 0 7px var(--face-lo), 0 14px 30px 6px color-mix(in srgb, var(--flame) 60%, transparent), -4px -4px 9px 6px var(--sh-d); }
+:host([softui]) .tankA.heat::before { opacity: .85; animation: glow 3.6s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .85; } to { opacity: .5; } }
+:host([softui]) #boost[aria-pressed="true"] { overflow: hidden; background: linear-gradient(145deg, color-mix(in srgb, var(--fresh) 26%, var(--face-hi)), color-mix(in srgb, var(--fresh) 30%, var(--face-lo))) !important; }
+:host([softui]) #boost[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); animation: shimmer 3.4s ease-in-out infinite;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--fresh) 45%, transparent) 50%, transparent 75%); }
+@keyframes shimmer { 55%, to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { :host([softui]) .tankA.heat::before, :host([softui]) #boost[aria-pressed="true"]::before { animation: none; } }
 @media (max-width: 600px) { :host([softui]) .tabs { padding: 5px; border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host([softui]) .tabs button { border-radius: 999px; } }
 /* ---------- the look "Leitstand" (control desk): not cards but one desk of fields divided by fine rules - the air on the
    left, the unit in the middle, the hot water on the right as a level gauge, the rooms below like the channels of a mixing
@@ -1917,7 +1957,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* phone: the lamps on top, the four fields as pages to swipe */
 @media (max-width: 600px) {
   :host([desk]) .desk { display: flex; flex-direction: column; }
-  :host([desk]) .dk-pages { display: flex; gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  :host([desk]) .dk-pages { position: relative; display: flex; gap: 1px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
     overflow-y: hidden; align-items: flex-start; background: var(--dk-panel); }  /* as tall as the page in view (_dkPages) */
   :host([desk]) .dk-pages::-webkit-scrollbar { display: none; }
   :host([desk]) .dk-pages > .dk-f { flex: 0 0 92%; scroll-snap-align: start; box-shadow: 1px 0 0 var(--dk-rule); }
@@ -2108,7 +2148,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2800,7 +2840,7 @@ class ProxonPanel extends HTMLElement {
       const r = this._room(+b.dataset.n); if (!r) return;
       const heats = r.element === "heating";
       setText(b.querySelector(".k-rn"), r.name);
-      setText(b.querySelector(".k-rt"), Number.isFinite(r.temp) ? `${this.fmt(r.temp, 1)}°` : "–");
+      rollText(b.querySelector(".k-rt"), Number.isFinite(r.temp) ? `${this.fmt(r.temp, 1)}°` : "–");
       const wa = this._warmAt(+b.dataset.n);
       setText(b.querySelector(".k-rs"), [Number.isFinite(r.target) ? fill(K.target, { v: `${this.fmt(r.target, 1)}°` }) : null, heats ? K.heats : null, wa ? fill(this.t.warmAt, { t: wa }) : null].filter(Boolean).join(", "));
       if (b.classList.contains("heat") !== heats) b.classList.toggle("heat", heats);
@@ -2909,9 +2949,9 @@ class ProxonPanel extends HTMLElement {
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
-    setAttr(this, "tl-layout", tl.layout || "row"); setAttr(this, "tl-size", tl.size || "medium"); setAttr(this, "tl-accent", tl.accent || "amber");
+    setAttr(this, "tl-layout", tl.layout || "row"); setAttr(this, "tl-size", tl.size || "medium"); setAttr(this, "tl-accent", tl.accent || "amber"); setAttr(this, "rl-accent", (this._config || {}).accent || "green");
     const deg = key => { const v = this.num(key); return v === null ? "–" : `${this.fmt(v)}°`; };
-    setText(this.$("c-out"), this.num("T3Frischluft") === null ? "–" : `${this.fmt(this.num("T3Frischluft"))} °C`);  // small values: °C, large numbers: °
+    rollText(this.$("c-out"), this.num("T3Frischluft") === null ? "–" : `${this.fmt(this.num("T3Frischluft"))} °C`);  // small values: °C, large numbers: °
     const op = this.st("AktuellerBetrieb");
     setHidden(this.$("c-op"), !op);
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
@@ -3031,12 +3071,12 @@ class ProxonPanel extends HTMLElement {
     this._updateT300Card();
     if (hasWater) {
       const w = this.num("WarmwasserIstTemperatur");
-      setText(this.$("w-temp"), w === null ? "–" : `${this.fmt(w)}°`);
-      setText(this.$("w-mid"), w === null ? "–" : `${this.fmt(w)} °C`);
+      rollText(this.$("w-temp"), w === null ? "–" : `${this.fmt(w)}°`);
+      rollText(this.$("w-mid"), w === null ? "–" : `${this.fmt(w)} °C`);
       const sh = this.num("WarmwasserDuschminuten");
-      setHidden(this.$("w-shower-wrap"), sh === null); setText(this.$("w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
+      setHidden(this.$("w-shower-wrap"), sh === null); rollText(this.$("w-shower"), `${this.fmt(sh, 0)} ${t.min}`);
       setText(this.$("w-shower-sub"), fill(t.showerSub, this._shower()));  // the options may have changed
-      setText(this.$("w-bottom"), this.num("WarmwasserUntenTemperatur") === null ? "–" : `${this.fmt(this.num("WarmwasserUntenTemperatur"))} °C`);
+      rollText(this.$("w-bottom"), this.num("WarmwasserUntenTemperatur") === null ? "–" : `${this.fmt(this.num("WarmwasserUntenTemperatur"))} °C`);
       const wn = this.st("SollWassertemperatur");
       setHidden(this.$("w-set-wrap"), !wn);
       const byShower = this._showerMode();
@@ -3047,7 +3087,7 @@ class ProxonPanel extends HTMLElement {
       setHidden(this.$("w-charge-wrap"), ch === null); setText(this.$("w-charge"), `${this.fmt(ch, 0)}\u00a0%`);
       const hl = ((this.st("WarmwasserDuschminuten") || {}).attributes || {}).hot_liters;  // litres warmer than the shower (older versions: none)
       const liters = typeof hl === "number" ? hl : ch === null ? null : Math.round(TANK_L * ch / 100 / 10) * 10;
-      setHidden(this.$("w-liters-wrap"), liters === null); setText(this.$("w-liters"), `≈ ${this.fmt(liters, 0)} l`);
+      setHidden(this.$("w-liters-wrap"), liters === null); rollText(this.$("w-liters"), `≈ ${this.fmt(liters, 0)} l`);
       setText(this.$("w-liters-sub"), typeof hl === "number" ? t.litersHot : t.litersSub);
       const level = ch !== null ? ch / 100 : w !== null && wt ? clamp((w - 20) / Math.max(1, wt - 20), 0, 1) : 0;
       if (Math.abs((this._fill.target || 0) - level) > 0.001) this._fill.to(level, { damping: 1, response: 0.8 });
@@ -3231,6 +3271,7 @@ class ProxonPanel extends HTMLElement {
     const full = this.st("WarmwasserVollUm"), fullAt = full ? Date.parse(full.state) : NaN;
     if (who && relay && !(runs && Date.now() < (this._wDetail || 0)) && Number.isFinite(fullAt) && fullAt > Date.now())
       who = `${who}, ${fill(t.fullAt, { t: new Date(fullAt).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) })}`;
+    this.shadowRoot.querySelector(".tankA").classList.toggle("heat", !!relay);  // relief: the tank glows
     setHidden(chip, !who); setText(this.$("w-who"), who); setHidden(this.$("w-hint"), !!who);
   }
   _warmAt(n) {  // "18:40": when the room, below its target now, will probably be warm (sensor per room), or null
@@ -3374,7 +3415,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, el = document.createElement("div");
     el.className = "card room tap"; setAttr(el, "role", "button"); el.tabIndex = 0;
     el.innerHTML = `<span class="state"></span><span class="ed-tools"><button class="ed-btn" data-room="${n}" data-mv="-1" aria-label="${t.editLeft}" title="${t.editLeft}">${ARROW_LEFT}</button><button class="ed-btn ed-eye" data-room="${n}"></button><button class="ed-btn" data-room="${n}" data-mv="1" aria-label="${t.editRight}" title="${t.editRight}">${ARROW_RIGHT}</button></span><div class="room-name"><span class="nm"></span><span class="icons"><span class="win" hidden><svg class="elem" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 3v18M4 12h8M14 7l5-3"/></svg></span><span class="lock" hidden><svg class="elem" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></span><span class="icon"></span></span></div>
-      <div class="room-temp num"></div>
+      <div class="room-temp num"><span class="rt-v"></span><small>°</small></div>
       <div class="room-step"><button class="rs-btn" data-d="-1" aria-label="${t.colder}">−</button>
         <span class="rs-v"><small>${t.target}</small><b class="num tv"></b></span><button class="rs-btn" data-d="1" aria-label="${t.warmer}">+</button></div>`;
     const $ = s => el.querySelector(s), [dn, up] = el.querySelectorAll(".rs-btn");
@@ -3393,10 +3434,11 @@ class ProxonPanel extends HTMLElement {
       setHidden(lock, !lk || lk.state !== "on"); lock.classList.toggle("on", !!lk && lk.state === "on"); setAttr(lock, "title", lk ? (lk.state === "on" ? t.keyLockOn : t.keyLockOff) : "");
       const win = $(".win"), wOpen = this.swOn(`NBE${n}FensterOffen`);  // an open window, seen from the falling temperature
       if (win.hidden !== !wOpen) setHidden(win, !wOpen); setAttr(win, "title", wOpen ? t.winOpen : "");
-      $(".room-temp").pxHtml = r.temp === undefined || r.temp === null ? "–" : `${this.fmt(r.temp)}<small>°</small>`;
+      const none = r.temp === undefined || r.temp === null;
+      rollText($(".rt-v"), none ? "–" : this.fmt(r.temp)); setHidden($(".room-temp small"), none);
       $(".state").style.setProperty("--ring", r.available && r.temp != null ? ring(r) : "transparent");
       el.style.setProperty("--rt", tempTint(r.temp, this.hasAttribute("dark")));
-      setText($(".tv"), `${this.fmt(r.target, digits())}°`);
+      rollText($(".tv"), `${this.fmt(r.target, digits())}°`);
       const wa = this._warmAt(n);  // below the target and warming up: when it will be there
       setText($(".rs-v small"), wa ? fill(t.targetAt, { t: wa }) : t.target); setAttr($(".rs-v"), "title", wa ? fill(t.warmAt, { t: wa }) : "");  // a value set with − / +: ° like the large numbers (°C is too wide between the keys)
       const dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
@@ -4913,7 +4955,7 @@ class ProxonPanel extends HTMLElement {
     if (this._hass.user && this._hass.user.is_admin) {
       const seg = (key, opts) => `<div class="row"><span class="row-label">${t.lookL[key]}</span><div class="seg" id="look-${key}">${opts.map(o =>
         `<button data-o="${o}" aria-pressed="false">${t.lookO[o]}</button>`).join("")}</div></div>`;
-      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}</div>
+      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
           <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
@@ -5074,7 +5116,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- the page's look (Settings → Look): saved in the integration, shown at once ----------
   _lookNow() {
     const c = this._config || {}, tl = c.tiles || {};
-    return { look: LOOKS.includes(c.look) ? c.look : "soft", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber" };
+    return { look: LOOKS.includes(c.look) ? c.look : "soft", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber", relief_accent: c.accent || "green" };
   }
   _drawLook() {
     const now = this._lookNow();
@@ -5082,6 +5124,7 @@ class ProxonPanel extends HTMLElement {
       const seg = this.$(`look-${key}`); if (!seg) continue;
       seg.querySelectorAll("button").forEach(b => setAttr(b, "aria-pressed", String(b.dataset.o === value)));
     }
+    const row = this.$("look-relief_accent"); if (row) setHidden(row.closest(".row"), now.look !== "soft");
     const tiles = this.$("look-tiles"), hide = now.look !== "tiles"; if (tiles && tiles.hidden !== hide) setHidden(tiles, hide);  // only when it changes (iOS)
   }
   _setLook(key, value) {
@@ -5089,7 +5132,7 @@ class ProxonPanel extends HTMLElement {
     const before = this._config;
     const tiles = { ...(before.tiles || {}) };
     const next = { ...before, tiles };
-    if (key === "look") next.look = value; else tiles[key.slice(6)] = value;
+    if (key === "look") next.look = value; else if (key === "relief_accent") next.accent = value; else tiles[key.slice(6)] = value;
     this._config = next; this._update(); this._drawLook();  // shown at once; the integration keeps it for everyone
     this._hass.callWS({ type: "proxon_control/look", [key]: value })
       .then(saved => { this._config = { ...this._config, ...saved }; this._update(); this._drawLook(); })
@@ -5180,7 +5223,7 @@ class ProxonPanel extends HTMLElement {
     };
     const show = () => {
       const v = value(), a = attrs();
-      setText(out, v === null ? "–" : fmt(v));
+      rollText(out, v === null ? "–" : fmt(v));
       const dOff = v === null || v <= Number(a.min), uOff = v === null || v >= Number(a.max);
       if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
     };

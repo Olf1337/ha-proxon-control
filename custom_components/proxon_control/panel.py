@@ -23,10 +23,12 @@ from .const import (
     CONF_CONNECTION,
     CONF_FIXED_PRICE,
     CONF_PANEL_LOOK,
+    CONF_RELIEF_ACCENT,
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
     CONNECTION_DEMO,
     DEFAULT_PANEL_LOOK,
+    DEFAULT_RELIEF_ACCENT,
     DEFAULT_SHOWER_FLOW,
     DEFAULT_SHOWER_TEMP,
     DOMAIN,
@@ -49,9 +51,10 @@ _CARD = f"{DOMAIN}_card_js"
 
 
 def look_config(entry: ConfigEntry) -> dict[str, Any]:
-    """The page's look: relief, control desk or tile wall, and the tile wall's layout, tile size and accent colour."""
+    """The page's look: relief, control desk or tile wall, the relief's colour and the tile wall's layout, tile size and accent colour."""
     return {
         "look": RETIRED_LOOKS.get(look := entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK), look),
+        "accent": entry.options.get(CONF_RELIEF_ACCENT, DEFAULT_RELIEF_ACCENT),
         "tiles": {k.removeprefix("tiles_"): entry.options.get(k, v) for k, v in TILES_DEFAULTS.items()},
     }
 

@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour.
+**Not released yet:** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, amber, rose). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value (not with reduced motion). Fixed: the control desk on a phone could be moved sideways.
 
 **New in 2.2.0:** contains everything from 2.2.0b0 to 2.2.0b3: "Why right now?" for ventilation, hot water and heat pump; savings test (ventilation level, hot-water target, night setback); hot water log; heat pump running by outdoor temperature; search in the settings; check report for setup and connection with a text to copy for an issue; new sensors. Design: rooms first, hot water card fills wide screens, tiles and buttons lean slightly towards the mouse, status in green, orange or red, shorter heat pump window and review, larger tap areas on phones. A message of its own when the unit refuses the connection (#17); a new certificate is kept for 7 days.
 
@@ -354,6 +354,12 @@ nobody home).
 - Lüftungsbild, Speicher und Diagramme sind in die Karte eingelassen.
 - Neigt sich eine Kachel zur Maus, wandern Licht und Schatten mit.
 - Kleine Texte und Akzentfarbe im hellen Modus dunkler, besser lesbar.
+- Farbe für Relief wählbar unter „Darstellung“: Grün, Blau, Bernstein oder Rosé. Gilt auch für die Dashboard-Karten.
+- Neue Dashboard-Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Glüht beim Heizen.
+- Speicher glüht von unten, solange er geladen wird.
+- Knopf „Intensivlüftung“ schimmert blau, solange sie läuft.
+- Temperaturen und Sollwerte rollen auf den neuen Wert (nicht bei „Bewegung reduzieren“).
+- Behoben: Leitstand auf dem Handy ließ sich teils seitlich verschieben.
 - Gilt für alle Tabs, Fenster und die Dashboard-Karte; Hinweis in der Neuigkeiten-Tour.
 
 ### Neu in Version 2.2.0

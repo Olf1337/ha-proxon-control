@@ -247,6 +247,18 @@ def check(page, data: dict) -> dict:
       out.glide = s.getElementById('tab-energy').getAnimations({{ subtree: true }}).some(a => a.effect.pseudoElement === '::before');
       p._tab('home', true); p._tab('energy', true);  // settled: while a view slides in, the page counts as wider
       await new Promise(z => setTimeout(z, 200)); out.overflow = Math.max(document.documentElement.scrollWidth, p.scrollWidth) - innerWidth; return out; }}""")
+    # the relief's colour, the glowing tank, and a value that rolls to its new figure (its text is right at once)
+    r["life"] = js(f"""async () => {{ const p = window.panel, s = {root}, out = {{}}, acc = () => getComputedStyle(p).getPropertyValue('--accent').trim();
+      p._config.look = 'soft'; p._tab('home', true); p.hass = {{ ...window.hassFake }};
+      out.colors = [undefined, 'blue', 'amber', 'rose'].map(a => {{ p._config.accent = a; p.hass = {{ ...window.hassFake }}; return acc(); }}); p._config.accent = undefined;
+      const h = window.hassFake, was = h.states, relay = p.id('T300RelaisKompressor'), tank = s.querySelector('.tankA'), hot = v => {{
+        h.states = {{ ...h.states, [relay]: {{ ...h.states[relay], state: v }} }}; p.hass = {{ ...h }}; return tank.classList.contains('heat'); }};
+      out.tank = relay ? [hot('on'), hot('off')] : null;
+      const id = p.id('NBE1Thermostat') || p.id('NBE0Thermostat'), room = [...p._rooms].find(([n]) => p.id(`NBE${{n}}Thermostat`) === id)[1].el.querySelector('.rt-v'), a = h.states[id].attributes;
+      const to = v => {{ h.states = {{ ...h.states, [id]: {{ ...h.states[id], attributes: {{ ...a, current_temperature: v }} }} }}; p.hass = {{ ...h }}; }};
+      to(21.4); await new Promise(z => setTimeout(z, 700)); to(21.6);
+      out.roll = [room.textContent, room.querySelectorAll('.roll').length]; await new Promise(z => setTimeout(z, 700));
+      out.settled = [room.textContent, room.children.length]; h.states = was; p.hass = {{ ...h }}; return out; }}""")
     # the look "Leitstand" (control desk): its own home view - the page's diagram moved into the middle field, the air,
     # hot water and rooms as fields with their own controls; back in its card in the other looks; an unchanged update changes
     # nothing in the desk (iOS resets the scroll position on relayouts)
@@ -1064,6 +1076,16 @@ def check_card(page, data: dict) -> dict:
       res.missing = !!lost.shadowRoot.querySelector('.miss');
       res.stub = customElements.get('proxon-card').getStubConfig();
       res.picker = (window.customCards || []).map(c => c.type);
+      // one room: − and + show at once and send one action, a room the unit doesn't have says so
+      const rn = (config.rooms[0] || {}).n, rc = document.createElement('proxon-room-card'); rc.setConfig({ room: rn }); rc.hass = hass; document.body.appendChild(rc);
+      const Q = rc.shadowRoot, val = () => Q.getElementById('r-v').textContent; window.calls = [];
+      const first = val(), plus = Q.querySelectorAll('.r-step button')[1]; plus.click(); plus.click(); const shown = val();
+      await new Promise(z => setTimeout(z, 800));
+      let m = 0; const mo2 = new MutationObserver(l => { m += l.length; }); mo2.observe(Q, { subtree: true, childList: true, characterData: true, attributes: true });
+      rc.hass = { ...hass }; rc.hass = { ...hass }; await new Promise(z => setTimeout(z, 60)); mo2.disconnect();
+      const none = document.createElement('proxon-room-card'); none.setConfig({ room: 99 }); none.hass = hass; document.body.appendChild(none);
+      res.room = { first, shown, calls: window.calls, quiet: m, temp: Q.getElementById('r-t').textContent, none: !!none.shadowRoot.querySelector('.miss'),
+        stub: customElements.get('proxon-room-card').getStubConfig(hass).room === rn }; rc.remove(); none.remove();
       [big, small, lost].forEach(e => e.remove());
       return res; }""", [data["config"]])
 

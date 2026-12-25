@@ -105,6 +105,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         rf = r["relief"]
         assert rf["on"] == [True, True, True] and rf["others"] == [False, False] and rf["key"] and rf["well"] and rf["glide"] and rf["overflow"] <= 0, f"{width}: relief {rf}"
         assert rf["heat"] and all(has == heats for has, heats in rf["heat"]), f"{width}: heating rooms {rf}"
+        li = r["life"]
+        assert li["colors"] == ["#125c4f", "#1a5488", "#774205", "#8c2f54"] and li["tank"] in (None, [True, False]), f"{width}: colour and tank {li}"
+        assert li["roll"][0] == li["settled"][0] == "21,6" and li["roll"][1] == 1 and li["settled"][1] == 0, f"{width}: rolling figures {li}"
         dk = r["desk"]
         assert dk["on"] and dk["top"] == "none" and dk["supply"].startswith("46") and dk["water"][0].isdigit(), f"{width}: desk {dk}"
         assert dk["channels"] == dk["rooms"] > 0 and dk["overflow"] <= 0 and dk["level"] == [3], f"{width}: desk {dk}"
@@ -224,15 +227,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 22" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 24" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
-                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief"]] \
+                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -253,7 +256,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
-        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card"], f"{width}: card picker {c}"
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card"], f"{width}: card picker {c}"
+        rc = c["room"]
+        assert rc["first"] != rc["shown"] and rc["temp"].endswith("°") and rc["quiet"] == 0 and rc["none"] and rc["stub"], f"{width}: room card {rc}"
+        assert len(rc["calls"]) == 1 and rc["calls"][0][:2] == ["climate", "set_temperature"], f"{width}: room card sends once {rc}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"

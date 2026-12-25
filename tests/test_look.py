@@ -17,7 +17,7 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     assert (await client.receive_json())["result"]["look"] == "desk" and entry.options["panel_look"] == "desk"
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     msg = await client.receive_json()
-    assert msg["success"] and msg["result"] == {"look": "tiles", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}
+    assert msg["success"] and msg["result"] == {"look": "tiles", "accent": "green", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}
     assert entry.options["panel_look"] == "tiles"
     await client.send_json_auto_id({"type": "proxon_control/look", "tiles_layout": "grid", "tiles_size": "large", "tiles_accent": "blue"})
     msg = await client.receive_json()
@@ -27,6 +27,19 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "soft", "tiles_layout": "row", "tiles_size": "medium", "tiles_accent": "amber"})
     assert (await client.receive_json())["success"]
     assert not any(k == "panel_look" or k.startswith("tiles_") for k in entry.options)
+
+
+async def test_the_relief_has_a_colour(hass: HomeAssistant, device, hass_ws_client) -> None:
+    entry = await setup(hass)
+    assert P.panel_config(hass, entry)["accent"] == "green"
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "proxon_control/look", "relief_accent": "rose"})
+    assert (await client.receive_json())["result"]["accent"] == "rose" and entry.options["relief_accent"] == "rose"
+    assert P.panel_config(hass, entry)["accent"] == "rose"
+    await client.send_json_auto_id({"type": "proxon_control/look", "relief_accent": "pink"})
+    assert not (await client.receive_json())["success"] and entry.options["relief_accent"] == "rose"
+    await client.send_json_auto_id({"type": "proxon_control/look", "relief_accent": "green"})  # the default is not stored
+    assert (await client.receive_json())["success"] and "relief_accent" not in entry.options
 
 
 async def test_the_registered_page_carries_the_new_look(hass: HomeAssistant, device, hass_ws_client) -> None:

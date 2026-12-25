@@ -1,4 +1,4 @@
-"""The look of the page "Proxon" (relief, control desk, tile wall and the tile wall's layout, size and accent), chosen on the
+"""The look of the page "Proxon" (relief, control desk, tile wall the relief's colour and the tile wall's layout, size and accent), chosen on the
 page itself under Settings → Look. Kept in the entry's options like before (only what differs from the default); changing
 it reloads nothing: the open page shows it at once, every page opened later starts with it."""
 from __future__ import annotations
@@ -11,12 +11,15 @@ import voluptuous as vol
 
 from .const import (
     CONF_PANEL_LOOK,
+    CONF_RELIEF_ACCENT,
     CONF_TILES_ACCENT,
     CONF_TILES_LAYOUT,
     CONF_TILES_SIZE,
     DEFAULT_PANEL_LOOK,
+    DEFAULT_RELIEF_ACCENT,
     DOMAIN,
     PANEL_LOOKS,
+    RELIEF_ACCENTS,
     RETIRED_LOOKS,
     TILES_ACCENTS,
     TILES_DEFAULTS,
@@ -25,10 +28,12 @@ from .const import (
 )
 
 COMMAND = f"{DOMAIN}/look"
-CHOICES = {CONF_PANEL_LOOK: PANEL_LOOKS, CONF_TILES_LAYOUT: TILES_LAYOUTS, CONF_TILES_SIZE: TILES_SIZES, CONF_TILES_ACCENT: TILES_ACCENTS}
-# the command's fields: as the page names them ("look"), the tile wall's as stored
-FIELDS = {"look": CONF_PANEL_LOOK, CONF_TILES_LAYOUT: CONF_TILES_LAYOUT, CONF_TILES_SIZE: CONF_TILES_SIZE, CONF_TILES_ACCENT: CONF_TILES_ACCENT}
-DEFAULTS = {CONF_PANEL_LOOK: DEFAULT_PANEL_LOOK, **TILES_DEFAULTS}
+CHOICES = {CONF_PANEL_LOOK: PANEL_LOOKS, CONF_RELIEF_ACCENT: RELIEF_ACCENTS,
+           CONF_TILES_LAYOUT: TILES_LAYOUTS, CONF_TILES_SIZE: TILES_SIZES, CONF_TILES_ACCENT: TILES_ACCENTS}
+# the command's fields: as the page names them ("look"), the others as stored
+FIELDS = {"look": CONF_PANEL_LOOK, CONF_RELIEF_ACCENT: CONF_RELIEF_ACCENT,
+          CONF_TILES_LAYOUT: CONF_TILES_LAYOUT, CONF_TILES_SIZE: CONF_TILES_SIZE, CONF_TILES_ACCENT: CONF_TILES_ACCENT}
+DEFAULTS = {CONF_PANEL_LOOK: DEFAULT_PANEL_LOOK, CONF_RELIEF_ACCENT: DEFAULT_RELIEF_ACCENT, **TILES_DEFAULTS}
 # a page still open from an older version may send a look that was replaced since: it gets the look that replaced it
 SCHEMA: dict[Any, Any] = {vol.Required("type"): COMMAND, **{
     vol.Optional(f): vol.In([*CHOICES[k], *RETIRED_LOOKS]) if k == CONF_PANEL_LOOK else vol.In(CHOICES[k]) for f, k in FIELDS.items()}}

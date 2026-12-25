@@ -47,7 +47,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 ## Features
 
 - **Own page "Proxon"** – tabs Home, Energy, Review, Settings; the unit as an animated diagram.
-  Three looks (Relief, Control desk, Tile wall), light and dark, phone to desktop.
+  Three looks (Relief in four colours, Control desk, Tile wall), light and dark, phone to desktop.
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
 - **Warm at** – a room below its target shows on its tile when it will be there; each room learns its pace.
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.
@@ -73,7 +73,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   - savings test: tries another ventilation level, another hot-water target or the night setback and takes the weather out of the result
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, heater, boost/party, rooms; full screen, dimmed at night.
-- **Dashboard card** – "Proxon" for your own dashboards, normal or compact.
+- **Dashboard card** – "Proxon" for your own dashboards, normal or compact; plus "Proxon room" for each room.
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
@@ -93,6 +93,14 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 type: custom:proxon-card
 size: normal        # or compact
 show: [aussen, zuluft, cop]
+```
+
+- Card "Proxon room": one room with temperature, target, − and +. Glows while heating (Relief), a tap opens the thermostat.
+
+```yaml
+type: custom:proxon-room-card
+room: 1             # number of the room, a list in the editor
+name: Living room   # optional
 ```
 
 ## Assist (voice and chat)

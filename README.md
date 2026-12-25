@@ -48,7 +48,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 ## Funktionen
 
 - **Eigene Seite „Proxon“** – Tabs Zuhause, Energie, Rückblick, Einstellungen; Anlage als animiertes Schaubild.
-  Drei Designs (Relief, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
+  Drei Designs (Relief in vier Farben, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
 - **Warm um** – liegt ein Raum unter Soll, zeigt die Kachel, wann er es erreicht; jeder Raum lernt sein Tempo.
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.
@@ -74,7 +74,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Spar-Versuch: testet eine andere Lüftungsstufe, eine andere Warmwasser-Temperatur oder die Nachtabsenkung und rechnet das Wetter heraus
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
-- **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt.
+- **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“ je Raum.
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
@@ -94,6 +94,14 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 type: custom:proxon-card
 size: normal        # oder compact
 show: [aussen, zuluft, cop]
+```
+
+- Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Glüht beim Heizen (Relief), ein Tipp öffnet das Thermostat.
+
+```yaml
+type: custom:proxon-room-card
+room: 1             # Nummer des Raums, im Editor als Liste
+name: Wohnzimmer    # optional
 ```
 
 ## Assist (Sprache und Chat)
