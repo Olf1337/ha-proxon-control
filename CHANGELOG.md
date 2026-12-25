@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, copper, raspberry). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. New dashboard cards "Proxon rooms" (all rooms or one floor) and "Proxon hot water" (tank level, shower minutes, target; glows while heating up). New dashboard card "Proxon energy": today's electricity and heat, COP, the last seven days with the hot water's part. Heating rooms and the charging tank glow in the control desk and the tile wall too (page, wall tablet, cards). Wall tablet: the tank with its level and shower minutes, glows while heating up. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value, on the dashboard cards too (not with reduced motion). Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall.
+**New in 2.3.0b0 (beta):** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, copper, raspberry). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. New dashboard cards "Proxon rooms" (all rooms or one floor) and "Proxon hot water" (tank level, shower minutes, target; glows while heating up). New dashboard card "Proxon energy": today's electricity and heat, COP, the last seven days with the hot water's part. Heating rooms and the charging tank glow in the control desk and the tile wall too (page, wall tablet, cards). Wall tablet: the tank with its level and shower minutes, glows while heating up. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value, on the dashboard cards too (not with reduced motion). Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall.
 
 **New in 2.2.0:** contains everything from 2.2.0b0 to 2.2.0b3: "Why right now?" for ventilation, hot water and heat pump; savings test (ventilation level, hot-water target, night setback); hot water log; heat pump running by outdoor temperature; search in the settings; check report for setup and connection with a text to copy for an issue; new sensors. Design: rooms first, hot water card fills wide screens, tiles and buttons lean slightly towards the mouse, status in green, orange or red, shorter heat pump window and review, larger tap areas on phones. A message of its own when the unit refuses the connection (#17); a new certificate is kept for 7 days.
 
@@ -344,7 +344,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.3.0b0 (Beta)
 
 - Neues Design „Relief“: ersetzt Liquid Glass und Soft und ist der Standard. Wer eines davon eingestellt hatte, wechselt automatisch; Leitstand und Kachelwand bleiben, wie sie sind.
 - Gewölbte Karten und Knöpfe mit feiner Lichtkante.
@@ -361,12 +361,12 @@ nobody home).
 - Neue Dashboard-Karte „Proxon Energie“: Strom und Wärme von heute, COP und die letzten sieben Tage mit Warmwasser-Anteil.
 - Heizende Räume und der ladende Speicher glühen auch in Leitstand und Kachelwand, auf der Seite, dem Wand-Tablet und den Karten.
 - Wand-Tablet: Speicher mit Füllstand und Duschminuten, glüht beim Laden.
-- Behoben: Wand-Tablet nutzte in der Kachelwand nicht die volle Breite.
 - Speicher glüht von unten, solange er geladen wird.
 - Knopf „Intensivlüftung“ schimmert blau, solange sie läuft.
 - Temperaturen und Sollwerte rollen auf den neuen Wert, auch auf den Dashboard-Karten (nicht bei „Bewegung reduzieren“).
 - Behoben: Leitstand auf dem Handy ließ sich teils seitlich verschieben.
-- Gilt für alle Tabs, Fenster und die Dashboard-Karte; Hinweis in der Neuigkeiten-Tour.
+- Behoben: Wand-Tablet nutzte in der Kachelwand nicht die volle Breite.
+- Neuigkeiten-Tour zeigt die neuen Teile.
 
 ### Neu in Version 2.2.0
 
