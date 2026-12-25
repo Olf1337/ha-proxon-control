@@ -106,7 +106,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert rf["on"] == [True, True, True] and rf["others"] == [False, False] and rf["key"] and rf["well"] and rf["glide"] and rf["overflow"] <= 0, f"{width}: relief {rf}"
         assert rf["heat"] and all(has == heats for has, heats in rf["heat"]), f"{width}: heating rooms {rf}"
         li = r["life"]
-        assert li["colors"] == ["#125c4f", "#1a5488", "#774205", "#8c2f54"] and li["tank"] in (None, [True, False]), f"{width}: colour and tank {li}"
+        assert li["colors"] == ["#125c4f", "#0b53ae", "#8a3a0c", "#a01548"] and li["tank"] in (None, [True, False]), f"{width}: colour and tank {li}"
         assert li["roll"][0] == li["settled"][0] == "21,6" and li["roll"][1] == 1 and li["settled"][1] == 0, f"{width}: rolling figures {li}"
         dk = r["desk"]
         assert dk["on"] and dk["top"] == "none" and dk["supply"].startswith("46") and dk["water"][0].isdigit(), f"{width}: desk {dk}"
@@ -256,10 +256,15 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
-        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card"], f"{width}: card picker {c}"
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card"], f"{width}: card picker {c}"
         rc = c["room"]
         assert rc["first"] != rc["shown"] and rc["temp"].endswith("°") and rc["quiet"] == 0 and rc["none"] and rc["stub"], f"{width}: room card {rc}"
         assert len(rc["calls"]) == 1 and rc["calls"][0][:2] == ["climate", "set_temperature"], f"{width}: room card sends once {rc}"
+        assert rc["rooms"][0] == rc["rooms"][1] > 0 and rc["floor"][0] == rc["floor"][1], f"{width}: all rooms / one floor {rc}"
+        assert rc["roll"][0] == rc["roll"][2] and rc["roll"][1] >= 1 and rc["roll"][3] == 0, f"{width}: rolling figures on a card {rc}"
+        wa = rc["water"]
+        assert wa["fill"].startswith("translateY(") and wa["heat"] in (None, [True, False]) and wa["quiet"] == 0 and wa["edit"], f"{width}: hot water card {wa}"
+        assert wa["first"] != wa["shown"] and len(wa["calls"]) == 1 and wa["calls"][0][:2] == ["number", "set_value"], f"{width}: hot water card sends once {wa}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"

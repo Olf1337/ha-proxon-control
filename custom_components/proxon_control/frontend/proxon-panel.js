@@ -92,7 +92,7 @@ const TEXT = {
         trialn: ["Spar-Versuch: Nachtabsenkung", "Misst, ob die Nachtabsenkung bei dir Strom spart oder ob das Aufheizen am Morgen alles wieder verbraucht."],
         relief: ["Neues Aussehen: Relief", "Gewölbte Karten, helle Tasten in Mulden, und heizende Räume glühen von unten. Relief ersetzt Liquid Glass und Soft; hier wählst du auch Leitstand oder Kachelwand."],
         accent: ["Farbe wählen", "Relief gibt es in Grün, Blau, Bernstein und Rosé. Die Farbe gilt auch für die Dashboard-Karten."],
-        roomcard: ["Raumkarte fürs Dashboard", "Jeder Raum als eigene Karte: Dashboard bearbeiten, Karte hinzufügen, „Proxon Raum“. Mit Temperatur, Soll und den beiden Tasten."],
+        roomcard: ["Neue Karten fürs Dashboard", "Räume und Warmwasser gibt es jetzt als Karten: Dashboard bearbeiten, Karte hinzufügen, „Proxon Räume“, „Proxon Raum“ oder „Proxon Warmwasser“."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -363,7 +363,7 @@ const TEXT = {
         trialn: ["Savings test: night setback", "Measures whether the night setback saves power in your house, or whether heating up in the morning uses it all again."],
         relief: ["New look: Relief", "Domed cards, bright keys in wells, and heating rooms glow from below. Relief replaces Liquid Glass and Soft; choose Control desk or Tile wall here too."],
         accent: ["Choose the colour", "Relief comes in green, blue, amber and rose. The colour applies to the dashboard cards too."],
-        roomcard: ["Room card for dashboards", "Every room as a card of its own: edit dashboard, add card, \"Proxon room\". With temperature, target and the two keys."],
+        roomcard: ["New dashboard cards", "Rooms and hot water now come as cards: edit dashboard, add card, \"Proxon rooms\", \"Proxon room\" or \"Proxon hot water\"."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -1812,25 +1812,27 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* a heating room glows from below (its overlay lies under the text and the keys) */
 :host([softui]) .room { isolation: isolate; }
 :host([softui]) .room .state { z-index: -1; }
-:host([softui]) .room.heat, :host([softui]) .k-room.heat { --glow: 0 12px 34px -6px color-mix(in srgb, var(--flame) 55%, transparent); }
+:host([softui]) .room.heat, :host([softui]) .k-room.heat { --glow: 0 12px 40px -2px color-mix(in srgb, var(--flame) 85%, transparent); }
 :host([softui]) .room.heat .state { background: var(--ember); }
-:host([softui]) .k-room.heat { background: var(--ember), var(--face) !important; }
+:host([softui]) .k-room.heat { --ember: radial-gradient(120% 95% at 50% 112%, color-mix(in srgb, var(--flame) 78%, transparent), color-mix(in srgb, var(--flame) 38%, transparent) 38%, transparent 72%); background: var(--ember), var(--face) !important; }
 :host([softui]) .k-room.heat :is(.k-rs, .k-rn) { color: var(--fg); }
-:host([softui]) { --on-key: #ffffff; --sw-on: var(--accent); --ember: radial-gradient(120% 95% at 50% 112%, color-mix(in srgb, var(--flame) 78%, transparent), color-mix(in srgb, var(--flame) 38%, transparent) 38%, transparent 72%); }
-:host([softui][dark]) { --on-key: #0c1a17; --sw-on: color-mix(in srgb, var(--accent) 72%, #000000); }
-:host([softui]) .room.heat .elem { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--flame) 80%, transparent)); }
-:host([softui][rl-accent="blue"]) { --accent: #1a5488; } :host([softui][rl-accent="amber"]) { --accent: #774205; } :host([softui][rl-accent="rose"]) { --accent: #8c2f54; }
-:host([softui][dark][rl-accent="blue"]) { --accent: #6aaee6; --cap-ink: #14497a; } :host([softui][dark][rl-accent="amber"]) { --accent: #e8a33d; --cap-ink: #6b3c05; } :host([softui][dark][rl-accent="rose"]) { --accent: #e58ba6; --cap-ink: #832a4f; }
+:host([softui]) { --on-key: #ffffff; --sw-on: var(--accent); --gleam: rgba(255,255,255,.85); --ember: radial-gradient(130% 105% at 50% 110%, var(--flame), color-mix(in srgb, var(--flame) 58%, transparent) 40%, transparent 78%); }
+:host([softui][dark]) { --on-key: #0c1a17; --sw-on: color-mix(in srgb, var(--accent) 72%, #000000); --gleam: color-mix(in srgb, var(--fresh) 60%, transparent); }
+:host([softui]) .room.heat .elem { filter: drop-shadow(0 0 10px var(--flame)); }
+:host([softui][rl-accent="blue"]) { --accent: #0b53ae; } :host([softui][rl-accent="amber"]) { --accent: #8a3a0c; } :host([softui][rl-accent="rose"]) { --accent: #a01548; }
+:host([softui][dark][rl-accent="blue"]) { --accent: #6db0ff; --cap-ink: #0a4a9c; } :host([softui][dark][rl-accent="amber"]) { --accent: #f59a62; --cap-ink: #7c340b; } :host([softui][dark][rl-accent="rose"]) { --accent: #ff86a8; --cap-ink: #911341; }
 /* the tank glows from below while it is heated; a blue shimmer runs over the boost key while it is on */
 :host([softui]) .tankA::before { content: ""; position: absolute; inset: 5px; border-radius: 60px; pointer-events: none; opacity: 0; transition: opacity 900ms ease;
-  background: radial-gradient(130% 30% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 45%, transparent) 45%, transparent 100%); }
+  background: radial-gradient(140% 34% at 50% 104%, var(--flame), color-mix(in srgb, var(--flame) 55%, transparent) 45%, transparent 100%); }
 :host([softui]) .tankA { transition: box-shadow 900ms ease; }
-:host([softui]) .tankA.heat { box-shadow: var(--pressed), 0 0 0 7px var(--face-lo), 0 14px 30px 6px color-mix(in srgb, var(--flame) 60%, transparent), -4px -4px 9px 6px var(--sh-d); }
-:host([softui]) .tankA.heat::before { opacity: .85; animation: glow 3.6s ease-in-out infinite alternate; }
-@keyframes glow { from { opacity: .85; } to { opacity: .5; } }
-:host([softui]) #boost[aria-pressed="true"] { overflow: hidden; background: linear-gradient(145deg, color-mix(in srgb, var(--fresh) 26%, var(--face-hi)), color-mix(in srgb, var(--fresh) 30%, var(--face-lo))) !important; }
-:host([softui]) #boost[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); animation: shimmer 3.4s ease-in-out infinite;
-  background: linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--fresh) 45%, transparent) 50%, transparent 75%); }
+:host([softui]) .tankA.heat { box-shadow: var(--pressed), 0 0 0 7px var(--face-lo), 0 14px 44px 14px color-mix(in srgb, var(--flame) 85%, transparent), -4px -4px 9px 6px var(--sh-d); }
+:host([softui]) .tankA.heat::before { opacity: 1; animation: glow 3.6s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: 1; } to { opacity: .55; } }
+:host([softui]) #boost[aria-pressed="true"] { overflow: hidden; background: linear-gradient(145deg, color-mix(in srgb, var(--fresh) 38%, var(--face-hi)), color-mix(in srgb, var(--fresh) 48%, var(--face-lo))) !important;
+  box-shadow: var(--raised), 0 6px 26px 2px color-mix(in srgb, var(--fresh) 60%, transparent) !important; }
+:host([softui]) #boost > * { position: relative; } :host([softui]) #boost[aria-pressed="true"] > :not(.switch) { color: var(--fg) !important; }  /* the gleam runs behind the text */
+:host([softui]) #boost[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); animation: shimmer 2.8s ease-in-out infinite;
+  background: linear-gradient(100deg, transparent 20%, var(--gleam) 50%, transparent 80%); }
 @keyframes shimmer { 55%, to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { :host([softui]) .tankA.heat::before, :host([softui]) #boost[aria-pressed="true"]::before { animation: none; } }
 @media (max-width: 600px) { :host([softui]) .tabs { padding: 5px; border-radius: 999px; background: var(--face); box-shadow: var(--shadow); } :host([softui]) .tabs button { border-radius: 999px; } }

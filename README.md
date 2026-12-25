@@ -74,7 +74,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
   - Spar-Versuch: testet eine andere Lüftungsstufe, eine andere Warmwasser-Temperatur oder die Nachtabsenkung und rechnet das Wetter heraus
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
-- **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“ je Raum.
+- **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“, „Proxon Räume“ und „Proxon Warmwasser“.
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
@@ -102,6 +102,20 @@ show: [aussen, zuluft, cop]
 type: custom:proxon-room-card
 room: 1             # Nummer des Raums, im Editor als Liste
 name: Wohnzimmer    # optional
+```
+
+- Karte „Proxon Räume“: alle Räume auf einmal, nach Stockwerk oder nur eines davon.
+
+```yaml
+type: custom:proxon-rooms-card
+floor: all          # oder "0" (Erdgeschoss), "1" (Obergeschoss), "-1" (Keller)
+```
+
+- Karte „Proxon Warmwasser“: Füllstand, Duschminuten, Temperaturen, Soll mit − und +. Der Speicher glüht beim Laden (Relief).
+
+```yaml
+type: custom:proxon-water-card
+name: Warmwasser    # optional
 ```
 
 ## Assist (Sprache und Chat)

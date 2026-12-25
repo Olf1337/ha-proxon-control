@@ -1085,7 +1085,27 @@ def check_card(page, data: dict) -> dict:
       rc.hass = { ...hass }; rc.hass = { ...hass }; await new Promise(z => setTimeout(z, 60)); mo2.disconnect();
       const none = document.createElement('proxon-room-card'); none.setConfig({ room: 99 }); none.hass = hass; document.body.appendChild(none);
       res.room = { first, shown, calls: window.calls, quiet: m, temp: Q.getElementById('r-t').textContent, none: !!none.shadowRoot.querySelector('.miss'),
-        stub: customElements.get('proxon-room-card').getStubConfig(hass).room === rn }; rc.remove(); none.remove();
+        stub: customElements.get('proxon-room-card').getStubConfig(hass).room === rn }; none.remove();
+      // its temperature rolls to the new figure; all rooms, one floor
+      const tid = config.entities[`NBE${rn}Thermostat`], was = hass.states[tid], big2 = Q.getElementById('r-t'),
+        at = v => ({ ...hass, states: { ...hass.states, [tid]: { ...was, attributes: { ...was.attributes, current_temperature: v } } } });
+      rc.hass = at(21.4); await new Promise(z => setTimeout(z, 600)); rc.hass = at(21.6); const mid = [big2.textContent, big2.querySelectorAll('.roll').length];
+      await new Promise(z => setTimeout(z, 600)); res.room.roll = [...mid, big2.textContent, big2.children.length]; rc.remove();
+      const all = document.createElement('proxon-rooms-card'); all.setConfig({}); all.hass = hass; document.body.appendChild(all);
+      const cards = () => all.shadowRoot.querySelectorAll('proxon-room-card').length;
+      res.room.rooms = [cards(), config.rooms.length];
+      const fl = config.rooms[0].floor; all.setConfig({ floor: String(fl) }); res.room.floor = [cards(), config.rooms.filter(x => x.floor === fl).length]; all.remove();
+      // the hot water: its level, the glow while the heat pump charges, the target sent once
+      const hw = document.createElement('proxon-water-card'); hw.setConfig({}); hw.hass = hass; document.body.appendChild(hw); const W = hw.shadowRoot, wa = res.room.water = {}; window.calls = [];
+      wa.fill = W.getElementById('h-fill').style.transform; wa.first = W.getElementById('r-v').textContent; W.querySelector('.r-step button').click(); wa.shown = W.getElementById('r-v').textContent;
+      await new Promise(z => setTimeout(z, 800)); wa.calls = window.calls;
+      let k = 0; const mo3 = new MutationObserver(l => { k += l.length; }); mo3.observe(W, { subtree: true, childList: true, characterData: true, attributes: true });
+      hw.hass = { ...hass }; await new Promise(z => setTimeout(z, 60)); mo3.disconnect(); wa.quiet = k;
+      const rel = config.entities.T300RelaisKompressor, hot = v => { hw.hass = { ...hass, states: { ...hass.states, [rel]: { ...hass.states[rel], state: v } } }; return hw.hasAttribute('charging'); };
+      wa.heat = rel && hass.states[rel] ? [hot('on'), hot('off')] : null; hw.remove();
+      const ed = customElements.get('proxon-rooms-card').getConfigElement(); ed.setConfig({ floor: 'all' }); ed.hass = hass;
+      let got = null; ed.addEventListener('config-changed', e => { got = e.detail.config; });
+      ed.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { floor: '1' } } })); wa.edit = !!got && got.floor === '1';
       [big, small, lost].forEach(e => e.remove());
       return res; }""", [data["config"]])
 

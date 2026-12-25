@@ -1,6 +1,5 @@
-// Proxon Control: two cards for your own dashboards: the unit ("custom:proxon-card") and one room
-// ("custom:proxon-room-card"). Loaded on every page of Home Assistant by the
-// integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
+// Proxon Control: cards for your own dashboards: the unit ("custom:proxon-card"), one room ("custom:proxon-room-card"),
+// all rooms ("custom:proxon-rooms-card") and the hot water ("custom:proxon-water-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
 // the "Proxon" page's configuration (hass.panels.proxon), and changes things only through the entities' normal actions.
 // Every update writes only what changed (no jumping on phones).
 
@@ -12,6 +11,9 @@ const CARD_TEXT = {
     fault: "Störung an der Anlage", filter: "Filter bald wechseln", filterDue: "Filter wechseln: fällig", offline: "Keine Verbindung zur Anlage",
     noPage: "Die Proxon-Seite fehlt. Bitte die Integration Proxon Control einrichten.", levelN: "Stufe {n}", open: "Proxon-Seite öffnen",
     room: { name: "Proxon Raum", desc: "Ein Raum: Temperatur und Soll mit − und +, glüht beim Heizen.", target: "Soll", at: "um {t}", none: "Diesen Raum gibt es an der Anlage nicht.", colder: "kälter", warmer: "wärmer", heats: "heizt", pick: "Raum", title: "Name (leer: wie in Proxon)" },
+    rooms: { name: "Proxon Räume", desc: "Alle Räume auf einmal, auf Wunsch nur ein Stockwerk.", pick: "Stockwerk", all: "Alle", none: "Hier gibt es keine Räume.", floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" } },
+    hot: { name: "Proxon Warmwasser", desc: "Der Speicher: Füllstand, Duschminuten und Soll mit − und +, glüht beim Laden.", none: "Die Anlage meldet kein Warmwasser.", shower: "Duschen bei {t} °C", mid: "Mitte", low: "unten",
+      charge: "{n} % geladen", pump: "Wärmepumpe läuft", rod: "Heizstab heizt", full: "voll ca. {t}", supply: "Duschvorrat", less: "weniger", more: "mehr", title: "Name (leer: Warmwasser)" },
     e: { size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
   },
   en: {
@@ -21,6 +23,9 @@ const CARD_TEXT = {
     fault: "Unit fault", filter: "Change the filters soon", filterDue: "Change the filters: due", offline: "No connection to the unit",
     noPage: "The Proxon page is missing. Set up the Proxon Control integration.", levelN: "Level {n}", open: "Open the Proxon page",
     room: { name: "Proxon room", desc: "One room: temperature and target with − and +, glows while heating.", target: "Target", at: "at {t}", none: "The unit has no such room.", colder: "colder", warmer: "warmer", heats: "heating", pick: "Room", title: "Name (empty: as in Proxon)" },
+    rooms: { name: "Proxon rooms", desc: "All rooms at once, or one floor only.", pick: "Floor", all: "All", none: "There are no rooms here.", floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" } },
+    hot: { name: "Proxon hot water", desc: "The tank: how full it is, shower minutes and target with − and +, glows while heating up.", none: "The unit reports no hot water.", shower: "showering at {t} °C", mid: "middle", low: "bottom",
+      charge: "{n} % charged", pump: "Heat pump running", rod: "Immersion heater on", full: "full around {t}", supply: "Shower supply", less: "less", more: "more", title: "Name (empty: Hot water)" },
     e: { size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
   },
 };
@@ -35,7 +40,7 @@ const CARD_DEFAULT_SHOW = ["aussen", "zuluft", "cop"];
 const CARD_ACCENT = { desk: ["#086a8a", "#5cc8e8"], amber: ["#965508", "#e8a33d"], blue: ["#1f6fb2", "#5da2dc"], green: ["#297247", "#6cc08b"], rose: ["#b2456a", "#e58ba6"] };
 
 // the relief's colour (Settings → Look): light, dark, and the ink on the bright key in light and dark
-const CARD_RELIEF = { green: ["#125c4f", "#3cc3ab", "#125c4f", "#0d5a43"], blue: ["#1a5488", "#6aaee6", "#1a5488", "#14497a"], amber: ["#774205", "#e8a33d", "#774205", "#6b3c05"], rose: ["#8c2f54", "#e58ba6", "#8c2f54", "#832a4f"] };
+const CARD_RELIEF = { green: ["#125c4f", "#3cc3ab", "#125c4f", "#0d5a43"], blue: ["#0b53ae", "#6db0ff", "#0b53ae", "#0a4a9c"], amber: ["#8a3a0c", "#f59a62", "#8a3a0c", "#7c340b"], rose: ["#a01548", "#ff86a8", "#a01548", "#911341"] };
 
 // the tile wall's condensed face, served with the page (loaded once, like the page does)
 let cardFontDone = false;
@@ -50,6 +55,29 @@ const cardFill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ""));
 const cardSet = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
 const cardAttr = (el, a, v) => { if (!el) return; const s = v === false || v === null || v === undefined ? null : String(v === true ? "" : v);
   if (el.getAttribute(a) !== s) { if (s === null) el.removeAttribute(a); else el.setAttribute(a, s); } };
+
+// a changed value: its new digits roll in, as on the page (rollText there). The text is right at once, only its picture moves;
+// the first value, hidden places and reduced motion just change
+const cardCalm = matchMedia("(prefers-reduced-motion: reduce)");
+function cardRoll(el, s) {
+  const old = el ? el.textContent : s;
+  if (old === s) return;
+  el.textContent = s;
+  if (cardCalm.matches || document.hidden || !/\d/.test(old) || !/\d/.test(s) || !el.offsetWidth) return;
+  const val = x => Number(x.replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], runs = [];
+  const parts = b.map((ch, i) => {
+    const o = a[i - b.length + a.length];
+    if (!/\d/.test(ch) || !/\d/.test(o || "") || o === ch) return ch;
+    const box = document.createElement("span"), one = document.createElement("span");
+    box.className = up ? "roll" : "roll down"; one.dataset.o = o; one.textContent = ch; box.append(one); runs.push(one); return box;
+  });
+  if (!runs.length) return;
+  el.replaceChildren(...parts);
+  const turn = el._roll = {};
+  Promise.all(runs.map(x => x.animate([{ transform: `translateY(${up ? 100 : -100}%)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" }).finished))
+    .then(() => { if (el._roll === turn) el.textContent = el.textContent; }, () => {});
+}
+const CARD_FLAME = '<path d="M14 0C20 12 28 16 26 28 24 37 4 37 2 28 0 19 8 14 14 0Z" fill="#ff6a2b"/><path d="M14 13C16 19 21 22 19 28 18 32 10 32 9 28 8 23 13 20 14 13Z" fill="#ffd166"/>';
 
 class ProxonCard extends HTMLElement {
   constructor() { super(); this.attachShadow({ mode: "open" }); this._cfg = {}; this._sig = ""; }
@@ -128,7 +156,7 @@ class ProxonCard extends HTMLElement {
     show.forEach(k => {
       const [key, , d, unit] = CARD_VALUES[k], s = this._st(key), v = this._num(key);
       const u = unit === null ? ((s || {}).attributes || {}).unit_of_measurement : unit;
-      R.querySelectorAll(`[data-v="${k}"]`).forEach(el => cardSet(el, "textContent", v === null ? "–" : `${this._fmt(v, d)}${u === null || u === undefined ? "" : u.startsWith(" ") || u === "°" || u === "" ? u : ` ${u}`}`));
+      R.querySelectorAll(`[data-v="${k}"]`).forEach(el => cardRoll(el, v === null ? "–" : `${this._fmt(v, d)}${u === null || u === undefined ? "" : u.startsWith(" ") || u === "°" || u === "" ? u : ` ${u}`}`));
     });
     if (hasFan) {
       const fixed = (this._st("Betriebsart") || {}).state === "eco_comfort" || boost;
@@ -139,9 +167,9 @@ class ProxonCard extends HTMLElement {
     }
     if (hasWater) {
       const w = this._num("WarmwasserIstTemperatur"), sh = this._num("WarmwasserDuschminuten"), ch = this._num("WarmwasserLadezustand");
-      if (compact) cardSet($("w-short"), "textContent", [w === null ? "–" : `${this._fmt(w, 0)}°`, sh === null ? null : `${this._fmt(sh, 0)} min`].filter(Boolean).join("\u2002\u2002"));
+      if (compact) cardRoll($("w-short"), [w === null ? "–" : `${this._fmt(w, 0)}°`, sh === null ? null : `${this._fmt(sh, 0)} min`].filter(Boolean).join("\u2002\u2002"));
       else {
-        cardSet($("w-temp"), "textContent", w === null ? "–" : `${this._fmt(w, 0)}°`);
+        cardRoll($("w-temp"), w === null ? "–" : `${this._fmt(w, 0)}°`);
         cardSet($("w-shower"), "textContent", sh === null ? "" : `, ${cardFill(this.t.shower, { m: this._fmt(sh, 0) })}`);
         const pct = `${Math.max(0, Math.min(100, ch ?? (w === null ? 0 : (w - 20) / 35 * 100))).toFixed(0)}%`;
         if ($("w-bar").style.width !== pct) $("w-bar").style.width = pct;
@@ -158,14 +186,44 @@ class ProxonCard extends HTMLElement {
   }
 }
 
-// one room, like its tile on the page: − and + change the target (sent once, 0.6 s after the last tap), a tap opens its details
-class ProxonRoomCard extends ProxonCard {
-  static getConfigElement() { return document.createElement("proxon-room-card-editor"); }
-  static getStubConfig(hass) { const r = ((((((hass || {}).panels || {}).proxon || {}).config || {}).rooms || [])[0]) || {}; return { room: r.n ?? 1 }; }
+// a card with a target between − and +: shown at once, sent once 0.6 s after the last tap. _target() says what is set:
+// { id, value, min, max, step, send } or null; _draw() shows it
+class ProxonStepCard extends ProxonCard {
   setConfig(c) { this._cfg = { ...(c || {}) }; this._sig = ""; if (this._hass) this._render(); }
+  _stepHtml(label, less, more) { return `<div class="r-step" id="r-step"><button data-d="-1" aria-label="${less}">−</button><span><small id="r-l">${label}</small><b id="r-v">–</b></span><button data-d="1" aria-label="${more}">+</button></div>`; }
+  _stepWire() { this.shadowRoot.querySelectorAll(".r-step button").forEach(b => b.addEventListener("click", () => this._step(+b.dataset.d))); }
+  _value(g) {
+    const w = this._want;
+    if (w && (w.id !== g.id || Math.abs(g.value - w.v) < .01 || Date.now() - w.at > 8000)) this._want = null;
+    return this._want ? this._want.v : g.value;
+  }
+  _drawStep(g, text) {
+    const R = this.shadowRoot, v = g ? this._value(g) : NaN, ok = Number.isFinite(v), [dn, up] = R.querySelectorAll(".r-step button");
+    cardRoll(R.getElementById("r-v"), ok ? text(v) : "–");
+    cardAttr(dn, "disabled", !ok || v <= g.min); cardAttr(up, "disabled", !ok || v >= g.max);
+  }
+  _step(d) {
+    const g = this._target(), base = g ? this._value(g) : NaN; if (!Number.isFinite(base)) return;
+    const v = Math.min(g.max, Math.max(g.min, Math.round((base + d * g.step) / g.step) * g.step));
+    this._want = { id: g.id, v, at: Date.now() }; this._draw(); clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
+      this._want = { id: g.id, v, at: Date.now() };
+      g.send(v).catch(() => { this._want = null; this._render(); });
+    }, 600);
+  }
+  _clock(key) {  // "18:40" while the time of this sensor lies ahead, else null
+    const at = Date.parse((this._st(key) || {}).state);
+    return at > Date.now() ? new Date(at).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) : null;
+  }
+}
+
+// one room, like its tile on the page; a tap opens its details
+class ProxonRoomCard extends ProxonStepCard {
+  static getConfigElement() { return document.createElement("proxon-room-card-editor"); }
+  static getStubConfig(hass) { return { room: (cardRooms(hass)[0] || {}).n ?? 1 }; }
   getCardSize() { return 3; }
   getGridOptions() { return { columns: 6, rows: "auto", min_columns: 4 }; }
-  get _n() { return this._cfg.room ?? (((this._page || {}).config || {}).rooms || [{}])[0].n; }
+  get _n() { return this._cfg.room ?? (cardRooms(this._hass)[0] || {}).n; }
 
   _render() {
     if (!this._hass) return;
@@ -173,63 +231,136 @@ class ProxonRoomCard extends ProxonCard {
     if (sig !== this._sig) {
       this._sig = sig;
       this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style><ha-card class="rc">${state !== "ok" ? `<div class="miss">${state === "page" ? t.noPage : t.room.none}</div>` : `
-        <button class="r-top" id="r-open"><span class="r-n"><span id="r-name"></span><svg class="r-fl" id="r-fl" viewBox="0 0 28 37" role="img" aria-label="${t.room.heats}" hidden>
-          <path d="M14 0C20 12 28 16 26 28 24 37 4 37 2 28 0 19 8 14 14 0Z" fill="#ff6a2b"/><path d="M14 13C16 19 21 22 19 28 18 32 10 32 9 28 8 23 13 20 14 13Z" fill="#ffd166"/></svg></span><b class="r-t" id="r-t">–</b></button>
-        <div class="r-step"><button data-d="-1" aria-label="${t.room.colder}">−</button><span><small id="r-l">${t.room.target}</small><b id="r-v">–</b></span><button data-d="1" aria-label="${t.room.warmer}">+</button></div>`}</ha-card>`;
-      const R = this.shadowRoot;
-      R.querySelectorAll(".r-step button").forEach(b => b.addEventListener("click", () => this._step(+b.dataset.d)));
-      const open = R.getElementById("r-open"); if (open) open.addEventListener("click", () => this._more(`NBE${this._n}Thermostat`));
+        <button class="r-top" id="r-open"><span class="r-n"><span id="r-name"></span><svg class="r-fl" id="r-fl" viewBox="0 0 28 37" role="img" aria-label="${t.room.heats}" hidden>${CARD_FLAME}</svg></span><b class="r-t" id="r-t">–</b></button>
+        ${this._stepHtml(t.room.target, t.room.colder, t.room.warmer)}`}</ha-card>`;
+      this._stepWire();
+      const open = this.shadowRoot.getElementById("r-open"); if (open) open.addEventListener("click", () => this._more(`NBE${this._n}Thermostat`));
     }
     if (this._page) this._paint();
     if (state === "ok") this._draw();
   }
 
-  _draw() {
-    const t = this.t, R = this.shadowRoot, $ = id => R.getElementById(id), c = this._st(`NBE${this._n}Thermostat`), a = c.attributes, el = this._st(`NBE${this._n}Waermeelement`);
-    if (this._want && (Math.abs(a.temperature - this._want.v) < .01 || Date.now() - this._want.at > 8000)) this._want = null;
-    const ok = c.state !== "unavailable", v = this._want ? this._want.v : a.temperature, deg = (x, d) => (Number.isFinite(x) ? `${this._fmt(x, d)}°` : "–"), heat = ok && (el || {}).state === "heating";
-    const at = Date.parse((this._st(`NBE${this._n}WarmUm`) || {}).state);
-    cardSet($("r-name"), "textContent", this._cfg.name || (a.friendly_name || `NBE${this._n}`).replace(/^Proxon\s+(Demo\s+)?/, ""));
-    cardSet($("r-t"), "textContent", ok ? deg(a.current_temperature, 1) : "–"); cardSet($("r-v"), "textContent", ok ? deg(v, Number.isInteger(v) ? 0 : 1) : "–");
-    cardSet($("r-l"), "textContent", ok && at > Date.now() ? cardFill(t.room.at, { t: new Date(at).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) }) : t.room.target);
-    cardAttr($("r-fl"), "hidden", !heat); cardAttr(this, "heat", heat);
-    const [dn, up] = R.querySelectorAll(".r-step button"); cardAttr(dn, "disabled", !ok || v <= a.min_temp); cardAttr(up, "disabled", !ok || v >= a.max_temp);
+  _target() {
+    const c = this._st(`NBE${this._n}Thermostat`); if (!c || c.state === "unavailable") return null;
+    const a = c.attributes;
+    return { id: c.entity_id, value: a.temperature, min: a.min_temp, max: a.max_temp, step: a.target_temp_step || .5,
+      send: v => this._hass.callService("climate", "set_temperature", { entity_id: c.entity_id, temperature: v }) };
   }
-
-  _step(d) {
-    const c = this._st(`NBE${this._n}Thermostat`), a = c.attributes, step = a.target_temp_step || .5, base = this._want ? this._want.v : a.temperature;
-    if (!Number.isFinite(base)) return;
-    const v = Math.min(a.max_temp, Math.max(a.min_temp, Math.round((base + d * step) / step) * step));
-    this._want = { v, at: Date.now() }; this._draw(); clearTimeout(this._timer);
-    this._timer = setTimeout(() => {
-      this._want = { v, at: Date.now() };
-      this._hass.callService("climate", "set_temperature", { entity_id: c.entity_id, temperature: v }).catch(() => { this._want = null; this._render(); });
-    }, 600);
+  _draw() {
+    const t = this.t, $ = id => this.shadowRoot.getElementById(id), c = this._st(`NBE${this._n}Thermostat`), a = c.attributes, g = this._target();
+    const heat = !!g && (this._st(`NBE${this._n}Waermeelement`) || {}).state === "heating", at = g && this._clock(`NBE${this._n}WarmUm`);
+    cardSet($("r-name"), "textContent", this._cfg.name || cardRoomName(this._hass, this._n));
+    cardRoll($("r-t"), g && Number.isFinite(a.current_temperature) ? `${this._fmt(a.current_temperature, 1)}°` : "–");
+    cardSet($("r-l"), "textContent", at ? cardFill(t.room.at, { t: at }) : t.room.target);
+    cardAttr($("r-fl"), "hidden", !heat); cardAttr(this, "heat", heat);
+    this._drawStep(g, v => `${this._fmt(v, Number.isInteger(v) ? 0 : 1)}°`);
   }
 }
 
-class ProxonRoomCardEditor extends HTMLElement {
+// all rooms (or one floor) as room cards in a grid, under the names of the floors where there are several
+class ProxonRoomsCard extends ProxonCard {
+  static getConfigElement() { return document.createElement("proxon-rooms-card-editor"); }
+  static getStubConfig() { return { floor: "all" }; }
+  setConfig(c) { this._cfg = { floor: "all", ...(c || {}) }; this._sig = ""; if (this._hass) this._render(); }
+  getCardSize() { return 6; }
+  getGridOptions() { return { columns: "full", rows: "auto", min_columns: 6 }; }
+  _render() {
+    if (!this._hass) return;
+    const t = this.t, want = String(this._cfg.floor ?? "all"), rooms = cardRooms(this._hass).filter(r => this._st(`NBE${r.n}Thermostat`) && (want === "all" || String(r.floor) === want));
+    const floors = ["0", "1", "-1"].filter(f => rooms.some(r => String(r.floor) === f)), sig = JSON.stringify([!!this._page, rooms, this._hass.language]);
+    if (sig !== this._sig) {
+      this._sig = sig;
+      this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style>${!rooms.length ? `<ha-card><div class="miss">${this._page ? t.rooms.none : t.noPage}</div></ha-card>`
+        : floors.map(f => `${floors.length > 1 ? `<h3 class="rs-h">${t.rooms.floors[f]}</h3>` : ""}<div class="rs-g" data-f="${f}"></div>`).join("")}`;
+      this._cards = rooms.map(r => {
+        const e = document.createElement("proxon-room-card"); e.setConfig({ room: r.n });
+        this.shadowRoot.querySelector(`[data-f="${r.floor}"]`).append(e); return e;
+      });
+    }
+    if (this._page) this._paint();
+    this._cards.forEach(e => { e.hass = this._hass; });
+  }
+}
+
+// the hot water: the tank with its level, shower minutes and the target (the shower supply where the unit is set by it)
+class ProxonWaterCard extends ProxonStepCard {
+  static getConfigElement() { return document.createElement("proxon-water-card-editor"); }
+  static getStubConfig() { return {}; }
+  getCardSize() { return 4; }
+  getGridOptions() { return { columns: 6, rows: "auto", min_columns: 6 }; }
+  get _supply() { return this._on("DuschvorratModus") && !!this._st("DuschvorratSoll"); }
+
+  _render() {
+    if (!this._hass) return;
+    const t = this.t, h = t.hot, state = !this._page ? "page" : !this._st("WarmwasserIstTemperatur") ? "none" : "ok";
+    const set = !!this._st("SollWassertemperatur") || this._supply, sig = [state, set, this._supply, this._hass.language].join("|");
+    if (sig !== this._sig) {
+      this._sig = sig; this._set = set;
+      this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style><ha-card class="rc">${state !== "ok" ? `<div class="miss">${state === "page" ? t.noPage : h.none}</div>` : `
+        <button class="h-top" id="h-open"><span class="h-tank" aria-hidden="true"><i id="h-fill"></i></span>
+          <span class="h-facts"><span class="r-n"><span id="h-name"></span><svg class="r-fl" id="h-fl" viewBox="0 0 28 37" aria-hidden="true" hidden>${CARD_FLAME}</svg></span>
+            <b class="r-t" id="h-big">–</b><small id="h-sub"></small><small id="h-temps"><b id="h-mid">–</b> ${h.mid}<span id="h-low-w">, <b id="h-low">–</b> ${h.low}</span></small><small id="h-state"></small></span></button>
+        ${set ? this._stepHtml(this._supply ? h.supply : t.room.target, this._supply ? h.less : t.room.colder, this._supply ? h.more : t.room.warmer) : ""}`}</ha-card>`;
+      this._stepWire();
+      const open = this.shadowRoot.getElementById("h-open"); if (open) open.addEventListener("click", () => this._go());
+    }
+    if (this._page) this._paint();
+    if (state === "ok") this._draw();
+  }
+
+  _target() {
+    const s = this._st(this._supply ? "DuschvorratSoll" : "SollWassertemperatur"); if (!s) return null;
+    const a = s.attributes;
+    return { id: s.entity_id, value: parseFloat(s.state), min: Number(a.min), max: Number(a.max), step: Number(a.step) || 1,
+      send: v => this._hass.callService("number", "set_value", { entity_id: s.entity_id, value: v }) };
+  }
+  _draw() {
+    const t = this.t, h = t.hot, $ = id => this.shadowRoot.getElementById(id), min = v => `${this._fmt(v, 0)} min`, deg = v => (v === null ? "–" : `${this._fmt(v, 1)}°`);
+    const w = this._num("WarmwasserIstTemperatur"), low = this._num("WarmwasserUntenTemperatur"), sh = this._num("WarmwasserDuschminuten"), ch = this._num("WarmwasserLadezustand");
+    const rod = this._on("T300RelaisHeizstab"), heat = rod || this._on("T300RelaisKompressor"), full = heat && this._clock("WarmwasserVollUm");
+    cardSet($("h-name"), "textContent", this._cfg.name || t.water);
+    cardRoll($("h-big"), sh === null ? deg(w) : min(sh));
+    cardSet($("h-sub"), "textContent", sh === null ? h.mid : cardFill(h.shower, { t: this._fmt(((this._page.config || {}).shower || {}).temp ?? 40, 0) }));
+    cardAttr($("h-temps"), "hidden", sh === null && low === null); cardAttr($("h-low-w"), "hidden", low === null);
+    cardRoll($("h-mid"), deg(w)); cardRoll($("h-low"), deg(low));
+    cardSet($("h-state"), "textContent", heat ? [rod ? h.rod : h.pump, full ? cardFill(h.full, { t: full }).replace(/ /g, "\u00a0") : null].filter(Boolean).join(", ") : ch === null ? "" : cardFill(h.charge, { n: this._fmt(ch, 0) }));
+    cardAttr($("h-fl"), "hidden", !heat); cardAttr(this, "charging", heat);
+    const move = `translateY(${(100 - Math.max(0, Math.min(100, ch ?? (w === null ? 0 : (w - 20) / 35 * 100)))).toFixed(1)}%)`;
+    if ($("h-fill").style.transform !== move) $("h-fill").style.transform = move;
+    if (this._set) this._drawStep(this._target(), v => (this._supply ? min(v) : `${this._fmt(v, Number.isInteger(v) ? 0 : 1)}°`));
+  }
+}
+
+const cardRooms = hass => (((((hass || {}).panels || {}).proxon || {}).config || {}).rooms) || [];
+const cardRoomName = (hass, n) => {
+  const id = ((((hass.panels || {}).proxon || {}).config || {}).entities || {})[`NBE${n}Thermostat`];
+  return (((hass.states[id] || {}).attributes || {}).friendly_name || `NBE${n}`).replace(/^Proxon\s+(Demo\s+)?/, "");
+};
+// the editor of a card: form(hass, t, config) gives { schema, labels, data }; clean() turns the form's values into the config
+const cardEditor = (form, clean = c => c) => class extends HTMLElement {
   setConfig(c) { this._cfg = { ...(c || {}) }; this._draw(); }
   set hass(h) { this._hass = h; this._draw(); }
   _draw() {
     if (!this._hass || !this._cfg) return;
-    const t = CARD_TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"].room, page = (((this._hass.panels || {}).proxon || {}).config) || {};
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", e => {
-        const { room, name } = { ...this._cfg, ...e.detail.value }, next = { ...this._cfg, room: Number(room) };
-        if (name) next.name = name; else delete next.name;
+        const next = clean({ ...this._cfg, ...e.detail.value }); if (!next.name) delete next.name;
         this._cfg = next; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: next }, bubbles: true, composed: true }));
       });
       this.appendChild(this._form);
     }
-    const label = n => ((((this._hass.states[(page.entities || {})[`NBE${n}Thermostat`]] || {}).attributes || {}).friendly_name) || `NBE${n}`).replace(/^Proxon\s+(Demo\s+)?/, "");
-    this._form.hass = this._hass;
-    this._form.schema = [{ name: "room", selector: { select: { mode: "dropdown", options: (page.rooms || []).map(r => ({ value: String(r.n), label: label(r.n) })) } } }, { name: "name", selector: { text: {} } }];
-    this._form.computeLabel = s => (s.name === "room" ? t.pick : t.title);
-    this._form.data = { ...this._cfg, room: String(this._cfg.room ?? "") };
+    const f = form(this._hass, CARD_TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"], this._cfg);
+    this._form.hass = this._hass; this._form.schema = f.schema; this._form.computeLabel = x => f.labels[x.name]; this._form.data = f.data;
   }
-}
+};
+const ProxonRoomCardEditor = cardEditor((hass, t, c) => ({ labels: { room: t.room.pick, name: t.room.title }, data: { ...c, room: String(c.room ?? "") },
+  schema: [{ name: "room", required: true, selector: { select: { mode: "dropdown", options: cardRooms(hass).map(r => ({ value: String(r.n), label: cardRoomName(hass, r.n) })) } } }, { name: "name", selector: { text: {} } }] }),
+c => ({ ...c, room: Number(c.room) }));
+const ProxonRoomsCardEditor = cardEditor((hass, t, c) => ({ labels: { floor: t.rooms.pick }, data: { ...c, floor: String(c.floor ?? "all") },
+  schema: [{ name: "floor", required: true, selector: { select: { mode: "dropdown", options: [{ value: "all", label: t.rooms.all },
+    ...["0", "1", "-1"].filter(f => cardRooms(hass).some(r => String(r.floor) === f)).map(f => ({ value: f, label: t.rooms.floors[f] }))] } } }] }));
+const ProxonWaterCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.hot.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
 
 const CARD_CSS = `
 :host { --px-accent: #125c4f; display: block; }
@@ -277,6 +408,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .fan button:not(:disabled):not([aria-pressed="true"]):hover { color: var(--px-accent); }
 }
 @media (prefers-reduced-motion: reduce) { .fan button, .bar i { transition: none; } }
+.roll { display: inline-block; clip-path: inset(0 -.08em); } .roll > span { display: inline-block; position: relative; }
+.roll > span::before { content: attr(data-o); position: absolute; left: 0; top: -100%; } .roll.down > span::before { top: 100%; }
+/* all rooms */
+.rs-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+@media (max-width: 600px) { .rs-g { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; } }
+.rs-h { margin: 16px 4px 8px; font-size: 1rem; font-weight: 600; color: var(--primary-text-color); } .rs-h:first-of-type { margin-top: 0; }
+/* the hot water: the tank left, its values right */
+.h-top { display: flex; align-items: stretch; gap: 16px; min-width: 0; }
+.h-tank { flex: none; align-self: center; position: relative; width: clamp(72px, 30%, 96px); aspect-ratio: 1 / 2.1; border-radius: 48px; background: var(--px-track, rgba(127,127,127,.15)); overflow: hidden; }
+.h-tank i { position: absolute; inset: 0; background: linear-gradient(0deg, #1c64ad, #3a8fd6 55%, #6cb8ea); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+:host([dark]) .h-tank i { background: linear-gradient(0deg, #123f6e, #2466a3 55%, #4a95d2); }
+.h-facts { position: relative; z-index: 1; display: grid; align-content: center; gap: 2px; min-width: 0; flex: 1; }
+.h-facts small { font-size: .8125rem; line-height: 1.35; color: var(--px-fg2, var(--secondary-text-color)); } .h-facts small b { font-weight: 600; color: var(--px-fg); font-variant-numeric: tabular-nums; }
+.h-facts [hidden] { display: none; }
+@media (hover: hover) { .h-top:hover .r-t { color: var(--px-accent); } }
+@media (prefers-reduced-motion: reduce) { .h-tank i { transition: none; } }
 /* the room card */
 .rc { gap: 10px; align-content: space-between; }
 .r-top { display: grid; gap: 4px; min-width: 0; }
@@ -284,7 +431,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .r-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .r-fl { height: 22px; stroke: none; } .r-fl[hidden] { display: none; }
 .r-t { font-size: 2.125rem; line-height: 1.05; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.r-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.r-step { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .r-step button { flex: none; width: 44px; height: 44px; border-radius: 50%; text-align: center; font-size: 1.25rem; background: var(--px-tile, rgba(127,127,127,.1)); transition: transform .12s, box-shadow .16s, color .16s; }
 .r-step button:disabled { opacity: .35; cursor: default; }
 .r-step button:not(:disabled):active { transform: scale(.94); }
@@ -312,8 +459,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="soft"]) .r-step button:disabled { box-shadow: none; }
 :host([look="soft"]) .r-step button:not(:disabled):active { box-shadow: inset 2px 2px 5px #14202d4d; }
 @media (hover: hover) { :host([look="soft"]) .r-step button:not(:disabled):hover { color: var(--px-cap-ink); } }
-:host([look="soft"][heat]) ha-card { background: radial-gradient(120% 95% at 50% 112%, #ff6a2bc7, #ff6a2b61 38%, transparent 72%), linear-gradient(145deg, var(--px-up), var(--px-dn)); box-shadow: 4px 5px 14px #0000002e, 0 10px 28px -6px #ff6a2b8c, inset 1px 1px 0 var(--px-rim); }
-:host([look="soft"]) .r-fl { filter: drop-shadow(0 0 7px #ff6a2bcc); }
+:host([look="soft"][heat]) ha-card { background: radial-gradient(130% 105% at 50% 110%, #ff6a2b, #ff6a2b94 40%, transparent 78%), linear-gradient(145deg, var(--px-up), var(--px-dn)); box-shadow: 4px 5px 14px #0000002e, 0 10px 36px -2px #ff6a2bd9, inset 1px 1px 0 var(--px-rim); }
+:host([look="soft"]) .h-tank { box-shadow: 0 0 0 5px var(--px-dn), 5px 6px 10px 3px var(--px-hi), -2px -2px 6px 4px var(--px-lo); margin: 5px; transition: box-shadow .9s; }
+:host([look="soft"]) .h-tank::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 3px 3px 8px #14202d59; }
+:host([look="soft"][charging]) .h-tank { box-shadow: 0 0 0 5px var(--px-dn), 0 10px 34px 11px #ff6a2bd9, -2px -2px 6px 4px var(--px-lo); }
+:host([look="soft"][charging]) .h-tank::after { background: radial-gradient(140% 42% at 50% 104%, #ff6a2b, #ff6a2b8c 45%, transparent 100%); }
+:host([look="desk"]) .h-tank { border-radius: 4px; border: 1px solid var(--px-line); }
+:host([look="desk"]) .h-tank i { background: color-mix(in srgb, var(--px-accent) 62%, var(--px-line)); } :host([look="desk"]) .h-facts small { font-family: var(--px-mono); font-size: .75rem; }
+:host([look="soft"]) .r-fl { filter: drop-shadow(0 0 10px #ff6a2b); }
 :host([look="desk"]) { --px-track: var(--px-line); --px-fg: #111619; --px-fg2: #4b555d; --px-tile: transparent; --px-line: #c9d0d5; --px-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
 :host([look="desk"][dark]) { --px-fg: #e8edf0; --px-fg2: #a3afb8; --px-line: #262d33; }
 :host([look="desk"]) ha-card { background: #f6f7f8; border: 1px solid var(--px-line); border-radius: 6px; box-shadow: none; }
@@ -363,14 +516,13 @@ class ProxonCardEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get("proxon-card")) customElements.define("proxon-card", ProxonCard);
-if (!customElements.get("proxon-card-editor")) customElements.define("proxon-card-editor", ProxonCardEditor);
-if (!customElements.get("proxon-room-card")) customElements.define("proxon-room-card", ProxonRoomCard);
-if (!customElements.get("proxon-room-card-editor")) customElements.define("proxon-room-card-editor", ProxonRoomCardEditor);
+for (const [type, cls] of Object.entries({ "proxon-card": ProxonCard, "proxon-card-editor": ProxonCardEditor, "proxon-room-card": ProxonRoomCard, "proxon-room-card-editor": ProxonRoomCardEditor,
+  "proxon-rooms-card": ProxonRoomsCard, "proxon-rooms-card-editor": ProxonRoomsCardEditor, "proxon-water-card": ProxonWaterCard, "proxon-water-card-editor": ProxonWaterCardEditor }))
+  if (!customElements.get(type)) customElements.define(type, cls);
 window.customCards = window.customCards || [];
-for (const [type, room] of [["proxon-card", false], ["proxon-room-card", true]]) {
+for (const [type, part] of [["proxon-card", null], ["proxon-room-card", "room"], ["proxon-rooms-card", "rooms"], ["proxon-water-card", "hot"]]) {
   if (window.customCards.some(c => c.type === type)) continue;
-  const de = (navigator.language || "").startsWith("de"), text = CARD_TEXT[de ? "de" : "en"], own = room ? text.room : text;
+  const de = (navigator.language || "").startsWith("de"), text = CARD_TEXT[de ? "de" : "en"], own = part ? text[part] : text;
   window.customCards.push({ type, name: own.name, description: own.desc, preview: true,
     documentationURL: de ? "https://github.com/Olf1337/ha-proxon-control#dashboard-karte" : "https://github.com/Olf1337/ha-proxon-control/blob/main/README.en.md#dashboard-card" });
 }
