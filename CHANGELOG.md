@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Demo: the health check no longer warns about frequent compressor starts and defrosts. New README pictures.
+**New in 2.3.0:** contains everything from 2.3.0b0: new look "Relief" replaces Liquid Glass and Soft and is the default (Control desk and Tile wall stay), with a colour of your choice: green, blue, copper or raspberry. New dashboard cards: room, all rooms, hot water, energy. Heating rooms and the charging tank glow, in all looks. Wall tablet: the tank with its level and shower minutes. The boost button shimmers while it is on, temperatures and targets roll to the new value (not with reduced motion), darker small text in light mode. Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall. Demo: the health check no longer warns about frequent compressor starts and defrosts. New README pictures.
 
 **New in 2.3.0b0 (beta):** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, copper, raspberry). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. New dashboard cards "Proxon rooms" (all rooms or one floor) and "Proxon hot water" (tank level, shower minutes, target; glows while heating up). New dashboard card "Proxon energy": today's electricity and heat, COP, the last seven days with the hot water's part. Heating rooms and the charging tank glow in the control desk and the tile wall too (page, wall tablet, cards). Wall tablet: the tank with its level and shower minutes, glows while heating up. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value, on the dashboard cards too (not with reduced motion). Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall.
 
@@ -346,10 +346,25 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.3.0
 
-- Demo: Gesundheitscheck meldet nicht mehr zu häufige Kompressor-Starts und Abtauungen.
-- README: neue Bilder, dazu eines der Dashboard-Karten.
+Enthält alles aus 2.3.0b0:
+
+- Neues Design „Relief“: ersetzt Liquid Glass und Soft und ist der Standard, der Wechsel geht automatisch. Leitstand und Kachelwand bleiben
+- Farbe für Relief wählbar unter „Darstellung“: Grün, Blau, Kupfer oder Himbeere
+- Heizende Räume und der ladende Speicher glühen, in allen Designs
+- „Intensivlüftung“ schimmert blau, solange sie läuft
+- Temperaturen und Sollwerte rollen auf den neuen Wert (nicht bei „Bewegung reduzieren“)
+- Kleine Texte im hellen Modus dunkler, besser lesbar
+- Neue Dashboard-Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +
+- Neue Dashboard-Karte „Proxon Räume“: alle Räume, auf Wunsch nur ein Stockwerk
+- Neue Dashboard-Karte „Proxon Warmwasser“: Füllstand, Duschminuten, Soll
+- Neue Dashboard-Karte „Proxon Energie“: Strom und Wärme von heute, COP, sieben Tage mit Warmwasser-Anteil
+- Wand-Tablet: Speicher mit Füllstand und Duschminuten
+- Behoben: Leitstand auf dem Handy ließ sich teils seitlich verschieben
+- Behoben: Wand-Tablet nutzte in der Kachelwand nicht die volle Breite
+- Behoben: Demo: Gesundheitscheck meldet nicht mehr zu häufige Kompressor-Starts und Abtauungen
+- README: neue Bilder, dazu eines der Dashboard-Karten
 
 ### Neu in Version 2.3.0b0 (Beta)
 
