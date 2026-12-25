@@ -262,7 +262,15 @@ def check(page, data: dict) -> dict:
       const to = v => {{ h.states = {{ ...h.states, [id]: {{ ...h.states[id], attributes: {{ ...a, current_temperature: v }} }} }}; p.hass = {{ ...h }}; }};
       to(21.4); await new Promise(z => setTimeout(z, 700)); to(21.6);
       out.roll = [room.textContent, room.querySelectorAll('.roll').length]; await new Promise(z => setTimeout(z, 700));
-      out.settled = [room.textContent, room.children.length]; h.states = was; p.hass = {{ ...h }}; return out; }}""")
+      out.settled = [room.textContent, room.children.length];
+      // the same in the room's window: the reading and the target (a tap on +); nothing rolls while it opens
+      const n = [...p._rooms.keys()].find(k => p.id(`NBE${{k}}Thermostat`) === id), rolls = e => e.querySelectorAll('.roll').length; p._sheetRoom(n, null);
+      const now = s.getElementById('r-now'), goal = s.getElementById('rt-out'); out.sheet = [rolls(now) + rolls(goal), s.getElementById('r-sub').textContent];
+      await new Promise(z => setTimeout(z, 500)); to(21.9); out.sheet.push(now.textContent, rolls(now)); const g0 = goal.textContent;
+      s.getElementById('rt-up').click(); out.sheet.push(goal.textContent !== g0, rolls(goal)); await new Promise(z => setTimeout(z, 520));
+      out.sheet.push(now.children.length + goal.children.length);
+      clearTimeout(p._roomTimers.get(n)); p._roomTimers.delete(n); p._pending.delete(n); p._closeSheet(); await new Promise(z => setTimeout(z, 400));
+      h.states = was; p.hass = {{ ...h }}; return out; }}""")
     # the look "Leitstand" (control desk): its own home view - the page's diagram moved into the middle field, the air,
     # hot water and rooms as fields with their own controls; back in its card in the other looks; an unchanged update changes
     # nothing in the desk (iOS resets the scroll position on relayouts)
@@ -673,6 +681,21 @@ def check(page, data: dict) -> dict:
         p.hass = {{ ...window.hassFake }}; await new Promise(z => setTimeout(z, 100));
         return out; }}""")
     # the wall tablet view (?kiosk): a second panel built with the query, the page's own parts hidden, the level stepped, the heater
+    # one state everywhere, a real minus sign, whole numbers for speeds and ppm, the switch of all heaters halfway
+    r["polish"] = js("""() => {
+        const P = window.panel, R = P.shadowRoot, q = id => R.getElementById(id), out = {}, health = P._health, hs = P._hass;
+        const plain = { ...hs.states }, w = P.id('FilterRestStunden_warning'); if (w && plain[w]) plain[w] = { ...plain[w], state: 'off' };
+        P._health = () => [{ k: 'starts', lvl: 'warn', v: '' }]; P.hass = { ...hs, states: plain }; out.warn = [q('c-ok').textContent, q('hero-h').textContent, P._head];
+        P._health = () => []; P.hass = { ...hs, states: plain }; out.ok = [q('c-ok').textContent, q('hero-h').textContent];
+        P._health = health; P.hass = hs;
+        const said = (state, unit) => P._said({ state, attributes: { unit_of_measurement: unit } });
+        out.said = [P.fmt(-1.24), said('4177.0', 'rpm'), said('630.0', 'ppm'), said('unavailable', 'W'), said('-3', '°C')];
+        const sw = q('allel-sw'), rooms = [...P._rooms.keys()].map(n => P._room(n)).filter(Boolean), all = P.id('WaermeelementeAlle');
+        const set = n => { const st = { ...hs.states, [all]: { ...hs.states[all], state: n === rooms.length ? 'on' : 'off' } };
+            rooms.forEach((r, i) => { st[r.entity] = { ...st[r.entity], state: i < n ? 'heat' : 'auto' }; }); P.hass = { ...hs, states: st };
+            return [q('allel-sw').classList.contains('part'), q('allel-sw').getAttribute('aria-checked')]; };
+        out.part = sw ? [set(0), set(1), set(rooms.length), rooms.length] : null; P.hass = hs;
+        return out; }""")
     r["kiosk"] = js("""async () => {
         const el = document.createElement('proxon-panel'); el.kiosk = true; el.narrow = false; el.panel = { config: window.panelConfig }; el.hass = window.hassFake;
         document.body.appendChild(el); await new Promise(z => setTimeout(z, 150));
@@ -688,6 +711,11 @@ def check(page, data: dict) -> dict:
         out.glow = rel && hs.states[rel] ? [glow('on'), glow('off')] : null; el.hass = hs;
         window.calls = []; (+out.lv >= 4 ? q('k-dn') : q('k-up')).click(); q('k-rod').click(); await new Promise(z => setTimeout(z, 50));
         out.calls = window.calls.map(c => [c[0], c[1], c[2].entity_id === el.id('Luefterstufe') ? 'level' : c[2].entity_id === el.id('E-Heizstab') ? 'rod' : '?']);
+        // at night: dimmed and dark, also with a light theme; a tap lifts the dimming only
+        const look = () => [el.hasAttribute('dim'), el.hasAttribute('dark')];
+        el._kNight = () => true; el._kWake = 0; el._updateKiosk(); out.night = [look()]; el.hass = { ...hs }; out.night.push(look());
+        el.dispatchEvent(new PointerEvent('pointerdown')); out.night.push(look());
+        el._kNight = () => false; el._updateKiosk(); out.night.push(look());
         el.remove();
         out.normal = !window.panel.hasAttribute('kiosk') && getComputedStyle(window.panel.shadowRoot.getElementById('kiosk')).display === 'none';
         return out; }""")

@@ -115,6 +115,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         li = r["life"]
         assert li["colors"] == ["#125c4f", "#0b53ae", "#8a3a0c", "#a01548"] and li["tank"] in (None, [True, False]), f"{width}: colour and tank {li}"
         assert li["roll"][0] == li["settled"][0] == "21,6" and li["roll"][1] == 1 and li["settled"][1] == 0, f"{width}: rolling figures {li}"
+        sh = li["sheet"]
+        assert sh[0] == 0 and sh[1].startswith("Jetzt 21,6°") and sh[2:5] == ["21,9°", 1, True] and sh[5] >= 1 and sh[6] == 0, f"{width}: rolling figures in the room's window {li}"
         dk = r["desk"]
         assert dk["on"] and dk["top"] == "none" and dk["supply"].startswith("46") and dk["water"][0].isdigit(), f"{width}: desk {dk}"
         assert dk["channels"] == dk["rooms"] > 0 and dk["overflow"] <= 0 and dk["level"] == [3], f"{width}: desk {dk}"
@@ -190,6 +192,11 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hs[9].endswith("von 14") and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
         k = r["kiosk"]
         assert k["on"] and ":" in k["time"] and "Lüftung Stufe" in k["line"] and "Außen" in k["sub"] and not k["head"] and not k["home"], f"{width}: kiosk {k}"
+        assert k["night"] == [[True, True], [True, True], [False, True], [False, False]], f"{width}: kiosk at night {k}"
+        po = r["polish"]
+        assert po["warn"] == ["1 Punkt prüfen", "1 Punkt prüfen.", "1 Punkt prüfen."] and po["ok"][1] == "Alles läuft.", f"{width}: one state everywhere {po}"
+        assert po["said"] == ["−1,2", "4.177 U/min", "630 ppm", "unavailable", "−3"], f"{width}: values as text {po}"
+        assert po["part"] is None or po["part"][:3] == [[False, "false"], [True, "false"], [False, "true"]], f"{width}: some rooms on {po}"
         assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
         assert k["tank"][0].startswith("translateY(") and any(c.isdigit() for c in k["tank"][1]) and k["tank"][2] and k["glow"] in (None, [True, False]), f"{width}: kiosk tank {k}"
@@ -210,7 +217,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         ru = r["runs"]
         assert ru["none"] == [False, True, 0] and ru["shown"] == 3 and ru["all"] == 7, f"{width}: hot water log {ru}"
         assert "41°" in ru["list"][0] and "30 min" in ru["list"][0] and ru["list"][1].endswith("kWh") and "6" in ru["sub"] and "5" in ru["hint"], f"{width}: hot water log {ru}"
-        assert ru["bars"] == 2 and "12" in ru["tip"] and "20 min" in ru["tip"] and "-2" in ru["note"] and ru["empty"] == [True, True], f"{width}: run profile {ru}"
+        assert ru["bars"] == 2 and "12" in ru["tip"] and "20 min" in ru["tip"] and "−2" in ru["note"] and ru["empty"] == [True, True], f"{width}: run profile {ru}"
         tr_ = r["trial"]
         assert tr_["setup"][0] == ["Lüftung", "Warmwasser", "Nachtabsenkung"] and tr_["setup"][1:] == ["Stufe 1", "Stufe 3", "44°"], f"{width}: savings test {tr_}"
         assert tr_["call"] == ["start_savings_test", {"kind": "water", "value": 44}] and "Wochenprogramm" in tr_["block"], f"{width}: savings test {tr_}"

@@ -5,6 +5,21 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Fixed in the new design:
+- Control desk on a phone: the bar at the bottom is no longer see-through
+- Wall tablet at night: dark look also with a light theme; a tap lifts the dimming, the page stays dark
+- "1 point to check" now also in the tile wall and on the wall tablet instead of "All good"; a tap on the tile wall's headline opens the health check
+- Tile wall: large energy figures no longer touch the line below
+- History charts: "now" no longer covers the highest value
+- Real minus signs; speeds, ppm, watts and percent without decimals in the favourite values
+- Relief: day arrows and fan level look like the other keys
+- Control desk on the wall tablet: square buttons and its own font
+- Larger tap areas on a phone (close, switches, operating mode, day arrows)
+- Small orange and blue text easier to read in light Control desk and Tile wall
+- "All heating elements": switch in the middle while only some rooms are on
+- Year and month in review: figures with their names
+- Room window: temperature and target roll like on the tiles
+
 **New in 2.3.0:** contains everything from 2.3.0b0: new look "Relief" replaces Liquid Glass and Soft and is the default (Control desk and Tile wall stay), with a colour of your choice: green, blue, copper or raspberry. New dashboard cards: room, all rooms, hot water, energy. Heating rooms and the charging tank glow, in all looks. Wall tablet: the tank with its level and shower minutes. The boost button shimmers while it is on, temperatures and targets roll to the new value (not with reduced motion), darker small text in light mode. Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall. Demo: the health check no longer warns about frequent compressor starts and defrosts. New README pictures.
 
 **New in 2.3.0b0 (beta):** New look "Relief" replaces Liquid Glass and Soft and is the default (whoever had one of them switches automatically; Control desk and Tile wall stay as they are): domed cards and buttons with a fine bright edge; the open tab, switches, − and + are bright keys in wells, the tab's key glides to its new place, keys press in when tapped; a room's target sits in a well between its two keys; heating rooms glow orange from below; ventilation picture, tank and charts are set into their cards; light and shadow follow the mouse; darker small text and accent colour in light mode. Applies to all tabs, windows and the dashboard card; announced in the news tour. Relief's colour can be chosen under "Look" (green, blue, copper, raspberry). New dashboard card "Proxon room": one room with temperature, target, − and +, glows while heating. New dashboard cards "Proxon rooms" (all rooms or one floor) and "Proxon hot water" (tank level, shower minutes, target; glows while heating up). New dashboard card "Proxon energy": today's electricity and heat, COP, the last seven days with the hot water's part. Heating rooms and the charging tank glow in the control desk and the tile wall too (page, wall tablet, cards). Wall tablet: the tank with its level and shower minutes, glows while heating up. The tank glows from below while it is heated, a blue shimmer runs over the boost button while it is on. Temperatures and targets roll to their new value, on the dashboard cards too (not with reduced motion). Fixed: the control desk on a phone could be moved sideways; the wall tablet didn't use the full width with the tile wall.
@@ -345,6 +360,22 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Leitstand am Handy: Die Leiste unten ist nicht mehr durchsichtig
+- Wand-Tablet nachts: dunkles Design auch bei hellem Thema; ein Tipp hebt nur die Abdunklung auf
+- „1 Punkt prüfen“ steht jetzt auch in der Kachelwand und auf dem Wand-Tablet statt „Alles läuft.“; ein Tipp auf die Überschrift der Kachelwand öffnet den Gesundheitscheck
+- Kachelwand: Große Energiewerte berühren die Zeile darunter nicht mehr
+- Verlaufskurven: „jetzt“ verdeckt den Höchstwert nicht mehr
+- Echte Minuszeichen; Drehzahl, ppm, Watt und Prozent bei den Lieblingswerten ohne Nachkommastellen
+- Relief: Tagespfeile und Lüfterstufe sehen aus wie die übrigen Tasten
+- Leitstand auf dem Wand-Tablet: eckige Knöpfe und eigene Schrift
+- Größere Tippflächen am Handy (Schließen, Schalter, Betriebsart, Tagespfeile)
+- Kleine orange und blaue Texte im hellen Leitstand und in der hellen Kachelwand besser lesbar
+- „Alle Wärmeelemente“: Schalter in der Mitte, solange nur ein Teil der Räume an ist
+- Jahres- und Monatsrückblick: Zahlen mit Bezeichnung
+- Raum-Fenster: Temperatur und Sollwert rollen wie auf den Kacheln
 
 ### Neu in Version 2.3.0
 

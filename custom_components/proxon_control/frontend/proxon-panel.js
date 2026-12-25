@@ -194,7 +194,7 @@ const TEXT = {
         ["Dashboard-Karte", "„Proxon“ für eigene Dashboards: Betrieb, Temperaturen, Lüfterstufe, Warmwasser. Dashboard bearbeiten → Karte hinzufügen → Proxon."],
         ["Verbindung prüfen", "Prüft Heimnetz und Proxon-Server einzeln, mit Tipps. Geräte & Dienste → Proxon Control → Neu konfigurieren."],
         ["Wochen-Ausblick und Assist", "Strom und Wärme der nächsten 7 Tage aus der Wettervorhersage, unter Energie. Und Assist versteht z. B. „Wie lange kann ich noch duschen?“ oder „Stelle die Lüftung auf Stufe 3“."]] },
-    yr: { label: "Jahresrückblick", title: "Dein Jahr {y}", open: "Ansehen", since: "seit {d}, {n} {n|Tag|Tage}", none: "Der Rückblick füllt sich mit jedem Tag. Ab einer Woche gibt es ihn.",
+    yr: { label: "Jahresrückblick", title: "Dein Jahr {y}", open: "Ansehen", sHeat: "Wärme", sCold: "kältester Tag", since: "seit {d}, {n} {n|Tag|Tage}", none: "Der Rückblick füllt sich mit jedem Tag. Ab einer Woche gibt es ihn.",
       cover: "mit deiner Proxon", heat: "Wärme ins Haus", gasEq: "so viel wie etwa {g} m³ Erdgas", cop: "Jahres-COP {c}", copSub: "aus 1 kWh Strom wurden {c} kWh Wärme",
       bestMonth: "bester Monat: {m} mit COP {c}", money: "Strom und Kosten", power: "Strom der Anlage", from: "ab {m}", cost: "Stromkosten {v}",
       gas: "Mit Wärme zu {p} ct/kWh (Vergleichspreis) hätte das {v} gekostet", less: "{v} weniger", noCmp: "Mit einem Vergleichspreis Wärme in den Einstellungen steht hier der Vergleich, z. B. mit Gas.",
@@ -465,7 +465,7 @@ const TEXT = {
         ["Dashboard card", "“Proxon” for your own dashboards: operation, temperatures, fan level, hot water. Edit dashboard → Add card → Proxon."],
         ["Check the connection", "Tests the home network and the Proxon server one by one, with tips. Devices & services → Proxon Control → Reconfigure."],
         ["Week ahead and Assist", "Power and heat of the next 7 days from the weather forecast, under Energy. And Assist understands e.g. “How long can I shower?” or “Set the ventilation to level 3”."]] },
-    yr: { label: "Year in review", title: "Your {y}", open: "View", since: "since {d}, {n} {n|day|days}", none: "The review fills up day by day. It is ready after a week.",
+    yr: { label: "Year in review", title: "Your {y}", open: "View", sHeat: "heat", sCold: "coldest day", since: "since {d}, {n} {n|day|days}", none: "The review fills up day by day. It is ready after a week.",
       cover: "with your Proxon", heat: "Heat for the house", gasEq: "about as much as {g} m³ of natural gas", cop: "Year COP {c}", copSub: "1 kWh of power became {c} kWh of heat",
       bestMonth: "Best month: {m} with COP {c}", money: "Power and cost", power: "Power of the unit", from: "from {m}", cost: "Power cost {v}",
       gas: "Heat at {p} ct/kWh (compare price) would have cost {v}", less: "{v} less", noCmp: "With a heat price to compare in the settings, the comparison (e.g. with gas) shows here.",
@@ -695,7 +695,7 @@ function rollText(el, v) {
   if (old === s) return;
   el.textContent = s;
   if (reduceMotion.matches || document.hidden || !/\d/.test(old) || !/\d/.test(s) || !el.offsetWidth) return;
-  const val = x => Number(x.replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], off = b.length - a.length, runs = [];
+  const val = x => Number(x.replace("−", "-").replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], off = b.length - a.length, runs = [];
   const parts = b.map((ch, i) => {
     const o = a[i - off];
     if (!/\d/.test(ch) || !/\d/.test(o || "") || o === ch) return ch;
@@ -715,6 +715,11 @@ function setVar(el, k, v) { const s = String(v); if (el && el.style.getPropertyV
 // el.pxHtml = "...": writes innerHTML only when the markup changed (the browser's own serialisation differs from what was
 // written, e.g. &nbsp;, so the last written markup is kept and compared instead)
 Object.defineProperty(Element.prototype, "pxHtml", { configurable: true, set(v) { const s = v == null ? "" : String(v); if (this._pxHtml !== s) { this._pxHtml = s; this.innerHTML = s; } } });
+// "now" in a chart: its line and the word above it; late in the evening the highest and lowest value (lim) stand at the same
+// place on the right: the word then ends left of them and the line runs between them
+const nowMark = (cx, x0, w, text, lim) => { const end = x0 + w - lim.length * (innerWidth <= 600 ? 12 : 6.5) - 6, late = cx + 18 > end, X = cx.toFixed(1);
+  return `<line class="nowl" x1="${X}" y1="${late ? 34 : 22}" x2="${X}" y2="${late ? 106 : 128}"/>`
+    + (late ? `<text x="${end.toFixed(1)}" y="16" text-anchor="end">${text}</text>` : `<text x="${Math.max(cx, x0 + 14).toFixed(1)}" y="16" text-anchor="middle">${text}</text>`); };
 function setVal(el, v) { if (el && el.value !== v) el.value = v; }
 function tempTint(temp, dark) {
   if (typeof temp !== "number") return "";
@@ -757,10 +762,10 @@ const STYLE = `
 :host {
   /* the page's text sizes: nothing else, nothing below 12px (Home Assistant's rem is 14px, not 16) */
   --fs-xs: 12px; --fs-s: 13px; --fs-m: 14px; --fs-l: 16px; --fs-xl: 19px; --fs-2xl: 22px; --fs-3xl: 28px; --fs-4xl: 34px;
-  --on-accent: #fff; --ink-max: #000; --on-dark-14: rgba(255,255,255,.14); --veil: rgba(8,14,22,.55); --shade-08: rgba(0,0,0,.08); --shade-12: rgba(0,0,0,.12); --shade-18: rgba(0,0,0,.18); --shade-20: rgba(0,0,0,.2); --shade-25: rgba(0,0,0,.25); --shade-30: rgba(0,0,0,.3); --on-dark-90: rgba(255,255,255,.9); --on-dark-88: rgba(255,255,255,.88);
+  --on-accent: #fff; --ink-max: #000; --veil: rgba(8,14,22,.55); --shade-08: rgba(0,0,0,.08); --shade-12: rgba(0,0,0,.12); --shade-18: rgba(0,0,0,.18); --shade-20: rgba(0,0,0,.2); --shade-30: rgba(0,0,0,.3); --on-dark-90: rgba(255,255,255,.9); --on-dark-88: rgba(255,255,255,.88);
   --bg: #eef1f4; --surface: rgba(255,255,255,.78); --surface-solid: #fff; --line: rgba(20,32,45,.08); --fg: #14202d; --fg-2: #586675;
   --fg-3: #5f6b77; --accent: #187566; --fresh: #3b8fd9; --supply: #e08a3c; --extract: #c26d7e; --exhaust: #8b97a4; --cold: #3b82d6;
-  --fine: #1f9d6c; --ok-fill: #1a855b; --warm: #d8602f; --flame: #ff6a2b; --water-hot: #f07a3a; --water-cool: #f6c79a; --danger: #d64545;
+  --warm-ink: var(--warm); --cold-ink: var(--cold); --fine: #1f9d6c; --ok-fill: #1a855b; --warm: #d8602f; --flame: #ff6a2b; --water-hot: #f07a3a; --danger: #d64545;
   --tank-deep: #1c64ad; --tank-mid: #3a8fd6; --tank-top: #6cb8ea;
   --scrim: rgba(10,18,28,.32); --shadow: 0 1px 2px rgba(20,32,45,.06), 0 8px 24px rgba(20,32,45,.06); --sheet-shadow: 0 -10px 40px rgba(10,18,28,.18);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -771,7 +776,7 @@ const STYLE = `
 :host([dark]) {
   --bg: #0e1318; --surface: rgba(28,35,43,.78); --surface-solid: #1c232b; --line: rgba(255,255,255,.07); --fg: #eef2f5; --fg-2: #a3afbb;
   --fg-3: #8d99a6; --accent: #3cc3ab; --fresh: #5aa8ec; --supply: #f0a056; --extract: #d98a9a; --exhaust: #7d8a97; --cold: #5c9ceb;
-  --fine: #3cc08a; --ok-fill: #1f8f63; --warm: #f07b4a; --flame: #ff7a3d; --water-hot: #f58a4c; --water-cool: #7a5236; --danger: #f06a6a;
+  --fine: #3cc08a; --ok-fill: #1f8f63; --warm: #f07b4a; --flame: #ff7a3d; --water-hot: #f58a4c; --danger: #f06a6a;
   --tank-deep: #123f6e; --tank-mid: #2466a3; --tank-top: #4a95d2;
   --scrim: rgba(0,0,0,.5); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); --sheet-shadow: 0 -10px 40px rgba(0,0,0,.5);
   --glass: rgba(34,42,52,.55); --glass-strong: rgba(40,49,60,.82); --edge: rgba(255,255,255,.16);
@@ -895,7 +900,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .ch-back { grid-column: 1 / -1; justify-self: start; margin-top: 4px; min-height: 32px; padding: 4px 12px; font-size: var(--fs-xs); }
 @media (hover: hover) { :host .ch-back:hover { color: var(--accent); border-color: var(--accent); } }
 .ch-fx { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--fg-2); }
-.ch-src { font-size: var(--fs-xs); color: var(--fg-2); white-space: nowrap; } .ch-src.other { color: var(--warm); font-weight: 600; }
+.ch-src { font-size: var(--fs-xs); color: var(--fg-2); white-space: nowrap; } .ch-src.other { color: var(--warm-ink); font-weight: 600; }
 .fl-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
 .fl-list li:first-child { border-top: 0; }
 .fl-when { color: var(--fg-2); font-size: var(--fs-xs); white-space: nowrap; }
@@ -968,8 +973,8 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .ol-day b { color: var(--fg); font-size: var(--fs-s); }
 .ol-wd { font-weight: 600; } .ol-t { color: var(--fg); }
 .ol-bar { display: flex; align-items: flex-end; height: 66px; } .ol-bar i { width: 14px; border-radius: 5px; background: var(--accent); opacity: .85; }
-.ol-day.frost .ol-t { color: var(--cold); font-weight: 700; }
-.ol-thaw { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-xs); color: var(--cold); }
+.ol-day.frost .ol-t { color: var(--cold-ink); font-weight: 700; }
+.ol-thaw { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-xs); color: var(--cold-ink); }
 .ol-thaw svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .ol-cop { font-size: var(--fs-xs); }
 .yr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px 32px; }
@@ -1245,6 +1250,8 @@ button.card:active { transform: scale(.985); }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
+.pill-switch .switch.part::after { transform: translateX(9px); }
+:host .pill-switch .switch.part { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 svg.diagram { display: block; width: 100%; max-width: 980px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
 .offline { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; font-size: var(--fs-s); font-weight: 600;
   color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
@@ -1724,6 +1731,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* the running level stands out: filled with the accent colour, in every look and also while the unit chooses it itself */
 #level button[aria-pressed="true"] { background: var(--accent); color: var(--surface-solid); box-shadow: none; opacity: 1; }
 #level button[aria-pressed="true"]:disabled { opacity: .8; }
+:host([softui]) #level button[aria-pressed="true"] { background: none; color: var(--cap-ink); }  /* the bright key, like every chosen value */
 .why { margin: 12px 0 16px; }
 .why-box { padding: 13px 16px 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .why-box small { display: block; font-size: var(--fs-xs); color: var(--fg-2); } .why-box b { display: block; margin: 2px 0 4px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
@@ -1798,18 +1806,19 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--cap); box-shadow: var(--lift); }
 :host([softui]) .switch::after { background: var(--cap); box-shadow: var(--lift); }
 :host([softui]) .switch[aria-checked="true"] { background: var(--sw-on); box-shadow: inset 2px 2px 6px var(--shade-30); }
-:host([softui]) .stepper button, :host([softui]) .rs-btn, :host([softui]) .e-nav button, :host([softui]) .close, :host([softui]) .toast button,
+:host([softui]) .stepper button, :host([softui]) .rs-btn, :host([softui]) .e-nav button, :host([softui]) .hs-nav button, :host([softui]) .close, :host([softui]) .toast button,
 :host([softui]) .k-btn, :host([softui]) .sf-lv button, :host([softui]) .sf-boost {
   background: var(--cap); border-color: transparent; color: var(--key-ink); box-shadow: var(--lift); transition: box-shadow 160ms ease, transform 160ms ease, color 160ms ease; }
 :host([softui]) .k-btn[aria-pressed="true"], :host([softui]) .sf-lv button[aria-pressed="true"], :host([softui]) .sf-boost[aria-pressed="true"] { background: var(--accent); color: var(--on-key); box-shadow: inset 2px 2px 6px var(--shade-30); }
-:host([softui]) .e-nav { gap: 8px; }
+:host([softui]) .e-nav, :host([softui]) .hs-nav span { gap: 8px; }
+:host([softui]) .hs-nav button { border-radius: 12px; }
 :host([softui]) .e-nav button[aria-pressed="true"] { color: var(--cap-ink); box-shadow: var(--sunk); }
 @media (hover: hover) {
-  :host([softui]) .stepper button:not(:disabled):hover, :host([softui]) .rs-btn:not(:disabled):hover, :host([softui]) .e-nav button:not(:disabled):hover, :host([softui]) .close:hover { background: var(--cap); color: var(--cap-ink); } }
+  :host([softui]) .stepper button:not(:disabled):hover, :host([softui]) .rs-btn:not(:disabled):hover, :host([softui]) .e-nav button:not(:disabled):hover, :host([softui]) .hs-nav button:not(:disabled):hover, :host([softui]) .close:hover { background: var(--cap); color: var(--cap-ink); } }
 /* a tap presses in at once and comes back softly */
-:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .close, .toast button, .k-btn, .sf-lv button, .sf-boost):not(:disabled):active { box-shadow: var(--sunk); transform: scale(.94); transition-duration: 0s; }
+:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .hs-nav button, .close, .toast button, .k-btn, .sf-lv button, .sf-boost):not(:disabled):active { box-shadow: var(--sunk); transform: scale(.94); transition-duration: 0s; }
 :host([softui]) .tabs button:active::before, :host([softui]) .seg button:active::before { box-shadow: var(--sunk); }
-:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .k-btn, .sf-lv button, .sf-boost):disabled { box-shadow: none; }
+:host([softui]) :is(.stepper button, .rs-btn, .e-nav button, .hs-nav button, .k-btn, .sf-lv button, .sf-boost):disabled { box-shadow: none; }
 /* a tile or button leaning towards the mouse: its shadow grows on the near side, the light follows the pointer */
 :host([softui]) .leaning { transition: color 160ms ease; }
 :host([softui]) .card.leaning { box-shadow: calc(10px + var(--lx) * 8px) calc(10px + var(--ly) * 8px) 26px var(--sh-d), calc(-8px + var(--lx) * 5px) calc(-8px + var(--ly) * 5px) 20px var(--sh-l), inset 1px 1px 0 var(--rim), var(--glow, 0 0 transparent); }
@@ -1882,6 +1891,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([desk]) .head h1 { font: 700 var(--fs-m)/1 var(--mono); }
 :host([desk]) .tabs { border: 1px solid var(--dk-rule-hi); border-radius: 4px; background: none; padding: 0; gap: 0; }
 :host([desk]) .tabs button { border-radius: 0; font: 600 var(--fs-xs) var(--mono); padding: 9px 14px; }
+@media (max-width: 600px) { :host([desk]) .tabs { background: var(--dk-panel); box-shadow: var(--sheet-shadow); overflow: hidden; }
+  :host([desk]) .tabs button:focus-visible { outline-offset: -3px; } }  /* the bar lies over the page; it cuts off what stands out, so the focus ring is inside */
 :host([desk]) .tabs button[aria-selected="true"] { background: var(--dk-ink); color: var(--dk-bg); box-shadow: none; }
 :host([desk]) .card, :host([desk]) .chip, :host([desk]) .fchip, :host([desk]) .toast, :host([desk]) .sheet { background: var(--dk-panel) !important;
   box-shadow: none; border: 1px solid var(--dk-rule) !important; border-radius: 6px !important; }
@@ -1893,6 +1904,11 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([desk]) .desk { display: grid; gap: 1px; background: var(--dk-rule); border: 1px solid var(--dk-rule); border-radius: 6px; overflow: hidden;
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr) minmax(230px, 280px); grid-template-rows: var(--dk-rw, auto minmax(430px, auto) auto);
   grid-template-areas: var(--dk-aw, "bar bar bar" "air unit water" "rooms rooms rooms"); color: var(--dk-ink); }
+:host([desk][kiosk]) .k-btn, :host([desk]) .k-tank { border-radius: 4px; }
+:host([desk]) :is(.k-time, .k-lv, .k-big, .k-room .k-rt) { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+:host([desk]) :is(.k-line, .k-btn, .kiosk .label, .k-room .k-rn) { font-family: var(--mono); }
+:host([desk]) .k-line { font-size: clamp(1.1rem, 2.1vw, 1.5rem); }
+:host(:not([softui]):not([dark])) { --warm-ink: #b0451b; --cold-ink: #2563b0; }  /* small text on a light panel */
 .dk-pages { display: contents; }
 .dk-nav { display: none; }  /* on a phone only */
 .desk .dk-f { background: var(--dk-panel); min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -2026,11 +2042,14 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([tiles]) .head h1 { font-size: var(--fs-3xl); }
 :host([tiles]) .floor h2 { font-size: var(--fs-2xl); font-weight: 600; }
 :host([tiles]) .label { letter-spacing: 0; }
+:host([tiles]) .e-big { line-height: 1.25; }
 :host([tiles]) .room-temp, :host([tiles]) .fact .huge, :host([tiles]) .e-big, :host([tiles]) .e-mid, :host([tiles]) .unit-temps b, :host([tiles]) .rs-v b,
 :host([tiles]) .stepper output { font-family: var(--font-display); letter-spacing: 0; }
 :host([tiles]) .fchip.run { background: color-mix(in srgb, var(--accent) 22%, var(--surface)) !important; border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important; }
 :host([tiles]) .hero { display: grid; gap: 8px; }
 :host([tiles]) .hero h2 { margin: 0; font: 700 clamp(3rem, 7.5vw, 5.5rem)/.92 var(--font-display); text-transform: uppercase; }
+:host([tiles]) .hero h2 button { font: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+@media (hover: hover) { :host([tiles]) .hero h2 button:hover { color: var(--accent); } }
 :host([tiles]) .hero p { margin: 0; font-size: var(--fs-l); color: var(--fg-2); }
 :host([tiles]) .status > .chip { display: none; }  /* outside, mode and status are in the headline; the function pills stay */
 /* the unit: its four air temperatures as tiles instead of the drawn picture */
@@ -2150,6 +2169,11 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   .link, .edit-btn, .c-chip, .rooms-hist, #demo-link, .ch-back, #e-cost-link { position: relative; }
   .link::after, .edit-btn::after, .c-chip::after, .rooms-hist::after, #demo-link::after, .ch-back::after, #e-cost-link::after {
     content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+  .hs-nav button, .e-nav button { position: relative; }
+  .close::after, .hs-nav button::after, .e-nav button::after, .row > .switch::before { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  .hs-nav button::after, .e-nav button::after { width: calc(100% + 2px); }  /* neighbours: only higher */
+  .hs-nav span, .e-nav { gap: 8px; }
+  #mode button { min-height: 44px; }
 }
 `;
 const FAN_BLADES = '<path d="M0-12C4-12 5-4 0 0-5-4-4-12 0-12ZM12 0C12 4 4 5 0 0 4-5 12-4 12 0ZM0 12C-4 12-5 4 0 0 5 4 4 12 0 12ZM-12 0C-12-4-4-5 0 0-4 5-12 4-12 0Z" fill="var(--fg-2)"/>';
@@ -2251,7 +2275,14 @@ class ProxonPanel extends HTMLElement {
   // a duration in hours, whatever unit the user (or Home Assistant's suggestion, e.g. days) shows the sensor in
   hours(key) { const v = this.num(key), u = ((this.st(key) || {}).attributes || {}).unit_of_measurement;
     const f = { s: 1 / 3600, min: 1 / 60, h: 1, d: 24, w: 168 }[u]; return v === null ? null : v * (f === undefined ? 1 : f); }
-  fmt(v, d = 1) { return v === null || v === undefined ? "–" : Number(v).toLocaleString(this._hass.language || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  fmt(v, d = 1) { return v === null || v === undefined ? "–" : Number(v).toLocaleString(this._hass.language || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"); }
+  // an entity's value as text: Home Assistant's own, with a minus sign; speeds, ppm, watts and percent without decimals
+  _said(st) {
+    const unit = (st.attributes || {}).unit_of_measurement || "", v = String(st.state).trim();
+    if (["rpm", "ppm", "W", "%"].includes(unit) && v !== "" && Number.isFinite(Number(v))) return `${this.fmt(Number(v), 0)} ${this._unitText(unit)}`;
+    return (this._hass.formatEntityState ? this._hass.formatEntityState(st) : `${st.state} ${unit}`.trim()).replace(/^-(?=\d)/, "−");
+  }
+  _unitText(u) { return u === "rpm" ? this.t.dk.rpm : u; }
   // an action of an entity; a failure (e.g. "solar surplus needs a sensor") is shown in the page's own toast, like its
   // other hints, instead of Home Assistant's; the caller only puts its view back
   call(domain, service, data) {
@@ -2305,7 +2336,7 @@ class ProxonPanel extends HTMLElement {
           <span class="ed-banner-acts"><button class="link" id="ed-simple">${t.simple.on}</button><button class="link" id="ed-reset">${t.editReset}</button><button class="chip soft pill-btn" id="ed-done">${t.editDone}</button></span></div>
         <div class="alerts" id="alerts" role="region" aria-label="${t.al.label}" hidden></div>
         <div class="card ed-empty" id="ed-empty" hidden><span>${t.editEmpty}</span><button class="link" id="ed-empty-btn">${PENCIL}${t.edit}</button></div>
-        <div class="hero" id="hero"><h2 id="hero-h"></h2><p class="num" id="hero-sub"></p></div>
+        <div class="hero" id="hero"><h2><button id="hero-h" aria-haspopup="dialog"></button></h2><p class="num" id="hero-sub"></p></div>
         <div class="status" id="status">
           <span class="chip" id="c-out-wrap">${t.outside} <b class="num" id="c-out">–</b></span>
           <button class="chip c-chip" id="c-chip" aria-haspopup="dialog"><span class="c-ico" id="c-dot" aria-hidden="true"></span><b id="c-ok">${t.ok}</b><span id="c-op">–</span></button>
@@ -2516,6 +2547,7 @@ class ProxonPanel extends HTMLElement {
     this.$("menu").addEventListener("click", () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
     this.$("boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
     this.$("c-chip").addEventListener("click", e => this._sheetHealth(e.currentTarget));
+    this.$("hero-h").addEventListener("click", e => this._sheetHealth(e.currentTarget));
     this.$("dk-health").addEventListener("click", e => this._sheetHealth(e.currentTarget));
     // the demo's note: to the integration's page, where "Reconfigure" connects the real unit (inside Home Assistant, no reload)
     this.$("demo-link").addEventListener("click", e => {
@@ -2759,7 +2791,7 @@ class ProxonPanel extends HTMLElement {
   _favKeys() { return Object.keys(this.t.favK).filter(k => this.st(k)); }
   _favText(k) {
     const st = this.st(k); if (!st) return "–";
-    return this._hass.formatEntityState ? this._hass.formatEntityState(st) : `${st.state} ${st.attributes.unit_of_measurement || ""}`.trim();
+    return this._said(st);
   }
   _updateFavs() {
     const keys = this._layout.favs.filter(k => Object.hasOwn(this.t.favK, k) && this.st(k)), list = this.$("fav-list"), sig = keys.join(",");
@@ -2827,21 +2859,26 @@ class ProxonPanel extends HTMLElement {
     if (on) this.$("ed-done").focus({ preventScroll: true }); else this.$("edit-btn").focus({ preventScroll: true });
   }
   // the simple view's fan level: four buttons and boost ventilation (the level as sent until the unit reports it)
+  _kNight() { const h = new Date().getHours(); return h >= 22 || h < 6; }
+  _setDark() {  // Home Assistant's theme; the wall tablet is dark at night in any theme (dimmed, a light page would be dark on grey)
+    const dark = !!(this._hass.themes && this._hass.themes.darkMode) || (this.hasAttribute("kiosk") && this._kNight());
+    if (this.hasAttribute("dark") !== dark) this.toggleAttribute("dark", dark);
+  }
   _updateKiosk() {
     if (!this.hasAttribute("kiosk") || !this._hass) return;
-    const K = this.t.kiosk, t = this.t, now = new Date(), lang = this._hass.language || undefined, h = now.getHours();
+    const K = this.t.kiosk, t = this.t, now = new Date(), lang = this._hass.language || undefined;
     setText(this.$("k-time"), now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
     setText(this.$("k-date"), now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" }));
-    const dim = (h >= 22 || h < 6) && !(this._kWake > Date.now());
+    const dim = this._kNight() && !(this._kWake > Date.now());  // a tap lifts the dimming for a minute, the page stays dark
     if (this.hasAttribute("dim") !== dim) this.toggleAttribute("dim", dim);
+    this._setDark();
     const boost = this.swOn("Intensivlueftung"), fixed = (this.st("Betriebsart") || {}).state === "eco_comfort" || boost;
     if (this._kLevel && (this.num("Luefterstufe") === this._kLevel.n || Date.now() - this._kLevel.at > 8000)) this._kLevel = null;
     const lvl = this._kLevel ? this._kLevel.n : this.num("IstLuefterstufe") ?? this.num("Luefterstufe"), set = this._kLevel ? this._kLevel.n : this.num("Luefterstufe");
     const mins = this.num("WarmwasserDuschminuten");
     setText(this.$("k-line"), [boost ? K.levelBoost : lvl === null ? null : fill(K.level, { n: Math.round(lvl) }),
       mins === null ? null : fill(K.shower, { m: this.fmt(mins, 0) })].filter(Boolean).join(", "));
-    const fault = this.$("hero-h") ? this.$("hero-h").textContent : "";
-    setText(this.$("k-sub"), [this.num("T3Frischluft") === null ? null : fill(K.out, { v: `${this.fmt(this.num("T3Frischluft"), 1)}°` }), fault || t.heroOk].filter(Boolean).join(", "));
+    setText(this.$("k-sub"), [this.num("T3Frischluft") === null ? null : fill(K.out, { v: `${this.fmt(this.num("T3Frischluft"), 1)}°` }), this._head || t.heroOk].filter(Boolean).join(", "));
     setText(this.$("k-lv"), set === null ? "–" : String(Math.round(set)));
     setDisabled(this.$("k-dn"), fixed || set === null || set <= 1); setDisabled(this.$("k-up"), fixed || set === null || set >= 4);
     setText(this.$("k-fan-note"), fixed ? K.auto : "");
@@ -2970,15 +3007,14 @@ class ProxonPanel extends HTMLElement {
     if (!this._built || !this._hass) return;
     if (!this._nwChecked) { this._nwChecked = true; Promise.resolve(this._whatsNew()).then(open => { if (!open) this._newsFirst(); }); }
     this._updateOffline();
-    const t = this.t, dark = this._hass.themes && this._hass.themes.darkMode;
-    this.toggleAttribute("dark", !!dark);
+    const t = this.t;
+    this._setDark();
     const look = (this._config || {}).look;  // the look chosen in the settings; relief unless another one is shown
     this.toggleAttribute("tiles", look === "tiles");
     const desk = look === "desk" && !(this._layout || {}).simple;  // the simple view: the control desk's plain sections
     this.toggleAttribute("desk", desk); this.toggleAttribute("softui", !desk && look !== "tiles");
     this._deskPlace(desk);
     this._updateSimple();
-    this._updateKiosk();
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
@@ -2990,7 +3026,11 @@ class ProxonPanel extends HTMLElement {
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
     const hcWarn = this._health().filter(c => c.lvl !== "ok" && c.lvl !== "off").length;  // the health check's points
-    setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : hcWarn ? (hcWarn === 1 ? t.hc.warn1 : fill(t.hc.warn, { n: hcWarn })) : t.ok);
+    const hcText = hcWarn === 1 ? t.hc.warn1 : fill(t.hc.warn, { n: hcWarn });
+    setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : hcWarn ? hcText : t.ok);
+    // the same state as a sentence: the tile wall's headline and the wall tablet
+    this._head = this._offline ? `${t.noConn}.` : fault ? t.heroFault : filter ? t.heroFilter : hcWarn ? `${hcText}.` : t.heroOk;
+    this._updateKiosk();
     // both filters marked in the diagram: amber while a change is coming up, red once it is due
     const fw = (this.st("FilterRestStunden_warning") || {}).attributes || {};  // the unit's own reminder counts as due
     const fg = this.$("filters"), due = filter && (this.hours("FilterRestStunden") === 0 || fw.unit_reports_due === true);
@@ -3091,7 +3131,7 @@ class ProxonPanel extends HTMLElement {
     const lvl = this.num("IstLuefterstufe") ?? this.num("Luefterstufe");
     setText(this.$("u-level"), boost ? t.levelBoost : lvl === null ? "–" : Math.round(lvl));
     // the tile wall's headline: is everything running, and the unit in one line
-    setText(this.$("hero-h"), fault ? t.heroFault : filter ? t.heroFilter : t.heroOk);
+    setText(this.$("hero-h"), this._head);
     setText(this.$("hero-sub"), [op ? this.$("c-op").textContent : null, boost ? t.levelBoost : lvl === null ? null : fill(t.heroLevel, { n: Math.round(lvl) }),
       this.num("T3Frischluft") === null ? null : fill(t.heroOut, { v: deg("T3Frischluft") })].filter(Boolean).join(", "));
     const rec = this.num("Waermerueckgewinnung");
@@ -3416,7 +3456,10 @@ class ProxonPanel extends HTMLElement {
     if (sw) {
       const all = this.st("WaermeelementeAlle"), list = [...this._rooms.keys()].map(n => this._room(n)).filter(Boolean);
       const on = list.filter(r => r.mode === "heat").length;
-      if (!this._allBusy) setAttr(sw, "aria-checked", (all && all.state === "on") || false);
+      if (!this._allBusy) {
+        const full = (all && all.state === "on") || false;
+        setAttr(sw, "aria-checked", full); sw.classList.toggle("part", !full && on > 0);  // some rooms only: the knob in the middle
+      }
       setText(this.shadowRoot.getElementById("allel-sum"), fill(this.t.allOn, { a: on, b: list.length }));
     }
   }
@@ -3425,7 +3468,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, sw = this.shadowRoot.getElementById("allel-sw"), all = this.st("WaermeelementeAlle");
     const turnOn = !(all && all.state === "on");
     const before = [...this._rooms.keys()].map(n => this._room(n)).filter(Boolean).map(r => ({ entity: r.entity, mode: r.mode }));
-    this._allBusy = true; setAttr(sw, "aria-checked", turnOn);
+    this._allBusy = true; sw.classList.remove("part"); setAttr(sw, "aria-checked", turnOn);
     this.call("switch", turnOn ? "turn_on" : "turn_off", { entity_id: this.id("WaermeelementeAlle") }).then(() => {
       this._allBusy = false;
       this._toast(turnOn ? t.allOnDone : t.allOff, () => Promise.all(before
@@ -4219,7 +4262,7 @@ class ProxonPanel extends HTMLElement {
     const x = t => X0 + (t - lo) / (hi - lo) * (X1 - X0), y = v => Y1 - v / top * (Y1 - Y0), f = v => v.toFixed(1), every = Math.max(1, Math.ceil((hi - lo) / 8));
     let g = "";
     for (let v = 0; v <= top; v += step) g += `<line class="grid" x1="${X0}" y1="${f(y(v))}" x2="${X1}" y2="${f(y(v))}"/><text x="${X0 - 8}" y="${f(y(v))}" text-anchor="end" dominant-baseline="central">${this.fmt(v, step < 1 ? 1 : 0)}</text>`;
-    if (use) for (let t = Math.ceil(lo / every) * every; t <= hi; t += every) g += `<text x="${f(x(t))}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
+    if (use) for (let t = Math.ceil(lo / every) * every; t <= hi; t += every) g += `<text x="${f(x(t))}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
     const at = (base, t) => Math.max(0, base + (use ? r.slope * (t - r.t) : 0));
     for (const [c, base] of [["a", r.a], ["b", r.b]]) g += `<line class="ln ${c}" x1="${f(x(lo))}" y1="${f(y(at(base, lo)))}" x2="${f(x(hi))}" y2="${f(y(at(base, hi)))}"/>`;
     g += pts.map((p, i) => `<circle class="${p.side}" cx="${f(x(use ? p.t : i))}" cy="${f(y(p.kwh))}" r="5"><title>${esc(fill(T.tip, { v: p.side === "b" ? vb : va, k: this.fmt(p.kwh, 1), t: p.t === null ? "–" : this.fmt(p.t, 1) }))}</title></circle>`).join("");
@@ -4447,13 +4490,14 @@ class ProxonPanel extends HTMLElement {
     setDisabled(btn, !ok); setHidden(this.$("yr-none"), ok);
     setText(this.$("yr-title"), fill(Y.title, { y: D.y }));
     setText(this.$("yr-since"), D.first ? fill(Y.since, { d: this._yrDay(D.first), n: D.n }) : "");
-    const stats = ok ? `<span><b>${this._kwh(D.heat)}</b> kWh</span>${D.cop ? `<span>COP <b>${this.fmt(D.cop, 1)}</b></span>` : ""}${D.cold ? `<span><b>${this.fmt(D.cold.t, 1)}°</b></span>` : ""}` : "";
-    this.$("yr-stats").pxHtml = stats;
+    // each figure with its name: without one nobody knew what the degrees meant
+    const figures = d => `<span>${Y.sHeat} <b>${this._kwh(d.heat)}</b> kWh</span>${d.cop ? `<span>COP <b>${this.fmt(d.cop, 1)}</b></span>` : ""}${d.cold ? `<span>${Y.sCold} <b>${this.fmt(d.cold.t, 1)}°</b></span>` : ""}`;
+    this.$("yr-stats").pxHtml = ok ? figures(D) : "";
     const M = this._yearData(this._monthSel()), mok = M.n >= 7;
     setDisabled(this.$("mo-open"), !mok); setHidden(this.$("mo-none"), mok);
     setText(this.$("mo-title"), this._yrPeriod(M));
     setText(this.$("mo-since"), M.n ? fill(M.soFar ? Y.mSoFar : Y.mDays, { n: M.n, o: M.of }) : "");
-    this.$("mo-stats").pxHtml = mok ? `<span><b>${this._kwh(M.heat)}</b> kWh</span>${M.cop ? `<span>COP <b>${this.fmt(M.cop, 1)}</b></span>` : ""}${M.cold ? `<span><b>${this.fmt(M.cold.t, 1)}°</b></span>` : ""}` : "";
+    this.$("mo-stats").pxHtml = mok ? figures(M) : "";
     if (this._yrOpen) this._yrDraw();
   }
   _yrDay(d, opt = { day: "numeric", month: "long" }) { return new Date(`${d}T12:00:00`).toLocaleDateString(this._hass.language || undefined, opt); }
@@ -5363,7 +5407,7 @@ class ProxonPanel extends HTMLElement {
     this._updateSnapshots();
     if (!this._qaDirty) { this._qaEdit = null; this._drawQuickEdit(); }
     this._drawLook();
-    v.querySelectorAll(".val-row").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : st ? st.state : "–"); });
+    v.querySelectorAll(".val-row").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st ? this._said(st) : "–"); });
     const focused = this.shadowRoot.activeElement;
     for (const sec of SETTINGS) {
       for (const [kind, key] of sec.rows) {
@@ -5822,7 +5866,7 @@ class ProxonPanel extends HTMLElement {
     const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, max) / max * (Y1 - Y0);
     let g = "";
     for (let c = 0; c <= max; c += step) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
-    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
     const tip = p => `${this.fmt(p.t, 1)} °C, ${this.fmt(p.thaw, 0)} ${T.y}${Number.isFinite(p.thaw_kwh) ? `, ${this.fmt(p.thaw_kwh, 2)} kWh` : ""}`;
     const dots = days.map(p => `<circle class="pt" cx="${x(p.t).toFixed(1)}" cy="${y(p.thaw).toFixed(1)}" r="4.5"><title>${esc(p.d)}: ${tip(p)}</title></circle>`).join("");
     const now = today && Number.isFinite(today.t) && Number.isFinite(today.thaw)
@@ -5843,14 +5887,14 @@ class ProxonPanel extends HTMLElement {
     const x = t => X0 + (t - lo) / 2 * w, y = h => Y1 - h / 24 * (Y1 - Y0), every = Math.ceil(44 / w);
     let g = "";
     for (let h = 0; h <= 24; h += 6) g += `<line class="grid" x1="${X0}" y1="${y(h)}" x2="${X1}" y2="${y(h)}"/><text x="${X0 - 8}" y="${y(h)}" text-anchor="end" dominant-baseline="central">${h}</text>`;
-    for (let i = 0; i <= n; i += every) g += `<text x="${x(lo + 2 * i).toFixed(1)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${lo + 2 * i}°</text>`;
+    for (let i = 0; i <= n; i += every) g += `<text x="${x(lo + 2 * i).toFixed(1)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(lo + 2 * i, 0)}°</text>`;
     const bars = list.map(c => { const h = c.share * 0.24, top = y(h);
-      const tip = fill(R.tip, { a: c.t, b: c.t + 2, h: this.fmt(h, 1), n: this.fmt(c.per_day, c.per_day < 10 ? 1 : 0), r: c.run_min ? fill(R.run, { m: this.fmt(c.run_min, 0) }) : "" });
+      const tip = fill(R.tip, { a: this.fmt(c.t, 0), b: this.fmt(c.t + 2, 0), h: this.fmt(h, 1), n: this.fmt(c.per_day, c.per_day < 10 ? 1 : 0), r: c.run_min ? fill(R.run, { m: this.fmt(c.run_min, 0) }) : "" });
       return `<g><title>${esc(tip)}</title><rect class="bar" x="${(x(c.t) + 2).toFixed(1)}" y="${top.toFixed(1)}" width="${(w - 4).toFixed(1)}" height="${(Y1 - top).toFixed(1)}" rx="3"/>
         <text class="n" x="${(x(c.t) + w / 2).toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${this.fmt(c.per_day, 0)}</text></g>`; }).join("");
     const html = `${g}${bars}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
-    setText(note, [Number.isFinite(a.through_below) ? fill(R.through, { t: a.through_below }) : "", Number.isFinite(a.short_from) ? fill(R.short, { t: a.short_from }) : "", fill(R.mid, { n: a.days || 0 })].filter(Boolean).join(" "));
+    setText(note, [Number.isFinite(a.through_below) ? fill(R.through, { t: this.fmt(a.through_below, 0) }) : "", Number.isFinite(a.short_from) ? fill(R.short, { t: this.fmt(a.short_from, 0) }) : "", fill(R.mid, { n: a.days || 0 })].filter(Boolean).join(" "));
   }
   // the unit's lifetime counters: heating, cooling, defrosting (with its share of the heating), preheater
   _hpHours() {
@@ -5904,7 +5948,7 @@ class ProxonPanel extends HTMLElement {
     const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, 10) / 10 * (Y1 - Y0);
     let g = "";
     for (let c = 0; c <= 10; c += 2) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
-    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${t}°</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
     const line = pts => pts.map(([t, c], i) => `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(c).toFixed(1)}`).join(" ");
     const sheet = DATASHEET_COP.map(([rpm, pts]) => { const [lt, lc] = pts[pts.length - 1];
       return `<path class="ds" d="${line(pts)}"/><text class="ds-l" x="${x(lt) - 2}" y="${y(lc) - 7}" text-anchor="end">${this.fmt(rpm, 0)}</text>`; }).join("");
@@ -5962,7 +6006,7 @@ class ProxonPanel extends HTMLElement {
     });
     const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
     const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${bars}<path class="rpm" d="${path}"/>
-      <line class="nowl" x1="${x(now).toFixed(1)}" y1="8" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="18">${h.now}</text>
+      <line class="nowl" x1="${x(now).toFixed(1)}" y1="8" x2="${x(now).toFixed(1)}" y2="128"/><text ${x(now) > X0 + W - 40 ? `x="${(x(now) - 4).toFixed(1)}" text-anchor="end"` : `x="${(x(now) + 4).toFixed(1)}"`} y="18">${h.now}</text>
       ${day && day.none ? `<text x="${X0}" y="70">${h.noHist}</text>` : ""}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
     const dur = hrs => { const m = Math.round(hrs * 60); return m >= 60 ? fill(h.hm, { h: Math.floor(m / 60), m: m % 60 }) : fill(h.m, { m }); };
@@ -5990,7 +6034,7 @@ class ProxonPanel extends HTMLElement {
       this._hsWire();
     }, () => {
       const s = this._hass.states[id];
-      setText(this.$("hs-sub"), s ? (this._hass.formatEntityState ? this._hass.formatEntityState(s) : `${s.state} ${s.attributes.unit_of_measurement || ""}`) : "");
+      setText(this.$("hs-sub"), s ? this._said(s) : "");
       if (this._hs && this._hs.day === 0) this._hsDraw();
     });
   }
@@ -6043,12 +6087,12 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, h = t.hist, W = 640, X0 = 20, now = Date.now(), today = hs.day === 0, endAt = today ? now : hs.end;
     const x = at => X0 + clamp((at - hs.start) / 864e5, 0, 1) * W;
     const ent = (this._hass.entities || {})[hs.id] || {}, st = this._hass.states[hs.id] || { attributes: {} };
-    const unit = st.attributes.unit_of_measurement || "", u = unit ? (unit === "°C" ? "°" : ` ${unit}`) : "";
+    const unit = st.attributes.unit_of_measurement || "", u = unit ? (unit === "°C" ? "°" : ` ${this._unitText(unit)}`) : "";
     const day = new Date(hs.start);
     setText(this.$("hs-day"), hs.day === 0 ? h.today : hs.day === 1 ? h.yesterday : day.toLocaleDateString(this._hass.language || undefined, { weekday: "short", day: "numeric", month: "short" }));
     const prev = this.$("hs-prev"), next = this.$("hs-next"); if (prev.disabled !== (hs.day >= 6)) prev.disabled = hs.day >= 6; if (next.disabled !== (hs.day === 0)) next.disabled = hs.day === 0;
     const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
-    let body = "", parts = [];
+    let body = "", parts = [], limTx = "";
     // the day as segments [from, to, value]: each state holds until the next one (the last one until now or midnight)
     const rows = (hs.data || []).map(([at, v]) => [Math.max(at, hs.start), v]).filter(([at]) => at < endAt);
     if (today && rows.length && st.state !== undefined) rows.push([now, st.state]);
@@ -6094,7 +6138,7 @@ class ProxonPanel extends HTMLElement {
           d += `M${pts.join(" L")} `; area += `M${x(run[0][0]).toFixed(1)} 112 L${pts.join(" L")} L${x(run[run.length - 1][1]).toFixed(1)} 112 Z `; run = []; };
         segs.forEach(([a, b, v]) => { const n = parseFloat(v); if (!Number.isFinite(n)) { flush(); return; } run.push([a, b, n]); });
         flush();
-        const yl = y(hi0), yo = y(lo0);
+        const yl = y(hi0), yo = y(lo0); limTx = f(hi0);
         body = `<line class="grid" x1="${X0}" y1="${yl.toFixed(1)}" x2="${X0 + W}" y2="${yl.toFixed(1)}"/><line class="grid" x1="${X0}" y1="${yo.toFixed(1)}" x2="${X0 + W}" y2="${yo.toFixed(1)}"/>
           <path class="area" d="${area}"/><path class="val" d="${d}"/>
           <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 4).toFixed(1)}" text-anchor="end" dominant-baseline="hanging">${f(lo0)}</text>`;
@@ -6121,7 +6165,7 @@ class ProxonPanel extends HTMLElement {
     }
     const none = hs.data && !segs.length, loading = !hs.data;
     const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}
-      ${today && !at ? `<line class="nowl" x1="${x(now).toFixed(1)}" y1="22" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="32">${t.hps.now}</text>` : ""}
+      ${today && !at ? `${nowMark(x(now), X0, W, t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
     const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
@@ -6207,10 +6251,10 @@ class ProxonPanel extends HTMLElement {
     if (this._hsAt !== null && this._hsAt !== undefined) { const tm = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5; if (tm <= endAt) time = tm; }
     const valueAt = (l, tm) => { const sg = l.segs.find(([a, b]) => tm >= a && tm < b); return sg ? sg[2] : null; };
     const all = lines.flatMap(l => l.segs.map(sg => sg[2]));
-    let body = "";
+    let body = "", limTx = "";
     if (all.length) {
       const lo0 = Math.min(...all), hi0 = Math.max(...all), mid = (lo0 + hi0) / 2, half = Math.max((hi0 - lo0) * 1.08, 2) / 2, lo = mid - half, hi = mid + half;
-      const y = v => 108 - (v - lo) / (hi - lo) * 80, yl = y(hi0), yo = y(lo0);
+      const y = v => 108 - (v - lo) / (hi - lo) * 80, yl = y(hi0), yo = y(lo0); limTx = f(hi0);
       body = `<line class="grid" x1="${X0}" y1="${yl.toFixed(1)}" x2="${X0 + W}" y2="${yl.toFixed(1)}"/><line class="grid" x1="${X0}" y1="${yo.toFixed(1)}" x2="${X0 + W}" y2="${yo.toFixed(1)}"/>
         <text class="lim" x="${X0 + W}" y="${(yl - 4).toFixed(1)}" text-anchor="end">${f(hi0)}</text><text class="lim" x="${X0 + W}" y="${(yo + 4).toFixed(1)}" text-anchor="end" dominant-baseline="hanging">${f(lo0)}</text>`;
       lines.forEach(l => {  // steps, broken where a value is missing
@@ -6227,7 +6271,7 @@ class ProxonPanel extends HTMLElement {
     }
     const none = hs.data && !all.length, loading = !hs.data;
     const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}
-      ${today && time === null ? `<line class="nowl" x1="${x(now).toFixed(1)}" y1="22" x2="${x(now).toFixed(1)}" y2="128"/><text x="${(x(now) + 4).toFixed(1)}" y="32">${this.t.hps.now}</text>` : ""}
+      ${today && time === null ? `${nowMark(x(now), X0, W, this.t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
     if (svg.innerHTML !== html) svg.innerHTML = html;
     // the legend: each room's value at the pointer (or its latest), a tap opens the room
@@ -6435,7 +6479,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, r = this._room(n), d = r.step < 1 ? 1 : 0, tempId = this.id(`NBE${n}Temperatur`);
     // the room's day: its temperature, target and heating panel (from Home Assistant's recorder)
     this._hs = tempId ? { id: tempId, binary: false, day: 0, data: null, room: { n, climate: r.entity, elem: this.id(`NBE${n}Waermeelement`) } } : null;
-    this._openSheet(`<h3>${esc(r.name)}</h3><p class="sub" id="r-sub"></p>
+    this._openSheet(`<h3>${esc(r.name)}</h3><p class="sub" id="r-sub">${t.now} <span class="num" id="r-now"></span><span id="r-rest"></span></p>
       <div class="row"><span class="row-label">${t.target}<small id="rt-range"></small></span>
         <div class="stepper"><button id="rt-dn" aria-label="${t.colder}">−</button><output class="num" id="rt-out"></output><button id="rt-up" aria-label="${t.warmer}">+</button></div></div>
       ${this._sw("s-elem", t.released, t.releasedSub)}${this.st(`NBE${n}Tastensperre`) ? `<div class="row"><span class="row-label">${t.keyLock}<small>${t.keyLockSub}</small></span><b id="r-lock"></b></div>` : ""}
@@ -6469,8 +6513,9 @@ class ProxonPanel extends HTMLElement {
     }, () => {
       const cur = this._room(n); if (!cur) return;
       const wa = this._warmAt(n);
-      setText(this.$("r-sub"), [`${t.now} ${this.fmt(cur.temp)}°`, t.element[cur.element] || null, wa ? fill(t.warmAt, { t: wa }) : null].filter(Boolean).join(", "));
-      setText(this.$("rt-out"), `${this.fmt(cur.target, Number.isInteger(cur.target) ? 0 : d)} °C`);
+      rollText(this.$("r-now"), `${this.fmt(cur.temp)}°`);  // rolls like on the tile
+      setText(this.$("r-rest"), [t.element[cur.element], wa ? fill(t.warmAt, { t: wa }) : null].filter(Boolean).map(x => `, ${x}`).join(""));
+      rollText(this.$("rt-out"), `${this.fmt(cur.target, Number.isInteger(cur.target) ? 0 : d)} °C`);
       setText(this.$("rt-range"), fill(t.range, { a: this.fmt(cur.min, Number.isInteger(cur.min) ? 0 : 1), b: this.fmt(cur.max, Number.isInteger(cur.max) ? 0 : 1), s: this.fmt(cur.step, d) }));
       this.$("rt-dn").disabled = !cur.available || cur.target <= cur.min; this.$("rt-up").disabled = !cur.available || cur.target >= cur.max;
       setAttr(this.$("s-elem"), "aria-checked", cur.mode === "heat");
@@ -6516,7 +6561,7 @@ class ProxonPanel extends HTMLElement {
     }, () => {
       this.shadowRoot.querySelectorAll("#sheet-body [data-v]").forEach(el => {
         const st = this._hass.states[el.dataset.v];
-        setText(el, !st ? "–" : this._hass.formatEntityState ? this._hass.formatEntityState(st) : st.state);
+        setText(el, st ? this._said(st) : "–");
       });
     });
   }

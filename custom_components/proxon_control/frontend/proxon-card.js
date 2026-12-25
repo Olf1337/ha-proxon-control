@@ -66,7 +66,7 @@ function cardRoll(el, s) {
   if (old === s) return;
   el.textContent = s;
   if (cardCalm.matches || document.hidden || !/\d/.test(old) || !/\d/.test(s) || !el.offsetWidth) return;
-  const val = x => Number(x.replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], runs = [];
+  const val = x => Number(x.replace("−", "-").replace(/[^\d.,-]/g, "").replace(",", ".")), up = !(val(s) < val(old)), a = [...old], b = [...s], runs = [];
   const parts = b.map((ch, i) => {
     const o = a[i - b.length + a.length];
     if (!/\d/.test(ch) || !/\d/.test(o || "") || o === ch) return ch;
@@ -95,7 +95,7 @@ class ProxonCard extends HTMLElement {
   _id(k) { return (((this._page || {}).config || {}).entities || {})[k]; }
   _st(k) { const e = this._id(k); return e ? this._hass.states[e] : undefined; }
   _num(k) { const s = this._st(k), v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; }
-  _fmt(v, d) { return v === null ? "–" : Number(v).toLocaleString(this._hass.language || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  _fmt(v, d) { return v === null ? "–" : Number(v).toLocaleString(this._hass.language || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"); }
   _on(k) { return (this._st(k) || {}).state === "on"; }
 
   _render() {
