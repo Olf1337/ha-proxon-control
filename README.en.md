@@ -95,7 +95,9 @@ size: normal        # or compact
 show: [aussen, zuluft, cop]
 ```
 
-- Card "Proxon room": one room with temperature, target, − and +. Glows while heating (Relief), a tap opens the thermostat.
+<p align="center"><img src="docs/dashboard-cards.png" width="100%" alt="Dashboard cards: energy, hot water and rooms"></p>
+
+- Card "Proxon room": one room with temperature, target, − and +. Glows while heating, a tap opens the thermostat.
 
 ```yaml
 type: custom:proxon-room-card

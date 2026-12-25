@@ -96,7 +96,9 @@ size: normal        # oder compact
 show: [aussen, zuluft, cop]
 ```
 
-- Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Glüht beim Heizen (Relief), ein Tipp öffnet das Thermostat.
+<p align="center"><img src="docs/dashboard-cards.png" width="100%" alt="Dashboard-Karten: Energie, Warmwasser und Räume"></p>
+
+- Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Glüht beim Heizen, ein Tipp öffnet das Thermostat.
 
 ```yaml
 type: custom:proxon-room-card
