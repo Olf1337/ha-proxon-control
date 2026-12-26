@@ -773,6 +773,7 @@
           "night_cooling": "Nachtkühlung",
           "heat_protection": "Hitzeschutz",
           "mold": "Schimmel-Wächter",
+          "mold_air": "Schimmel-Wächter, Stoßlüften",
           "schedule": "Wochenprogramm",
           "set": "Eingestellt",
           "unknown": "Lange unverändert"

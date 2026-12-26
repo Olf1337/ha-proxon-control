@@ -9,6 +9,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Quick actions now also ventilate in ECO Comfort mode: the unit sets the level itself there, so level 4 (e.g. "Cooking") uses the boost ventilation, for as long as the action runs; switched off by hand it stays off
 - Quick actions with level 1 to 3 say in ECO Comfort mode and during boost ventilation why they can't start, instead of showing as running without effect
 - Quick actions: if a value can't be written, the action no longer stays "running"; what was already set goes back
+- Mould watch now also ventilates in ECO Comfort mode: up to 15 minutes of boost ventilation every hour, from 7 to 22 h, until the room is drier; switched off by hand it pauses until the next morning
+- Holiday mode: in ECO Comfort mode the page says that the unit keeps setting the ventilation itself
 
 **New in 2.3.1:** Fixes and small changes to the new design:
 - Control desk on a phone: the bar at the bottom is no longer see-through
@@ -371,6 +373,8 @@ nobody home).
 - Schnellaktionen lüften jetzt auch im ECO Komfortbetrieb: Dort regelt die Anlage die Stufe selbst, deshalb nutzt Stufe 4 (z. B. „Kochen“) die Intensivlüftung, solange die Aktion läuft; von Hand ausgeschaltet bleibt sie aus
 - Schnellaktionen mit Stufe 1 bis 3 sagen im ECO Komfortbetrieb und während der Intensivlüftung, warum sie nicht starten, statt ohne Wirkung als „läuft“ zu erscheinen
 - Schnellaktionen: Lässt sich ein Wert nicht schreiben, bleibt die Aktion nicht mehr auf „läuft“ stehen; bereits Gesetztes geht zurück
+- Schimmel-Wächter lüftet jetzt auch im ECO Komfortbetrieb: stündlich bis zu 15 Minuten Intensivlüftung, von 7 bis 22 Uhr, bis der Raum trockener ist; von Hand ausgeschaltet pausiert er bis zum nächsten Morgen
+- Urlaubsmodus: Im ECO Komfortbetrieb sagt die Seite, dass die Anlage die Lüftung weiter selbst regelt
 
 ### Neu in Version 2.3.1
 

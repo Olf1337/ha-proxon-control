@@ -53,6 +53,7 @@ const TEXT = {
     filterStop: "Abschaltung in {n} {n|Tag|Tagen}", levelHours: "Laufzeit je Stufe", fanSet: "Lüfterleistung je Stufe, Zuluft / Abluft (Einstellung der Anlage)", levelShare: "Stufe {l}", preOn: "Vorwärmung an", preOff: "Vorwärmung aus", preT8: "nach Vorwärmung {v}",
     close: "Schließen", warmer: "Wärmer", colder: "Kälter", more: "Mehr", less: "Weniger", undo: "Rückgängig",
     unavailable: "nicht erreichbar", nowLabel: "Jetzt", switchingOn: "wird eingeschaltet …", switchingOff: "wird ausgeschaltet …",
+    holidayEco: "Urlaubsmodus an: Räume kühler, Warmwasser aus. Die Lüftung regelt die Anlage im ECO-Komfortbetrieb weiter selbst.",
     holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
     holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", review: "Rückblick", settings: "Einstellungen", status: "Status",
@@ -69,7 +70,7 @@ const TEXT = {
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
       items: { warm: ["Warm um", "Liegt ein Raum unter seinem Soll und wird wärmer, steht an der Kachel, wann er es erreicht (z. B. „um 18:40“). Jeder Raum lernt dafür, wie schnell er warm wird."],
         cooldew: ["Kühlung: Taupunkt-Schutz", "Kühlt die Wärmepumpe die Zuluft bis knapp an den Taupunkt der Raumluft, kann sich Kondenswasser an Kanälen und Auslässen bilden. Eine halbe Stunde unter 1 K Abstand: Hinweis oben; eingeschaltet pausiert die Kühlung dann jeweils eine Stunde."],
-        mold: ["Schimmel-Wächter", "Berechnet je Raum die Feuchte an der kältesten Wandstelle. Wird es dort über Stunden zu feucht, kommt oben ein Hinweis; eingeschaltet lüftet die Anlage solange eine Stufe höher."],
+        mold: ["Schimmel-Wächter", "Berechnet je Raum die Feuchte an der kältesten Wandstelle. Wird es dort über Stunden zu feucht, kommt oben ein Hinweis; eingeschaltet lüftet die Anlage solange mehr, im ECO-Komfortbetrieb mit kurzen Stößen Intensivlüftung."],
         rooms: ["Räume: Grenzen und Wärmeelement-Check", "Im Raum antippen: niedrigstes und höchstes Soll festlegen (Admins), z. B. Kinderzimmer bis 22 °C. Heizt ein Wärmeelement stundenlang ohne Wirkung, steht das oben als Hinweis."],
         review: ["Neuer Tab Rückblick", "Jahres- und Monatsrückblick, Spar-Rechner, Monate, Haus-Check und Meilensteine stehen jetzt hier."],
         energy: ["Energie aufgeräumt", "Oben Jetzt und Laufzeit, darunter das Diagramm; Heizstab und Wärmerückgewinnung nebeneinander."],
@@ -100,7 +101,7 @@ const TEXT = {
     // why a value is as it is now: [title, facts ("|" between lines; a line with a missing value is left out)]
     why: { title: "Warum gerade?", open: "Zur Einstellung „{s}“", at: "um {t}", day: "am {d} um {t}", ha: "Über Home Assistant eingestellt, {w}", other: "Am Gerät oder in der App eingestellt, {w}",
       schedule: "Nach Wochenprogramm bis {u}",
-      fan: { mold: ["Der Schimmel-Wächter lüftet eine Stufe höher", "{r}: {h} % Feuchte an der kältesten Wandstelle|Danach zurück auf Stufe {b}"],
+      fan: { mold_air: ["Der Schimmel-Wächter lüftet kurz durch", "{r}: {h} % Feuchte an der kältesten Wandstelle|Intensivlüftung bis {u}"], mold: ["Der Schimmel-Wächter lüftet eine Stufe höher", "{r}: {h} % Feuchte an der kältesten Wandstelle|Danach zurück auf Stufe {b}"],
         night_cooling: ["Die Nachtkühlung lüftet mit kühler Außenluft", "Innen {i}°, außen {o}°|Danach zurück auf Stufe {b}"],
         heat_protection: ["Der Hitzeschutz lüftet nur auf Stufe 1", "Außen {o}°, innen {i}°|Danach zurück auf Stufe {b}"],
         party: ["Der Partymodus lüftet stärker", "Bis {u}"], holiday: ["Im Urlaubsmodus läuft die Lüftung auf Stufe 1", "Bis {u}"],
@@ -222,6 +223,8 @@ const TEXT = {
     days: ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"], phase: "Phase {n}", from: "von", to: "bis", lvl: "Stufe",
     daysShort: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     hint: {
+      SchimmelLueften: "Im Sommer- und Winterbetrieb eine Stufe höher. Im ECO-Komfortbetrieb wählt die Anlage die Stufe selbst, deshalb dort von 7 bis 22 Uhr stündlich bis zu 15 min Intensivlüftung.",
+      Urlaubsmodus: "Lüftung auf Stufe 1, Räume kühler, Warmwasser aus. Im ECO-Komfortbetrieb regelt die Anlage die Lüftung weiter selbst.",
       GrenzwertCO2: "Darüber lüftet die Anlage im ECO-Komfortbetrieb stärker (nur mit CO₂-Fühler).",
       VergleichspreisWaerme: "Was eine kWh Wärme anders kosten würde, z. B. Gas oder Fernwärme. Das Wärmepumpen-Blatt stellt den Wärmepreis daneben. 0 = kein Vergleich.",
       LuftmengeStufe1: "Die Luftmengen aller vier Stufen stehen im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
@@ -260,7 +263,7 @@ const TEXT = {
       NachtabsenkungEnde: "Ende", WaermeelementeAlle: "Wärmeelemente aller Räume",
     }, levelAuto: "Im ECO-Komfortbetrieb und während der Intensivlüftung wählt die Anlage die Stufe selbst.",
     fn: {
-      holiday: ["Urlaubsmodus", "Lüftung Stufe 1, Räume kühler", "bis {d}"],
+      holiday: ["Urlaubsmodus", "Lüftung Stufe 1, Räume kühler", "bis {d}", "Räume kühler, die Lüftung regelt die Anlage selbst"],
       solar: ["PV-Überschuss", "heizt das Warmwasser auf {t} °C"],
       price: ["Günstiger Strom", "heizt das Warmwasser auf {t} °C"],
       boostww: ["Warmwasser-Boost", "Heizstab an, bis {t} °C erreicht sind"],
@@ -268,7 +271,7 @@ const TEXT = {
       cooling: ["Nachtkühlung", "kühlt mit Stufe {l}"],
       season: ["Sommer/Winter automatisch"],
       window: ["Fenster offen: Heizen sperren", "offen: {r}. Wärmeelement gesperrt, bis es wieder wärmer wird", "alle Fenster zu"],
-      mold: ["Schimmel-Wächter: mehr lüften", "Gefahr: {r}. Lüftung eine Stufe höher, bis es trockener ist", "keine Gefahr"],
+      mold: ["Schimmel-Wächter: mehr lüften", "Gefahr: {r}. Lüftung eine Stufe höher, bis es trockener ist", "keine Gefahr", "Gefahr: {r}. Von 7 bis 22 Uhr stündlich bis zu 15 min Intensivlüftung, bis es trockener ist", "Gefahr: {r}. In dieser Betriebsart lüftet der Wächter nicht"],
       cooldew: ["Kühlung: Taupunkt-Schutz", "Zuluft nahe am Taupunkt: Kühlung pausiert für eine Stunde", "Abstand zum Taupunkt reicht"],
       heatlock: ["Elektrisch heizen gesperrt"],
       party: ["Partymodus", "Intensivlüftung, alle Räume 1 °C wärmer", "bis {d}, dann zurück"],
@@ -325,6 +328,7 @@ const TEXT = {
     filterStop: "shutdown in {n} {n|day|days}", levelHours: "Running time per level", fanSet: "Fan power per level, supply / extract (the unit's setting)", levelShare: "Level {l}", preOn: "Preheater on", preOff: "Preheater off", preT8: "after the preheater {v}",
     close: "Close", warmer: "Warmer", colder: "Colder", more: "More", less: "Less", undo: "Undo",
     unavailable: "unavailable", nowLabel: "Now", switchingOn: "switching on …", switchingOff: "switching off …",
+    holidayEco: "Holiday mode on: rooms cooler, hot water off. In ECO comfort mode the unit keeps setting the ventilation itself.",
     holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
     holidayReturnPast: "The return is in the past. Please enter a new return.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", review: "Review", settings: "Settings", status: "Status",
@@ -341,7 +345,7 @@ const TEXT = {
     news: { step: "New: {n} of {m}", skip: "Skip", updated: "New version. The page reloads …",
       items: { warm: ["Warm at", "A room below its target and warming up shows on its tile when it will be there (e.g. \"at 18:40\"). Each room learns how fast it warms up."],
         cooldew: ["Cooling: dew point protection", "When the heat pump cools the supply air down close to the dew point of the rooms' air, water can condense on ducts and outlets. Under 1 K for half an hour: a notice at the top; switched on, the cooling then pauses for an hour at a time."],
-        mold: ["Mould watch", "Works out the humidity at the coldest spot of each room's walls. Too humid there for hours: a notice at the top; switched on, the unit ventilates one level higher meanwhile."],
+        mold: ["Mould watch", "Works out the humidity at the coldest spot of each room's walls. Too humid there for hours: a notice at the top; switched on, the unit ventilates more meanwhile, in ECO comfort mode with short bursts of boost ventilation."],
         rooms: ["Rooms: limits and heating panel check", "Tap a room: set its lowest and highest target (admins), e.g. children's room up to 22 °C. A heating panel heating for hours without effect shows as a notice at the top."],
         review: ["New tab Review", "Year and month in review, savings calculator, months, house check and milestones are here now."],
         energy: ["Energy tidied up", "Now and running time on top, the chart below; heater and heat recovery side by side."],
@@ -371,7 +375,7 @@ const TEXT = {
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
     why: { title: "Why right now?", open: "To the setting “{s}”", at: "at {t}", day: "on {d} at {t}", ha: "Set through Home Assistant {w}", other: "Set at the unit or in the app {w}",
       schedule: "By the weekly schedule until {u}",
-      fan: { mold: ["The mould watch ventilates one level higher", "{r}: {h} % humidity at the coldest spot of the walls|Then back to level {b}"],
+      fan: { mold_air: ["The mould watch airs for a moment", "{r}: {h} % humidity at the coldest spot of the walls|Boost ventilation until {u}"], mold: ["The mould watch ventilates one level higher", "{r}: {h} % humidity at the coldest spot of the walls|Then back to level {b}"],
         night_cooling: ["Night cooling ventilates with cool outdoor air", "Inside {i}°, outside {o}°|Then back to level {b}"],
         heat_protection: ["Heat protection ventilates at level 1 only", "Outside {o}°, inside {i}°|Then back to level {b}"],
         party: ["Party mode ventilates more", "Until {u}"], holiday: ["In holiday mode the ventilation runs at level 1", "Until {u}"],
@@ -493,6 +497,8 @@ const TEXT = {
     days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], phase: "Phase {n}", from: "from", to: "to", lvl: "level",
     daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     hint: {
+      SchimmelLueften: "One level higher in summer and winter mode. In ECO comfort mode the unit chooses the level itself, so there it is up to 15 min of boost ventilation every hour from 7 to 22 h.",
+      Urlaubsmodus: "Ventilation at level 1, rooms cooler, hot water off. In ECO comfort mode the unit keeps setting the ventilation itself.",
       GrenzwertCO2: "Above it the unit ventilates more in ECO comfort mode (only with a CO₂ sensor).",
       VergleichspreisWaerme: "What a kWh of heat would cost otherwise, e.g. gas or district heating. The heat pump sheet shows the heat price next to it. 0 = no comparison.",
       LuftmengeStufe1: "The air volumes of all four levels are in the commissioning report. Estimated until entered; heat output and COP count with it.",
@@ -531,7 +537,7 @@ const TEXT = {
       NachtabsenkungEnde: "End", WaermeelementeAlle: "Heating elements of all rooms",
     }, levelAuto: "In ECO comfort mode and during boost ventilation the unit chooses the level itself.",
     fn: {
-      holiday: ["Holiday mode", "ventilation level 1, rooms cooler", "until {d}"],
+      holiday: ["Holiday mode", "ventilation level 1, rooms cooler", "until {d}", "rooms cooler, the unit sets the ventilation itself"],
       solar: ["Solar surplus", "heating the hot water to {t} °C"],
       price: ["Cheap power", "heating the hot water to {t} °C"],
       boostww: ["Hot-water boost", "heater on until {t} °C"],
@@ -539,7 +545,7 @@ const TEXT = {
       cooling: ["Night cooling", "cooling at level {l}"],
       season: ["Summer/winter automatically"],
       window: ["Window open: no heating", "open: {r}. Heating panel locked until it warms up", "all windows closed"],
-      mold: ["Mould watch: more ventilation", "risk: {r}. Ventilation one level up until it is drier", "no risk"],
+      mold: ["Mould watch: more ventilation", "risk: {r}. Ventilation one level up until it is drier", "no risk", "risk: {r}. Up to 15 min of boost ventilation every hour from 7 to 22 h until it is drier", "risk: {r}. The watch doesn't ventilate in this mode"],
       cooldew: ["Cooling: dew point protection", "supply air close to the dew point: cooling paused for an hour", "far enough from the dew point"],
       heatlock: ["No electric heating"],
       party: ["Party mode", "boost ventilation, every room 1 °C warmer", "until {d}, then back"],
@@ -572,7 +578,7 @@ const FUNCS = [
     icon: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" },
   { k: "window", on: ["FensterHeizsperre"], sec: "window", run: (st, p) => p._openWindows().length > 0, tint: "--cold",
     icon: "M4 3h16v18H4zM12 3v18M4 12h16" },
-  { k: "mold", on: ["SchimmelLueften"], sec: "mold", run: (st, p) => p._moldRooms().length > 0, tint: "--fresh",
+  { k: "mold", on: ["SchimmelLueften"], sec: "mold", run: (st, p) => p._moldRooms().length > 0 && p._moldWay() < 4, tint: "--fresh",
     icon: "M12 3c3 4 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 3-6 6-10zM9 14h6" },
   { k: "cooldew", on: ["KuehlTaupunktSchutz"], sec: "cooldew", run: (st, p) => p.swOn("KuehlTaupunkt"), tint: "--cold",
     icon: "M12 2v20M4 7l16 10M4 17L20 7M12 5l-2-2M12 5l2-2M12 19l-2 2M12 19l2 2" },
@@ -3354,6 +3360,11 @@ class ProxonPanel extends HTMLElement {
   _moldRooms() {  // the names of the rooms at risk of mould (humid at the coldest spot of their walls for hours)
     return ((this._config || {}).rooms || []).filter(r => this.swOn(`NBE${r.n}Schimmelgefahr`)).map(r => (this._room(r.n) || {}).name || String(r.n));
   }
+  _moldWay() {  // the text for what the mould watch does in this operating mode: one level up, bursts in ECO comfort, or nothing
+    const mode = (this.st("Betriebsart") || {}).state;
+    return mode === "eco_comfort" ? 3 : mode === "summer" || mode === "winter" ? 1 : 4;
+  }
+  _unitSetsLevel() { return (this.st("Betriebsart") || {}).state === "eco_comfort"; }
   _openWindows() {  // the names of the rooms with an open window (seen from their falling temperature)
     return ((this._config || {}).rooms || []).filter(r => this.swOn(`NBE${r.n}FensterOffen`)).map(r => (this._room(r.n) || {}).name || String(r.n));
   }
@@ -3371,16 +3382,16 @@ class ProxonPanel extends HTMLElement {
       const a = (this.st("Urlaubsmodus") || {}).attributes || {};
       if (planned) { full = fill(t.fnPlanned, { d: when(a.plan_on_at) }); short = fill(c.from, { d: soon(a.plan_on_at) }); }
       else if (a.plan_off_at) { full = fill(words[2], { d: when(a.plan_off_at) }); short = fill(c.until, { d: soon(a.plan_off_at) }); }
-      else full = short = words[1];
+      else full = short = words[this._unitSetsLevel() ? 3 : 1];
     } else if (f.k === "party") {  // until when, then everything back
       const until = ((this.st("Partymodus") || {}).attributes || {}).until;
       full = until ? `${words[1]}, ${fill(words[2], { d: when(until) })}` : words[1]; short = until ? fill(c.until, { d: soon(until) }) : t.fnOn;
     } else if (f.k === "window") {  // the rooms whose window is open now, their heating panels locked meanwhile
       const rooms = this._openWindows().join(", ");
       full = rooms ? fill(words[1], { r: rooms }) : words[2]; short = rooms ? fill(c.winOpen, { r: rooms }) : c.winClosed;
-    } else if (f.k === "mold") {  // the rooms at risk of mould now, the fans one level up meanwhile
+    } else if (f.k === "mold") {  // the rooms at risk of mould now, and what is done about it
       const rooms = this._moldRooms().join(", ");
-      full = rooms ? fill(words[1], { r: rooms }) : words[2]; short = rooms ? fill(c.moldRisk, { r: rooms }) : c.moldNone;
+      full = rooms ? fill(words[this._moldWay()], { r: rooms }) : words[2]; short = rooms ? fill(c.moldRisk, { r: rooms }) : c.moldNone;
     } else if (f.k === "coolrel") {
       full = short = running ? words[1] : words[2];
     } else if (running && f.temp) {
@@ -5608,7 +5619,9 @@ class ProxonPanel extends HTMLElement {
     if (want && key === "Urlaubsmodus" && !this._holidayPlanned()) return;
     (this._swPending || (this._swPending = new Map())).set(key, { want, at: Date.now() });
     this._update();
-    this.call("switch", want ? "turn_on" : "turn_off", { entity_id: e }).catch(() => { this._swPending.delete(key); this._update(); });
+    this.call("switch", want ? "turn_on" : "turn_off", { entity_id: e }).then(() => {
+      if (want && key === "Urlaubsmodus" && this._unitSetsLevel()) this._toast(this.t.holidayEco, null);
+    }, () => { this._swPending.delete(key); this._update(); });
   }
   // holiday mode only with departure and return (in the future): otherwise a hint, and the first missing date is offered
   _holidayPlanned() {
@@ -5691,7 +5704,7 @@ class ProxonPanel extends HTMLElement {
       const v = { r: room, h: n(a.humidity, 0), b: n(a.back, Number.isInteger(a.back) ? 0 : 1), i: n(a.inside, 1), o: n(a.outside, 1), u: clock(a.until), n: a.name,
         v: n(a.value, r === "price" ? 1 : 0), s: clock(a.since), l: n(a.limit, 0), m: n(a.margin, 1) };
       const facts = txt[1].split("|").filter(l => [...l.matchAll(/\{(\w)\}/g)].every(m => v[m[1]] !== null && v[m[1]] !== undefined));
-      const sec = { mold: "mold", night_cooling: "cooling", heat_protection: "cooling", party: "party", holiday: "holiday", quick: "quick", solar: kind === "cool" ? "pvcool" : "solar", price: "price",
+      const sec = { mold: "mold", mold_air: "mold", night_cooling: "cooling", heat_protection: "cooling", party: "party", holiday: "holiday", quick: "quick", solar: kind === "cool" ? "pvcool" : "solar", price: "price",
         boost: "boost", legionella: a.kind === "plan" ? "legplan" : "legsun", dew_point: "cooldew" }[r];
       const there = sec === "quick" ? this._isAdmin() : SETTINGS.some(x => x.id === sec && x.rows.some(w => this.id(w[1])));  // the settings tab may not be built yet
       html = `<div class="why-box"><small>${W.title}</small><b>${esc(fill(txt[0], v))}</b>${facts.map(l => `<p>${esc(fill(l, v))}</p>`).join("")}${there

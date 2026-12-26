@@ -154,7 +154,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Sommer-Nachtkühlung | lüftet stärker, wenn es draußen kühler ist; Hitzeschutz, wenn draußen wärmer |
 | Sommer/Winter automatisch | wechselt die Betriebsart nach Außentemperatur |
 | Fenster offen: Heizen sperren | sperrt das Wärmeelement eines Raums, solange dort ein Fenster offen ist |
-| Schimmel-Wächter: mehr lüften | Lüftung eine Stufe höher, solange ein Raum an der kältesten Wandstelle zu feucht ist |
+| Schimmel-Wächter: mehr lüften | Lüftung eine Stufe höher (im ECO-Komfortbetrieb stündlich kurze Intensivlüftung), solange ein Raum an der kältesten Wandstelle zu feucht ist |
 | Elektrisches Heizen sperren | kein Raum heizt elektrisch; danach gelten die alten Freigaben wieder |
 | Raum-Wochenplan | je Raum Komfort- und Absenkzeiten (Mo–Fr, Sa–So); Handänderungen bleiben bis zum nächsten Wechsel |
 | Partymodus | Intensivlüftung und alle Räume 1 °C wärmer für 3 Stunden, danach von selbst zurück |

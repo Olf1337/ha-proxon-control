@@ -49,10 +49,12 @@ from .fault_log import FaultLog
 from .filter_log import FilterLog
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
 from .mold import MoldWatch
+from .mold_air import MoldAir
 from .outage import OutageCheck
 from .outdoor_check import OutdoorCheck
 from .panel_check import PanelCheck
 from .registers import (
+    MODE_COMFORT,
     MODE_SUMMER,
     MODE_WINTER,
     ROOM_COUNT,
@@ -178,6 +180,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.mold_vent = False
         self.mold_raised: tuple[int, int] | None = None  # (level before, level set) while the fans are up
         self._mold_busy = False
+        self.mold_air = MoldAir()  # in ECO Comfort: short bursts of boost ventilation instead
         # a room target outside its limits (set at the room panel or in the Proxon app) is put back - at most every few minutes
         self._limit_fixed: dict[int, float] = {}
         self._limit_busy = False
@@ -521,6 +524,13 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             risk = self.mold_vent and bool(self.mold.at_risk())
             if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
+            if not self.read_only and "Intensivlueftung" in data:
+                quick = getattr(self, "quick", None)
+                taken = (party is not None and party.active) or "Intensivlueftung" in ((quick.running if quick is not None else None) or {}).get("set", {})
+                air = self.mold_air.update(dt_util.now(), risk=risk, eco=data.get("Betriebsart") == MODE_COMFORT, boost=bool(data["Intensivlueftung"]),
+                                           taken=taken, duration=data.get("IntensivlueftungsDauer"))
+                if air is not None:
+                    self.hass.async_create_task(self._mold_boost(air))
             if self.limits_outside(data) and not self._limit_busy and not self.read_only:
                 self.hass.async_create_task(self._limits_back(dict(data)))
             self._save_soon()
@@ -760,6 +770,15 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.warning("Mould watch: fan level not changed: %s", err)
         finally:
             self._mold_busy = False
+
+    async def _mold_boost(self, on: bool) -> None:
+        """Starts or ends a burst of boost ventilation against mould (mold_air.py)."""
+        try:
+            await self.async_write("Intensivlueftung", 1 if on else 0)
+        except HomeAssistantError as err:
+            if on:
+                self.mold_air.started = None  # tried again with the next burst
+            _LOGGER.warning("Mould watch: boost ventilation not switched %s: %s", "on" if on else "off", err)
 
     async def _window_heaters(self, data: dict) -> None:
         """While a window is open, the room's heating panel is locked (if wished); it is released again when the window

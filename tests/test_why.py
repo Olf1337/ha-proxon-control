@@ -22,7 +22,7 @@ def unit(**data) -> NS:
     """What why.py reads of the coordinator, with nothing at work."""
     return NS(
         data={**BASE, **data}, change_log=NS(events=[]), quick=NS(running=None), trial=NS(run=None), party=NS(active=False, until=None),
-        holiday=NS(active=False, back_on_at=None), mold_raised=None, mold=NS(at_risk=list, rooms={}), cool_paused_at=None, cool_dew=NS(margin=None),
+        holiday=NS(active=False, back_on_at=None), mold_raised=None, mold=NS(at_risk=list, rooms={}), mold_air=NS(until=None), cool_paused_at=None, cool_dew=NS(margin=None),
         comfort=NS(cooling=NS(settings=C.CoolSettings(), state=C.CoolState()), boost=NS(settings=C.BoostSettings(), state=C.BoostState()),
                    pvcool=NS(state=C.PVCoolState())),
         energy=NS(settings=E.Settings(), state=E.State(), legionella=NS(state=L.State()), surplus_w=lambda: 1850.4, price_ct=lambda: 8.25),
@@ -52,6 +52,14 @@ def test_fan_mold_only_while_its_level_holds() -> None:
     assert W.fan(c) == {"reason": "mold", "room": 4, "humidity": 82, "back": 2}
     c.data["Luefterstufe"] = 4  # changed by hand meanwhile
     assert W.fan(c)["reason"] == "unknown"
+
+
+def test_fan_mold_airing_in_eco_comfort() -> None:
+    c = unit(Betriebsart=3, Intensivlueftung=1)
+    c.mold, c.mold_air = NS(at_risk=lambda: [4], rooms={4: NS(spot_rh=81.6)}), NS(until=T0)
+    assert W.fan(c) == {"reason": "mold_air", "room": 4, "humidity": 82, "until": T0.isoformat()}
+    c.mold_air.until = None  # a boost by somebody else
+    assert W.fan(c)["reason"] == "boost"
 
 
 def test_fan_night_cooling_and_heat_protection() -> None:

@@ -773,6 +773,7 @@
           "night_cooling": "Night cooling",
           "heat_protection": "Heat protection",
           "mold": "Mould watch",
+          "mold_air": "Mould watch, airing",
           "schedule": "Weekly schedule",
           "set": "Set",
           "unknown": "Unchanged for long"

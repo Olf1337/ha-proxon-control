@@ -187,6 +187,8 @@ class QuickActions:
             await self.async_stop()
         values = dict(self.coordinator.data or {})
         before = {st["item"]: current(values, st["item"]) for st in steps}
+        if BOOST in before and self.coordinator.mold_air.started:
+            before[BOOST] = 0.0  # only on for a short burst against mould: off afterwards
         self.running = {"name": action["name"], "index": index, "before": before, "set": {},
                         "until": (dt_util.utcnow() + timedelta(minutes=action["minutes"])).isoformat() if action["minutes"] else None}
         try:

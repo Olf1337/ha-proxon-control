@@ -21,7 +21,7 @@ from .registers import MODE_COMFORT, MODE_OFF
 from .schedule import hhmm, running_phase
 from .trial import KINDS
 
-FAN_REASONS = ["off", "quick", "trial", "party", "boost", "auto", "holiday", "night_cooling", "heat_protection", "mold", "schedule", "set", "unknown"]
+FAN_REASONS = ["off", "quick", "trial", "party", "boost", "auto", "holiday", "night_cooling", "heat_protection", "mold", "mold_air", "schedule", "set", "unknown"]
 WATER_REASONS = ["holiday", "off", "legionella", "boost", "solar", "price", "quick", "trial", "set", "unknown"]
 COOLING_REASONS = ["dew_point", "solar", "mode", "set", "unknown", "off"]
 
@@ -63,6 +63,12 @@ def _trial(c: Any, data: dict, item: str) -> Why | None:
     return {"reason": "trial", "until": s["end"] if s else r["next"], "back": r["a"]}
 
 
+def _spot(c: Any, room: int) -> int | None:
+    """The humidity at the coldest spot of the room's walls."""
+    rh = c.mold.rooms[room].spot_rh
+    return None if rh is None else round(rh)
+
+
 def fan(c: Any) -> Why | None:
     """Who chooses the ventilation level."""
     data = c.data or {}
@@ -76,6 +82,8 @@ def fan(c: Any) -> Why | None:
             return why
         if c.party.active:
             return {"reason": "party", "until": _iso(c.party.until)}
+        if c.mold_air.until is not None and (at_risk := c.mold.at_risk()):
+            return {"reason": "mold_air", "room": at_risk[0], "humidity": _spot(c, at_risk[0]), "until": _iso(c.mold_air.until)}
         return {**_last_set(c, "Intensivlueftung"), "reason": "boost"}
     if mode == MODE_COMFORT:
         return {"reason": "auto"}
@@ -89,8 +97,7 @@ def fan(c: Any) -> Why | None:
                 "inside": _num(data, "T7Abluft"), "outside": _num(data, "T3Frischluft"), "since": _iso(cool.state.last_change)}
     raised, rooms = c.mold_raised, c.mold.at_risk()
     if raised is not None and rooms and level == raised[1]:
-        spot = c.mold.rooms[rooms[0]].spot_rh
-        return {"reason": "mold", "room": rooms[0], "humidity": None if spot is None else round(spot), "back": raised[0]}
+        return {"reason": "mold", "room": rooms[0], "humidity": _spot(c, rooms[0]), "back": raised[0]}
     phase = running_phase(data) if data.get("ZeitprogrammAktiv") else None
     actual = _num(data, "IstLuefterstufe")
     if phase is not None and phase.level == (level if actual is None else actual):
