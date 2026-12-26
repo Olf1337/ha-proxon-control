@@ -5,6 +5,11 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Quick actions now also ventilate in ECO Comfort mode: the unit sets the level itself there, so level 4 (e.g. "Cooking") uses the boost ventilation, for as long as the action runs; switched off by hand it stays off
+- Quick actions with level 1 to 3 say in ECO Comfort mode and during boost ventilation why they can't start, instead of showing as running without effect
+- Quick actions: if a value can't be written, the action no longer stays "running"; what was already set goes back
+
 **New in 2.3.1:** Fixes and small changes to the new design:
 - Control desk on a phone: the bar at the bottom is no longer see-through
 - Wall tablet at night: dark look also with a light theme; a tap lifts the dimming, the page stays dark
@@ -360,6 +365,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Schnellaktionen lüften jetzt auch im ECO Komfortbetrieb: Dort regelt die Anlage die Stufe selbst, deshalb nutzt Stufe 4 (z. B. „Kochen“) die Intensivlüftung, solange die Aktion läuft; von Hand ausgeschaltet bleibt sie aus
+- Schnellaktionen mit Stufe 1 bis 3 sagen im ECO Komfortbetrieb und während der Intensivlüftung, warum sie nicht starten, statt ohne Wirkung als „läuft“ zu erscheinen
+- Schnellaktionen: Lässt sich ein Wert nicht schreiben, bleibt die Aktion nicht mehr auf „läuft“ stehen; bereits Gesetztes geht zurück
 
 ### Neu in Version 2.3.1
 

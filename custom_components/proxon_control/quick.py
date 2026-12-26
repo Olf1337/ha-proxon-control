@@ -4,7 +4,9 @@ what it was before - unless it was changed meanwhile (then it stays as it is now
 ends the running one first. A running one is kept on disk and ends on time after a restart too.
 
 What a step can set: the ventilation level, the boost ventilation, a room's target, the hot-water target and the
-immersion heater. The actions themselves are kept in the options (CONF_QUICK_ACTIONS); without any, one example.
+immersion heater. In ECO Comfort (and during boost) the unit chooses the level itself: there level 4 is done with the
+boost ventilation, any other level is refused with a message. The unit ends the boost after its own duration: it is
+started again while the action goes on, but not when somebody switched it off. The actions themselves are kept in the options (CONF_QUICK_ACTIONS); without any, one example.
 """
 from __future__ import annotations
 
@@ -14,20 +16,23 @@ import re
 from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .change_log import differs
 from .const import CONF_QUICK_ACTIONS, DOMAIN
-from .registers import room_target, room_write
+from .registers import MODE_COMFORT, room_target, room_write
 
 _LOGGER = logging.getLogger(__name__)
 
 MAX_ACTIONS = 8
 MAX_STEPS = 6
 MAX_MINUTES = 24 * 60
+LEVEL, BOOST, BOOST_REST = "Luefterstufe", "Intensivlueftung", "IntensivlueftungsRestDauer"
+BOOST_LEVEL = 4  # what the boost ventilation runs at
+BOOST_MARGIN = timedelta(minutes=2)  # off this close to its expected end: its time was over, nobody switched it off
 # what a step may set, and its range
 ITEMS: dict[str, tuple[float, float]] = {
     "Luefterstufe": (1, 4), "Intensivlueftung": (0, 1), "SollWassertemperatur": (20, 55), "E-Heizstab": (0, 1),
@@ -73,6 +78,9 @@ class QuickActions:
         self._store: Store[dict] = Store(hass, 1, f"{DOMAIN}.quick_{entry_id}")
         self.running: dict[str, Any] | None = None  # name, until (ISO or None), before {item: value}, set {item: value}
         self._unsub: CALLBACK_TYPE | None = None
+        self._unlisten: CALLBACK_TYPE | None = None
+        self._rest: float | None = None  # the boost's remaining minutes as last reported, and when it ends by them
+        self._boost_end: datetime | None = None
 
     @property
     def actions(self) -> list[dict[str, Any]]:
@@ -97,6 +105,33 @@ class QuickActions:
         if isinstance(run, dict) and isinstance(run.get("set"), dict):
             self.running = run
             self._schedule()
+        self._unlisten = self.coordinator.async_add_listener(self._keep_boost)
+
+    @callback
+    def _keep_boost(self) -> None:
+        """Starts the running action's boost again when the unit ended it after its own duration."""
+        run, data, now = self.running, self.coordinator.data or {}, dt_util.utcnow()
+        if not run or run["set"].get(BOOST) != 1:
+            self._rest = self._boost_end = None
+            return
+        if data.get(BOOST):
+            rest = data.get(BOOST_REST)
+            if isinstance(rest, (int, float)) and rest > 0 and rest != self._rest:
+                self._rest, self._boost_end = rest, now + timedelta(minutes=float(rest))
+            return
+        end, self._rest, self._boost_end = self._boost_end, None, None
+        until = dt_util.parse_datetime(run["until"]) if run.get("until") else None
+        if end is None or now < end - BOOST_MARGIN or (until and until - now < timedelta(minutes=1)):
+            return  # switched off by somebody, or the action is about to end
+        self.hass.async_create_task(self._boost_again())
+
+    async def _boost_again(self) -> None:
+        if not self.running:
+            return
+        try:
+            await self.coordinator.async_write(BOOST, 1)
+        except HomeAssistantError as err:
+            _LOGGER.warning("Quick action %s: boost ventilation could not be started again: %s", (self.running or {}).get("name"), err)
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"running": self.running}, 1)
@@ -123,19 +158,44 @@ class QuickActions:
         else:
             await c.async_write(item, value)
 
+    def _steps(self, steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The steps as they work now. While the unit chooses the level itself (ECO Comfort, boost), level 4 becomes the boost
+        and another level is refused - it would show as running without any effect. The boost counts as it will be then: the
+        action's own step, else as before a running action, which ends first."""
+        wanted = {st["item"]: st["value"] for st in steps}
+        if LEVEL not in wanted:
+            return steps
+        data, run = self.coordinator.data or {}, self.running or {}
+        boost = data.get(BOOST)
+        if BOOST in wanted:
+            boost = wanted[BOOST]
+        elif BOOST in run.get("set", {}):
+            boost = run["before"].get(BOOST)
+        if not boost and int(data.get("Betriebsart", -1)) != MODE_COMFORT:
+            return steps
+        if wanted[LEVEL] != BOOST_LEVEL or BOOST not in data or wanted.get(BOOST) == 0:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="level_locked")
+        return [st for st in steps if st["item"] not in (LEVEL, BOOST)] + [{"item": BOOST, "value": 1.0}]
+
     async def async_run(self, index: int) -> None:
         actions = self.actions
         if not 0 <= index < len(actions):
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="quick_unknown", translation_placeholders={"n": str(index + 1)})
+        action = actions[index]
+        steps = self._steps(action["steps"])
         if self.running:
             await self.async_stop()
-        action, values = actions[index], dict(self.coordinator.data or {})
-        before = {st["item"]: current(values, st["item"]) for st in action["steps"]}
+        values = dict(self.coordinator.data or {})
+        before = {st["item"]: current(values, st["item"]) for st in steps}
         self.running = {"name": action["name"], "index": index, "before": before, "set": {},
                         "until": (dt_util.utcnow() + timedelta(minutes=action["minutes"])).isoformat() if action["minutes"] else None}
-        for st in action["steps"]:
-            await self._write(st["item"], st["value"])
-            self.running["set"][st["item"]] = st["value"]
+        try:
+            for st in steps:
+                await self._write(st["item"], st["value"])
+                self.running["set"][st["item"]] = st["value"]
+        except HomeAssistantError:
+            await self.async_stop()  # not started: what was already set goes back, nothing stays "running"
+            raise
         self._save()
         self._schedule()
         self.coordinator.async_update_listeners()
@@ -164,3 +224,6 @@ class QuickActions:
         if self._unsub:
             self._unsub()
             self._unsub = None
+        if self._unlisten:
+            self._unlisten()
+            self._unlisten = None

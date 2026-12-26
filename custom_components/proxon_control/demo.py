@@ -192,7 +192,7 @@ class DemoUnit:
         else:
             self.boost_left = 0.0
         self.put("IntensivlueftungsRestDauer", math.ceil(self.boost_left))
-        level = 0 if off else 4 if self.get("Intensivlueftung") else int(min(4, max(1, self.get("Luefterstufe"))))
+        level = 0 if off else 4 if self.get("Intensivlueftung") else 2 if mode == R.MODE_COMFORT else int(min(4, max(1, self.get("Luefterstufe"))))
         self.put("IstLuefterstufe", level)
 
         # outdoor air: about 0 °C before sunrise, 9 °C in the afternoon
