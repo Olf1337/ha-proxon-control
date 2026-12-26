@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:** Quick actions everywhere:
+**New in 2.3.3:** Quick actions everywhere:
 - Each quick action is now also a switch in Home Assistant (e.g. "Proxon Cooking"): on starts it, off ends it; for wall buttons, NFC tags, phone widgets, dashboards and automations
 - The switch stays the same when the action is renamed or moved
 - Wall tablet: buttons for the quick actions, with the minutes left
@@ -390,7 +390,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.3.3
 
 **Schnellaktionen überall**
 - Jede Schnellaktion ist jetzt auch ein Schalter in Home Assistant (z. B. „Proxon Kochen“): An startet, Aus beendet; für Wandtaster, NFC-Tags, Handy-Widgets, Dashboards und Automationen
