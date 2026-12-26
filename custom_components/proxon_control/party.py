@@ -85,7 +85,8 @@ class PartyMode:
             await self._store.async_save(self._state)
         elif off and self._state.get("boost") and BOOST_KEY in data:
             async with self._lock:
-                await self.coordinator.async_write(BOOST_KEY, 1)
+                if self.active and not (self.coordinator.data or {}).get(BOOST_KEY):  # not ended or started while waiting
+                    await self.coordinator.async_write(BOOST_KEY, 1)
 
     def _warmer(self) -> dict[str, float]:
         """The room values party mode writes: each 1 °C warmer, within the unit's limits."""

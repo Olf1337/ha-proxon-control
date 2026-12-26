@@ -50,7 +50,7 @@ async def test_registered_when_the_agent_comes_and_answers(hass: HomeAssistant, 
         assert manager.triggers == []  # no conversation agent yet
         hass.bus.async_fire(EVENT_COMPONENT_LOADED, {"component": "conversation"})
         await hass.async_block_till_done()
-        assert len(manager.triggers) == len(A.SENTENCES["de"]) + len(A.SENTENCES["en"])
+        assert len(manager.triggers) == len(A.SENTENCES["de"]) + len(A.SENTENCES["en"]) + 6  # and the one quick action: on, off, more in both
         de, en = A.SENTENCES["de"], A.SENTENCES["en"]
         hass.states.async_set(eid(hass, "sensor", "WarmwasserIstTemperatur"), "48.2")
         hass.states.async_set(eid(hass, "sensor", "WarmwasserDuschminuten"), "35")
@@ -97,3 +97,40 @@ async def test_party_by_voice(hass: HomeAssistant, device) -> None:
     assert (await ask(manager, de["party_on"][0])).startswith("Partymodus an: Intensivlüftung und alle Räume 1 Grad wärmer bis ")
     assert hass.states.get(eid(hass, "switch", "Partymodus")).state == "on"
     assert await ask(manager, de["party_off"][0]) == "Partymodus beendet, alles wieder wie vorher."
+
+
+def test_quick_action_sentences() -> None:
+    acts = [{"id": "a1", "name": "Kochen"}, {"id": "b", "name": "KOCHEN"}, {"id": "c", "name": "Partymodus"}, {"id": "d", "name": "{x} (Bad|WC)"}, {"id": "e", "name": "***"}]
+    de = A.quick_sentences(acts, "de")
+    assert {i for _, _, i, _ in de} == {"a1", "d"}  # equal names once, party mode has its own, a name without letters none
+    on = {lang: s for lang, kind, i, s in de if i == "a1" and kind == "on"}
+    assert "start [the] kochen" in on["de"] and "start [the] kochen" not in on["en"]
+    assert "start [the] kochen" in next(s for lang, kind, i, s in A.quick_sentences(acts, "en") if (lang, kind, i) == ("en", "on", "a1"))
+    assert all("{" not in x and "bad wc" in x for _, _, i, s in de if i == "d" for x in s)
+
+
+async def test_quick_actions_by_voice(hass: HomeAssistant, device) -> None:
+    manager = FakeManager()
+    with agent(manager):
+        entry = await setup(hass)
+        c = entry.runtime_data
+        hass.bus.async_fire(EVENT_COMPONENT_LOADED, {"component": "conversation"})
+        await hass.async_block_till_done()
+        on, off, more = ("(starte|beginne) [die] [schnellaktion] {}", "(beende|stoppe|stopp) [die] [schnellaktion] {}", "[schnellaktion] {} verlängern")
+        assert await ask(manager, off.format("kochen")) == "Kochen läuft gerade nicht."
+        assert (await ask(manager, on.format("kochen"))).startswith("Kochen läuft bis ") and c.quick.running
+        assert (await ask(manager, more.format("kochen"))).startswith("Kochen läuft jetzt bis ")
+        assert await ask(manager, off.format("kochen")) == "Kochen beendet, alles wieder wie vorher." and c.quick.running is None
+        # renamed, and another without an end: the sentences follow, the old name is gone
+        n = len(manager.triggers)
+        c.quick.set_actions([{"id": "a1", "name": "Herd", "minutes": 0, "steps": [{"item": "Luefterstufe", "value": 4}]},
+                             {"name": "Leise", "minutes": 5, "steps": [{"item": "Luefterstufe", "value": 1}]}])
+        await hass.async_block_till_done()
+        assert len(manager.triggers) == n + 6 and not any("kochen" in s for sentences, _ in manager.triggers for s in sentences)
+        assert await ask(manager, on.format("herd")) == "Herd läuft, bis du es beendest."
+        assert await ask(manager, more.format("herd")) == "Herd läuft ohnehin, bis du es beendest."
+        await c.quick.async_stop()
+        assert "ECO" in await ask(manager, on.format("leise"))  # the unit sets the level itself: says so
+        assert await A.Assist(hass, entry, "de").quick("on", "gone") == A.ANSWERS["de"]["none"]
+        await hass.config_entries.async_unload(entry.entry_id)
+        assert manager.triggers == []

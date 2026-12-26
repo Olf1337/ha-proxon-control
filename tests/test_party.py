@@ -1,6 +1,7 @@
 """Party mode: boost ventilation and every room 1 °C warmer, back by itself after three hours, a change made meanwhile kept."""
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
@@ -78,3 +79,15 @@ async def test_not_during_holiday_mode_and_survives_a_restart(hass: HomeAssistan
     await hass.async_block_till_done()
     assert hass.states.get(eid(hass, "switch", "Partymodus")).state == "on"
     assert entry.runtime_data.party.until > dt_util.utcnow()
+
+
+async def test_party_ending_during_the_check(hass: HomeAssistant, device, freezer) -> None:
+    """The check finds the boost over and waits for the lock while the party is being switched off: not started again."""
+    entry = await setup(hass)
+    party = entry.runtime_data.party
+    await call(hass, "switch", "turn_on", entity_id=eid(hass, "switch", "Partymodus"))
+    freezer.tick(timedelta(minutes=15))
+    await call(hass, "switch", "turn_off", entity_id=eid(hass, "switch", "Intensivlueftung"))
+    device.writes.clear()
+    await asyncio.gather(party.async_turn_off(), party.async_check())
+    assert not party.active and (0, 380, 1) not in writes(device)

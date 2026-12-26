@@ -299,6 +299,7 @@
   "switch.RaumWochenplan",
   "switch.SaisonAutomatik",
   "switch.SchimmelLueften",
+  "switch.Schnellaktion_a1",
   "switch.SolarWarmwasser",
   "switch.T300Betriebsart",
   "switch.Urlaubsmodus",
@@ -364,6 +365,10 @@
   ],
   "export_data": [
    "config_entry_id"
+  ],
+  "extend_quick_action": [
+   "config_entry_id",
+   "minutes"
   ],
   "finish_savings_test": [
    "choice",

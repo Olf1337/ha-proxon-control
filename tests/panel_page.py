@@ -713,6 +713,21 @@ def check(page, data: dict) -> dict:
         out.glow = rel && hs.states[rel] ? [glow('on'), glow('off')] : null; el.hass = hs;
         window.calls = []; (+out.lv >= 4 ? q('k-dn') : q('k-up')).click(); q('k-rod').click(); await new Promise(z => setTimeout(z, 50));
         out.calls = window.calls.map(c => [c[0], c[1], c[2].entity_id === el.id('Luefterstufe') ? 'level' : c[2].entity_id === el.id('E-Heizstab') ? 'rod' : '?']);
+        // the quick actions: a button each, the running one with its minutes left and "+15 min" (none without an end)
+        const qe = el.id('Schnellaktion'), qs = (index, until) => ({ ...hs, states: { ...hs.states, [qe]: { entity_id: qe, state: index === null ? 'unknown' : 'Kochen', attributes: { index, until,
+            actions: [{ id: 'a1', name: 'Kochen', minutes: 30, steps: [{ item: 'Luefterstufe', value: 4 }] }, { id: 'b2', name: 'Sauna', minutes: 0, steps: [{ item: 'room0', value: 24 }] }] } } } });
+        const soon = () => new Date(Date.now() + 12 * 60000).toISOString(), names = () => [...q('k-qa').querySelectorAll('[data-i]')].map(b => b.textContent);
+        const tap = async sel => { window.calls = []; q('k-qa').querySelector(sel).click(); await new Promise(z => setTimeout(z, 20)); return window.calls.map(c => [c[1], c[2]])[0]; };
+        el.hass = qs(null, null); out.qa = [names(), q('k-air-h').textContent]; const run2 = await tap('[data-i="1"]');
+        el.hass = qs(0, soon()); const first = q('k-qa').querySelector('[data-i="0"]');
+        out.qa.push([first.firstChild.textContent, first.querySelector('small').textContent, q('k-qa').querySelector('[data-more]').textContent],
+          run2, await tap('[data-i="0"]'), await tap('[data-more]'));
+        el.hass = qs(0, null); out.qa.push([!!q('k-qa').querySelector('[data-more]'), !!q('k-qa').querySelector('small')]);
+        out.qa.push(q('k-qa').scrollWidth <= q('k-qa').clientWidth + 1); el.hass = hs;
+        const P = window.panel, row = P.shadowRoot.getElementById('qa-row'); P.hass = qs(0, soon()); window.calls = [];
+        out.qaHome = [[...row.querySelectorAll('.qa-btn')].map(b => b.getAttribute('aria-pressed')), row.querySelector('[data-more]').textContent];
+        row.querySelector('[data-more]').click(); await new Promise(z => setTimeout(z, 20)); out.qaHome.push(window.calls.map(c => [c[1], c[2]]));
+        P.hass = qs(0, null); window.calls = []; out.qaHome.push([!!row.querySelector('[data-more]'), window.calls.length]); P.hass = hs;
         // at night: dimmed and dark, also with a light theme; a tap lifts the dimming only
         const look = () => [el.hasAttribute('dim'), el.hasAttribute('dark')];
         el._kNight = () => true; el._kWake = 0; el._updateKiosk(); out.night = [look()]; el.hass = { ...hs }; out.night.push(look());

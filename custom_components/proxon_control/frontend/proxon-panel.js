@@ -64,7 +64,7 @@ const TEXT = {
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
-      words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Kochen", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
+      words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
       rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Heizpanels", "Watt Wärmeelement Verbrauch"]],
       options: [["Wetter für den Wochen-Ausblick", "Außenfühler Außentemperatur Wetterdienst Entität"], ["Fester Strompreis", "Kosten Euro Cent"], ["Sensor für den Strompreis", "Tarif Tibber"], ["Sensor für Solarüberschuss", "Photovoltaik PV Einspeisung"], ["Räume im Obergeschoss oder Keller", "Etage Stockwerk Geschoss"], ["Monatsbericht und Wochenbericht", "Benachrichtigung Handy senden"], ["Verbindung und IP-Adresse", "Heimnetz Bridge Cloud"], ["Abfrageintervall", "Sekunden aktualisieren"], ["Nur lesen", "Schreiben sperren"], ["Leistung von Warmwasser-Wärmepumpe und Heizstab", "Watt"]] },
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
@@ -95,6 +95,7 @@ const TEXT = {
         accent: ["Farbe wählen", "Relief gibt es in Grün, Blau, Kupfer und Himbeere. Die Farbe gilt auch für die Dashboard-Karten."],
         roomcard: ["Neue Karten fürs Dashboard", "Räume, Warmwasser und Energie gibt es jetzt als Karten: Dashboard bearbeiten, Karte hinzufügen, nach „Proxon“ suchen."],
         ktank: ["Speicher auf dem Wand-Tablet", "Das Wand-Tablet zeigt jetzt den Speicher: Füllstand und Duschminuten. Beim Laden glüht er."],
+        quickall: ["Schnellaktionen überall", "Jede ist jetzt auch ein Schalter in Home Assistant: für Wandtaster, NFC-Tag, Handy-Widget und Automationen. „Starte Kochen“ geht per Sprache, auf dem Wand-Tablet gibt es Knöpfe, und „+15 min“ verlängert die laufende."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -124,7 +125,7 @@ const TEXT = {
         ["Energie", "Was die Anlage gerade braucht und wie lange sie läuft, darunter Verbrauch, der Energiefluss vom Strom zur Wärme, Kosten, Heizstab, Wärmerückgewinnung und der Ausblick auf die Woche."],
         ["Rückblick", "Jahr und Monate, Spar-Rechner, Spar-Versuch, Haus-Check und Meilensteine. Weiter unten: jede Störung, wer wann was verstellt hat (mit der Wirkung danach; eine Änderung von außen lässt sich zurückstellen), das Warmwasser-Protokoll und die Filterwechsel."],
         ["Einstellungen", "Mit Suche oben. Automatiken, Warmwasser, Zeitplan und Raumpläne (auf andere Räume übertragbar), Urlaub, eigene Schnellaktionen, die Sicherung der Anlagen-Einstellungen und das Design der Seite."],
-        ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie."],
+        ["Schnellaktionen", "Eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Ein Tipp auf die laufende beendet sie, „+15 min“ verlängert sie."],
         ["Anpassen", "Bereiche ein- und ausblenden und verschieben. Gilt für deinen Benutzer. Die Tour findest du in den Einstellungen ganz unten."]] },
     sv: { title: "Spar-Rechner", ask: "Alle Räume", less: "kühler", more: "wärmer", same: "wie jetzt", year: "im Jahr", kwh: "kWh Strom im Jahr",
       saveW: "weniger", costW: "mehr", sub: "Wärme {h} kWh, Strom {p} kWh, {r} % {w} Strom", subNo: "Wärme {h} kWh, {r} % {w} Strom", noPrice: "mit Strompreis in Euro",
@@ -182,10 +183,11 @@ const TEXT = {
       speed: "Die Wärmepumpe erwärmt den Speicher zuletzt um {v}° je Stunde.", slower: "Die Wärmepumpe erwärmt den Speicher zuletzt nur noch um {v}° je Stunde, vorher waren es {b}°.",
       temps: "{a} auf {b}, {h}", with: "Heizstab {h}", cut: "unvollständig", on: "läuft", hm: "{h} h {m} min", m: "{m} min", hint: "Strom geschätzt aus Laufzeit und eingestellter Leistung." },
     fw: { title: "Filterwechsel", avg: "im Schnitt alle {n} Tage", sooner: "zuletzt früher gewechselt als sonst", later: "zuletzt später gewechselt als sonst", usual: "zuletzt wie üblich", after: "nach {n} {n|Tag|Tagen}", hours: "{n} h" },
-    qa: { title: "Schnellaktionen", text: "Eigene Knöpfe auf der Startseite: jede setzt ein paar Werte und stellt sie nach ihren Minuten zurück (0 = bis zum Beenden). Was inzwischen jemand anders verstellt, bleibt.",
+    qa: { title: "Schnellaktionen", text: "Eigene Knöpfe auf der Startseite: jede setzt ein paar Werte und stellt sie nach ihren Minuten zurück (0 = bis zum Beenden). Was inzwischen jemand anders verstellt, bleibt. Jede ist auch ein Schalter in Home Assistant, für Wandtaster, NFC-Tag, Handy-Widget und Automationen, und hört auf ihren Namen: „Starte Kochen“.",
       add: "+ Neue Schnellaktion", save: "Speichern", saved: "Schnellaktionen gespeichert", none: "Noch keine Schnellaktion.", newName: "Neue Aktion", name: "Name", minutes: "Minuten", minShort: "min (0 = offen)",
       drop: "Löschen", item: "Was", value: "Wert", step: "+ Schritt", unstep: "Schritt entfernen", left: "noch {n} min", on: "läuft", end: "Beenden", min: "{n} min", edit: "Bearbeiten",
-      started: "{a} läuft, {n} min", startedOpen: "{a} läuft, bis zum Beenden", ended: "{a} beendet. Werte zurückgestellt" },
+      started: "{a} läuft, {n} min", startedOpen: "{a} läuft, bis zum Beenden", ended: "{a} beendet. Werte zurückgestellt",
+      more: "+15 min", moreLabel: "{a} 15 Minuten verlängern", longer: "{a} läuft 15 Minuten länger" },
     snap: { title: "Einstellungen der Anlage", text: "Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Warmwasser, Nachtabsenkung, Bypass und Grenzen, einmal pro Woche von selbst gesichert, hier auch von Hand. Antippen zeigt, was sich seitdem geändert hat.",
       save: "Jetzt sichern", saved: "Einstellungen gesichert", none: "Noch keine Sicherung.", auto: "automatisch", manual: "von Hand", outage: "vor der Unterbrechung", keep: "Passt so", kept: "Einstellungen bleiben wie jetzt", n: "{n} {n|Unterschied|Unterschiede}", same: "wie jetzt", differs: "anders als jetzt",
       back: "Zurückholen", sure: "{n} {n|Einstellung|Einstellungen} zurückschreiben?", go: "Ja, zurückholen", no: "Abbrechen", done: "Einstellungen zurückgeholt", dataTitle: "Gelernte Daten" },
@@ -346,7 +348,7 @@ const TEXT = {
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     find: { ph: "Search settings", none: "Nothing found. Try another word.", count: "{n} {n|result|results}", room: "Home, then tap the room", opts: "Options of the integration in Home Assistant",
-      words: { data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button cooking", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
+      words: { data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button switch NFC widget voice cooking", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
       rooms: [["Limits for the target", "lowest highest room children"], ["Heating panel power", "watt consumption"]],
       options: [["Weather for the week ahead", "outdoor sensor temperature entity"], ["Fixed electricity price", "cost euro cent"], ["Electricity price sensor", "tariff tibber"], ["Solar surplus sensor", "photovoltaic pv feed-in"], ["Rooms on the upper floor or in the basement", "upstairs storey"], ["Monthly and weekly report", "notification phone send"], ["Connection and IP address", "home network bridge cloud"], ["Query interval", "polling seconds refresh"], ["Read only", "lock writing"], ["Power of the hot-water heat pump and immersion heater", "watt"]] },
     news: { step: "New: {n} of {m}", skip: "Skip", updated: "New version. The page reloads …",
@@ -377,6 +379,7 @@ const TEXT = {
         accent: ["Choose the colour", "Relief comes in green, blue, copper and raspberry. The colour applies to the dashboard cards too."],
         roomcard: ["New dashboard cards", "Rooms, hot water and energy now come as cards: edit dashboard, add card, search for \"Proxon\"."],
         ktank: ["The tank on the wall tablet", "The wall tablet now shows the tank: its level and the shower minutes. It glows while heating up."],
+        quickall: ["Quick actions everywhere", "Each is now also a switch in Home Assistant: for wall buttons, NFC tags, phone widgets and automations. Say “Start Cooking”, use the buttons on the wall tablet, and extend the running one with “+15 min”."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -405,7 +408,7 @@ const TEXT = {
         ["Energy", "What the unit uses right now and how long it runs, below it consumption, the energy flow from power to heat, cost, heater, heat recovery and the week ahead."],
         ["Review", "Year and months, savings calculator, savings test, house check and milestones. Further down: every fault, who changed what when (with its effect afterwards; a change from outside can be put back), the hot water log and the filter changes."],
         ["Settings", "With a search at the top. Automations, hot water, schedule and room plans (can be copied to other rooms), holidays, your own quick actions, the unit's settings backup and the page's look."],
-        ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it."],
+        ["Quick actions", "Buttons of your own like “Cooking”: they set a few values and put them back after their time. A tap on the running one ends it, “+15 min” extends it."],
         ["Customise", "Show, hide and move sections. Saved for your user. You find the tour again at the bottom of the settings."]] },
     sv: { title: "Savings calculator", ask: "All rooms", less: "cooler", more: "warmer", same: "as now", year: "a year", kwh: "kWh of power a year",
       saveW: "less", costW: "more", sub: "Heat {h} kWh, power {p} kWh, {r} % {w} power", subNo: "Heat {h} kWh, {r} % {w} power", noPrice: "in euros with a power price",
@@ -463,10 +466,11 @@ const TEXT = {
       speed: "The heat pump lately warms the tank by {v}° an hour.", slower: "The heat pump lately warms the tank by only {v}° an hour, before it was {b}°.",
       temps: "{a} to {b}, {h}", with: "heater {h}", cut: "incomplete", on: "running", hm: "{h} h {m} min", m: "{m} min", hint: "Power estimated from running time and the rated power set." },
     fw: { title: "Filter changes", avg: "every {n} days on average", sooner: "changed sooner than usual last time", later: "changed later than usual last time", usual: "as usual last time", after: "after {n} {n|day|days}", hours: "{n} h" },
-    qa: { title: "Quick actions", text: "Buttons of your own on the start page: each sets a few values and puts them back after its minutes (0 = until ended). What somebody else changes meanwhile stays.",
+    qa: { title: "Quick actions", text: "Buttons of your own on the start page: each sets a few values and puts them back after its minutes (0 = until ended). What somebody else changes meanwhile stays. Each is also a switch in Home Assistant, for wall buttons, NFC tags, phone widgets and automations, and listens to its name: “Start Cooking”.",
       add: "+ New quick action", save: "Save", saved: "Quick actions saved", none: "No quick action yet.", newName: "New action", name: "Name", minutes: "Minutes", minShort: "min (0 = open)",
       drop: "Delete", item: "What", value: "Value", step: "+ Step", unstep: "Remove step", left: "{n} min left", on: "running", end: "End", min: "{n} min", edit: "Edit",
-      started: "{a} running, {n} min", startedOpen: "{a} running, until ended", ended: "{a} ended. Values put back" },
+      started: "{a} running, {n} min", startedOpen: "{a} running, until ended", ended: "{a} ended. Values put back",
+      more: "+15 min", moreLabel: "Extend {a} by 15 minutes", longer: "{a} runs 15 minutes longer" },
     snap: { title: "The unit's settings", text: "Room targets, weekly ventilation schedule, mode, hot water, night setback, bypass and limits, saved by itself once a week, here also by hand. A tap shows what changed since.",
       save: "Save now", saved: "Settings saved", none: "No snapshot yet.", auto: "automatic", manual: "by hand", outage: "before the break", keep: "Keep as is", kept: "Settings stay as they are", n: "{n} {n|difference|differences}", same: "as now", differs: "differs from now",
       back: "Put back", sure: "Write {n} {n|setting|settings} back?", go: "Yes, put back", no: "Cancel", done: "Settings put back", dataTitle: "Learned data" },
@@ -903,6 +907,8 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 :host .qa-row .qa-btn.chip.soft[aria-pressed="true"] b { color: var(--on-accent); } :host .qa-row .qa-btn.chip.soft[aria-pressed="true"] small { color: var(--on-dark-90); }
 @media (hover: hover) { :host .qa-btn:not([aria-pressed="true"]):hover, :host .qa-edit-link:hover, :host .qa-ed .link:hover, :host #qa-add:hover, :host .qa-save:not(:disabled):hover { color: var(--accent); border-color: var(--accent); } }
 .qa-edit-link { font-size: var(--fs-xs); }
+.qa-more15 { min-height: 44px; }
+@media (hover: hover) { :host .qa-more15:hover { color: var(--accent); border-color: var(--accent); } }
 .qa-ed { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); } .qa-ed:first-child { border-top: 0; }
 .qa-ed-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .qa-ed-top input[type=text] { flex: 1 1 140px; min-width: 0; }
 .qa-min { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); font-size: var(--fs-xs); } .qa-min input { width: 72px; }
@@ -964,6 +970,9 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .k-btn { flex: 1; min-height: 56px; border-radius: 16px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; }
 .k-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
 .k-btn:disabled { opacity: .4; cursor: default; }
+.k-qa { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .k-qa[hidden] { display: none; }
+.k-qa .k-btn { flex: 1 1 120px; min-width: 0; padding: 6px 12px; overflow-wrap: anywhere; } .k-qa small { display: block; font-size: var(--fs-s); font-weight: 500; }
+.k-qa .k-more { flex: 0 1 auto; font-size: var(--fs-m); }
 .k-rooms[hidden] { display: none; }
 .k-rooms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px; }
 :host .k-rooms .k-room { display: grid !important; align-content: start; gap: 2px; text-align: left; cursor: pointer; font: inherit; color: var(--fg); padding: 14px 16px; }
@@ -2224,7 +2233,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2350,8 +2359,8 @@ class ProxonPanel extends HTMLElement {
               <output class="k-lv num" id="k-lv">–</output><button class="k-btn" id="k-up" aria-label="${t.kiosk.more}">+</button></div><span class="k-note" id="k-fan-note"></span></section>
             <section class="card k-box" id="k-water"><span class="k-tank" id="k-tank" aria-hidden="true"><i id="k-fill"></i></span><span class="label">${t.kiosk.water}</span><b class="k-big num" id="k-min"></b><div class="k-row" id="k-rod-row"><button class="k-btn k-tog" id="k-rod" aria-pressed="false">${t.kiosk.rod}</button></div>
               <span class="k-note num" id="k-water-note"></span></section>
-            <section class="card k-box" id="k-air"><span class="label">${t.kiosk.air}</span><div class="k-row"><button class="k-btn k-tog" id="k-boost" aria-pressed="false">${t.kiosk.boost}</button>
-              <button class="k-btn k-tog" id="k-party" aria-pressed="false">${t.kiosk.party}</button></div></section>
+            <section class="card k-box" id="k-air"><span class="label" id="k-air-h">${t.kiosk.air}</span><div class="k-row"><button class="k-btn k-tog" id="k-boost" aria-pressed="false">${t.kiosk.boost}</button>
+              <button class="k-btn k-tog" id="k-party" aria-pressed="false">${t.kiosk.party}</button></div><div class="k-qa" id="k-qa" hidden></div></section>
           </div>
           <div class="k-rooms" id="k-rooms"></div>
         </div>
@@ -2753,6 +2762,7 @@ class ProxonPanel extends HTMLElement {
       this.$("k-rod").addEventListener("click", () => this._rodToggle());
       for (const [id, key] of [["k-boost", "Intensivlueftung"], ["k-party", "Partymodus"]])
         this.$(id).addEventListener("click", () => this.call("switch", this.swOn(key) ? "turn_off" : "turn_on", { entity_id: this.id(key) }).catch(() => {}));
+      this.$("k-qa").addEventListener("click", ev => this._qaClick(ev));
       this.$("k-full").addEventListener("click", async () => {
         try { await (document.fullscreenElement ? document.exitFullscreen() : this.requestFullscreen()); } catch (_) { /* not allowed here */ }
         try { this._wake = this._wake || await navigator.wakeLock.request("screen"); } catch (_) { /* no wake lock */ }
@@ -2919,7 +2929,11 @@ class ProxonPanel extends HTMLElement {
       at && at > now ? fill(K.full_at, { t: at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) }) : null].filter(Boolean).join(", "));
     setHidden(this.$("k-boost"), !this.id("Intensivlueftung")); setAttr(this.$("k-boost"), "aria-pressed", String(boost));
     setHidden(this.$("k-party"), !this.id("Partymodus")); setAttr(this.$("k-party"), "aria-pressed", String(this.swOn("Partymodus")));
-    setHidden(this.$("k-air"), !this.id("Intensivlueftung") && !this.id("Partymodus"));
+    const quick = this._qaState(), Q = t.qa;
+    setHidden(this.$("k-air"), !this.id("Intensivlueftung") && !this.id("Partymodus") && !quick.list.length);
+    setText(this.$("k-air-h"), quick.list.length ? Q.title : K.air); setHidden(this.$("k-qa"), !quick.list.length);
+    this.$("k-qa").pxHtml = quick.list.map((x, i) => `<button class="k-btn" data-i="${i}" aria-pressed="${quick.index === i}">${esc(x.name)}${quick.index === i && quick.left !== null
+      ? `<small class="num">${esc(fill(Q.left, { n: quick.left }))}</small>` : ""}</button>${quick.index === i ? this._qaMore(x, quick, "k-btn k-more") : ""}`).join("");
     setText(this.$("k-full"), K.full);
     // the rooms below: in the order of "Customise", the hidden ones left out; a tap opens the room's sheet
     const box = this.$("k-rooms"), hide = (this._layout || {}).rooms || [];
@@ -4379,22 +4393,32 @@ class ProxonPanel extends HTMLElement {
   // the quick actions on the start page: a tap starts one (a running one ends first), a tap on the running one ends it
   _updateQuick() {
     const sec = this.$("qa"); if (!sec) return;
-    const st = this.st("Schnellaktion"), a = (st || {}).attributes || {}, list = Array.isArray(a.actions) ? a.actions : [], Q = this.t.qa;
-    setHidden(sec, !st || !list.length); if (!st || !list.length) return;
-    const left = a.until ? Math.max(1, Math.round((new Date(a.until) - Date.now()) / 60000)) : null;
-    this.$("qa-row").pxHtml = list.map((x, i) => { const on = a.index === i;
-      return `<button class="chip soft qa-btn" data-i="${i}" aria-pressed="${on}"><b>${esc(x.name)}</b>${on ? `<small class="num">${esc(left !== null ? fill(Q.left, { n: left }) : Q.on)}${GAP}${esc(Q.end)}</small>` : x.minutes ? `<small class="num">${esc(fill(Q.min, { n: x.minutes }))}</small>` : ""}</button>`; }).join("")
+    const s = this._qaState(), { list, left } = s, Q = this.t.qa;
+    setHidden(sec, !list.length); if (!list.length) return;
+    this.$("qa-row").pxHtml = list.map((x, i) => { const on = s.index === i;
+      return `<button class="chip soft qa-btn" data-i="${i}" aria-pressed="${on}"><b>${esc(x.name)}</b>${on ? `<small class="num">${esc(left !== null ? fill(Q.left, { n: left }) : Q.on)}${GAP}${esc(Q.end)}</small>` : x.minutes ? `<small class="num">${esc(fill(Q.min, { n: x.minutes }))}</small>` : ""}</button>${on ? this._qaMore(x, s, "chip soft qa-more15") : ""}`; }).join("")
       + (this._isAdmin() ? `<button class="link qa-edit-link" id="qa-edit-link">${Q.edit}</button>` : "");
     if (!this._qaWired) {
       this._qaWired = true;
       this.$("qa-row").addEventListener("click", ev => {
         if (ev.target.closest("#qa-edit-link")) { this._openSetting("quick"); return; }
-        const b = ev.target.closest(".qa-btn"); if (!b) return;
-        const A = (this.st("Schnellaktion") || {}).attributes || {}, i = +b.dataset.i, x = (A.actions || [])[i]; if (!x) return;
-        if (A.index === i) this.call("proxon_control", "stop_quick_action", {}).then(() => this._toast(fill(Q.ended, { a: x.name }), null), () => {});
-        else this.call("proxon_control", "run_quick_action", { action: i + 1 }).then(() => this._toast(fill(x.minutes ? Q.started : Q.startedOpen, { a: x.name, n: x.minutes }), null), () => {});
+        this._qaClick(ev);
       });
     }
+  }
+  // the quick actions as reported: all of them, the running one's place and its minutes left (null: until ended)
+  _qaState() {
+    const a = (this.st("Schnellaktion") || {}).attributes || {};
+    return { list: Array.isArray(a.actions) ? a.actions : [], index: a.index ?? null, left: a.until ? Math.max(1, Math.round((new Date(a.until) - Date.now()) / 60000)) : null };
+  }
+  _qaMore(x, s, cls) { return s.left === null ? "" : `<button class="${cls}" data-more aria-label="${esc(fill(this.t.qa.moreLabel, { a: x.name }))}">${this.t.qa.more}</button>`; }
+  // a tap on a quick action's button (start page, wall tablet): starts it, ends the running one, or extends it
+  _qaClick(ev) {
+    const b = ev.target.closest("[data-more], [data-i]"); if (!b) return;
+    const s = this._qaState(), Q = this.t.qa, more = b.hasAttribute("data-more"), i = more ? s.index : +b.dataset.i, x = s.list[i]; if (!x) return;
+    const [action, data, said] = more ? ["extend_quick_action", { minutes: 15 }, Q.longer] : s.index === i ? ["stop_quick_action", {}, Q.ended]
+      : ["run_quick_action", { action: i + 1 }, x.minutes ? Q.started : Q.startedOpen];
+    this.call("proxon_control", action, data).then(() => this._toast(fill(said, { a: x.name, n: x.minutes }), null), () => {});
   }
   _qaDefault(item) { return item === "Luefterstufe" ? 4 : item === "Intensivlueftung" || item === "E-Heizstab" ? 1 : item === "SollWassertemperatur" ? 50 : 21; }
   // the quick actions' editor (settings, admins): name, minutes, up to six steps each

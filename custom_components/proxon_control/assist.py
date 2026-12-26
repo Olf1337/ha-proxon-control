@@ -4,6 +4,9 @@ Registered as sentence triggers of Home Assistant's own conversation agent (the 
 trigger is), in German and English (the answer in the language of the question). The answers come from this unit's entities; the fan
 level is set through its number entity. Should Home Assistant change that interface, Assist simply doesn't know these
 sentences - nothing else depends on it.
+
+The quick actions (quick.py) are started, ended and extended by their names ("starte Kochen"); their sentences follow when
+the actions change. Only the names themselves are listened for: "starte ..." with anything else stays with Home Assistant.
 """
 from __future__ import annotations
 
@@ -57,8 +60,26 @@ SENTENCES: dict[str, dict[str, list[str]]] = {
     },
 }
 
+# {n}: the action's name. "start ..." and "stop ..." are said in both languages: they belong to Home Assistant's own.
+QUICK_SENTENCES: dict[str, dict[str, list[str]]] = {
+    "de": {
+        "on": ["(starte|beginne) [die] [schnellaktion] {n}", "[schnellaktion] {n} starten"],
+        "off": ["(beende|stoppe|stopp) [die] [schnellaktion] {n}", "[schnellaktion] {n} (beenden|stoppen)"],
+        "more": ["(verlängere|verlänger) [die] [schnellaktion] {n}", "[schnellaktion] {n} verlängern"],
+    },
+    "en": {
+        "on": ["begin [the] [quick action] {n}"],
+        "off": ["end [the] [quick action] {n}"],
+        "more": ["extend [the] [quick action] {n}"],
+    },
+}
+QUICK_BOTH = {"on": ["start [the] {n}"], "off": ["stop [the] {n}"], "more": []}
+QUICK_TAKEN = {"partymodus", "party mode"}  # have sentences of their own
+
 ANSWERS: dict[str, dict[str, str]] = {
     "de": {
+        "quick_on": "{n} läuft bis {t} Uhr.", "quick_on_open": "{n} läuft, bis du es beendest.", "quick_off": "{n} beendet, alles wieder wie vorher.",
+        "quick_none": "{n} läuft gerade nicht.", "quick_more": "{n} läuft jetzt bis {t} Uhr.", "quick_open": "{n} läuft ohnehin, bis du es beendest.",
         "shower": "Das Warmwasser hat {t} Grad und reicht für etwa {m} Minuten Duschen.", "shower_t": "Das Warmwasser hat {t} Grad.",
         "cop": "Gestern lag der COP bei {c}, mit {k} Kilowattstunden Wärme bei {o} Grad draußen.", "cop_none": "Für gestern habe ich noch keinen COP.",
         "ok": "Alles in Ordnung.", "fault": "Die Anlage meldet eine Störung.", "filter_soon": "Der Filter muss bald gewechselt werden.",
@@ -73,6 +94,8 @@ ANSWERS: dict[str, dict[str, str]] = {
         "party_none": "Der Partymodus ist gerade nicht an.",
     },
     "en": {
+        "quick_on": "{n} is on until {t}.", "quick_on_open": "{n} is on until you end it.", "quick_off": "{n} ended, everything back as before.",
+        "quick_none": "{n} isn't on right now.", "quick_more": "{n} is now on until {t}.", "quick_open": "{n} is on until you end it anyway.",
         "shower": "The hot water is at {t} degrees, enough for about {m} minutes of showering.", "shower_t": "The hot water is at {t} degrees.",
         "cop": "Yesterday the COP was {c}, with {k} kilowatt hours of heat at {o} degrees outside.", "cop_none": "I don't have a COP for yesterday yet.",
         "ok": "Everything is fine.", "fault": "The unit reports a fault.", "filter_soon": "The filters need changing soon.",
@@ -202,6 +225,32 @@ class Assist:
     async def _party_off(self, _slots: dict) -> str:
         return await self._party(False)
 
+    async def quick(self, kind: str, action_id: str) -> str:
+        """Starts ("on"), ends ("off") or extends ("more") the quick action with this id."""
+        coordinator = getattr(self.entry, "runtime_data", None)
+        index = coordinator.quick.index_of(action_id) if coordinator is not None else None
+        if coordinator is None or index is None:
+            return self.say["none"]
+        from homeassistant.util import dt as dt_util  # noqa: PLC0415
+
+        q, name = coordinator.quick, coordinator.quick.actions[index]["name"]
+        if kind != "on" and q.running_id != action_id:
+            return self.say["quick_none"].format(n=name)
+        try:
+            if kind == "off":
+                await q.async_stop()
+                return self.say["quick_off"].format(n=name)
+            if kind == "on":
+                await q.async_run_id(action_id)
+            elif q.running.get("until"):
+                q.extend()
+        except Exception as err:  # noqa: BLE001 - say why (read only, the unit sets the level itself, a write refused)
+            return str(err) or self.say["none"]
+        until = dt_util.parse_datetime((q.running or {}).get("until") or "")
+        if until is None:
+            return self.say["quick_on_open" if kind == "on" else "quick_open"].format(n=name)
+        return self.say["quick_on" if kind == "on" else "quick_more"].format(n=name, t=dt_util.as_local(until).strftime("%H:%M"))
+
     async def _power(self, _slots: dict) -> str:
         k = self._num("EnergieGesamtHeute")
         return self.say["none"] if k is None else self.say["power"].format(k=self._fmt(k, 1))
@@ -218,11 +267,29 @@ class Assist:
         return self.say["week"].format(k=self._fmt(sum(d.get("power") or 0 for d in days)), d=name, m=self._fmt(top.get("power") or 0, 1))
 
 
+def quick_sentences(actions: list[dict[str, Any]], own: str) -> list[tuple[str, str, str, list[str]]]:
+    """(language, kind, action id, sentences) for each quick action; `own`: Home Assistant's language. Characters that mean
+    something in a sentence template are left out of the names; the second of two equal names has no sentences."""
+    out, seen = [], set(QUICK_TAKEN)
+    for a in actions:
+        name = " ".join(re.sub(r"[^\w\s'+&-]", " ", str(a["name"]).lower()).split())
+        if not re.search(r"\w", name) or name in seen:
+            continue
+        seen.add(name)
+        for lang, kinds in QUICK_SENTENCES.items():
+            for kind, sentences in kinds.items():
+                both = QUICK_BOTH[kind] if lang == own else []
+                out.append((lang, kind, str(a["id"]), [s.replace("{n}", name) for s in (*sentences, *both)]))
+    return out
+
+
 @callback
 def async_setup_assist(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE:
     """The sentences for Assist, once Home Assistant's conversation agent is there (now or when it has been set up)."""
     removers: list[CALLBACK_TYPE] = []
     done: list[bool] = []
+    quick_removers: list[CALLBACK_TYPE] = []
+    quick_names: list[list[tuple[str, str]]] = []  # what the registered sentences are for (none yet: empty)
 
     @callback
     def register() -> None:
@@ -248,6 +315,35 @@ def async_setup_assist(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE
                     removers.append(manager.register_trigger(sentences, make(kind, lang)))
         except Exception as err:  # noqa: BLE001 - the conversation interface changed: Assist just doesn't know the sentences
             _LOGGER.warning("Assist sentences not registered: %s", err)
+            return
+
+        def make_quick(kind: str, lang: str, action_id: str) -> Callable[[Any, Any], Awaitable[str | None]]:
+            async def respond(_user_input: Any, _result: Any) -> str | None:
+                return await Assist(hass, entry, lang).quick(kind, action_id)
+            return respond
+
+        coordinator = getattr(entry, "runtime_data", None)
+        if coordinator is None:
+            return
+
+        @callback
+        def quick() -> None:  # the quick actions' sentences, again whenever one is added, renamed or deleted
+            actions = coordinator.quick.actions
+            names = [(a["id"], a["name"]) for a in actions]
+            if quick_names == [names]:
+                return
+            quick_names[:] = [names]
+            while quick_removers:
+                quick_removers.pop()()
+            own = "de" if str(hass.config.language).startswith("de") else "en"
+            try:
+                for lang, kind, action_id, sentences in quick_sentences(actions, own):
+                    quick_removers.append(manager.register_trigger(sentences, make_quick(kind, lang, action_id)))
+            except Exception as err:  # noqa: BLE001 - as above
+                _LOGGER.warning("Assist sentences of the quick actions not registered: %s", err)
+
+        quick()
+        removers.append(coordinator.async_add_listener(quick))
 
     if "conversation" in hass.config.components:
         register()
@@ -260,6 +356,6 @@ def async_setup_assist(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE
 
     @callback
     def remove() -> None:
-        for r in removers:
+        for r in (*removers, *quick_removers):
             r()
     return remove

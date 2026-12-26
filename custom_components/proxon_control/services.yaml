@@ -210,6 +210,23 @@ stop_quick_action:
         config_entry:
           integration: proxon_control
 
+extend_quick_action:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: proxon_control
+    minutes:
+      required: false
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 240
+          mode: box
+          unit_of_measurement: min
+
 set_quick_actions:
   fields:
     config_entry_id:

@@ -1243,7 +1243,7 @@ class ProxonQuickAction(ProxonEntity, SensorEntity):
         q = self.coordinator.quick
         run = q.running
         return {"actions": [{**a, "steps": [dict(s) for s in a["steps"]]} for a in q.actions],
-                "index": run.get("index") if run else None, "until": run.get("until") if run else None}
+                "index": q.index_of(q.running_id) if run else None, "until": run.get("until") if run else None}
 
 
 class ProxonTrial(ProxonEntity, SensorEntity):

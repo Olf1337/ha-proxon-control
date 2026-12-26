@@ -667,6 +667,9 @@
         "state": {
           "off": "mdi:snowflake"
         }
+      },
+      "quick_action": {
+        "default": "mdi:lightning-bolt-circle"
       }
     },
     "time": {
@@ -726,6 +729,9 @@
     },
     "stop_quick_action": {
       "service": "mdi:stop-circle-outline"
+    },
+    "extend_quick_action": {
+      "service": "mdi:timer-plus-outline"
     },
     "set_quick_actions": {
       "service": "mdi:playlist-edit"

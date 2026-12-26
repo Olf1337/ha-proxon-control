@@ -1100,6 +1100,9 @@
       },
       "cooling_dew_guard": {
         "name": "Kühlung: Taupunkt-Schutz"
+      },
+      "quick_action": {
+        "name": "Schnellaktion"
       }
     },
     "binary_sensor": {
@@ -1374,6 +1377,9 @@
     "quick_unknown": {
       "message": "Es gibt keine Schnellaktion {n}."
     },
+    "quick_no_end": {
+      "message": "Es läuft keine Schnellaktion mit einem Ende."
+    },
     "trial_blocked": {
       "message": "Der Spar-Versuch kann gerade nicht beginnen ({reason})."
     },
@@ -1629,6 +1635,20 @@
         "config_entry_id": {
           "name": "Anlage",
           "description": "Nur nötig bei mehr als einer Anlage."
+        }
+      }
+    },
+    "extend_quick_action": {
+      "name": "Schnellaktion verlängern",
+      "description": "Die laufende Schnellaktion endet später (höchstens 24 Stunden ab jetzt).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Wie viel später; ohne Angabe 15."
         }
       }
     },

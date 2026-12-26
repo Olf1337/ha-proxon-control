@@ -6,15 +6,16 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
 from . import ProxonConfigEntry
 from .const import CONF_SURPLUS_SENSOR, DOMAIN
-from .entity import ProxonEnergyEntity, ProxonEntity, has_shower_target, house_rooms, room_name
+from .entity import ProxonEnergyEntity, ProxonEntity, base_id, has_shower_target, house_rooms, room_name
 
 SWITCHES: list[tuple[str, str, int | None]] = [
     ("Intensivlueftung", "boost", None),
@@ -75,6 +76,76 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                      ProxonEnergySwitch(coordinator, "plan_on", "LegionellenGeplant", "legionella_planned",
                                         coordinator.energy.legionella)]
     async_add_entities(entities)
+    _watch_quick_actions(hass, entry, async_add_entities)
+
+
+QUICK_KEY = "Schnellaktion_"  # + the action's id
+
+
+def _watch_quick_actions(hass: HomeAssistant, entry: ProxonConfigEntry, add: AddEntitiesCallback) -> None:
+    """A switch for each quick action: a new action gets one at once, a deleted one's goes (from the registry too)."""
+    coordinator = entry.runtime_data
+    present: set[str] = set()
+
+    @callback
+    def check() -> None:
+        ids = [a["id"] for a in coordinator.quick.actions]
+        if present == set(ids):
+            return
+        new = [i for i in ids if i not in present]
+        present.clear()
+        present.update(ids)
+        reg, prefix = er.async_get(hass), f"{base_id(coordinator)}_{QUICK_KEY}"
+        for ent in er.async_entries_for_config_entry(reg, entry.entry_id):
+            if ent.domain == "switch" and ent.unique_id.startswith(prefix) and ent.unique_id.removeprefix(prefix) not in present:
+                reg.async_remove(ent.entity_id)
+        if new:
+            add([ProxonQuickSwitch(coordinator, i) for i in new])
+
+    check()
+    entry.async_on_unload(coordinator.async_add_listener(check))
+
+
+class ProxonQuickSwitch(ProxonEntity, SwitchEntity):
+    """One quick action (quick.py) for wall buttons, NFC tags, widgets and dashboards: on starts it, off ends it. Named like the
+    action; its entity id stays when the action is renamed or moved."""
+
+    def __init__(self, coordinator, action_id: str) -> None:
+        super().__init__(coordinator, f"{QUICK_KEY}{action_id}", "quick_action")
+        self._id = action_id
+        self._attr_name = (self._action or {}).get("name")
+
+    @property
+    def _action(self) -> dict[str, Any] | None:
+        quick = self.coordinator.quick
+        index = quick.index_of(self._id)
+        return None if index is None else quick.actions[index]
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        if (action := self._action) and action["name"] != self._attr_name:
+            self._attr_name = action["name"]
+        super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and self._action is not None
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.quick.running_id == self._id
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        run = self.coordinator.quick.running
+        return {"until": run.get("until") if run and self.is_on else None, "minutes": (self._action or {}).get("minutes")}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.quick.async_run_id(self._id)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        if self.is_on:
+            await self.coordinator.quick.async_stop()
 
 
 class ProxonSwitch(ProxonEntity, SwitchEntity):

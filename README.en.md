@@ -56,6 +56,8 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Mould watch** – per room the humidity at the coldest spot of its walls; a notice when at risk, more ventilation if you like.
 - **Heating panel check** – a notice when a panel heats for over 3 h and the room doesn't get warmer.
 - **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
+- **Quick actions** – buttons of your own like "Cooking": they set a few values and put them back after their time; also as switches in Home Assistant
+  (wall button, NFC tag, phone widget), on the wall tablet and by voice.
 - **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
 - **Heater balance** – the immersion heater's energy, cost, hours and boost share per month.
 - **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
@@ -137,6 +139,7 @@ No YAML, German and English, for example:
 - "Set the ventilation to level 3"
 - "How much power did the unit use today?" · "How will next week be?"
 - "Start the party mode" · "Party mode off"
+- "Start Cooking" · "End Cooking" · "Extend Cooking" (the names of your quick actions)
 
 ## Automations – built in, no YAML
 

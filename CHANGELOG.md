@@ -5,6 +5,15 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:** Quick actions everywhere:
+- Each quick action is now also a switch in Home Assistant (e.g. "Proxon Cooking"): on starts it, off ends it; for wall buttons, NFC tags, phone widgets, dashboards and automations
+- The switch stays the same when the action is renamed or moved
+- Wall tablet: buttons for the quick actions, with the minutes left
+- Assist: "Start Cooking", "End Cooking", "Extend Cooking"
+- "+15 min" extends the running action; also as the action `proxon_control.extend_quick_action`
+- A quick action deleted while it runs now ends; before, it went on until its time was over
+- Party mode: boost ventilation could come on once more when the party ended just while it was being checked
+
 **New in 2.3.2:** ECO Comfort mode and house check:
 - "All heating panels": the switch is clearly off while only some rooms are on; the text beside it says how many
 - Quick actions now also ventilate in ECO Comfort mode: the unit sets the level itself there, so level 4 (e.g. "Cooking") uses the boost ventilation, for as long as the action runs; switched off by hand it stays off
@@ -375,6 +384,17 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+**Schnellaktionen überall**
+- Jede Schnellaktion ist jetzt auch ein Schalter in Home Assistant (z. B. „Proxon Kochen“): An startet, Aus beendet; für Wandtaster, NFC-Tags, Handy-Widgets, Dashboards und Automationen
+- Der Schalter bleibt derselbe, wenn die Aktion umbenannt oder verschoben wird
+- Wand-Tablet: Knöpfe für die Schnellaktionen, mit Restzeit
+- Assist: „Starte Kochen“, „Beende Kochen“, „Verlängere Kochen“
+- „+15 min“ verlängert die laufende Aktion; auch als Aktion `proxon_control.extend_quick_action`
+- Eine Schnellaktion, die gelöscht wird, während sie läuft, endet jetzt; bisher lief sie bis zum Ablauf weiter
+- Partymodus: Die Intensivlüftung konnte noch einmal angehen, wenn die Party genau während der Prüfung endete
 
 ### Neu in Version 2.3.2
 

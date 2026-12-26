@@ -33,6 +33,7 @@ SERVICE_RESTORE_SETTINGS = "restore_settings"
 SERVICE_KEEP_SETTINGS = "keep_settings"
 SERVICE_RUN_QUICK = "run_quick_action"
 SERVICE_STOP_QUICK = "stop_quick_action"
+SERVICE_EXTEND_QUICK = "extend_quick_action"
 SERVICE_SET_QUICK = "set_quick_actions"
 SERVICE_START_TEST = "start_savings_test"
 SERVICE_STOP_TEST = "stop_savings_test"
@@ -50,6 +51,8 @@ LIMITS_SCHEMA = vol.Schema(
 )
 PERIOD = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$")
 QUICK_RUN_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("action"): vol.All(vol.Coerce(int), vol.Range(min=1, max=8))})
+QUICK_EXTEND_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+                                   vol.Optional("minutes", default=15): vol.All(vol.Coerce(int), vol.Range(min=1, max=240))})
 QUICK_SET_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("actions"): list})
 TEST_START_SCHEMA = vol.Schema({vol.Optional(ATTR_CONFIG_ENTRY): cv.string, vol.Required("kind"): vol.In(list(TRIAL_KINDS)),
                                 vol.Required("value"): vol.Coerce(float)})
@@ -247,12 +250,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def stop_quick_action(call: ServiceCall) -> None:
         await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.async_stop()
 
+    async def extend_quick_action(call: ServiceCall) -> None:
+        # the running one ends later
+        _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.extend(call.data["minutes"])
+
     async def set_quick_actions(call: ServiceCall) -> None:
         # the quick actions themselves (for everybody's page); admins only
         _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).quick.set_actions(call.data["actions"])
 
     hass.services.async_register(DOMAIN, SERVICE_RUN_QUICK, run_quick_action, schema=QUICK_RUN_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_STOP_QUICK, stop_quick_action, schema=EXPORT_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_EXTEND_QUICK, extend_quick_action, schema=QUICK_EXTEND_SCHEMA)
     async_register_admin_service(hass, DOMAIN, SERVICE_SET_QUICK, set_quick_actions, schema=QUICK_SET_SCHEMA)
 
     # the savings test (trial.py); admins only: it changes a setting for weeks

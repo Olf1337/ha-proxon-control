@@ -57,6 +57,8 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Schimmel-Wächter** – je Raum die Feuchte an der kältesten Wandstelle; Hinweis bei Gefahr, auf Wunsch mehr lüften.
 - **Wärmeelement-Check** – Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird.
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.
+- **Schnellaktionen** – eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit zurück; auch als Schalter in Home Assistant
+  (Wandtaster, NFC-Tag, Handy-Widget), auf dem Wand-Tablet und per Sprache.
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
 - **Heizstab-Bilanz** – Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat.
 - **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
@@ -138,6 +140,7 @@ Ohne YAML, deutsch und englisch, zum Beispiel:
 - „Stelle die Lüftung auf Stufe 3“
 - „Wie viel Strom hat die Anlage heute verbraucht?“ · „Wie wird die nächste Woche?“
 - „Starte den Partymodus“ · „Partymodus aus“
+- „Starte Kochen“ · „Beende Kochen“ · „Verlängere Kochen“ (Namen deiner Schnellaktionen)
 
 ## Automationen – eingebaut, ohne YAML
 

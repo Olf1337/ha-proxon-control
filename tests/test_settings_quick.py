@@ -2,7 +2,8 @@
 from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -49,7 +50,7 @@ async def test_put_back_unknown_snapshot(hass: HomeAssistant, device) -> None:
 
 def test_quick_actions_are_checked() -> None:
     ok = Q.clean([{"name": " Sauna ", "minutes": 120, "steps": [{"item": "room2", "value": 24}, {"item": "Luefterstufe", "value": 3}]}])
-    assert ok == [{"name": "Sauna", "minutes": 120, "steps": [{"item": "room2", "value": 24.0}, {"item": "Luefterstufe", "value": 3.0}]}]
+    assert ok == [{"id": ok[0]["id"], "name": "Sauna", "minutes": 120, "steps": [{"item": "room2", "value": 24.0}, {"item": "Luefterstufe", "value": 3.0}]}]
     for bad in ([{"name": "", "minutes": 5, "steps": [{"item": "Luefterstufe", "value": 2}]}],
                 [{"name": "x", "minutes": 5, "steps": [{"item": "Luefterstufe", "value": 7}]}],
                 [{"name": "x", "minutes": 5, "steps": [{"item": "Betriebsart", "value": 1}]}],
@@ -162,3 +163,86 @@ async def test_quick_action_keeps_the_boost_going(hass: HomeAssistant, device, f
     assert c.data["Intensivlueftung"] == 0
     await later(1)
     assert c.data["Intensivlueftung"] == 0
+
+
+def test_quick_action_ids() -> None:
+    step = [{"item": "Luefterstufe", "value": 4}]
+    old = Q.with_ids([{"name": "Kochen", "minutes": 30, "steps": step}, {"name": "Sauna", "minutes": 0, "steps": step}])
+    assert [a["id"] for a in old] == ["a1", "a2"]  # saved before there were ids: the same at every start
+    # moved and renamed with their ids, a new one between them, one sent without its id is found by its name
+    new = Q.clean([{**old[1], "name": "Dampfbad"}, {"name": "Neu", "steps": step}, {"name": "Kochen", "steps": step}], old)
+    assert [a["id"] for a in new][::2] == ["a2", "a1"] and new[1]["id"] not in ("a1", "a2", None)
+    twice = Q.clean([{"id": "a1", "name": "A", "steps": step}, {"id": "a1", "name": "B", "steps": step}, {"id": "Ä <x>", "name": "C", "steps": step}], [])
+    assert twice[0]["id"] == "a1" and len({a["id"] for a in twice}) == 3 and all(Q.ACTION_ID.match(a["id"]) for a in twice)
+
+
+async def test_quick_action_switches(hass: HomeAssistant, device) -> None:
+    """A switch for each action: on starts it, off ends it; it stays when the action is renamed or moved and goes with it."""
+    entry = await setup(hass)
+    c, reg = entry.runtime_data, er.async_get(hass)
+
+    def switches() -> dict[str, str]:
+        return {e.unique_id.rsplit("_", 1)[1]: e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)
+                if e.domain == "switch" and "_Schnellaktion_" in e.unique_id}
+
+    assert switches() == {"a1": "switch.proxon_kochen"}
+    kochen = {"name": "Kochen", "minutes": 30, "steps": [{"item": "Luefterstufe", "value": 4}]}
+    bad = {"name": "Bad warm", "minutes": 0, "steps": [{"item": "room1", "value": 24}]}
+    await call(hass, "proxon_control", "set_quick_actions", actions=[kochen, bad])
+    await hass.async_block_till_done()
+    ids = switches()
+    other = next(i for i in ids if i != "a1")
+    assert ids == {"a1": "switch.proxon_kochen", other: "switch.proxon_bad_warm"}
+
+    await call(hass, "switch", "turn_on", entity_id="switch.proxon_kochen")
+    assert hass.states.get("switch.proxon_kochen").state == "on" and c.data["Intensivlueftung"] == 1  # ECO Comfort: the boost
+    until = c.quick.running["until"]
+    await call(hass, "switch", "turn_on", entity_id="switch.proxon_kochen")
+    assert c.quick.running["until"] == until  # runs already: goes on
+    await call(hass, "switch", "turn_off", entity_id="switch.proxon_bad_warm")
+    assert c.quick.running  # another one's switch doesn't end it
+    # renamed and moved while it runs: the same entity, still on, shown at its new place
+    await call(hass, "proxon_control", "set_quick_actions", actions=[{**bad, "id": other}, {**kochen, "id": "a1", "name": "Herd"}])
+    await hass.async_block_till_done()
+    st = hass.states.get("switch.proxon_kochen")
+    assert st.state == "on" and st.attributes["friendly_name"] == "Proxon Herd" and st.attributes["until"] == until
+    assert state(hass, "sensor", "Schnellaktion").attributes["index"] == 1
+    await call(hass, "switch", "turn_on", entity_id="switch.proxon_bad_warm")  # another one: the running one ends first
+    assert hass.states.get("switch.proxon_kochen").state == "off" and c.data["Intensivlueftung"] == 0
+    assert hass.states.get("switch.proxon_bad_warm").attributes["until"] is None
+    with pytest.raises(ServiceValidationError):  # it has no end to move
+        await call(hass, "proxon_control", "extend_quick_action")
+    # deleted while it runs: ended, its switch gone
+    await call(hass, "proxon_control", "set_quick_actions", actions=[{**kochen, "id": "a1"}])
+    await hass.async_block_till_done()
+    assert c.quick.running is None and switches() == {"a1": "switch.proxon_kochen"} and hass.states.get("switch.proxon_bad_warm") is None
+    with pytest.raises(HomeAssistantError):
+        await c.quick.async_run_id(other)
+
+
+async def test_quick_action_extended(hass: HomeAssistant, device, freezer) -> None:
+    entry = await setup(hass)
+    c = entry.runtime_data
+    with pytest.raises(ServiceValidationError):
+        await call(hass, "proxon_control", "extend_quick_action")
+    await call(hass, "proxon_control", "run_quick_action", action=1)  # 30 minutes
+    await call(hass, "proxon_control", "extend_quick_action")
+    await call(hass, "proxon_control", "extend_quick_action", minutes=5)
+    for minutes, runs in ((31, True), (18, True), (2, False)):  # ends after 50
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert bool(c.quick.running) is runs, minutes
+    assert c.data["Intensivlueftung"] == 0
+    await call(hass, "proxon_control", "run_quick_action", action=1)
+    for _ in range(10):
+        await call(hass, "proxon_control", "extend_quick_action", minutes=240)
+    assert dt_util.parse_datetime(c.quick.running["until"]) == dt_util.utcnow() + timedelta(minutes=Q.MAX_MINUTES)
+
+
+async def test_quick_action_started_before_there_were_ids(hass: HomeAssistant, device) -> None:
+    c = (await setup(hass)).runtime_data
+    c.quick.running = {"name": "Kochen", "index": 0, "until": None, "before": {}, "set": {}}
+    assert c.quick.running_id == "a1"
+    c.quick.running["index"] = 7
+    assert c.quick.running_id is None

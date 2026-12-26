@@ -1100,6 +1100,9 @@
       },
       "cooling_dew_guard": {
         "name": "Cooling: dew point protection"
+      },
+      "quick_action": {
+        "name": "Quick action"
       }
     },
     "binary_sensor": {
@@ -1374,6 +1377,9 @@
     "quick_unknown": {
       "message": "There is no quick action {n}."
     },
+    "quick_no_end": {
+      "message": "No quick action with an end time is running."
+    },
     "trial_blocked": {
       "message": "The savings test can't begin now ({reason})."
     },
@@ -1629,6 +1635,20 @@
         "config_entry_id": {
           "name": "Unit",
           "description": "Only needed with more than one unit."
+        }
+      }
+    },
+    "extend_quick_action": {
+      "name": "Extend the quick action",
+      "description": "The running quick action ends later (at most 24 hours from now).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How much later; 15 if left out."
         }
       }
     },

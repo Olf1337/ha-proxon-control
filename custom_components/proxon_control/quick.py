@@ -7,12 +7,15 @@ What a step can set: the ventilation level, the boost ventilation, a room's targ
 immersion heater. In ECO Comfort (and during boost) the unit chooses the level itself: there level 4 is done with the
 boost ventilation, any other level is refused with a message. The unit ends the boost after its own duration: it is
 started again while the action goes on, but not when somebody switched it off. The actions themselves are kept in the options (CONF_QUICK_ACTIONS); without any, one example.
+
+Each action has an id that stays when it is renamed or moved: its switch (switch.py) and what is built on that keep working.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta
 import logging
 import re
+import secrets
 from typing import Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
@@ -39,11 +42,36 @@ ITEMS: dict[str, tuple[float, float]] = {
 }
 ROOM = re.compile(r"^room(\d{1,2})$")
 ROOM_RANGE = (10.0, 28.0)
-EXAMPLE = [{"name": "Kochen", "minutes": 30, "steps": [{"item": "Luefterstufe", "value": 4}]}]
+EXTEND_MINUTES = 15
+ACTION_ID = re.compile(r"^[a-z0-9]{1,12}$")
+EXAMPLE: list[dict[str, Any]] = [{"id": "a1", "name": "Kochen", "minutes": 30, "steps": [{"item": "Luefterstufe", "value": 4}]}]
 
 
-def clean(actions: Any) -> list[dict[str, Any]]:
-    """The actions as given, checked: a name, 0-MAX_MINUTES minutes, 1-MAX_STEPS known steps within their range."""
+def with_ids(actions: list[dict[str, Any]], before: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Every action with an id of its own. One without: that of the action of the same name in `before`, else a new one (never
+    one used earlier: Home Assistant would give the new switch the old one's entity id). Saved before there were ids
+    (`before` None): a1, a2 ... by their place, the same at every start until they are saved again."""
+    used: set[str] = set()
+    out = []
+    for a in actions:
+        i = a.get("id")
+        ok = isinstance(i, str) and ACTION_ID.match(i) is not None and i not in used
+        if ok:
+            used.add(str(i))
+        out.append({**a, "id": i if ok else None})
+    same = {a["name"]: a["id"] for a in before or []}
+    for n, a in enumerate(out):
+        if a["id"] is None:
+            i = f"a{n + 1}" if before is None else same.get(a["name"])
+            while i is None or i in used:
+                i = secrets.token_hex(4)
+            used.add(i)
+            a["id"] = i
+    return out
+
+
+def clean(actions: Any, before: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """The actions as given, checked: a name, 0-MAX_MINUTES minutes, 1-MAX_STEPS known steps within their range; with ids."""
     if not isinstance(actions, list) or len(actions) > MAX_ACTIONS:
         raise ValueError(f"at most {MAX_ACTIONS} actions")
     out = []
@@ -60,8 +88,8 @@ def clean(actions: Any) -> list[dict[str, Any]]:
             if limits is None or not limits[0] <= value <= limits[1]:  # also a missing value (nan)
                 raise ValueError(f"action {name}: {item} = {value:g} isn't possible")
             good.append({"item": item, "value": value})
-        out.append({"name": name, "minutes": minutes, "steps": good})
-    return out
+        out.append({"id": a.get("id"), "name": name, "minutes": minutes, "steps": good})
+    return with_ids(out, before or [])
 
 
 def current(values: dict, item: str) -> float | None:
@@ -85,17 +113,34 @@ class QuickActions:
     def actions(self) -> list[dict[str, Any]]:
         entry = self.coordinator.config_entry
         stored = entry.options.get(CONF_QUICK_ACTIONS) if entry else None
-        return stored if isinstance(stored, list) else EXAMPLE
+        return with_ids(stored) if isinstance(stored, list) else EXAMPLE
+
+    @property
+    def running_id(self) -> str | None:
+        """The running action's id (one started before there were ids: by its place)."""
+        run, actions = self.running, self.actions
+        if not run:
+            return None
+        if run.get("id"):
+            return str(run["id"])
+        index = run.get("index")
+        return actions[index]["id"] if isinstance(index, int) and 0 <= index < len(actions) else None
+
+    def index_of(self, action_id: str | None) -> int | None:
+        return next((i for i, a in enumerate(self.actions) if a["id"] == action_id), None)
 
     def set_actions(self, actions: Any) -> None:
         try:
-            cleaned = clean(actions)
+            cleaned = clean(actions, self.actions)
         except (ValueError, TypeError) as err:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="quick_invalid",
                                      translation_placeholders={"error": str(err)}) from err
         entry = self.coordinator.config_entry
         if entry:
+            running = self.running_id
             self.hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_ACTIONS: cleaned})
+            if self.running and self.index_of(running) is None:  # deleted while it runs: nothing could end it any more
+                self.hass.async_create_task(self.async_stop())
         self.coordinator.async_update_listeners()
 
     async def async_load(self) -> None:
@@ -183,7 +228,7 @@ class QuickActions:
         before = {st["item"]: current(values, st["item"]) for st in steps}
         if BOOST in before and self.coordinator.mold_air.started:
             before[BOOST] = 0.0  # only on for a short burst against mould: off afterwards
-        self.running = {"name": action["name"], "index": index, "before": before, "set": {},
+        self.running = {"id": action["id"], "name": action["name"], "index": index, "before": before, "set": {},
                         "until": (dt_util.utcnow() + timedelta(minutes=action["minutes"])).isoformat() if action["minutes"] else None}
         try:
             for st in steps:
@@ -195,6 +240,28 @@ class QuickActions:
         self._save()
         self._schedule()
         self.coordinator.async_update_listeners()
+
+    async def async_run_id(self, action_id: str) -> None:
+        """Starts the action with this id; one that runs already just goes on."""
+        index = self.index_of(action_id)
+        if index is None:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="quick_unknown", translation_placeholders={"n": action_id})
+        if self.running_id != action_id:
+            await self.async_run(index)
+
+    @callback
+    def extend(self, minutes: int = EXTEND_MINUTES) -> datetime:
+        """The running action ends `minutes` later (at most MAX_MINUTES from now); its new end."""
+        until = dt_util.parse_datetime((self.running or {}).get("until") or "")
+        if self.running is None or until is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="quick_no_end")
+        now = dt_util.utcnow()
+        until = min(max(until, now) + timedelta(minutes=minutes), now + timedelta(minutes=MAX_MINUTES))
+        self.running["until"] = until.isoformat()
+        self._save()
+        self._schedule()
+        self.coordinator.async_update_listeners()
+        return until
 
     async def async_stop(self) -> None:
         """Ends the running action: each value back to what it was, unless it was changed meanwhile."""
