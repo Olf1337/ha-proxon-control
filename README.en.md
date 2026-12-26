@@ -57,7 +57,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Heating panel check** – a notice when a panel heats for over 3 h and the room doesn't get warmer.
 - **Ventilation as a fan** – level 1–4, boost ventilation, operating mode, view and edit the weekly program.
 - **Quick actions** – buttons of your own like "Cooking": they set a few values and put them back after their time; also as switches in Home Assistant
-  (wall button, NFC tag, phone widget), on the wall tablet and by voice.
+  (wall button, NFC tag, phone widget), as a dashboard card, on the wall tablet and by voice. On request a phone message 3 minutes before the end.
 - **Hot water** – temperature, charge, warm litres, **shower minutes**, "full at".
 - **Heater balance** – the immersion heater's energy, cost, hours and boost share per month.
 - **Heat pump** – speed, power, hot gas, evaporator pressure as gauges, today's cycles and running times, icing and defrosts
@@ -128,6 +128,13 @@ type: custom:proxon-energy-card
 name: Energy        # optional
 ```
 
+- Card "Proxon quick actions": your quick actions as buttons, with the minutes left and "+15 min". All or only some, chosen in the editor.
+
+```yaml
+type: custom:proxon-quick-card
+name: Kitchen       # optional; choose the actions in the editor
+```
+
 ## Assist (voice and chat)
 
 No YAML, German and English, for example:
@@ -152,6 +159,7 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Hot-water boost | the immersion heater helps when the hot water falls below a limit (hot-water target 55 °C and heater target 60 °C meanwhile) |
 | Shower supply instead of temperature | target in minutes of showering instead of degrees |
 | Legionella protection with sun / planned | 60 °C, preferably with solar power or at a fixed time |
+| Legionella check | tells when the hot water hasn't reached 60 °C for 7 days (on by default, can be switched off) |
 | Cooling with solar surplus | releases cooling when there is solar power left and it is too warm |
 | Summer night cooling | ventilates more when it is cooler outside; heat protection when it is warmer outside |
 | Summer/winter automatically | switches the operating mode by outdoor temperature |

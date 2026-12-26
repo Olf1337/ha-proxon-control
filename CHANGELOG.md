@@ -11,6 +11,11 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Wall tablet: buttons for the quick actions, with the minutes left
 - Assist: "Start Cooking", "End Cooking", "Extend Cooking"
 - "+15 min" extends the running action; also as the action `proxon_control.extend_quick_action`
+- New dashboard card "Proxon quick actions" (`custom:proxon-quick-card`): all or chosen actions as buttons, with the minutes left and "+15 min"
+- Phone message 3 minutes before a quick action ends, with "+15 min" and "End now"; chosen per action, off by default, needs the Home Assistant app
+- Legionella check can be switched off: Settings, Automations, "Legionella check"; no notice and no warning in the health check then, the heating itself is unchanged
+- Quick actions settings page tidied up: aligned rows, "Delete" at the bottom of each action, shorter texts
+- Diagnostics no longer contain the names of phones chosen for messages
 - A quick action deleted while it runs now ends; before, it went on until its time was over
 - Party mode: boost ventilation could come on once more when the party ended just while it was being checked
 
@@ -393,6 +398,11 @@ nobody home).
 - Wand-Tablet: Knöpfe für die Schnellaktionen, mit Restzeit
 - Assist: „Starte Kochen“, „Beende Kochen“, „Verlängere Kochen“
 - „+15 min“ verlängert die laufende Aktion; auch als Aktion `proxon_control.extend_quick_action`
+- Neue Dashboard-Karte „Proxon Schnellaktionen“ (`custom:proxon-quick-card`): alle oder ausgewählte Aktionen als Knöpfe, mit Restzeit und „+15 min“
+- Handy-Nachricht 3 Minuten vor dem Ende einer Schnellaktion, mit „+15 min“ und „Jetzt beenden“; je Aktion wählbar, ab Werk aus, braucht die Home-Assistant-App
+- Legionellen-Prüfung abschaltbar: Einstellungen, Automatiken, „Legionellen-Prüfung“; dann keine Meldung und keine Warnung im Gesundheitscheck, das Aufheizen bleibt unverändert
+- Einstellungsseite der Schnellaktionen aufgeräumt: Zeilen bündig, „Löschen“ unten an jeder Aktion, kürzere Texte
+- Die Diagnose enthält keine Namen der Handys mehr, die für Nachrichten gewählt sind
 - Eine Schnellaktion, die gelöscht wird, während sie läuft, endet jetzt; bisher lief sie bis zum Ablauf weiter
 - Partymodus: Die Intensivlüftung konnte noch einmal angehen, wenn die Party genau während der Prüfung endete
 

@@ -608,6 +608,9 @@
       "legionella": {
         "default": "mdi:bacteria-outline"
       },
+      "legionella_check": {
+        "default": "mdi:shield-check-outline"
+      },
       "legionella_planned": {
         "default": "mdi:calendar-check-outline"
       },

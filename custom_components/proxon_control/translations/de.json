@@ -1050,6 +1050,9 @@
       "all_heating_elements": {
         "name": "Wärmeelemente aller Räume"
       },
+      "legionella_check": {
+        "name": "Legionellen-Prüfung"
+      },
       "legionella_planned": {
         "name": "Legionellenschutz planen"
       },
@@ -1790,7 +1793,7 @@
     },
     "legionella_risk": {
       "title": "Proxon: Warmwasser seit {days} Tagen nicht auf {temperature} °C",
-      "description": "Das Warmwasser war seit {days} Tagen nicht mindestens {temperature} °C heiß, und kein Legionellenschutz ist eingeschaltet. Empfohlen ist, das Wasser regelmäßig (etwa einmal pro Woche) auf {temperature} °C aufzuheizen – besonders mit einer Zirkulationspumpe, weil lauwarmes Wasser in der Zirkulationsleitung Legionellen begünstigt. Schalte dazu „Legionellenschutz mit Sonne“ oder die Legionellenschaltung der Anlage ein. Der Hinweis verschwindet von selbst, sobald eine der beiden eingeschaltet ist oder das Wasser heiß genug war."
+      "description": "Das Warmwasser war seit {days} Tagen nicht mindestens {temperature} °C heiß, und kein Legionellenschutz ist eingeschaltet. Empfohlen ist, das Wasser regelmäßig (etwa einmal pro Woche) auf {temperature} °C aufzuheizen – besonders mit einer Zirkulationspumpe, weil lauwarmes Wasser in der Zirkulationsleitung Legionellen begünstigt. Schalte dazu „Legionellenschutz mit Sonne“ oder die Legionellenschaltung der Anlage ein. Der Hinweis verschwindet von selbst, sobald eine der beiden eingeschaltet ist oder das Wasser heiß genug war. Die Prüfung lässt sich auf der Seite „Proxon“ unter Einstellungen, Automatiken abschalten."
     },
     "dashboard_deprecated": {
       "title": "Proxon: Das alte fertige Dashboard wird nicht mehr aktualisiert",

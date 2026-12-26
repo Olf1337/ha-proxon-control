@@ -137,6 +137,12 @@ def check(page, data: dict) -> dict:
         page.wait_for_timeout(600)
         r["chip_opens"] = js("() => [window.panel._current, window.panel._section]")
 
+    # the legionella check in the health check: a warning after 7 days, none while the check is switched off
+    r["legCheck"] = js("""() => { const P = window.panel, hs = P._hass, c = P.id('LegionellenPruefung'), k = P.id('T300LegionellenZaehler'); if (!c || !k) return null;
+        const at = check => { P.hass = { ...hs, states: { ...hs.states, [c]: { ...hs.states[c], state: check }, [k]: { ...hs.states[k], state: '240' } } };
+            const h = P._health().find(x => x.k === 'T300LegionellenZaehler'); return h ? [h.lvl, Object.values(h).find(v => v === 'länger als 7 Tage her' || v === 'Prüfung ausgeschaltet')] : null; };
+        const out = [at('on'), at('off')]; P.hass = hs; return out; }""")
+
     # energy: stacked columns per day (week, month) or month (year); earlier periods from Home Assistant's statistics
     js(f"() => {root}.getElementById('tab-energy').click()")
     page.wait_for_timeout(500)
@@ -724,7 +730,17 @@ def check(page, data: dict) -> dict:
           run2, await tap('[data-i="0"]'), await tap('[data-more]'));
         el.hass = qs(0, null); out.qa.push([!!q('k-qa').querySelector('[data-more]'), !!q('k-qa').querySelector('small')]);
         out.qa.push(q('k-qa').scrollWidth <= q('k-qa').clientWidth + 1); el.hass = hs;
-        const P = window.panel, row = P.shadowRoot.getElementById('qa-row'); P.hass = qs(0, soon()); window.calls = [];
+        // the editor: a phone for the message before the end; not for an open-ended action; one that is gone stays chosen
+        const P = window.panel, row = P.shadowRoot.getElementById('qa-row'), eq = P.shadowRoot.getElementById('qa-edit'),
+          was = [P._qaEdit, P._qaDirty], sel = i => eq.querySelector(`[data-a="${i}"][data-f="notify"]`);
+        P._qaEdit = [{ id: 'a1', name: 'Kochen', minutes: 30, steps: [{ item: 'Luefterstufe', value: 4 }] },
+          { id: 'b2', name: 'Sauna', minutes: 0, notify: 'mobile_app_altes', steps: [{ item: 'room0', value: 24 }] }];
+        P.hass = { ...hs, services: { ...hs.services, notify: { notify: {}, mobile_app_flos_handy: {} } } }; P._drawQuickEdit();
+        out.qaTell = [[...sel(0).options].map(o => o.textContent), !sel(0).disabled];
+        sel(0).value = 'mobile_app_flos_handy'; sel(0).dispatchEvent(new Event('input', { bubbles: true })); out.qaTell.push(P._qaEdit[0].notify);
+        sel(0).value = ''; sel(0).dispatchEvent(new Event('input', { bubbles: true })); out.qaTell.push('notify' in P._qaEdit[0], sel(1).value, sel(1).disabled);
+        [P._qaEdit, P._qaDirty] = was; P.hass = hs; P._drawQuickEdit();
+        P.hass = qs(0, soon()); window.calls = [];
         out.qaHome = [[...row.querySelectorAll('.qa-btn')].map(b => b.getAttribute('aria-pressed')), row.querySelector('[data-more]').textContent];
         row.querySelector('[data-more]').click(); await new Promise(z => setTimeout(z, 20)); out.qaHome.push(window.calls.map(c => [c[1], c[2]]));
         P.hass = qs(0, null); window.calls = []; out.qaHome.push([!!row.querySelector('[data-more]'), window.calls.length]); P.hass = hs;
@@ -1175,6 +1191,28 @@ def check_card(page, data: dict) -> dict:
       const bad = document.createElement('proxon-energy-card'); bad.setConfig({}); asked.length = 0; bad.hass = stat(false); await new Promise(z => setTimeout(z, 30));
       bad.hass = stat(false); ea.retry = asked.length;
       const noE = { ...hass, states: { ...hass.states } }; delete noE.states[config.entities.EnergieGesamtHeute]; bad.hass = noE; ea.none = !!bad.shadowRoot.querySelector('.miss');
+      // quick actions: buttons, the running one with its minutes and +15 min; one tap at a time; only the chosen ones; the editor
+      const qe = config.entities.Schnellaktion, acts = [{ id: 'a1', name: 'Kochen', minutes: 30, steps: [] }, { id: 'b2', name: 'Sauna', minutes: 0, steps: [] }], sent = []; let let_go = () => {};
+      const quick = (index, until, state = 'x', wait = false) => ({ ...hass, callService: (d, s, x) => { sent.push([s, x]); return wait ? new Promise(z => { let_go = z; }) : Promise.resolve(); },
+        states: { ...hass.states, [qe]: { entity_id: qe, state, attributes: state === 'unavailable' ? {} : { index, until, actions: acts } } } });
+      const qk = document.createElement('proxon-quick-card'), qR = qk.shadowRoot, end = new Date(Date.now() + 12 * 60000).toISOString(), nap = ms => new Promise(z => setTimeout(z, ms));
+      const seen = () => [...qR.querySelectorAll('.q-b')].map(b => [b.firstChild.textContent, b.lastChild.textContent, b.getAttribute('aria-pressed')]);
+      qk.setConfig({}); qk.hass = quick(null, null); document.body.appendChild(qk);
+      const qa = res.room.quick = { idle: seen(), head: qR.getElementById('q-open').textContent };
+      qR.querySelectorAll('.q-b')[1].click(); await nap(5); qk.hass = quick(0, end); qa.run = seen(); qa.more = [...qR.querySelectorAll('.q-m')].map(b => getComputedStyle(b).display !== 'none');
+      qR.querySelector('.q-b').click(); await nap(5); qR.querySelector('.q-m').click(); await nap(5); qa.calls = [...sent]; qa.wide = qk.scrollWidth - qk.offsetWidth;
+      await nap(500); let q5 = 0; const mo5 = new MutationObserver(l => { q5 += l.length; }); mo5.observe(qR, { subtree: true, childList: true, characterData: true, attributes: true });
+      qk.hass = quick(0, end); await nap(30); mo5.disconnect(); qa.quiet = q5;
+      sent.length = 0; qk.hass = quick(0, end, 'x', true); qR.querySelector('.q-m').click(); qR.querySelector('.q-m').click(); await nap(5); qa.once = sent.length;
+      let_go(); await nap(5);
+      qk.hass = quick(0, null); qa.open = [seen()[0][1], getComputedStyle(qR.querySelector('.q-m')).display !== 'none'];
+      sent.length = 0; qk.setConfig({ actions: ['b2'] }); qk.hass = quick(0, end); qa.one = seen(); qR.querySelector('.q-b').click(); await nap(5); qa.oneCall = sent[0];
+      qk.setConfig({ actions: ['zz'] }); qa.gone = qR.querySelector('.miss').textContent;
+      qk.hass = quick(0, end, 'unavailable'); qa.off = qR.querySelector('.miss').textContent; qk.remove();
+      const qd = customElements.get('proxon-quick-card').getConfigElement(), out = []; qd.addEventListener('config-changed', e => out.push(e.detail.config));
+      qd.setConfig({}); qd.hass = quick(null, null);
+      for (const actions of [['b2'], []]) qd.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { actions } } }));
+      qa.edit = [out[0].actions, 'actions' in out[1], qd.firstChild.schema[0].selector.select.options.map(o => o.label)];
       const ed = customElements.get('proxon-rooms-card').getConfigElement(); ed.setConfig({ floor: 'all' }); ed.hass = hass;
       let got = null; ed.addEventListener('config-changed', e => { got = e.detail.config; });
       ed.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { floor: '1' } } })); wa.edit = !!got && got.floor === '1';

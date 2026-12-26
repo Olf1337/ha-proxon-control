@@ -19,7 +19,7 @@ from .registers import scan_sessions
 
 REDACTED = "**REDACTED**"
 # the unit's address in the home network is in the setup data or (changed later) in the options
-TO_REDACT = {CONF_DEVICE_ID, CONF_PASSWORD, CONF_HOST, CONF_LOCAL_HOST, "house_photo"}  # the house photo: an option before 2.0
+TO_REDACT = {CONF_DEVICE_ID, CONF_PASSWORD, CONF_HOST, CONF_LOCAL_HOST, "house_photo", "notify", "report_notify"}  # the house photo: an option before 2.0; notify: names of phones
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonConfigEntry) -> dict[str, Any]:

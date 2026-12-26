@@ -181,6 +181,31 @@ async def test_legionella_notice(hass: HomeAssistant, device) -> None:
     assert ir.async_get(hass).async_get_issue("proxon_control", issue_id) is None
 
 
+async def test_legionella_check_can_be_switched_off(hass: HomeAssistant, device) -> None:
+    """Off: no notice, also after a restart; nothing is written to the unit; on again: the notice is back."""
+    from homeassistant.helpers import issue_registry as ir
+
+    entry = await setup_with_sensors(hass)
+    manager, check = entry.runtime_data.energy, eid(hass, "switch", "LegionellenPruefung")
+    st, issue_id = manager.legionella.state, f"legionella_risk_{entry.entry_id}"
+
+    def told() -> bool:
+        return ir.async_get(hass).async_get_issue("proxon_control", issue_id) is not None
+
+    assert hass.states.get(check).state == "on" and "status" not in hass.states.get(check).attributes
+    st.watching_since -= timedelta(days=8)
+    await manager.async_evaluate()
+    assert told()
+    device.writes.clear()
+    await call(hass, "switch", "turn_off", entity_id=check)
+    assert not told() and hass.states.get(check).state == "off" and device.writes == []
+    await manager.async_evaluate()
+    assert not told() and not st.on and not st.plan_on
+    assert L.State.from_dict(st.to_dict()).check is False and L.State.from_dict({}).check is True  # saved; on for everybody before
+    await call(hass, "switch", "turn_on", entity_id=check)
+    assert told() and device.writes == []
+
+
 async def test_legionella_time_entity(hass: HomeAssistant, device) -> None:
     entry = await setup_with_sensors(hass)
     entity = eid(hass, "time", "LegionellenZeit")

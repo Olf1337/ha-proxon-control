@@ -1,5 +1,6 @@
 // Proxon Control: cards for your own dashboards: the unit ("custom:proxon-card"), one room ("custom:proxon-room-card"),
-// all rooms ("custom:proxon-rooms-card"), the hot water ("custom:proxon-water-card") and energy ("custom:proxon-energy-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
+// all rooms ("custom:proxon-rooms-card"), the hot water ("custom:proxon-water-card"), energy ("custom:proxon-energy-card")
+// and the quick actions ("custom:proxon-quick-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
 // the "Proxon" page's configuration (hass.panels.proxon), and changes things only through the entities' normal actions.
 // Every update writes only what changed (no jumping on phones).
 
@@ -15,6 +16,8 @@ const CARD_TEXT = {
     hot: { name: "Proxon Warmwasser", desc: "Der Speicher: Füllstand, Duschminuten und Soll mit − und +, glüht beim Laden.", none: "Die Anlage meldet kein Warmwasser.", shower: "Duschen bei {t} °C", mid: "Mitte", low: "unten",
       charge: "{n} % geladen", pump: "Wärmepumpe läuft", rod: "Heizstab heizt", full: "voll ca. {t}", supply: "Duschvorrat", less: "weniger", more: "mehr", title: "Name (leer: Warmwasser)" },
     energy: { name: "Proxon Energie", desc: "Strom und Wärme von heute, COP und die letzten sieben Tage.", head: "Energie heute", power: "Strom", hot: "davon Warmwasser {v}", heat: "Wärme", cop: "COP Wärmepumpe", days: "Strom der letzten sieben Tage", none: "Die Anlage meldet keinen Stromverbrauch.", title: "Name (leer: Energie heute)" },
+    quick: { name: "Proxon Schnellaktionen", desc: "Deine Schnellaktionen als Knöpfe, mit Restzeit und +15 min.", head: "Schnellaktionen", none: "Noch keine Schnellaktion. Anlegen auf der Proxon-Seite unter Einstellungen, Schnellaktionen.", gone: "Diese Schnellaktionen gibt es nicht mehr. Bitte im Karten-Editor neu wählen.",
+      left: "noch {n} min", on: "läuft", min: "{n} min", more: "+15 min", longer: "{a} 15 Minuten verlängern", end: "{a} beenden", start: "{a} starten", pick: "Aktionen (keine gewählt: alle)", title: "Name (leer: Schnellaktionen)" },
     e: { size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
   },
   en: {
@@ -28,6 +31,8 @@ const CARD_TEXT = {
     hot: { name: "Proxon hot water", desc: "The tank: how full it is, shower minutes and target with − and +, glows while heating up.", none: "The unit reports no hot water.", shower: "showering at {t} °C", mid: "middle", low: "bottom",
       charge: "{n} % charged", pump: "Heat pump running", rod: "Immersion heater on", full: "full around {t}", supply: "Shower supply", less: "less", more: "more", title: "Name (empty: Hot water)" },
     energy: { name: "Proxon energy", desc: "Today's electricity and heat, COP and the last seven days.", head: "Energy today", power: "Electricity", hot: "hot water {v}", heat: "Heat", cop: "COP heat pump", days: "Electricity of the last seven days", none: "The unit reports no electricity use.", title: "Name (empty: Energy today)" },
+    quick: { name: "Proxon quick actions", desc: "Your quick actions as buttons, with the time left and +15 min.", head: "Quick actions", none: "No quick action yet. Add one on the Proxon page under Settings, Quick actions.", gone: "These quick actions no longer exist. Choose again in the card's editor.",
+      left: "{n} min left", on: "running", min: "{n} min", more: "+15 min", longer: "Extend {a} by 15 minutes", end: "End {a}", start: "Start {a}", pick: "Actions (none chosen: all)", title: "Name (empty: Quick actions)" },
     e: { size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
   },
 };
@@ -395,6 +400,57 @@ class ProxonEnergyCard extends ProxonCard {
   }
 }
 
+// the quick actions as buttons, all or the chosen ones (by their id, so a renamed or moved one stays); a tap on the running one ends it
+const cardQuick = hass => { const id = ((((hass || {}).panels || {}).proxon || {}).config || {}).entities || {}, a = ((hass.states[id.Schnellaktion] || {}).attributes || {}).actions; return Array.isArray(a) ? a : []; };
+class ProxonQuickCard extends ProxonCard {
+  static getConfigElement() { return document.createElement("proxon-quick-card-editor"); }
+  static getStubConfig() { return {}; }
+  setConfig(c) { this._cfg = { ...(c || {}) }; this._sig = ""; if (this._hass) this._render(); }
+  getCardSize() { return 2; }
+  getGridOptions() { return { columns: 6, rows: "auto", min_columns: 4 }; }
+
+  _render() {
+    if (!this._hass) return;
+    const t = this.t, q = t.quick, st = this._st("Schnellaktion"), all = cardQuick(this._hass), only = Array.isArray(this._cfg.actions) && this._cfg.actions.length ? this._cfg.actions : null;
+    const list = only ? all.filter(a => only.includes(a.id)) : all;
+    const state = !this._page ? "page" : !st || st.state === "unavailable" ? "off" : !all.length ? "none" : !list.length ? "gone" : "ok";
+    const sig = [state, this._hass.language, JSON.stringify(list.map(a => [a.id, a.name, a.minutes]))].join("|");
+    if (sig !== this._sig) {
+      this._sig = sig;
+      this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style><ha-card class="rc">${state !== "ok" ? `<div class="miss">${{ page: t.noPage, off: t.offline, none: q.none, gone: q.gone }[state]}</div>` : `
+        <button class="r-n q-top" id="q-open"></button><div class="q-row">${list.map(() => `<button class="q-b" aria-pressed="false"><b></b><small></small></button><button class="q-m" hidden>${q.more}</button>`).join("")}</div>`}</ha-card>`;
+      const R = this.shadowRoot, open = R.getElementById("q-open"); if (open) open.addEventListener("click", () => this._go());
+      R.querySelectorAll(".q-b").forEach((b, i) => { cardSet(b.firstChild, "textContent", list[i].name); b.addEventListener("click", () => this._tap(b, list[i].id)); });
+      R.querySelectorAll(".q-m").forEach(b => b.addEventListener("click", () => this._send(b, "extend_quick_action", { minutes: 15 })));
+    }
+    if (this._page) this._paint();
+    if (state === "ok") this._draw(list, all, st.attributes);
+  }
+
+  _draw(list, all, a) {
+    const q = this.t.quick, R = this.shadowRoot, run = (all[a.index ?? -1] || {}).id, left = a.until ? Math.max(1, Math.round((new Date(a.until) - Date.now()) / 60000)) : null, more = R.querySelectorAll(".q-m");
+    cardSet(R.getElementById("q-open"), "textContent", this._cfg.name || q.head);
+    R.querySelectorAll(".q-b").forEach((b, i) => {
+      const x = list[i], on = x.id === run, note = on ? (left === null ? q.on : cardFill(q.left, { n: left })) : x.minutes ? cardFill(q.min, { n: x.minutes }) : "";
+      cardAttr(b, "aria-pressed", on ? "true" : "false"); cardAttr(b, "aria-label", `${cardFill(on ? q.end : q.start, { a: x.name })}${note ? `, ${note}` : ""}`);
+      cardRoll(b.lastChild, note); cardAttr(b.lastChild, "hidden", !note);
+      cardAttr(more[i], "hidden", !on || left === null); cardAttr(more[i], "aria-label", cardFill(q.longer, { a: x.name }));
+    });
+  }
+
+  _tap(b, id) {
+    const all = cardQuick(this._hass), i = all.findIndex(a => a.id === id); if (i < 0) return;
+    if (((this._st("Schnellaktion") || {}).attributes || {}).index === i) this._send(b, "stop_quick_action", {}); else this._send(b, "run_quick_action", { action: i + 1 });
+  }
+  // a second tap waits until the unit took the first (Home Assistant itself says when something failed)
+  _send(b, action, data) {
+    if (this._busy) return;
+    this._busy = true; cardAttr(b, "aria-busy", "true");
+    const done = () => { this._busy = false; cardAttr(b, "aria-busy", null); };
+    this._hass.callService("proxon_control", action, data).then(done, done);
+  }
+}
+
 const cardRooms = hass => (((((hass || {}).panels || {}).proxon || {}).config || {}).rooms) || [];
 const cardRoomName = (hass, n) => {
   const id = ((((hass.panels || {}).proxon || {}).config || {}).entities || {})[`NBE${n}Thermostat`];
@@ -427,6 +483,10 @@ const ProxonRoomsCardEditor = cardEditor((hass, t, c) => ({ labels: { floor: t.r
 const ProxonWaterCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.hot.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
 
 const ProxonEnergyCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.energy.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
+
+const ProxonQuickCardEditor = cardEditor((hass, t, c) => ({ labels: { actions: t.quick.pick, name: t.quick.title }, data: { ...c, actions: c.actions || [] },
+  schema: [{ name: "actions", selector: { select: { multiple: true, mode: "list", options: cardQuick(hass).map(a => ({ value: a.id, label: a.name })) } } }, { name: "name", selector: { text: {} } }] }),
+c => { const next = { ...c }; if (!(next.actions || []).length) delete next.actions; return next; });
 
 const CARD_CSS = `
 :host { --px-accent: #125c4f; display: block; }
@@ -507,6 +567,16 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .n-hot { display: flex; align-items: center; gap: 6px; } .n-hot i { width: 10px; height: 10px; border-radius: 3px; background: var(--n-hot); }
 @media (hover: hover) { .n-top:hover .r-t { color: var(--px-accent); } }
 @media (prefers-reduced-motion: reduce) { .n-days i { transition: none; } }
+/* quick actions */
+.q-top { width: 100%; }
+.q-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.q-row button { min-height: 52px; min-width: 0; padding: 7px 12px; border-radius: 12px; text-align: center; font-weight: 600; background: var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.1))); }
+.q-b { flex: 1 1 112px; display: grid; align-content: center; gap: 1px; overflow-wrap: anywhere; } .q-b b { font-weight: 600; min-width: 0; } .q-m { flex: 0 1 auto; font-size: .875rem; white-space: nowrap; }
+.q-b small { font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--px-fg2, var(--secondary-text-color)); } .q-row [hidden] { display: none; }
+:host .q-row .q-b[aria-pressed="true"] { background: var(--px-accent); border-color: var(--px-accent); color: var(--px-on); } .q-row .q-b[aria-pressed="true"] small { color: inherit; }
+.q-row [aria-busy] { opacity: .55; }
+:host { --px-on: #fff; } :host([dark]) { --px-on: #0d1418; }
+@media (hover: hover) { .q-top:hover, .q-row button:not([aria-pressed="true"]):hover { color: var(--px-accent); } }
 /* the room card */
 .rc { gap: 10px; align-content: space-between; }
 .r-top { display: grid; gap: 4px; min-width: 0; }
@@ -557,6 +627,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="tiles"]) .n-v { font-family: "Antonio", "Oswald", "Roboto Condensed", "Arial Narrow", sans-serif; font-size: 1.6rem; line-height: 1.35; } :host([look="tiles"]) .n-vals .r-t { font-size: 2.125rem; line-height: 1.3; }
 :host([look="desk"]) .h-tank { border-radius: 4px; border: 1px solid var(--px-line); }
 :host([look="desk"]) .h-tank i { background: color-mix(in srgb, var(--px-accent) 62%, var(--px-line)); } :host([look="desk"]) .h-facts small { font-family: var(--px-mono); font-size: .75rem; }
+:host([look="soft"]) .q-row { gap: 10px; } :host([look="soft"]) .q-row button { background: var(--px-cap); color: #14202d; box-shadow: var(--px-lift); border-radius: 16px; } :host([look="soft"]) .q-row .q-b[aria-pressed="false"] small { color: #4a5663; }
+:host([look="soft"]) .q-row .q-b[aria-pressed="true"] { background: var(--px-accent); color: var(--px-on); box-shadow: inset 2px 2px 6px #00000047; } :host([look="soft"]) .q-row button:active { box-shadow: inset 2px 2px 5px #14202d4d; }
+@media (hover: hover) { :host([look="soft"]) .q-row button:not([aria-pressed="true"]):hover { color: var(--px-cap-ink); } }
+:host([look="desk"]) .q-row button { border: 1px solid var(--px-line); border-radius: 4px; font-family: var(--px-mono); font-size: .875rem; }
 :host([look="soft"]) .r-fl { filter: drop-shadow(0 0 10px #ff6a2b); }
 :host([look="desk"]) { --px-track: var(--px-line); --px-fg: #111619; --px-fg2: #4b555d; --px-tile: transparent; --px-line: #c9d0d5; --px-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
 :host([look="desk"][dark]) { --px-fg: #e8edf0; --px-fg2: #a3afb8; --px-line: #262d33; }
@@ -609,10 +683,11 @@ class ProxonCardEditor extends HTMLElement {
 
 for (const [type, cls] of Object.entries({ "proxon-card": ProxonCard, "proxon-card-editor": ProxonCardEditor, "proxon-room-card": ProxonRoomCard, "proxon-room-card-editor": ProxonRoomCardEditor,
   "proxon-rooms-card": ProxonRoomsCard, "proxon-rooms-card-editor": ProxonRoomsCardEditor, "proxon-water-card": ProxonWaterCard, "proxon-water-card-editor": ProxonWaterCardEditor,
-  "proxon-energy-card": ProxonEnergyCard, "proxon-energy-card-editor": ProxonEnergyCardEditor }))
+  "proxon-energy-card": ProxonEnergyCard, "proxon-energy-card-editor": ProxonEnergyCardEditor,
+  "proxon-quick-card": ProxonQuickCard, "proxon-quick-card-editor": ProxonQuickCardEditor }))
   if (!customElements.get(type)) customElements.define(type, cls);
 window.customCards = window.customCards || [];
-for (const [type, part] of [["proxon-card", null], ["proxon-room-card", "room"], ["proxon-rooms-card", "rooms"], ["proxon-water-card", "hot"], ["proxon-energy-card", "energy"]]) {
+for (const [type, part] of [["proxon-card", null], ["proxon-room-card", "room"], ["proxon-rooms-card", "rooms"], ["proxon-water-card", "hot"], ["proxon-energy-card", "energy"], ["proxon-quick-card", "quick"]]) {
   if (window.customCards.some(c => c.type === type)) continue;
   const de = (navigator.language || "").startsWith("de"), text = CARD_TEXT[de ? "de" : "en"], own = part ? text[part] : text;
   window.customCards.push({ type, name: own.name, description: own.desc, preview: true,

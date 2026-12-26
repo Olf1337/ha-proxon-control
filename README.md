@@ -58,7 +58,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Wärmeelement-Check** – Hinweis, wenn ein Wärmeelement über 3 h heizt und der Raum nicht wärmer wird.
 - **Lüftung als Ventilator** – Stufe 1–4, Intensivlüftung, Betriebsart, Wochenprogramm ansehen und bearbeiten.
 - **Schnellaktionen** – eigene Knöpfe wie „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit zurück; auch als Schalter in Home Assistant
-  (Wandtaster, NFC-Tag, Handy-Widget), auf dem Wand-Tablet und per Sprache.
+  (Wandtaster, NFC-Tag, Handy-Widget), als Dashboard-Karte, auf dem Wand-Tablet und per Sprache. Auf Wunsch eine Handy-Nachricht 3 Minuten vor dem Ende.
 - **Warmwasser** – Temperatur, Ladezustand, warme Liter, **Duschminuten**, „voll um“.
 - **Heizstab-Bilanz** – Energie, Kosten, Stunden und Boost-Anteil des Heizstabs je Monat.
 - **Wärmepumpe** – Drehzahl, Leistung, Druckgas, Verdampferdruck als Instrumente, Takte und Laufzeiten von heute,
@@ -129,6 +129,13 @@ type: custom:proxon-energy-card
 name: Energie       # optional
 ```
 
+- Karte „Proxon Schnellaktionen“: deine Schnellaktionen als Knöpfe, mit Restzeit und „+15 min“. Im Editor alle oder nur einzelne.
+
+```yaml
+type: custom:proxon-quick-card
+name: Küche         # optional; die Aktionen wählst du im Editor
+```
+
 ## Assist (Sprache und Chat)
 
 Ohne YAML, deutsch und englisch, zum Beispiel:
@@ -153,6 +160,7 @@ Unter *Einstellungen → Automatiken* auf der Seite „Proxon“ ein- und aussch
 | Warmwasser-Boost | Heizstab springt ein, wenn das Warmwasser unter eine Grenze fällt (Warmwasser-Soll solange auf 55 °C, Heizstab-Soll auf 60 °C) |
 | Duschvorrat statt Temperatur | Soll in Minuten Duschen statt in Grad |
 | Legionellenschutz mit Sonne / geplant | 60 °C bevorzugt mit Solarstrom oder zu festem Termin |
+| Legionellen-Prüfung | meldet, wenn das Warmwasser 7 Tage nicht 60 °C erreicht hat (ab Werk an, abschaltbar) |
 | Kühlen mit PV-Überschuss | gibt die Kühlung frei, wenn Solarstrom übrig und es zu warm ist |
 | Sommer-Nachtkühlung | lüftet stärker, wenn es draußen kühler ist; Hitzeschutz, wenn draußen wärmer |
 | Sommer/Winter automatisch | wechselt die Betriebsart nach Außentemperatur |

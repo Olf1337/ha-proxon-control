@@ -82,6 +82,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["level_eco"], f"{width}: in ECO comfort mode the unit chooses the level (buttons disabled)"
         assert not lv["auto"], f"{width}: in another mode the level can be chosen"
         assert [c[:2] + [c[2]["value"]] for c in lv["calls"]] == [["number", "set_value", lv["chosen"]]], f"{width}: {lv}"
+        assert r["legCheck"] == [["warn", "länger als 7 Tage her"], ["off", "Prüfung ausgeschaltet"]], f"{width}: legionella check {r['legCheck']}"
         assert any(c.startswith("Legionellenschutz") for c in r["chips"]), f"{width}: no chip for a switched-on function"
         assert r["chip_opens"] == ["settings", "auto"]
         assert {"vent", "water", "auto", "coolrel"} <= set(r["sections"])
@@ -202,6 +203,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
         assert k["qa"] == [["Kochen", "Sauna"], "Schnellaktionen", ["Kochen", "noch 12 min", "+15 min"], ["run_quick_action", {"action": 2}],
                            ["stop_quick_action", {}], ["extend_quick_action", {"minutes": 15}], [False, False], True], f"{width}: kiosk quick actions {k}"
+        assert k["qaTell"] == [["keine", "flos handy"], True, "mobile_app_flos_handy", False, "mobile_app_altes", True], f"{width}: phone message in the editor {k}"
         assert k["qaHome"] == [["true", "false"], "+15 min", [["extend_quick_action", {"minutes": 15}]], [False, 0]], f"{width}: quick actions {k}"
         assert k["tank"][0].startswith("translateY(") and any(c.isdigit() for c in k["tank"][1]) and k["tank"][2] and k["glow"] in (None, [True, False]), f"{width}: kiosk tank {k}"
         rod = r["rod"]
@@ -247,15 +249,16 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 26" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 29" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
-                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall"]] \
+                                                  "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
+                                                  "quickall", "quickcard", "quicktell", "legcheck"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -276,7 +279,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
-        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card"], f"{width}: card picker {c}"
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card",
+                                                                     "proxon-quick-card"], f"{width}: card picker {c}"
         rc = c["room"]
         assert rc["first"] != rc["shown"] and rc["temp"].endswith("°") and rc["quiet"] == 0 and rc["none"] and rc["stub"], f"{width}: room card {rc}"
         assert len(rc["calls"]) == 1 and rc["calls"][0][:2] == ["climate", "set_temperature"], f"{width}: room card sends once {rc}"
@@ -289,6 +293,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert ea["name"] == "Strom" and ea["kwh"].endswith(" kWh") and ea["n"] == 7 and ea["now"] == "now" and ea["wide"] <= 0, f"{width}: energy card {ea}"
         assert ea["yesterday"] == "987,6" and ea["full"] == "translateY(0%)" and ea["hot"] == "translateY(75%)" and ea["key"] and ea["empty"] == "–", f"{width}: energy card days {ea}"
         assert ea["quiet"] == 0 and ea["asked"] == 1 and ea["retry"] == 1 and ea["none"], f"{width}: energy card asks once {ea}"
+        qc = rc["quick"]
+        assert qc["idle"] == [["Kochen", "30 min", "false"], ["Sauna", "", "false"]] and qc["head"] == "Schnellaktionen", f"{width}: quick card {qc}"
+        assert qc["run"] == [["Kochen", "noch 12 min", "true"], ["Sauna", "", "false"]] and qc["more"] == [True, False], f"{width}: quick card runs {qc}"
+        assert qc["calls"] == [["run_quick_action", {"action": 2}], ["stop_quick_action", {}], ["extend_quick_action", {"minutes": 15}]], f"{width}: quick card {qc}"
+        assert qc["once"] == 1 and qc["quiet"] == 0 and qc["open"] == ["läuft", False] and qc["wide"] <= 0, f"{width}: quick card {qc}"
+        assert qc["one"] == [["Sauna", "", "false"]] and qc["oneCall"] == ["run_quick_action", {"action": 2}], f"{width}: quick card with one action {qc}"
+        assert "nicht mehr" in qc["gone"] and "Keine Verbindung" in qc["off"] and qc["edit"] == [["b2"], False, ["Kochen", "Sauna"]], f"{width}: quick card {qc}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"
@@ -299,6 +310,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
         av = r["auto_view"]
         assert av["groups"] == ["Warmwasser", "Heizen & Kühlen"] and av["showerInWater"] and not av["showerInAuto"], av
+        assert av["autos"][5] == "legcheck", av
         assert av["autos"][:5] == ["boost", "solar", "price", "legsun", "legplan"] and av["autos"].index("legplan") < av["autos"].index("heatlock") and "shower" not in av["autos"], av
         assert av["jump"] and av["opened"] == "true" and av["page"], av
         assert "von" not in av["summary"] and av["summary"], av

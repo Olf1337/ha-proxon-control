@@ -74,6 +74,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities += [ProxonEnergySwitch(coordinator, "on", "LegionellenSonne", "legionella_solar",
                                         coordinator.energy.legionella),
                      ProxonEnergySwitch(coordinator, "plan_on", "LegionellenGeplant", "legionella_planned",
+                                        coordinator.energy.legionella),
+                     ProxonEnergySwitch(coordinator, "check", "LegionellenPruefung", "legionella_check",
                                         coordinator.energy.legionella)]
     async_add_entities(entities)
     _watch_quick_actions(hass, entry, async_add_entities)
@@ -220,7 +222,7 @@ class ProxonEnergySwitch(ProxonEnergyEntity, SwitchEntity):
     @property
     def extra_state_attributes(self) -> dict:
         # what the function is doing right now (shown on the dashboard tile next to on/off); nothing while it is off
-        return {"status": self.manager.status} if self.is_on else {}
+        return {"status": self.manager.status} if self.is_on and self._setting != "check" else {}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         # like hot water with solar surplus: without a surplus sensor it would never cool, so it is refused with a hint

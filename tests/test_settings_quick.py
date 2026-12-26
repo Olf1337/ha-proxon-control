@@ -6,7 +6,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
 from custom_components.proxon_control import quick as Q
 from custom_components.proxon_control import settings_backup as SB
@@ -246,3 +246,82 @@ async def test_quick_action_started_before_there_were_ids(hass: HomeAssistant, d
     assert c.quick.running_id == "a1"
     c.quick.running["index"] = 7
     assert c.quick.running_id is None
+
+
+def test_quick_action_message_target() -> None:
+    step = [{"item": "Luefterstufe", "value": 4}]
+    out = Q.clean([{"name": "A", "steps": step, "notify": "notify.mobile_app_flo"}, {"name": "B", "steps": step, "notify": ""}, {"name": "C", "steps": step, "notify": None}])
+    assert out[0]["notify"] == "mobile_app_flo" and "notify" not in out[1] and "notify" not in out[2]
+    with pytest.raises(ValueError):
+        Q.clean([{"name": "A", "steps": step, "notify": "Mein Handy"}])
+
+
+async def test_quick_action_message_before_the_end(hass: HomeAssistant, device, freezer) -> None:
+    """3 minutes before the end the phone gets a message; its buttons extend or end this run, an old message's do nothing."""
+    entry = await setup(hass)
+    c, sent = entry.runtime_data, async_mock_service(hass, "notify", "mobile_app_flo")
+    action = {"id": "a1", "name": "Kochen", "minutes": 30, "steps": [{"item": "Luefterstufe", "value": 4}]}
+
+    async def later(minutes: float) -> None:
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    async def tap(button: str) -> None:
+        hass.bus.async_fire("mobile_app_notification_action", {"action": button})
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    await call(hass, "proxon_control", "run_quick_action", action=1)
+    await later(28)
+    assert sent == []  # not asked for
+    await call(hass, "proxon_control", "stop_quick_action")
+
+    await call(hass, "proxon_control", "set_quick_actions", actions=[{**action, "notify": "mobile_app_flo"}])
+    await call(hass, "proxon_control", "run_quick_action", action=1)
+    await later(26)
+    assert sent == []
+    await later(1.1)
+    data = sent[0].data
+    assert "Kochen" in data["title"] and [b["title"] for b in data["data"]["actions"]][0] == "+15 min"
+    more, end = (b["action"] for b in data["data"]["actions"])
+    await tap("SOMETHING_ELSE")
+    assert len(sent) == 1
+    until = dt_util.parse_datetime(c.quick.running["until"])
+    await tap(more)  # longer: the message goes, another one comes before the new end
+    assert dt_util.parse_datetime(c.quick.running["until"]) == until + timedelta(minutes=15)
+    assert sent[1].data["message"] == "clear_notification" and sent[1].data["data"]["tag"] == data["data"]["tag"]
+    await later(15.1)
+    assert len(sent) == 3 and c.quick.running
+    await tap(end)
+    assert c.quick.running is None and c.data["Intensivlueftung"] == 0 and sent[3].data["message"] == "clear_notification"
+
+    await call(hass, "proxon_control", "run_quick_action", action=1)  # a new run: the old message's buttons are dead
+    until = c.quick.running["until"]
+    await tap(more)
+    await tap(end)
+    assert c.quick.running["until"] == until
+    await later(31)  # the time jumps past both: no message for an action that is over
+    assert c.quick.running is None
+
+    # too short for a message; switched on while it runs; a phone that is gone doesn't disturb it
+    n = len(sent)
+    await call(hass, "proxon_control", "set_quick_actions", actions=[{**action, "minutes": 3, "notify": "mobile_app_flo"}])
+    await call(hass, "proxon_control", "run_quick_action", action=1)
+    await later(1)
+    await later(3)
+    assert len(sent) == n and c.quick.running is None
+    await call(hass, "proxon_control", "set_quick_actions", actions=[action])
+    await call(hass, "proxon_control", "run_quick_action", action=1)
+    await call(hass, "proxon_control", "set_quick_actions", actions=[{**action, "notify": "mobile_app_weg"}])
+    await later(27.1)
+    assert c.quick.running["told"] == "mobile_app_weg"
+    await later(3)
+    assert c.quick.running is None and c.data["Intensivlueftung"] == 0
+
+
+async def test_quick_action_phone_not_in_diagnostics(hass: HomeAssistant, device) -> None:
+    from custom_components.proxon_control.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await setup(hass)
+    entry.runtime_data.quick.set_actions([{"name": "A", "minutes": 5, "notify": "mobile_app_flos_handy", "steps": [{"item": "Luefterstufe", "value": 4}]}])
+    assert "flos_handy" not in str((await async_get_config_entry_diagnostics(hass, entry))["entry"])

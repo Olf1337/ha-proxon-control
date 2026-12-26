@@ -1050,6 +1050,9 @@
       "all_heating_elements": {
         "name": "Heating elements of all rooms"
       },
+      "legionella_check": {
+        "name": "Legionella check"
+      },
       "legionella_planned": {
         "name": "Plan legionella protection"
       },
@@ -1790,7 +1793,7 @@
     },
     "legionella_risk": {
       "title": "Proxon: hot water not at {temperature} °C for {days} days",
-      "description": "The hot water hasn't reached {temperature} °C for {days} days, and no legionella protection is on. Heating the water to {temperature} °C regularly (about once a week) is recommended - all the more with a circulation pump, as lukewarm water in the circulation pipe favours legionella. Switch on \"Legionella protection with solar\" or the unit's own legionella function. The notice goes away by itself as soon as one of them is on or the water was hot enough."
+      "description": "The hot water hasn't reached {temperature} °C for {days} days, and no legionella protection is on. Heating the water to {temperature} °C regularly (about once a week) is recommended - all the more with a circulation pump, as lukewarm water in the circulation pipe favours legionella. Switch on \"Legionella protection with solar\" or the unit's own legionella function. The notice goes away by itself as soon as one of them is on or the water was hot enough. The check can be switched off on the \"Proxon\" page under Settings, Automations."
     },
     "dashboard_deprecated": {
       "title": "Proxon: the old ready-made dashboard is no longer updated",

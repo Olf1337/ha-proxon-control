@@ -13,6 +13,7 @@ Once a week the hot water has to get hot enough against legionella (60 °C). Ins
 Planned instead ("plan"): the same heating once a week on a chosen weekday at a chosen time, sun or not; skipped when the
 water was that hot in the day before; a heating that didn't reach TEMP is tried again after RETRY, up to PLAN_WINDOW after
 the planned time. Only one of the two is on: switching one on switches the other off.
+The check (on unless switched off) only tells: a notice while the water hasn't been that hot for a week and nothing protects.
 While one of them is on, the unit's own legionella function is switched off (and switched on again when both are off).
 """
 from __future__ import annotations
@@ -66,6 +67,7 @@ class State:
     plan_day: int = PLAN_DAY
     plan_time: time = PLAN_TIME
     plan_slot: datetime | None = None  # the planned time last dealt with (done, skipped or given up)
+    check: bool = True  # tell when the water hasn't been hot enough for a week
 
     def to_dict(self) -> dict:
         def iso(v):
@@ -76,7 +78,7 @@ class State:
             "saved_heater_on": self.saved_heater_on, "unit_function_was_on": self.unit_function_was_on,
             "watching_since": iso(self.watching_since), "due_time": self.due_time.strftime("%H:%M"),
             "plan_on": self.plan_on, "plan_day": self.plan_day, "plan_time": self.plan_time.strftime("%H:%M"),
-            "plan_slot": iso(self.plan_slot),
+            "plan_slot": iso(self.plan_slot), "check": self.check,
         }
 
     @classmethod
@@ -89,7 +91,7 @@ class State:
             saved_heater_on=d.get("saved_heater_on"), unit_function_was_on=bool(d.get("unit_function_was_on")),
             watching_since=dt(d.get("watching_since")), due_time=_time(d.get("due_time")),
             plan_on=bool(d.get("plan_on")), plan_day=_day(d.get("plan_day")), plan_time=_time(d.get("plan_time"), PLAN_TIME),
-            plan_slot=dt(d.get("plan_slot")),
+            plan_slot=dt(d.get("plan_slot")), check=d.get("check") is not False,
         )
 
 

@@ -47,7 +47,7 @@ const TEXT = {
       thaw: ["Abtauen", "{n}-mal in {h} h Lauf", "ungewöhnlich oft"], ice: ["Vereisung", "{n} %", "über der Schwelle, ohne abzutauen"],
       rec: ["Wärmerückgewinnung", "{n} %", "7 Tage Ø {a} % statt {b} %"], fans: ["Lüfter", "Zuluft {a}, Abluft {b} U/min", "laufen {n} % auseinander"],
       starts: ["Kompressor-Starts", "{n} heute", "taktet", "startet oft"], clock: ["Uhr der Anlage", "stimmt", "{n} min daneben"],
-      hum: ["Luftfeuchte", "{n} %", "trocken", "feucht"], leg: ["Legionellenschutz (Anlage)", "vor {n} {n|Tag|Tagen}", "länger als 7 Tage her"],
+      hum: ["Luftfeuchte", "{n} %", "trocken", "feucht"], leg: ["Legionellenschutz (Anlage)", "vor {n} {n|Tag|Tagen}", "länger als 7 Tage her", "Prüfung ausgeschaltet"],
       t300: ["Warmwasser-Verdampfer", "{n} °C", "lange unter 0 °C"],
       fanRise: ["Filter laut Lüfterdrehzahl", "+{n} %", "Lüfter drehen schneller als mit sauberem Filter", "sammelt noch Daten (einige Wochen)"] },
     filterStop: "Abschaltung in {n} {n|Tag|Tagen}", levelHours: "Laufzeit je Stufe", fanSet: "Lüfterleistung je Stufe, Zuluft / Abluft (Einstellung der Anlage)", levelShare: "Stufe {l}", preOn: "Vorwärmung an", preOff: "Vorwärmung aus", preT8: "nach Vorwärmung {v}",
@@ -64,7 +64,7 @@ const TEXT = {
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
-      words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
+      words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen Handy Nachricht Benachrichtigung", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", legcheck: "Meldung Warnung abschalten Legionellenprüfung", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
       rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Heizpanels", "Watt Wärmeelement Verbrauch"]],
       options: [["Wetter für den Wochen-Ausblick", "Außenfühler Außentemperatur Wetterdienst Entität"], ["Fester Strompreis", "Kosten Euro Cent"], ["Sensor für den Strompreis", "Tarif Tibber"], ["Sensor für Solarüberschuss", "Photovoltaik PV Einspeisung"], ["Räume im Obergeschoss oder Keller", "Etage Stockwerk Geschoss"], ["Monatsbericht und Wochenbericht", "Benachrichtigung Handy senden"], ["Verbindung und IP-Adresse", "Heimnetz Bridge Cloud"], ["Abfrageintervall", "Sekunden aktualisieren"], ["Nur lesen", "Schreiben sperren"], ["Leistung von Warmwasser-Wärmepumpe und Heizstab", "Watt"]] },
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
@@ -96,6 +96,9 @@ const TEXT = {
         roomcard: ["Neue Karten fürs Dashboard", "Räume, Warmwasser und Energie gibt es jetzt als Karten: Dashboard bearbeiten, Karte hinzufügen, nach „Proxon“ suchen."],
         ktank: ["Speicher auf dem Wand-Tablet", "Das Wand-Tablet zeigt jetzt den Speicher: Füllstand und Duschminuten. Beim Laden glüht er."],
         quickall: ["Schnellaktionen überall", "Jede ist jetzt auch ein Schalter in Home Assistant: für Wandtaster, NFC-Tag, Handy-Widget und Automationen. „Starte Kochen“ geht per Sprache, auf dem Wand-Tablet gibt es Knöpfe, und „+15 min“ verlängert die laufende."],
+        quickcard: ["Karte für Schnellaktionen", "Deine Schnellaktionen als Knöpfe auf jedem Dashboard, mit Restzeit und „+15 min“. Dashboard bearbeiten, Karte hinzufügen, nach „Proxon“ suchen."],
+        quicktell: ["Nachricht vor dem Ende", "Auf Wunsch meldet sich dein Handy 3 Minuten bevor eine Schnellaktion endet. In der Nachricht kannst du verlängern oder gleich beenden. Hier je Aktion einstellen."],
+        legcheck: ["Legionellen-Prüfung abschaltbar", "Die Meldung, wenn das Warmwasser eine Woche nicht 60 °C erreicht hat, lässt sich hier ausschalten."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -183,11 +186,12 @@ const TEXT = {
       speed: "Die Wärmepumpe erwärmt den Speicher zuletzt um {v}° je Stunde.", slower: "Die Wärmepumpe erwärmt den Speicher zuletzt nur noch um {v}° je Stunde, vorher waren es {b}°.",
       temps: "{a} auf {b}, {h}", with: "Heizstab {h}", cut: "unvollständig", on: "läuft", hm: "{h} h {m} min", m: "{m} min", hint: "Strom geschätzt aus Laufzeit und eingestellter Leistung." },
     fw: { title: "Filterwechsel", avg: "im Schnitt alle {n} Tage", sooner: "zuletzt früher gewechselt als sonst", later: "zuletzt später gewechselt als sonst", usual: "zuletzt wie üblich", after: "nach {n} {n|Tag|Tagen}", hours: "{n} h" },
-    qa: { title: "Schnellaktionen", text: "Eigene Knöpfe auf der Startseite: jede setzt ein paar Werte und stellt sie nach ihren Minuten zurück (0 = bis zum Beenden). Was inzwischen jemand anders verstellt, bleibt. Jede ist auch ein Schalter in Home Assistant, für Wandtaster, NFC-Tag, Handy-Widget und Automationen, und hört auf ihren Namen: „Starte Kochen“.",
+    qa: { title: "Schnellaktionen", text: "Eigene Knöpfe für die Startseite: Sie setzen ein paar Werte und stellen sie nach der Zeit zurück. Jede ist auch ein Schalter in Home Assistant und hört auf ihren Namen: „Starte Kochen“.",
       add: "+ Neue Schnellaktion", save: "Speichern", saved: "Schnellaktionen gespeichert", none: "Noch keine Schnellaktion.", newName: "Neue Aktion", name: "Name", minutes: "Minuten", minShort: "min (0 = offen)",
       drop: "Löschen", item: "Was", value: "Wert", step: "+ Schritt", unstep: "Schritt entfernen", left: "noch {n} min", on: "läuft", end: "Beenden", min: "{n} min", edit: "Bearbeiten",
       started: "{a} läuft, {n} min", startedOpen: "{a} läuft, bis zum Beenden", ended: "{a} beendet. Werte zurückgestellt",
-      more: "+15 min", moreLabel: "{a} 15 Minuten verlängern", longer: "{a} läuft 15 Minuten länger" },
+      more: "+15 min", moreLabel: "{a} 15 Minuten verlängern", longer: "{a} läuft 15 Minuten länger",
+      tell: "Nachricht 3 min vor Ende", tellOff: "keine", tellNone: "Für eine Handy-Nachricht vor dem Ende muss ein Handy mit der Home-Assistant-App angemeldet sein.", tellHint: "Die Nachricht kommt aufs Handy, mit den Knöpfen „+15 min“ und „Jetzt beenden“. Offene Aktionen und solche bis 3 Minuten schicken keine." },
     snap: { title: "Einstellungen der Anlage", text: "Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Warmwasser, Nachtabsenkung, Bypass und Grenzen, einmal pro Woche von selbst gesichert, hier auch von Hand. Antippen zeigt, was sich seitdem geändert hat.",
       save: "Jetzt sichern", saved: "Einstellungen gesichert", none: "Noch keine Sicherung.", auto: "automatisch", manual: "von Hand", outage: "vor der Unterbrechung", keep: "Passt so", kept: "Einstellungen bleiben wie jetzt", n: "{n} {n|Unterschied|Unterschiede}", same: "wie jetzt", differs: "anders als jetzt",
       back: "Zurückholen", sure: "{n} {n|Einstellung|Einstellungen} zurückschreiben?", go: "Ja, zurückholen", no: "Abbrechen", done: "Einstellungen zurückgeholt", dataTitle: "Gelernte Daten" },
@@ -239,6 +243,7 @@ const TEXT = {
       LuftmengeStufe1: "Die Luftmengen aller vier Stufen stehen im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
       GrenzwertFeuchte: "Darunter lüftet die Anlage im ECO-Komfortbetrieb schwächer, damit die Luft nicht zu trocken wird.",
       LegionellenGeplant: "Heizt jede Woche am gewählten Tag zur gewählten Uhrzeit auf 60 °C, mit oder ohne Sonne.",
+      LegionellenPruefung: "Meldet, wenn das Warmwasser 7 Tage nicht 60 °C erreicht hat und kein Legionellenschutz an ist. Aus heißt: keine Meldung und keine Warnung im Gesundheitscheck. Am Aufheizen selbst ändert der Schalter nichts.",
       LegionellenSonne: "Heizt einmal pro Woche auf 60 °C, bevorzugt mit Solarüberschuss.",
       DuschvorratSoll: "Auf „Zuhause“ stellen − und + dann Minuten Duschen statt Grad ein ({t} °C, {f} l pro Minute, voller Speicher). Die Integration wählt dafür die niedrigste Solltemperatur, die reicht.",
       DuschvorratGrenze: "Darunter ist „Warmwasser knapp“ an, z. B. für eine Automation, die den Boost einschaltet oder eine Nachricht schickt.",
@@ -254,7 +259,7 @@ const TEXT = {
     failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} – {b}", onUntil: "An bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
     s: {
       auto: "Automatiken", quick: "Schnellaktionen", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
-      solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", cooling: "Sommer-Nachtkühlung",
+      solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", legcheck: "Legionellen-Prüfung", LegionellenPruefung: "Prüfen und melden", cooling: "Sommer-Nachtkühlung",
       season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", mold: "Schimmel-Wächter: mehr lüften", cooldew: "Kühlung: Taupunkt-Schutz", KuehlTaupunktSchutz: "Kühlung pausieren, wenn es zu feucht wird", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
@@ -286,7 +291,7 @@ const TEXT = {
       party: ["Partymodus", "Intensivlüftung, alle Räume 1 °C wärmer", "bis {d}, dann zurück"],
       coolrel: ["Kühlung", "kühlt jetzt", "freigegeben"],
       pvcool: ["Kühlen mit PV-Überschuss"],
-    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { cooldew: "Taupunkt", mold: "Schimmel", boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", party: "Party", rplan: "Raumplan", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt: kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s}, nächster Lauf {d}",
+    }, fnOn: "eingeschaltet", autoGroup: { water: "Warmwasser", climate: "Heizen & Kühlen" }, autoShort: { cooldew: "Taupunkt", mold: "Schimmel", boost: "Boost", solar: "PV-Warmwasser", price: "Günstiger Strom", legsun: "Legionellen (Sonne)", legplan: "Legionellen (geplant)", legcheck: "Legionellen-Prüfung", party: "Party", rplan: "Raumplan", heatlock: "Heizen gesperrt", window: "Fenster", pvcool: "PV-Kühlen", cooling: "Nachtkühlung", season: "Sommer/Winter" }, autoNone: "keine an", autoMore: "und {n} weitere", autoOn: { heatlock: "Gesperrt: kein Raum heizt elektrisch" }, coolOnly: "kühlt nur im ECO-Komfort / Sommer", fnPlanned: "geplant ab {d}", fnNext: "{s}, nächster Lauf {d}",
     chip: { winOpen: "{r} offen", winClosed: "alle zu", moldRisk: "Gefahr: {r}", moldNone: "keine Gefahr", holiday: "Urlaub", season: "Sommer/Winter", heat: "heizt auf {t}°", boost: "heizt bis {t}°", cool: "kühlt, Stufe {l}", hot: "heizt auf 60°", from: "ab {d}", until: "bis {d}" },
   },
   en: {
@@ -331,7 +336,7 @@ const TEXT = {
       thaw: ["Defrosting", "{n} times in {h} h running", "unusually often"], ice: ["Icing", "{n} %", "above the threshold without defrosting"],
       rec: ["Heat recovery", "{n} %", "7 days avg. {a} % instead of {b} %"], fans: ["Fans", "supply {a}, extract {b} rpm", "{n} % apart"],
       starts: ["Compressor starts", "{n} today", "short-cycling", "starts often"], clock: ["Unit clock", "correct", "{n} min off"],
-      hum: ["Humidity", "{n} %", "dry", "humid"], leg: ["Legionella protection (unit)", "{n} {n|day|days} ago", "more than 7 days ago"],
+      hum: ["Humidity", "{n} %", "dry", "humid"], leg: ["Legionella protection (unit)", "{n} {n|day|days} ago", "more than 7 days ago", "check switched off"],
       t300: ["Hot water evaporator", "{n} °C", "below 0 °C for long"],
       fanRise: ["Filters by fan speed", "+{n} %", "fans turn faster than with clean filters", "still collecting data (some weeks)"] },
     filterStop: "shutdown in {n} {n|day|days}", levelHours: "Running time per level", fanSet: "Fan power per level, supply / extract (the unit's setting)", levelShare: "Level {l}", preOn: "Preheater on", preOff: "Preheater off", preT8: "after the preheater {v}",
@@ -348,7 +353,7 @@ const TEXT = {
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     find: { ph: "Search settings", none: "Nothing found. Try another word.", count: "{n} {n|result|results}", room: "Home, then tap the room", opts: "Options of the integration in Home Assistant",
-      words: { data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button switch NFC widget voice cooking", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
+      words: { data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button switch NFC widget voice cooking phone message notification", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
       rooms: [["Limits for the target", "lowest highest room children"], ["Heating panel power", "watt consumption"]],
       options: [["Weather for the week ahead", "outdoor sensor temperature entity"], ["Fixed electricity price", "cost euro cent"], ["Electricity price sensor", "tariff tibber"], ["Solar surplus sensor", "photovoltaic pv feed-in"], ["Rooms on the upper floor or in the basement", "upstairs storey"], ["Monthly and weekly report", "notification phone send"], ["Connection and IP address", "home network bridge cloud"], ["Query interval", "polling seconds refresh"], ["Read only", "lock writing"], ["Power of the hot-water heat pump and immersion heater", "watt"]] },
     news: { step: "New: {n} of {m}", skip: "Skip", updated: "New version. The page reloads …",
@@ -380,6 +385,9 @@ const TEXT = {
         roomcard: ["New dashboard cards", "Rooms, hot water and energy now come as cards: edit dashboard, add card, search for \"Proxon\"."],
         ktank: ["The tank on the wall tablet", "The wall tablet now shows the tank: its level and the shower minutes. It glows while heating up."],
         quickall: ["Quick actions everywhere", "Each is now also a switch in Home Assistant: for wall buttons, NFC tags, phone widgets and automations. Say “Start Cooking”, use the buttons on the wall tablet, and extend the running one with “+15 min”."],
+        quickcard: ["Card for quick actions", "Your quick actions as buttons on any dashboard, with the time left and “+15 min”. Edit dashboard, add card, search for “Proxon”."],
+        quicktell: ["Message before the end", "If you like, your phone tells you 3 minutes before a quick action ends. Extend it or end it right from the message. Set it here for each action."],
+        legcheck: ["Legionella check can be switched off", "The notice when the hot water hasn't reached 60 °C for a week can be switched off here."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -466,11 +474,12 @@ const TEXT = {
       speed: "The heat pump lately warms the tank by {v}° an hour.", slower: "The heat pump lately warms the tank by only {v}° an hour, before it was {b}°.",
       temps: "{a} to {b}, {h}", with: "heater {h}", cut: "incomplete", on: "running", hm: "{h} h {m} min", m: "{m} min", hint: "Power estimated from running time and the rated power set." },
     fw: { title: "Filter changes", avg: "every {n} days on average", sooner: "changed sooner than usual last time", later: "changed later than usual last time", usual: "as usual last time", after: "after {n} {n|day|days}", hours: "{n} h" },
-    qa: { title: "Quick actions", text: "Buttons of your own on the start page: each sets a few values and puts them back after its minutes (0 = until ended). What somebody else changes meanwhile stays. Each is also a switch in Home Assistant, for wall buttons, NFC tags, phone widgets and automations, and listens to its name: “Start Cooking”.",
+    qa: { title: "Quick actions", text: "Buttons of your own for the start page: they set a few values and put them back after their time. Each is also a switch in Home Assistant and listens to its name: “Start Cooking”.",
       add: "+ New quick action", save: "Save", saved: "Quick actions saved", none: "No quick action yet.", newName: "New action", name: "Name", minutes: "Minutes", minShort: "min (0 = open)",
       drop: "Delete", item: "What", value: "Value", step: "+ Step", unstep: "Remove step", left: "{n} min left", on: "running", end: "End", min: "{n} min", edit: "Edit",
       started: "{a} running, {n} min", startedOpen: "{a} running, until ended", ended: "{a} ended. Values put back",
-      more: "+15 min", moreLabel: "Extend {a} by 15 minutes", longer: "{a} runs 15 minutes longer" },
+      more: "+15 min", moreLabel: "Extend {a} by 15 minutes", longer: "{a} runs 15 minutes longer",
+      tell: "Message 3 min before end", tellOff: "none", tellNone: "A phone message before the end needs a phone with the Home Assistant app signed in.", tellHint: "The message goes to the phone, with the buttons “+15 min” and “End now”. Open-ended actions and those up to 3 minutes send none." },
     snap: { title: "The unit's settings", text: "Room targets, weekly ventilation schedule, mode, hot water, night setback, bypass and limits, saved by itself once a week, here also by hand. A tap shows what changed since.",
       save: "Save now", saved: "Settings saved", none: "No snapshot yet.", auto: "automatic", manual: "by hand", outage: "before the break", keep: "Keep as is", kept: "Settings stay as they are", n: "{n} {n|difference|differences}", same: "as now", differs: "differs from now",
       back: "Put back", sure: "Write {n} {n|setting|settings} back?", go: "Yes, put back", no: "Cancel", done: "Settings put back", dataTitle: "Learned data" },
@@ -522,6 +531,7 @@ const TEXT = {
       LuftmengeStufe1: "The air volumes of all four levels are in the commissioning report. Estimated until entered; heat output and COP count with it.",
       GrenzwertFeuchte: "Below it the unit ventilates less in ECO comfort mode, so the air doesn't get too dry.",
       LegionellenGeplant: "Heats to 60 °C every week on the chosen day at the chosen time, sun or not.",
+      LegionellenPruefung: "Tells when the hot water hasn't reached 60 °C for 7 days and no legionella protection is on. Off means: no notice and no warning in the health check. It doesn't change the heating itself.",
       LegionellenSonne: "Heats to 60 °C once a week, preferably with solar surplus.",
       DuschvorratSoll: "On “Home”, − and + then set minutes of showering instead of degrees ({t} °C, {f} l a minute, full tank). The integration picks the lowest water target that holds them.",
       DuschvorratGrenze: "Below this, “Hot water low” is on, e.g. for an automation that switches on the boost or sends a message.",
@@ -537,7 +547,7 @@ const TEXT = {
     failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} – {b}", onUntil: "On until {d}", nOn: "{a} of {b} on", sections: "Sections",
     s: {
       auto: "Automations", quick: "Quick actions", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
-      solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", cooling: "Summer night cooling",
+      solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", legcheck: "Legionella check", LegionellenPruefung: "Check and tell", cooling: "Summer night cooling",
       season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", mold: "Mould watch: more ventilation", cooldew: "Cooling: dew point protection", KuehlTaupunktSchutz: "Pause the cooling when it gets too damp", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
@@ -569,7 +579,7 @@ const TEXT = {
       party: ["Party mode", "boost ventilation, every room 1 °C warmer", "until {d}, then back"],
       coolrel: ["Cooling", "cooling now", "released"],
       pvcool: ["Cooling with solar surplus"],
-    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { cooldew: "Dew point", mold: "Mould", boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", party: "Party", rplan: "Room schedule", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s}, next run {d}",
+    }, fnOn: "switched on", autoGroup: { water: "Hot water", climate: "Heating & cooling" }, autoShort: { cooldew: "Dew point", mold: "Mould", boost: "Boost", solar: "Solar hot water", price: "Cheap power", legsun: "Legionella (solar)", legplan: "Legionella (planned)", legcheck: "Legionella check", party: "Party", rplan: "Room schedule", heatlock: "No electric heating", window: "Window", pvcool: "Solar cooling", cooling: "Night cooling", season: "Summer/winter" }, autoNone: "none on", autoMore: "and {n} more", autoOn: { heatlock: "Locked - no room heats electrically" }, coolOnly: "cools only in ECO comfort / summer", fnPlanned: "planned from {d}", fnNext: "{s}, next run {d}",
     chip: { winOpen: "{r} open", winClosed: "all closed", moldRisk: "risk: {r}", moldNone: "no risk", holiday: "Holiday", season: "Summer/winter", heat: "heating to {t}°", boost: "heating up to {t}°", cool: "cooling, level {l}", hot: "heating to 60°", from: "from {d}", until: "until {d}" },
   },
 };
@@ -651,7 +661,7 @@ const ICONS = {
   solar: "M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
   price: "M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.7 7 7.6c0 4.8 10 2.6 10 7.8 0 2-2.2 3.1-5 3.1s-5-1.2-5-3.1",
   legsun: "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6zM12 9v4M10 11h4",
-  legplan: "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6zM9 11h6M9 14h4",
+  legplan: "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6zM9 11h6M9 14h4", legcheck: "M12 3l7 3v5c0 4.6-2.9 8-7 10-4.1-2-7-5.4-7-10V6zM9 11.5l2.2 2.2L15 10",
   cooling: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   season: "M12 3v18M4 7l16 10M20 7L4 17",
   heatlock: "M5 8h14v12H5zM9 8v12M15 8v12M3 3l18 18",
@@ -677,6 +687,7 @@ const SETTINGS = [
   { id: "price", auto: true, group: "water", color: "#1f9d6c", main: "PreisWarmwasser", status: "Energiemanager", rows: [["switch", "PreisWarmwasser"], ["num", "PreisSchwelle"]] },
   { id: "legsun", auto: true, group: "water", color: "#c26d7e", main: "LegionellenSonne", status: "LegionellenStatus", rows: [["switch", "LegionellenSonne"], ["time", "LegionellenZeit"]] },
   { id: "legplan", auto: true, group: "water", color: "#a8566a", main: "LegionellenGeplant", status: "LegionellenStatus", rows: [["switch", "LegionellenGeplant"], ["select", "LegionellenTag"], ["time", "LegionellenPlanZeit"]] },
+  { id: "legcheck", auto: true, group: "water", color: "#94607e", main: "LegionellenPruefung", rows: [["switch", "LegionellenPruefung"]] },
   { id: "window", auto: true, group: "climate", color: "#4aa3b8", main: "FensterHeizsperre", rows: [["switch", "FensterHeizsperre"]] },
   { id: "mold", auto: true, group: "climate", color: "#3b8fd9", main: "SchimmelLueften", rows: [["switch", "SchimmelLueften"]] },
   { id: "cooldew", auto: true, group: "climate", color: "#3b9ad6", main: "KuehlTaupunktSchutz", rows: [["switch", "KuehlTaupunktSchutz"]] },
@@ -909,11 +920,14 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .qa-edit-link { font-size: var(--fs-xs); }
 .qa-more15 { min-height: 44px; }
 @media (hover: hover) { :host .qa-more15:hover { color: var(--accent); border-color: var(--accent); } }
-.qa-ed { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); } .qa-ed:first-child { border-top: 0; }
+.qa-ed { display: grid; gap: 8px; padding: 18px 0 8px; border-top: 1px solid var(--line); } .qa-ed:first-child { border-top: 0; }
 .qa-ed-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .qa-ed-top input[type=text] { flex: 1 1 140px; min-width: 0; }
 .qa-min { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); font-size: var(--fs-xs); } .qa-min input { width: 72px; }
 .qa-step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .qa-step select { flex: 1 1 160px; min-width: 0; } .qa-step input { width: 80px; }
-.qa-more, .qa-drop { font-size: var(--fs-xs); justify-self: start; }
+.qa-tell { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--fg-2); font-size: var(--fs-xs); } .qa-tell select { flex: 1 1 130px; min-width: 0; } .qa-tell select:disabled { opacity: .5; }
+.qa-foot { display: flex; justify-content: space-between; gap: 14px; } .qa-drop { margin-left: auto; }
+.qa-ed .link { padding: 10px 0; font-size: var(--fs-s); } .qa-step .link { padding: 10px 6px; }
+#qa-tell { margin-top: 10px; } #qa-tell + .data-acts { margin-bottom: 14px; }
 .snap-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
 .snap { border-top: 1px solid var(--line); } .snap:first-child { border-top: 0; }
 .snap-row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; text-align: left; padding: 10px 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
@@ -2233,7 +2247,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -4433,12 +4447,18 @@ class ProxonPanel extends HTMLElement {
       const [lo, hi, step] = st.item === "Luefterstufe" ? [1, 4, 1] : st.item === "SollWassertemperatur" ? [20, 55, 1] : [10, 28, st.item === "room0" ? 0.5 : 1];
       return `<input class="tin num" type="number" min="${lo}" max="${hi}" step="${step}" value="${esc(String(st.value))}" data-a="${i}" data-s="${j}" data-f="value" aria-label="${Q.value}">`;
     };
+    // the phones with the companion app; one chosen earlier stays in the list
+    const phones = Object.keys(((this._hass || {}).services || {}).notify || {}).filter(k => k.startsWith("mobile_app_")).sort();
+    const tell = (a, i) => { const all = a.notify && !phones.includes(a.notify) ? [...phones, a.notify] : phones;
+      return all.length ? `<label class="qa-tell"><span>${Q.tell}</span><select class="tin" data-a="${i}" data-f="notify"${a.minutes ? "" : " disabled"}><option value="">${Q.tellOff}</option>${all.map(k =>
+        `<option value="${esc(k)}"${k === a.notify ? " selected" : ""}>${esc(k.replace(/^mobile_app_/, "").replace(/_/g, " "))}</option>`).join("")}</select></label>` : ""; };
+    setText(this.$("qa-tell"), phones.length ? Q.tellHint : Q.tellNone);
     const html = list.map((a, i) => `<div class="qa-ed"><div class="qa-ed-top"><input class="tin" type="text" maxlength="30" value="${esc(a.name)}" data-a="${i}" data-f="name" aria-label="${Q.name}">
-        <label class="qa-min"><input class="tin num" type="number" min="0" max="1440" step="5" value="${a.minutes}" data-a="${i}" data-f="minutes" aria-label="${Q.minutes}"> ${Q.minShort}</label>
-        <button class="link qa-drop" data-a="${i}" data-do="drop">${Q.drop}</button></div>
+        <label class="qa-min"><input class="tin num" type="number" min="0" max="1440" step="5" value="${a.minutes}" data-a="${i}" data-f="minutes" aria-label="${Q.minutes}"> ${Q.minShort}</label></div>
+      ${tell(a, i)}
       ${a.steps.map((st, j) => `<div class="qa-step"><select class="tin" data-a="${i}" data-s="${j}" data-f="item" aria-label="${Q.item}">${items.map(([k, n]) => `<option value="${k}"${k === st.item ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
         ${value(i, j, st)}${a.steps.length > 1 ? `<button class="link" data-a="${i}" data-s="${j}" data-do="unstep" aria-label="${Q.unstep}">×</button>` : ""}</div>`).join("")}
-      ${a.steps.length < 6 ? `<button class="link qa-more" data-a="${i}" data-do="step">${Q.step}</button>` : ""}</div>`).join("") || `<p class="hint">${Q.none}</p>`;
+      <div class="qa-foot">${a.steps.length < 6 ? `<button class="link" data-a="${i}" data-do="step">${Q.step}</button>` : ""}<button class="link qa-drop" data-a="${i}" data-do="drop" aria-label="${Q.drop}: ${esc(a.name)}">${Q.drop}</button></div></div>`).join("") || `<p class="hint">${Q.none}</p>`;
     if (box._html !== html && !box.contains(this.shadowRoot.activeElement)) { box._html = html; box.innerHTML = html; }
     else if (box._html !== html && this._qaEdit) { box._html = html; box.innerHTML = html; }
   }
@@ -5093,7 +5113,7 @@ class ProxonPanel extends HTMLElement {
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
           <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
         <p class="foot">${t.lookHint}</p>` });
-      pages.push({ id: "quick", color: "#d9822b", html: `<div class="card"><p class="hint">${t.qa.text}</p><div id="qa-edit"></div>
+      pages.push({ id: "quick", color: "#d9822b", html: `<div class="card"><p class="hint">${t.qa.text}</p><div id="qa-edit"></div><p class="hint" id="qa-tell"></p>
         <div class="data-acts"><button class="chip soft" id="qa-add">${t.qa.add}</button><button class="chip soft qa-save" id="qa-save" disabled>${t.qa.save}</button></div></div>` });
       pages.push({ id: "data", color: "#4f7fa8", html: `<div class="card"><h3 class="auto-group">${t.snap.title}</h3><p class="hint">${t.snap.text}</p>
         <div class="data-acts"><button class="chip soft" id="snap-save">${t.snap.save}</button></div><p class="hint" id="snap-none" hidden>${t.snap.none}</p><ol class="snap-list" id="snap-list"></ol></div>
@@ -5117,7 +5137,8 @@ class ProxonPanel extends HTMLElement {
       box.addEventListener("input", ev => {
         const el = ev.target, a = model()[+el.dataset.a]; if (!a) return;
         if (el.dataset.f === "name") a.name = el.value;
-        else if (el.dataset.f === "minutes") a.minutes = clamp(Math.round(+el.value || 0), 0, 1440);
+        else if (el.dataset.f === "minutes") { a.minutes = clamp(Math.round(+el.value || 0), 0, 1440); setDisabled(box.querySelector(`[data-a="${el.dataset.a}"][data-f="notify"]`), !a.minutes); }
+        else if (el.dataset.f === "notify") { if (el.value) a.notify = el.value; else delete a.notify; }
         else if (el.dataset.f === "value") a.steps[+el.dataset.s].value = +el.value;
         dirty();
       });
@@ -5896,7 +5917,8 @@ class ProxonPanel extends HTMLElement {
     const dry = hum && hum < Math.min(n("GrenzwertFeuchte") ?? 40, 40) - 3;  // as the notice
     if (hum) add("LuftfeuchteRel", H.hum, dry || hum > 65 ? "warn" : "ok", fill(H.hum[1], { n: f(hum) }), dry ? H.hum[2] : hum > 65 ? H.hum[3] : "");
     const leg = this.hours("T300LegionellenZaehler");
-    if (leg !== null) add("T300LegionellenZaehler", H.leg, leg > 7 * 24 ? "warn" : "ok", fill(H.leg[1], { n: f(leg / 24) }), leg > 7 * 24 ? H.leg[2] : "");
+    const legOff = (this.st("LegionellenPruefung") || {}).state === "off";
+    if (leg !== null) add("T300LegionellenZaehler", H.leg, legOff ? "off" : leg > 7 * 24 ? "warn" : "ok", fill(H.leg[1], { n: f(leg / 24) }), legOff ? H.leg[3] : leg > 7 * 24 ? H.leg[2] : "");
     // the filters by the fans: at the same level they turn faster as the filters fill (against this unit's best week)
     if (this.id("LuefterAnstieg")) { const rise = n("LuefterAnstieg");
       add("LuefterAnstieg", H.fanRise, rise === null ? "off" : rise >= 8 ? "warn" : "ok", rise === null ? H.off : fill(H.fanRise[1], { n: f(Math.max(0, rise), 1) }),

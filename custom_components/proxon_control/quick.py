@@ -8,6 +8,9 @@ immersion heater. In ECO Comfort (and during boost) the unit chooses the level i
 boost ventilation, any other level is refused with a message. The unit ends the boost after its own duration: it is
 started again while the action goes on, but not when somebody switched it off. The actions themselves are kept in the options (CONF_QUICK_ACTIONS); without any, one example.
 
+On request a phone gets a message shortly before an action ends (its `notify`: a notify action of the companion app), with the
+buttons "+15 min" and "End now". They count for this run only: tapped later, on an old message, they do nothing.
+
 Each action has an id that stays when it is renamed or moved: its switch (switch.py) and what is built on that keep working.
 """
 from __future__ import annotations
@@ -18,7 +21,7 @@ import re
 import secrets
 from typing import Any
 
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.storage import Store
@@ -44,6 +47,13 @@ ROOM = re.compile(r"^room(\d{1,2})$")
 ROOM_RANGE = (10.0, 28.0)
 EXTEND_MINUTES = 15
 ACTION_ID = re.compile(r"^[a-z0-9]{1,12}$")
+TELL_BEFORE = timedelta(minutes=3)
+TARGET = re.compile(r"^[a-z0-9_]{1,100}$")
+PHONE_EVENT = "mobile_app_notification_action"  # what the companion app fires when a message's button is tapped
+TELL = {
+    "de": {"title": "{name} endet gleich", "text": "Ende um {time} Uhr, danach ist alles wieder wie vorher.", "more": "+15 min", "end": "Jetzt beenden"},
+    "en": {"title": "{name} is about to end", "text": "Ends at {time}, then everything goes back to how it was.", "more": "+15 min", "end": "End now"},
+}
 EXAMPLE: list[dict[str, Any]] = [{"id": "a1", "name": "Kochen", "minutes": 30, "steps": [{"item": "Luefterstufe", "value": 4}]}]
 
 
@@ -88,7 +98,12 @@ def clean(actions: Any, before: list[dict[str, Any]] | None = None) -> list[dict
             if limits is None or not limits[0] <= value <= limits[1]:  # also a missing value (nan)
                 raise ValueError(f"action {name}: {item} = {value:g} isn't possible")
             good.append({"item": item, "value": value})
-        out.append({"id": a.get("id"), "name": name, "minutes": minutes, "steps": good})
+        action = {"id": a.get("id"), "name": name, "minutes": minutes, "steps": good}
+        if target := str(a.get("notify") or "").strip().removeprefix("notify."):
+            if not TARGET.match(target):
+                raise ValueError(f"action {name}: notify.{target[:100]} isn't a notify action")
+            action["notify"] = target
+        out.append(action)
     return with_ids(out, before or [])
 
 
@@ -106,7 +121,9 @@ class QuickActions:
         self._store: Store[dict] = Store(hass, 1, f"{DOMAIN}.quick_{entry_id}")
         self.running: dict[str, Any] | None = None  # name, until (ISO or None), before {item: value}, set {item: value}
         self._unsub: CALLBACK_TYPE | None = None
+        self._untell: CALLBACK_TYPE | None = None  # the message before the end
         self._unlisten: CALLBACK_TYPE | None = None
+        self._unphone: CALLBACK_TYPE | None = None
         self._timer = BoostTimer()
 
     @property
@@ -141,6 +158,8 @@ class QuickActions:
             self.hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_QUICK_ACTIONS: cleaned})
             if self.running and self.index_of(running) is None:  # deleted while it runs: nothing could end it any more
                 self.hass.async_create_task(self.async_stop())
+            else:
+                self._schedule()  # its message may have been switched on or off
         self.coordinator.async_update_listeners()
 
     async def async_load(self) -> None:
@@ -150,6 +169,7 @@ class QuickActions:
             self.running = run
             self._schedule()
         self._unlisten = self.coordinator.async_add_listener(self._keep_boost)
+        self._unphone = self.hass.bus.async_listen(PHONE_EVENT, self._tapped)
 
     @callback
     def _keep_boost(self) -> None:
@@ -175,14 +195,72 @@ class QuickActions:
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"running": self.running}, 1)
 
-    def _schedule(self) -> None:
+    def _cancel(self) -> None:
         if self._unsub:
             self._unsub()
-            self._unsub = None
+        if self._untell:
+            self._untell()
+        self._unsub = self._untell = None
+
+    def _schedule(self) -> None:
+        self._cancel()
         until = (self.running or {}).get("until")
         if until:
-            when = max(dt_util.parse_datetime(until) or dt_util.utcnow(), dt_util.utcnow() + timedelta(seconds=1))
+            now = dt_util.utcnow()
+            when = max(dt_util.parse_datetime(until) or now, now + timedelta(seconds=1))
             self._unsub = async_track_point_in_utc_time(self.hass, self._ended, when)
+            if self._target() and when - TELL_BEFORE > now:
+                self._untell = async_track_point_in_utc_time(self.hass, self._tell, when - TELL_BEFORE)
+
+    def _target(self) -> str | None:
+        """Where the running action's message goes."""
+        index = self.index_of(self.running_id)
+        return self.actions[index].get("notify") if index is not None else None
+
+    @callback
+    def _tell(self, _now: datetime) -> None:
+        self._untell = None
+        run, target = self.running, self._target()
+        end = dt_util.parse_datetime((run or {}).get("until") or "")
+        if run is None or end is None or not target:
+            return
+        run["told"], run["token"] = target, run.get("token") or secrets.token_hex(4)
+        self._save()
+        t = TELL["de" if (self.hass.config.language or "").startswith("de") else "en"]
+        self._send(target, {
+            "title": t["title"].format(name=run["name"]), "message": t["text"].format(time=dt_util.as_local(end).strftime("%H:%M")),
+            # ttl and priority: Android delivers it at once, also to a phone lying asleep
+            "data": {"tag": self._tag, "ttl": 0, "priority": "high",
+                     "actions": [{"action": f"PROXON_MORE_{run['token']}", "title": t["more"]}, {"action": f"PROXON_END_{run['token']}", "title": t["end"]}]}})
+
+    @property
+    def _tag(self) -> str:
+        entry = self.coordinator.config_entry
+        return f"proxon_quick_{entry.entry_id if entry else ''}"
+
+    def _untold(self, run: dict[str, Any] | None) -> None:
+        """Takes the message off the phone again: the action ended or got longer."""
+        if run and (target := run.pop("told", None)):
+            self._send(target, {"message": "clear_notification", "data": {"tag": self._tag}})
+
+    def _send(self, target: str, data: dict[str, Any]) -> None:
+        async def send() -> None:
+            try:
+                await self.hass.services.async_call("notify", target, data, blocking=True)
+            except Exception as err:  # noqa: BLE001 - a phone that can't be reached must not disturb the action
+                _LOGGER.warning("Quick action: no message to notify.%s: %s", target, err)
+        self.hass.async_create_background_task(send(), f"{DOMAIN} quick action message")
+
+    @callback
+    def _tapped(self, event: Event) -> None:
+        """A button of the message was tapped on the phone."""
+        run, tapped = self.running, event.data.get("action")
+        if not run or not run.get("token"):
+            return
+        if tapped == f"PROXON_MORE_{run['token']}":
+            self.extend()
+        elif tapped == f"PROXON_END_{run['token']}":
+            self.hass.async_create_task(self.async_stop())
 
     @callback
     def _ended(self, _now: datetime) -> None:
@@ -258,6 +336,7 @@ class QuickActions:
         now = dt_util.utcnow()
         until = min(max(until, now) + timedelta(minutes=minutes), now + timedelta(minutes=MAX_MINUTES))
         self.running["until"] = until.isoformat()
+        self._untold(self.running)
         self._save()
         self._schedule()
         self.coordinator.async_update_listeners()
@@ -266,9 +345,8 @@ class QuickActions:
     async def async_stop(self) -> None:
         """Ends the running action: each value back to what it was, unless it was changed meanwhile."""
         run, self.running = self.running, None
-        if self._unsub:
-            self._unsub()
-            self._unsub = None
+        self._cancel()
+        self._untold(run)
         self._save()
         self.coordinator.async_update_listeners()
         if not run:
@@ -284,9 +362,8 @@ class QuickActions:
                 _LOGGER.warning("Quick action %s: putting %s back failed: %s", run.get("name"), item, err)
 
     def unload(self) -> None:
-        if self._unsub:
-            self._unsub()
-            self._unsub = None
-        if self._unlisten:
-            self._unlisten()
-            self._unlisten = None
+        self._cancel()
+        for stop in (self._unlisten, self._unphone):
+            if stop:
+                stop()
+        self._unlisten = self._unphone = None

@@ -265,9 +265,16 @@ class LegionellaFeature:
         for update in list(self._updates):
             update()
 
-    async def async_set(self, on: bool | None = None, plan_on: bool | None = None) -> None:
-        """Switch "with solar" (`on`) or "planned" (`plan_on`); only one of them is on: switching one on switches the other off."""
+    async def async_set(self, on: bool | None = None, plan_on: bool | None = None, check: bool | None = None) -> None:
+        """Switch "with solar" (`on`) or "planned" (`plan_on`); only one of them is on: switching one on switches the other off.
+        `check`: only whether it tells (nothing is written to the unit)."""
         m, st = self._manager, self.state
+        if check is not None:
+            st.check = check
+            await m._save()
+            await self._notice(dt_util.now())
+            self.notify()
+            return
         want_on = st.on if on is None else on
         want_plan = st.plan_on if plan_on is None else plan_on
         if on:
@@ -358,7 +365,7 @@ class LegionellaFeature:
         protected = self.state.on or self.state.plan_on or bool(self._num(UNIT_LEGIONELLA_KEY))
         days = L.days_without_heat(now, self.state, protected=protected)
         issue_id = f"legionella_risk_{m.entry.entry_id}"
-        if days is None:
+        if days is None or not self.state.check:
             ir.async_delete_issue(m.hass, DOMAIN, issue_id)
         else:
             ir.async_create_issue(m.hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False,
