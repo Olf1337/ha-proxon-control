@@ -1551,7 +1551,7 @@ class ProxonHouse(ProxonEntity, SensorEntity):
         return True
 
     def _check(self) -> dict | None:
-        return HOUSE.check(self.coordinator.heat.days, self.coordinator.living_area, dt_util.now().date())
+        return HOUSE.check(self.coordinator.heat.days, self.coordinator.living_area, dt_util.now().date(), self.coordinator.panel_power)
 
     @property
     def native_value(self) -> float | None:
@@ -1560,9 +1560,9 @@ class ProxonHouse(ProxonEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        c = self._check() or {}
-        return {k: c.get(k) for k in ("basis", "limit", "year_kwh", "year_estimated", "days", "area", "load", "load_m2", "year_kwh_m2",
-                                      "class")}
+        c = self._check() or {"days": HOUSE.heating_days(self.coordinator.heat.days)}
+        return {k: c.get(k) for k in ("basis", "panels", "day_kwh_0", "per_degree_kwh", "limit", "year_kwh", "year_estimated", "days", "area", "load", "load_m2", "year_kwh_m2",
+                                      "class", "class_to")}
 
 
 class ProxonHeaterMonth(ProxonEntity, SensorEntity):

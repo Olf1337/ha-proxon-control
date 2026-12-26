@@ -21,6 +21,7 @@ from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .boost_timer import BOOST, BoostTimer
 from .change_log import differs
 from .const import CONF_QUICK_ACTIONS, DOMAIN
 from .registers import MODE_COMFORT, room_target, room_write
@@ -30,9 +31,8 @@ _LOGGER = logging.getLogger(__name__)
 MAX_ACTIONS = 8
 MAX_STEPS = 6
 MAX_MINUTES = 24 * 60
-LEVEL, BOOST, BOOST_REST = "Luefterstufe", "Intensivlueftung", "IntensivlueftungsRestDauer"
+LEVEL = "Luefterstufe"
 BOOST_LEVEL = 4  # what the boost ventilation runs at
-BOOST_MARGIN = timedelta(minutes=2)  # off this close to its expected end: its time was over, nobody switched it off
 # what a step may set, and its range
 ITEMS: dict[str, tuple[float, float]] = {
     "Luefterstufe": (1, 4), "Intensivlueftung": (0, 1), "SollWassertemperatur": (20, 55), "E-Heizstab": (0, 1),
@@ -79,8 +79,7 @@ class QuickActions:
         self.running: dict[str, Any] | None = None  # name, until (ISO or None), before {item: value}, set {item: value}
         self._unsub: CALLBACK_TYPE | None = None
         self._unlisten: CALLBACK_TYPE | None = None
-        self._rest: float | None = None  # the boost's remaining minutes as last reported, and when it ends by them
-        self._boost_end: datetime | None = None
+        self._timer = BoostTimer()
 
     @property
     def actions(self) -> list[dict[str, Any]]:
@@ -112,17 +111,12 @@ class QuickActions:
         """Starts the running action's boost again when the unit ended it after its own duration."""
         run, data, now = self.running, self.coordinator.data or {}, dt_util.utcnow()
         if not run or run["set"].get(BOOST) != 1:
-            self._rest = self._boost_end = None
+            self._timer.reset()
             return
-        if data.get(BOOST):
-            rest = data.get(BOOST_REST)
-            if isinstance(rest, (int, float)) and rest > 0 and rest != self._rest:
-                self._rest, self._boost_end = rest, now + timedelta(minutes=float(rest))
-            return
-        end, self._rest, self._boost_end = self._boost_end, None, None
+        off = self._timer.update(data, now)
         until = dt_util.parse_datetime(run["until"]) if run.get("until") else None
-        if end is None or now < end - BOOST_MARGIN or (until and until - now < timedelta(minutes=1)):
-            return  # switched off by somebody, or the action is about to end
+        if off != "over" or (until and until - now < timedelta(minutes=1)):
+            return  # it runs, somebody switched it off, or the action is about to end
         self.hass.async_create_task(self._boost_again())
 
     async def _boost_again(self) -> None:

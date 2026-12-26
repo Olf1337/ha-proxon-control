@@ -663,25 +663,27 @@ def check(page, data: dict) -> dict:
       const out = [q('sv-one').hidden, q('sv-row').hidden, getComputedStyle(q('sv-row')).display, q('sv-big').textContent + ' ' + q('sv-u').textContent, q('sv-hint').textContent];
       p.hass = {{ ...window.hassFake }}; await tick();
       out.push(q('sv-row').hidden, /^[−+–]/.test(q('sv-big').textContent)); return out; }}""")
-    # the house check: W/K, heating limit, heat a year, the class with the living area; the energy dashboard offered to admins
+    # the house check: heat a day at 0 °C, heating limit, heat a year, the class with the living area; the energy dashboard offered to admins
     r["house"] = js(f"""async () => {{ const p = window.panel, R = {root}, q = id => R.getElementById(id), e = p.id('HausHeizverlust');
         if (!e) return null;
         const st = window.hassFake.states;
-        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: '104', attributes: {{ basis: 'heat_pump', limit: 15.2, year_kwh: 4300, year_estimated: true, days: 40,
-          area: 160, load: 1660, load_m2: 10.4, year_kwh_m2: 16.1, class: 'kfw40' }} }} }} }};
+        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: '104', attributes: {{ basis: 'heat_pump', day_kwh_0: 38.4, per_degree_kwh: 2.5, limit: 15.2,
+          year_kwh: 4300, year_estimated: true, days: 40,
+          area: 160, load: 1660, load_m2: 10.4, year_kwh_m2: 16.1, class: 'kfw40', class_to: 'kfw55', panels: 'power' }} }} }} }};
         await new Promise(z => setTimeout(z, 100));
         const out = [q('e-house-card').hidden, q('hs-big').textContent, q('hs-sub').textContent, q('hs-class').hidden, q('hs-class-t').textContent,
           q('hs-class-s').textContent, !!q('hs-area'), q('e-dash').hidden];
+        const scale = [...q('hs-scale').children].map(x => x.classList.contains('on')), hint = q('hs-hint').textContent;
         window.calls = []; q('hs-area').value = '142'; q('hs-area').dispatchEvent(new Event('change'));
         await new Promise(z => setTimeout(z, 50));
         out.push(window.calls.some(c => c[0] === 'number' && c[1] === 'set_value' && c[2].value === 142 && c[2].entity_id === p.id('Wohnflaeche')));
-        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: 'unknown', attributes: {{}} }} }} }};
+        p.hass = {{ ...window.hassFake, states: {{ ...st, [e]: {{ entity_id: e, state: 'unknown', attributes: {{ days: 9 }} }} }} }};
         await new Promise(z => setTimeout(z, 100));
-        out.push(q('hs-big').textContent, q('hs-hint').textContent);
+        out.push(q('hs-big').textContent, q('hs-hint').textContent, scale, hint);
         p.hass = {{ ...window.hassFake }}; await new Promise(z => setTimeout(z, 100));
         return out; }}""")
     # the wall tablet view (?kiosk): a second panel built with the query, the page's own parts hidden, the level stepped, the heater
-    # one state everywhere, a real minus sign, whole numbers for speeds and ppm, the switch of all heaters halfway
+    # one state everywhere, a real minus sign, whole numbers for speeds and ppm, the switch of all heaters off while only some are on
     r["polish"] = js("""() => {
         const P = window.panel, R = P.shadowRoot, q = id => R.getElementById(id), out = {}, health = P._health, hs = P._hass;
         const plain = { ...hs.states }, w = P.id('FilterRestStunden_warning'); if (w && plain[w]) plain[w] = { ...plain[w], state: 'off' };
@@ -693,7 +695,7 @@ def check(page, data: dict) -> dict:
         const sw = q('allel-sw'), rooms = [...P._rooms.keys()].map(n => P._room(n)).filter(Boolean), all = P.id('WaermeelementeAlle');
         const set = n => { const st = { ...hs.states, [all]: { ...hs.states[all], state: n === rooms.length ? 'on' : 'off' } };
             rooms.forEach((r, i) => { st[r.entity] = { ...st[r.entity], state: i < n ? 'heat' : 'auto' }; }); P.hass = { ...hs, states: st };
-            return [q('allel-sw').classList.contains('part'), q('allel-sw').getAttribute('aria-checked')]; };
+            return [q('allel-sw').className, q('allel-sw').getAttribute('aria-checked'), q('allel-sum').textContent.startsWith(String(n))]; };
         out.part = sw ? [set(0), set(1), set(rooms.length), rooms.length] : null; P.hass = hs;
         return out; }""")
     r["kiosk"] = js("""async () => {
@@ -974,7 +976,8 @@ def check(page, data: dict) -> dict:
       put('WarumLueftung', 'schedule', {{ until: '22:00' }}); res.schedule = box().textContent;
       put('WarumLueftung', 'set', {{ at: new Date().toISOString(), source: 'ha' }}); res.set = box().textContent;
       put('WarumLueftung', 'quick', {{ name: '<img src=x>', back: 2 }}); res.esc = box().querySelectorAll('img').length;
-      put('WarumLueftung', 'auto', {{}}); res.auto = box().hidden;
+      put('IstLuefterstufe', '3', {{}}); put('LuftfeuchteRel', '28', {{}}); put('GrenzwertFeuchte', '30', {{}}); put('CurrentCO2', '1180', {{}}); put('GrenzwertCO2', '1100', {{}});
+      put('WarumLueftung', 'auto', {{}}); res.auto = [box().textContent, (box().querySelector('.link') || {{ dataset: {{}} }}).dataset.sec];
       put('WarumLueftung', 'mold', {{ room: 0, humidity: 82, back: 2 }}); box().querySelector('.link').click(); await wait(900);
       res.go = [p._current, R.getElementById('ah-mold').getAttribute('aria-expanded'), R.getElementById('sheet').hidden];
       p._closeSection(); p._tab('home', true);

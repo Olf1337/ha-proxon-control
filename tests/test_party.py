@@ -25,7 +25,8 @@ async def test_party_on_and_back_by_itself(hass: HomeAssistant, device, freezer)
     state = hass.states.get(party)
     assert state.state == "on" and state.attributes["until"]
     device.writes.clear()
-    # the unit ends boost ventilation after its own duration: started again
+    # the unit ends boost ventilation after its own duration (15 minutes): started again
+    freezer.tick(timedelta(minutes=15))
     await call(hass, "switch", "turn_off", entity_id=eid(hass, "switch", "Intensivlueftung"))
     device.writes.clear()
     await entry.runtime_data.party.async_check()
@@ -36,6 +37,22 @@ async def test_party_on_and_back_by_itself(hass: HomeAssistant, device, freezer)
     await hass.async_block_till_done(wait_background_tasks=True)  # the check runs as a background task of the time interval
     assert writes(device) == [(0, 150, 2000), (0, 436, 2), (0, 442, 65535), (0, 380, 0)]
     assert hass.states.get(party).state == "off"
+
+
+async def test_boost_switched_off_by_hand_stays_off(hass: HomeAssistant, device, freezer) -> None:
+    entry = await setup(hass)
+    c = entry.runtime_data
+    await c.party.async_turn_on()
+    warm = c.data["NBE0MittelTemperatur"]
+    freezer.tick(timedelta(minutes=5))
+    await call(hass, "switch", "turn_off", entity_id=eid(hass, "switch", "Intensivlueftung"))
+    for _ in range(30):  # looked at every minute
+        freezer.tick(timedelta(minutes=1))
+        await c.party.async_check()
+    assert not c.data["Intensivlueftung"] and c.party.active and c.data["NBE0MittelTemperatur"] == warm  # the rooms stay warmer
+    await c.party.async_turn_off()
+    await c.party.async_turn_on()  # the next party ventilates again
+    assert c.data["Intensivlueftung"] == 1
 
 
 async def test_a_change_during_the_party_stays(hass: HomeAssistant, device) -> None:

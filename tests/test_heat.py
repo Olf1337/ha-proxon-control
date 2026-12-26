@@ -62,6 +62,15 @@ async def test_airflow_numbers(hass: HomeAssistant, device) -> None:
     assert entry.runtime_data.airflow[3] == 280.0
 
 
+def test_day_point_keeps_the_panels_hours() -> None:
+    tr, t0 = HeatTracker(), datetime(2026, 12, 10, 22, 0)
+    now = heat_now(NIGHT, {3: 250.0})
+    tr.update(now, NIGHT | {"NBE1HeizpanelLaufzeitHeute": 3.254, "NBE2HeizpanelLaufzeitHeute": 0.0}, t0)
+    assert tr.day_point()["el_h"] == {"1": 3.25}
+    tr.update(now, NIGHT | {"NBE1HeizpanelLaufzeitHeute": 0.0}, t0 + timedelta(hours=3))  # after midnight they start again
+    assert tr.days[-1]["el_h"] == {"1": 3.25} and tr.day_point()["el_h"] == {}
+
+
 def test_heat_price_and_cop_curve() -> None:
     tr, t0 = HeatTracker(), datetime(2026, 12, 10, 1, 0)
     now = heat_now(NIGHT, {3: 250.0})

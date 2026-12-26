@@ -20,6 +20,7 @@ LEVELS = (1, 2, 3, 4)
 DEFAULT_AIRFLOW = {1: 150.0, 2: 200.0, 3: 250.0, 4: 300.0}
 MIN_COMPRESSOR_W = 50.0  # below: the compressor doesn't really run, no COP
 MAX_GAP_SECONDS = 15 * 60
+PANEL_HOURS = "HeizpanelLaufzeitHeute"  # NBE{room}HeizpanelLaufzeitHeute: a room's heating panel, hours today
 MAX_DAYS = 400  # the days kept for the COP curve (a heating season and more)
 # heat recovery trend: the last week's average against the best week before (of the last 4 months)
 TREND_WEEK = 7
@@ -76,6 +77,7 @@ class HeatDay:
     rod_h: float = 0.0
     rod_boost_h: float = 0.0
     rod_seen: bool = False  # the unit reports a heater (hot-water module): its fields go into the day points
+    panel_h: dict | None = None  # the room heating panels' hours today, per room, as last seen before midnight
     rec_sum: float = 0.0  # heat recovery (%) added up while it can be measured, for the day's average
     rec_n: int = 0
     rpm: dict | None = None  # per running level: supply and extract fan speed added up, for the day's average
@@ -107,7 +109,7 @@ class HeatTracker:
             d.day, d.hp_wh, d.hx_wh, d.comp_wh, d.fan_wh, d.cost_ct, d.t_sum, d.t_n = day, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0
             d.thaw_n, d.thaw_h, d.thaw_kwh, d.thaw_ct, d.rec_sum, d.rec_n = 0.0, 0.0, 0.0, 0.0, 0.0, 0
             d.rod_wh, d.rod_ct, d.rod_n, d.rod_h, d.rod_boost_h = 0.0, 0.0, 0.0, 0.0, 0.0
-            d.rpm = {}
+            d.rpm, d.panel_h = {}, {}
             last = None  # the part before midnight is left out (a reading or two)
         if now_values:
             if last is not None and 0 < (now - last).total_seconds() <= max_gap:
@@ -134,6 +136,9 @@ class HeatTracker:
                 acc[0], acc[1], acc[2] = acc[0] + sup, acc[1] + ext, acc[2] + 1
             if (rec := heat_recovery(values)) is not None:
                 d.rec_sum, d.rec_n = d.rec_sum + rec, d.rec_n + 1
+            for key, v in values.items():
+                if key.endswith(PANEL_HOURS) and isinstance(v, (int, float)):
+                    d.panel_h = {**(d.panel_h or {}), key[len("NBE"):-len(PANEL_HOURS)]: round(float(v), 2)}
             # the day's defrosts (counted elsewhere, reset at midnight): kept as last seen for the day's point
             for key, field in (("HeizstabStartsHeute", "rod_n"), ("HeizstabLaufzeitHeute", "rod_h"),
                                ("HeizstabBoostLaufzeitHeute", "rod_boost_h")):
@@ -173,6 +178,7 @@ class HeatTracker:
                 "cop": round((d.hp_wh + d.hx_wh) / (d.comp_wh + d.fan_wh), 2) if ran else None,
                 "cop_hp": round(d.hp_wh / d.comp_wh, 2) if ran else None, "kwh": round((d.hp_wh + d.hx_wh) / 1000, 1),
                 "kwh_hp": round(d.hp_wh / 1000, 1),
+                "el_h": {k: v for k, v in (d.panel_h or {}).items() if v > 0},
                 "thaw": int(d.thaw_n), "thaw_h": round(d.thaw_h, 2), "thaw_kwh": round(d.thaw_kwh, 2),
                 "thaw_ct": round(d.thaw_ct, 1) if d.thaw_ct else None,
                 "rec": round(d.rec_sum / d.rec_n, 1) if d.rec_n >= 10 else None,

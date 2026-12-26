@@ -185,18 +185,19 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert float(sv[5].lstrip("−").replace(".", "").replace(",", ".")) > float(sv[2].lstrip("−").replace(".", "").replace(",", ".")), f"{width}: savings {sv}"
         assert sv[6:] == ["+1 °C", True], f"{width}: savings warmer {sv}"
         hs = r["house"]
-        assert hs and hs[0] is False and hs[1] == "≈ 104" and "Heizgrenze 15 °C" in hs[2] and "4.300 kWh" in hs[2] and "(geschätzt)" in hs[2], f"{width}: house {hs}"
-        assert hs[3] is False and hs[4] == "etwa wie KfW-Effizienzhaus 40" and "10 W/m²" in hs[5] and hs[6], f"{width}: house class {hs}"
+        assert hs and hs[0] is False and hs[1] == "≈ 38 kWh" and "2,5 kWh mehr" in hs[2] and "Ab etwa 15 °C" in hs[2] and "etwa 4.300 kWh" in hs[2], f"{width}: house {hs}"
+        assert hs[3] is False and hs[4] == "Geschätzt zwischen KfW 40 und KfW 55" and "10 W/m²" in hs[5] and hs[6], f"{width}: house class {hs}"
         assert hs[7] is False, f"{width}: energy dashboard offered {hs}"
         assert hs[8] is True, f"{width}: living area typed in {hs}"
-        assert hs[9].endswith("von 14") and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
+        assert hs[9] == "9 von 14" and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
+        assert hs[11] == [False, True, True, False, False, False] and "Heizpanels fehlen noch" in hs[12] and "kein Nachweis" in hs[12], f"{width}: house scale {hs}"
         k = r["kiosk"]
         assert k["on"] and ":" in k["time"] and "Lüftung Stufe" in k["line"] and "Außen" in k["sub"] and not k["head"] and not k["home"], f"{width}: kiosk {k}"
         assert k["night"] == [[True, True], [True, True], [False, True], [False, False]], f"{width}: kiosk at night {k}"
         po = r["polish"]
         assert po["warn"] == ["1 Punkt prüfen", "1 Punkt prüfen.", "1 Punkt prüfen."] and po["ok"][1] == "Alles läuft.", f"{width}: one state everywhere {po}"
         assert po["said"] == ["−1,2", "4.177 U/min", "630 ppm", "unavailable", "−3"], f"{width}: values as text {po}"
-        assert po["part"] is None or po["part"][:3] == [[False, "false"], [True, "false"], [False, "true"]], f"{width}: some rooms on {po}"
+        assert po["part"] is None or po["part"][:3] == [["switch", "false", True], ["switch", "false", True], ["switch", "true", True]], f"{width}: some rooms on {po}"
         assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
         assert k["tank"][0].startswith("translateY(") and any(c.isdigit() for c in k["tank"][1]) and k["tank"][2] and k["glow"] in (None, [True, False]), f"{width}: kiosk tank {k}"
@@ -233,7 +234,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert "82 %" in wy["mold"][1] and wy["go"] == ["settings", "true", True], f"{width}: why {wy}"
         assert wy["night"].count("<p>") == 1 and "null" not in wy["night"], f"{width}: why, a value missing {wy}"  # without the level before
         assert wy["schedule"] == "Nach Wochenprogramm bis 22:00" and wy["set"].startswith("Über Home Assistant eingestellt, um "), f"{width}: why {wy}"
-        assert wy["auto"] and "Sonnenstrom" in wy["water"] and wy["esc"] == 0, f"{width}: why {wy}"
+        assert "gerade Stufe 3" in wy["auto"][0] and "über deiner Grenze von 1.100 ppm" in wy["auto"][0] and "unter deiner Grenze von 30 %" in wy["auto"][0], f"{width}: why {wy}"
+        assert wy["auto"][1] == "vent" and "Sonnenstrom" in wy["water"] and wy["esc"] == 0, f"{width}: why {wy}"
         assert wy["closed"] and wy["cool"][0] and "Tauwasser" in wy["cool"][1], f"{width}: why {wy}"
         fd = r["find"]
         assert fd["shown"] >= 44 and fd["label"][0][0].startswith("Bypass") and ["Daten sichern"] in fd["word"], f"{width}: search {fd}"

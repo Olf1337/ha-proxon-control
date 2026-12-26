@@ -1,7 +1,8 @@
 """Party mode: boost ventilation and every room 1 °C warmer for a few hours, then back by itself.
 
 Switching on saves the room targets it changes (living room: its target; other rooms: their offset), raises them by 1 °C
-(within the unit's limits) and starts boost ventilation (again whenever the unit's own boost duration ends). After DURATION, or when switched off, it writes back what it
+(within the unit's limits) and starts boost ventilation (again whenever the unit's own boost duration ends,
+unless somebody switched it off). After DURATION, or when switched off, it writes back what it
 changed - a value someone changed during the party is left as it is - and stops boost ventilation if it still runs.
 Kept on disk, so a restart in between loses nothing. Not while holiday mode is on.
 """
@@ -18,6 +19,8 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .boost_timer import BOOST as BOOST_KEY
+from .boost_timer import BoostTimer
 from .const import DOMAIN
 from .registers import ROOM_COUNT, room_connected
 
@@ -27,7 +30,6 @@ DURATION = timedelta(hours=3)
 WARMER = 1.0
 LIVING_MAX = 28.0  # °C, the living room's target at most
 OFFSET_MAX = 3.0  # K, the other rooms' offset at most (the unit's range)
-BOOST_KEY = "Intensivlueftung"
 CHECK = timedelta(minutes=1)
 
 
@@ -37,6 +39,7 @@ class PartyMode:
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.party")
         self._state: dict[str, Any] = {"active": False, "saved": {}, "set": {}, "until": None}
         self._lock = asyncio.Lock()
+        self._timer = BoostTimer()
         self._listeners: list[CALLBACK_TYPE] = []
 
     async def async_load(self) -> None:
@@ -75,7 +78,12 @@ class PartyMode:
             return
         data = self.coordinator.data or {}
         # the unit ends boost ventilation after its own duration: started again while the party goes on
-        if self._state.get("boost") and BOOST_KEY in data and not data.get(BOOST_KEY):
+        # - not when somebody switched it off meanwhile (too loud): the rooms stay warmer, the boost stays off
+        off = self._timer.update(data, now or dt_util.utcnow())
+        if off == "by_hand":
+            self._state["boost"] = False
+            await self._store.async_save(self._state)
+        elif off and self._state.get("boost") and BOOST_KEY in data:
             async with self._lock:
                 await self.coordinator.async_write(BOOST_KEY, 1)
 
@@ -99,6 +107,7 @@ class PartyMode:
         async with self._lock:
             if self.active:
                 return
+            self._timer.reset()
             data = self.coordinator.data or {}
             warmer = self._warmer()
             saved = {k: float(data[k]) for k in warmer}
@@ -110,6 +119,7 @@ class PartyMode:
                     await self.coordinator.async_write(key, value)
             if BOOST_KEY in data and not data.get(BOOST_KEY):
                 await self.coordinator.async_write(BOOST_KEY, 1)
+            self._timer.update(self.coordinator.data or {}, dt_util.utcnow())
             _LOGGER.info("Party mode on until %s, %d rooms warmer", self._state["until"], len(warmer))
         self._notify()
 

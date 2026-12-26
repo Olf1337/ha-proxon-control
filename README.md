@@ -68,7 +68,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
     Wärmerückgewinnung, Wohlfühlen je Raum; als Bild oder PDF
   - Spar-Rechner: was 1 °C weniger (oder mehr) im Jahr an Strom und Euro ändert
   - Monate mit COP, Strom, Kosten, Abtauen und Wärmerückgewinnung
-  - Haus-Check: Wärmebedarf je Grad (W/K), Heizgrenze, mit Wohnfläche eine grobe Einordnung
+  - Haus-Check: Heizwärme am Tag bei 0 °C, Heizgrenze, mit Wohnfläche die geschätzte KfW-Stufe
   - Meilensteine: Wärme, CO₂ gespart, kalte Tage, bester COP, Tage ohne Störung
   - Warmwasser-Protokoll: jedes Aufheizen mit Dauer, Temperaturen, Strom und Heizstab-Anteil
   - Spar-Versuch: testet eine andere Lüftungsstufe, eine andere Warmwasser-Temperatur oder die Nachtabsenkung und rechnet das Wetter heraus

@@ -101,7 +101,7 @@ const TEXT = {
     // why a value is as it is now: [title, facts ("|" between lines; a line with a missing value is left out)]
     why: { title: "Warum gerade?", open: "Zur Einstellung „{s}“", at: "um {t}", day: "am {d} um {t}", ha: "Über Home Assistant eingestellt, {w}", other: "Am Gerät oder in der App eingestellt, {w}",
       schedule: "Nach Wochenprogramm bis {u}",
-      fan: { mold_air: ["Der Schimmel-Wächter lüftet kurz durch", "{r}: {h} % Feuchte an der kältesten Wandstelle|Intensivlüftung bis {u}"], mold: ["Der Schimmel-Wächter lüftet eine Stufe höher", "{r}: {h} % Feuchte an der kältesten Wandstelle|Danach zurück auf Stufe {b}"],
+      fan: { auto: { t: "Die Anlage wählt die Stufe selbst, gerade Stufe {l}", co2: "CO₂ {v} ppm, Grenze {g} ppm", co2Hi: "CO₂ {v} ppm, über deiner Grenze von {g} ppm. Dann lüftet sie stärker", hum: "Feuchte {v} %, Grenze {g} %", humLo: "Feuchte {v} %, unter deiner Grenze von {g} %. Dann lüftet sie schwächer, damit die Luft nicht zu trocken wird" }, mold_air: ["Der Schimmel-Wächter lüftet kurz durch", "{r}: {h} % Feuchte an der kältesten Wandstelle|Intensivlüftung bis {u}"], mold: ["Der Schimmel-Wächter lüftet eine Stufe höher", "{r}: {h} % Feuchte an der kältesten Wandstelle|Danach zurück auf Stufe {b}"],
         night_cooling: ["Die Nachtkühlung lüftet mit kühler Außenluft", "Innen {i}°, außen {o}°|Danach zurück auf Stufe {b}"],
         heat_protection: ["Der Hitzeschutz lüftet nur auf Stufe 1", "Außen {o}°, innen {i}°|Danach zurück auf Stufe {b}"],
         party: ["Der Partymodus lüftet stärker", "Bis {u}"], holiday: ["Im Urlaubsmodus läuft die Lüftung auf Stufe 1", "Bis {u}"],
@@ -139,13 +139,20 @@ const TEXT = {
       out: "Außen {v}", full_at: "voll ca. {t}", rodRuns: "Heizstab heizt", rodAllowed: "Heizstab freigegeben, heizt bei Bedarf", target: "Soll {v}", heats: "heizt", link: "Wand-Tablet", linkSub: "Uhr, Zustand und die wichtigsten Knöpfe im Vollbild, nachts gedimmt", open: "Öffnen" },
     edash: { text: "Den Strom der Anlage auch im Energie-Dashboard von Home Assistant sehen?", go: "Eintragen",
       done: "Eingetragen: {n} Zähler, im Energie-Dashboard unter „Einzelne Geräte“", there: "Schon im Energie-Dashboard eingetragen" },
-    house: { title: "Haus-Check", unit: "W/K", per: "Wärmebedarf je Grad Außenkälte", sub: "Heizgrenze {l} °C, {y} kWh Heizwärme der Wärmepumpe im Jahr",
-      subAir: "{y} kWh Wärme in die Zuluft im Jahr, inkl. Wärmerückgewinnung", est: "geschätzt",
-      area: "Wohnfläche", areaPh: "z. B. 140", load: "Heizlast {w} W/m², {h} kWh/m² im Jahr", wait: "{n} von 14", waitU: "Heiztagen",
-      cls: { passive: "etwa wie ein Passivhaus", kfw40: "etwa wie KfW-Effizienzhaus 40", kfw55: "etwa wie KfW-Effizienzhaus 55", new: "etwa wie ein Neubau nach EnEV", renovated: "etwa wie ein teilsaniertes Haus", old: "etwa wie ein unsaniertes Haus" },
-      hint: "Aus {n} Heiztagen der Anlage. Grobe Einordnung: Heizpanels, Kamin, Sonne und Warmwasser sind nicht eingerechnet.",
-      noArea: "Mit der Wohnfläche gibt es eine Einordnung.", soon: "Die Einordnung folgt nach zwei Wochen Heiztagen mit der Wärme der Wärmepumpe allein (seit diesem Update gemessen).",
-      none: "Der Haus-Check braucht zwei Wochen Heiztage. Er füllt sich von selbst." },
+    house: { title: "Haus-Check", per: "Heizwärme am Tag, wenn es draußen 0 °C hat",
+      deg: "Je Grad kälter etwa {k} kWh mehr, je Grad wärmer weniger.", limit: "Ab etwa {l} °C draußen muss nicht mehr geheizt werden.",
+      yearEst: "In einem durchschnittlichen Jahr wären das etwa {y} kWh.", yearOwn: "In den letzten zwölf Monaten waren es {y} kWh.", yearSoon: "Die Menge fürs ganze Jahr folgt ab 30 Heiztagen, vorher wäre sie geraten.",
+      area: "Wohnfläche", areaPh: "z. B. 140", load: "Heizlast {w} W/m² bei −12 °C", loadYear: "{h} kWh/m² im Jahr", wait: "{n} von 14", waitU: "Heiztagen",
+      kfw: "Geschätzt {a}", between: "Geschätzt zwischen {a} und {b}", scale: ["Passiv", "KfW 40", "KfW 55", "KfW 70", "saniert", "Altbau"],
+      cls: { passive: "Passivhaus", kfw40: "KfW 40", kfw55: "KfW 55", kfw70: "KfW 70", renovated: "teilsaniertem Altbau", old: "unsaniertem Altbau" }, clsOne: { renovated: "teilsanierter Altbau", old: "unsanierter Altbau" },
+      kfwHint: "Die KfW-Stufe ist aus der gemessenen Heizlast geschätzt und kein Nachweis. Offiziell vergleicht die KfW Dämmung und Energiebedarf mit einem Referenzhaus.",
+      panels: { counted: "Gezählt ist, was Wärmepumpe und Heizpanels abgeben, ohne Wärmerückgewinnung, Kamin, Sonne und Warmwasser.",
+        soon: "Gezählt ist nur die Wärmepumpe. Die Heizpanels kommen dazu, sobald genug Tage mit ihnen erfasst sind. Bis dahin kann dein Haus besser aussehen, als es ist.",
+        power: "Die Heizpanels fehlen noch, deshalb kann dein Haus besser aussehen, als es ist. Tippe auf den Raum und trage die Leistung seines Heizpanels ein, dann zählen sie mit." },
+      hint: "Aus {n} Heiztagen berechnet (Fachwert: {w} W/K).",
+      noArea: "Mit der Wohnfläche siehst du, welcher KfW-Stufe das etwa entspricht.",
+      none: "Zeigt bald, wie viel Heizwärme dein Haus bei Kälte braucht. Dafür zählt die Anlage zwei Wochen lang die Wärme der Wärmepumpe, von selbst.",
+      spread: "Genug Tage sind da, aber alle waren ähnlich kalt. Sobald das Wetter um mindestens 4 Grad schwankt, erscheint das Ergebnis." },
     rodb: { title: "Heizstab", month: "Heizstab im {m}", sub: "{n} {n|Start|Starts} in {h} h", boost: "davon Boost {p} %", none: "lief diesen Monat nicht", plain: "ohne Boost", withBoost: "mit Boost",
       often: "Lief an {n} der letzten 7 Tage. Die Wärmepumpe schafft das Soll allein nicht, oder der Boost springt oft an." },
     flow: { title: "Energiefluss", per: { day: "Heute", week: "Woche", month: "Monat" }, sub: { day: "Wärme für die Räume heute, aus {e} kWh Strom", week: "Wärme für die Räume diese Woche, aus {e} kWh Strom", month: "Wärme für die Räume diesen Monat, aus {e} kWh Strom" },
@@ -375,7 +382,7 @@ const TEXT = {
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
     why: { title: "Why right now?", open: "To the setting “{s}”", at: "at {t}", day: "on {d} at {t}", ha: "Set through Home Assistant {w}", other: "Set at the unit or in the app {w}",
       schedule: "By the weekly schedule until {u}",
-      fan: { mold_air: ["The mould watch airs for a moment", "{r}: {h} % humidity at the coldest spot of the walls|Boost ventilation until {u}"], mold: ["The mould watch ventilates one level higher", "{r}: {h} % humidity at the coldest spot of the walls|Then back to level {b}"],
+      fan: { auto: { t: "The unit chooses the level itself, level {l} right now", co2: "CO₂ {v} ppm, limit {g} ppm", co2Hi: "CO₂ {v} ppm, above your limit of {g} ppm. It ventilates more then", hum: "Humidity {v} %, limit {g} %", humLo: "Humidity {v} %, below your limit of {g} %. It ventilates less then, so the air doesn't get too dry" }, mold_air: ["The mould watch airs for a moment", "{r}: {h} % humidity at the coldest spot of the walls|Boost ventilation until {u}"], mold: ["The mould watch ventilates one level higher", "{r}: {h} % humidity at the coldest spot of the walls|Then back to level {b}"],
         night_cooling: ["Night cooling ventilates with cool outdoor air", "Inside {i}°, outside {o}°|Then back to level {b}"],
         heat_protection: ["Heat protection ventilates at level 1 only", "Outside {o}°, inside {i}°|Then back to level {b}"],
         party: ["Party mode ventilates more", "Until {u}"], holiday: ["In holiday mode the ventilation runs at level 1", "Until {u}"],
@@ -413,13 +420,20 @@ const TEXT = {
       out: "Outside {v}", full_at: "full about {t}", rodRuns: "heater heating", rodAllowed: "heater allowed, heats when needed", target: "target {v}", heats: "heating", link: "Wall tablet", linkSub: "Clock, state and the main buttons full screen, dimmed at night", open: "Open" },
     edash: { text: "See the unit's electricity in Home Assistant's energy dashboard too?", go: "Add",
       done: "Added: {n} meters, in the energy dashboard under “Individual devices”", there: "Already in the energy dashboard" },
-    house: { title: "House check", unit: "W/K", per: "heat needed per degree of outdoor cold", sub: "Heating limit {l} °C, {y} kWh of the heat pump's heat a year",
-      subAir: "{y} kWh of heat into the supply air a year, heat recovery included", est: "estimated",
-      area: "Living area", areaPh: "e.g. 140", load: "Heating load {w} W/m², {h} kWh/m² a year", wait: "{n} of 14", waitU: "heating days",
-      cls: { passive: "about like a passive house", kfw40: "about like a KfW efficiency house 40", kfw55: "about like a KfW efficiency house 55", new: "about like a new building (EnEV)", renovated: "about like a partly renovated house", old: "about like an unrenovated house" },
-      hint: "From {n} heating days of the unit. A rough class: room panels, a stove, the sun and hot water are not in it.",
-      noArea: "Enter the living area for a class.", soon: "The class follows after two weeks of heating days with the heat pump's heat alone (measured since this update).",
-      none: "The house check needs two weeks of heating days. It fills up by itself." },
+    house: { title: "House check", per: "of heat a day when it is 0 °C outside",
+      deg: "About {k} kWh more per degree colder, less per degree warmer.", limit: "From about {l} °C outside no heating is needed any more.",
+      yearEst: "In an average year that would be about {y} kWh.", yearOwn: "In the last twelve months it was {y} kWh.", yearSoon: "The amount for a whole year follows from 30 heating days, before that it would be a guess.",
+      area: "Living area", areaPh: "e.g. 140", load: "Heating load {w} W/m² at −12 °C", loadYear: "{h} kWh/m² a year", wait: "{n} of 14", waitU: "heating days",
+      kfw: "Estimated {a}", between: "Estimated between {a} and {b}", scale: ["Passive", "KfW 40", "KfW 55", "KfW 70", "renovated", "old"],
+      cls: { passive: "passive house", kfw40: "KfW 40", kfw55: "KfW 55", kfw70: "KfW 70", renovated: "partly renovated old building", old: "unrenovated old building" }, clsOne: {},
+      kfwHint: "The KfW level is estimated from the measured heating load and proves nothing. Officially KfW compares insulation and energy demand with a reference house.",
+      panels: { counted: "What the heat pump and the room heating panels give off counts, without heat recovery, a stove, the sun and hot water.",
+        soon: "Only the heat pump counts. The room heating panels follow once enough days with them are recorded. Until then your house can look better than it is.",
+        power: "The room heating panels are still missing, so your house can look better than it is. Tap the room and enter its heating panel's power, then they count too." },
+      hint: "Worked out from {n} heating days (technical value: {w} W/K).",
+      noArea: "Enter the living area to see which KfW level that is about like.",
+      none: "Will show how much heat your house needs in the cold. For this the unit counts the heat pump's heat for two weeks, by itself.",
+      spread: "There are enough days, but all were about equally cold. The result appears once the weather varies by at least 4 degrees." },
     rodb: { title: "Immersion heater", month: "Immersion heater in {m}", sub: "{n} {n|start|starts} in {h} h", boost: "boost {p} % of it", none: "didn't run this month", plain: "without boost", withBoost: "with boost",
       often: "Ran on {n} of the last 7 days. The heat pump alone doesn't reach the target, or the boost starts often." },
     flow: { title: "Energy flow", per: { day: "Today", week: "Week", month: "Month" }, sub: { day: "Heat for the rooms today, from {e} kWh of power", week: "Heat for the rooms this week, from {e} kWh of power", month: "Heat for the rooms this month, from {e} kWh of power" },
@@ -964,7 +978,11 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 #k-dn, #k-up { font-size: var(--fs-3xl); font-weight: 500; line-height: 1; }
 .data-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .hs-class { display: grid; gap: 2px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.hs-class[hidden] { display: none; } .hs-class span { color: var(--fg-2); font-size: var(--fs-s); } .hs-area { margin-top: 10px; }
+.hs-class[hidden] { display: none; } .hs-class span { color: var(--fg-2); font-size: var(--fs-s); } .hs-area { margin-top: 10px; } .hs-class b { font-size: var(--fs-l); }
+.hs-class .hs-scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; max-width: 520px; margin: 8px 0 6px; }
+.hs-scale span { display: grid; gap: 5px; font-size: var(--fs-xs); color: var(--fg-2); text-align: center; } .hs-scale i { height: 8px; border-radius: 4px; background: var(--line); }
+.hs-scale .on { color: var(--fg); font-weight: 600; } .hs-scale .on i { background: var(--accent); }
+@media (max-width: 360px) { .hs-scale .on { font-weight: 500; } }
 .hs-area[hidden] { display: none; } .hs-in { display: inline-flex; align-items: center; gap: 6px; color: var(--fg-2); }
 .hs-in input { width: 84px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: inherit; text-align: right; }
 .hs-in input:hover, .hs-in input:focus { border-color: var(--accent); }
@@ -1256,8 +1274,6 @@ button.card:active { transform: scale(.985); }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
 .pill-switch .switch[aria-checked="true"]::after { transform: translateX(18px); }
-.pill-switch .switch.part::after { transform: translateX(9px); }
-:host .pill-switch .switch.part { background: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 svg.diagram { display: block; width: 100%; max-width: 980px; margin: 6px auto 0; height: auto; overflow: visible; --glowc: var(--water-hot); }
 .offline { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; font-size: var(--fs-s); font-weight: 600;
   color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
@@ -1443,6 +1459,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 #floors { display: grid; gap: 20px; }
 .floor-acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
 .allel { display: inline-flex; align-items: center; gap: 6px; }
+.floor-acts .chip.soft { min-height: 44px; }
+.allel .pill-switch svg.elem path { stroke: currentColor; } .floor-acts .chip.soft:not(:hover) { color: var(--fg); }
 .allel .pill-switch svg.elem { width: 18px; height: 18px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; }
 .allel .pill-text { display: grid; line-height: 1.15; text-align: left; } .allel .pill-text small { font-size: var(--fs-xs); font-weight: 500; color: var(--fg-2); }
 .floor-head { flex-wrap: wrap; }
@@ -1538,7 +1556,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hps-sum .rleg i { width: 12px; height: 3px; border-radius: 2px; flex: none; }
 @media (hover: hover) { .hps-sum .rleg:hover, .hps-sum .rleg:hover b { color: var(--accent); } }
 .floor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.floor-head .rooms-hist { margin-top: 6px; transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
+.floor-head .rooms-hist { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
 /* hover like "Ventilation" and "Heat pump": text and a tint in the accent */
 /* the hot water card: its own controls in the head, the T300's values as tiles under the target, its fan in the tank */
 .w-acts { flex: 1 1 100%; }
@@ -3469,7 +3487,7 @@ class ProxonPanel extends HTMLElement {
       const on = list.filter(r => r.mode === "heat").length;
       if (!this._allBusy) {
         const full = (all && all.state === "on") || false;
-        setAttr(sw, "aria-checked", full); sw.classList.toggle("part", !full && on > 0);  // some rooms only: the knob in the middle
+        setAttr(sw, "aria-checked", full);  // some rooms only: off, the text beside it counts them
       }
       setText(this.shadowRoot.getElementById("allel-sum"), fill(this.t.allOn, { a: on, b: list.length }));
     }
@@ -3479,7 +3497,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, sw = this.shadowRoot.getElementById("allel-sw"), all = this.st("WaermeelementeAlle");
     const turnOn = !(all && all.state === "on");
     const before = [...this._rooms.keys()].map(n => this._room(n)).filter(Boolean).map(r => ({ entity: r.entity, mode: r.mode }));
-    this._allBusy = true; sw.classList.remove("part"); setAttr(sw, "aria-checked", turnOn);
+    this._allBusy = true; setAttr(sw, "aria-checked", turnOn);
     this.call("switch", turnOn ? "turn_on" : "turn_off", { entity_id: this.id("WaermeelementeAlle") }).then(() => {
       this._allBusy = false;
       this._toast(turnOn ? t.allOnDone : t.allOff, () => Promise.all(before
@@ -3672,7 +3690,7 @@ class ProxonPanel extends HTMLElement {
           <p class="hint" id="sv-hint"></p></div></div></section>
       <section class="card e-card" id="e-house-card" hidden><span class="label">${t.house.title}</span>
         <div class="sv-big"><span class="e-big num" id="hs-big"></span><span class="sv-u" id="hs-u"></span></div><div class="sub num" id="hs-sub"></div>
-        <div class="hs-class" id="hs-class" hidden><b id="hs-class-t"></b><span class="num" id="hs-class-s"></span></div>
+        <div class="hs-class" id="hs-class" hidden><b id="hs-class-t"></b><div class="hs-scale" id="hs-scale" aria-hidden="true">${t.house.scale.map(x => `<span><i></i>${x}</span>`).join("")}</div><span class="num" id="hs-class-s"></span></div>
         <label class="sv-row hs-area"><span>${t.house.area}</span><span class="hs-in"><input class="num" id="hs-area" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="${t.house.areaPh}"> m²</span></label>
         <p class="hint" id="hs-hint"></p></section>
       <section class="card e-card" id="e-mon-card"><span class="label">${e.months}</span>
@@ -4039,7 +4057,7 @@ class ProxonPanel extends HTMLElement {
     this._toast(r.added ? fill(E.done, { n: r.added }) : E.there, null);
     setHidden(this.$("e-dash"), true);
   }
-  // the house check (sensor "house heat loss"): W/K, heating limit, heat a year, with the living area a rough class
+  // the house check (sensor "house heat loss"): heat a day at 0 °C, per degree, heating limit, heat a year, with the living area a rough class
   _updateHouse() {
     const card = this.$("e-house-card"); if (!card) return;
     const st = this.st("HausHeizverlust"), a = (st || {}).attributes || {}, H = this.t.house;
@@ -4057,19 +4075,22 @@ class ProxonPanel extends HTMLElement {
     if (inp && document.activeElement !== this && this.shadowRoot.activeElement !== inp) { const want = area ? String(Math.round(area)) : ""; if (inp.value !== want) inp.value = want; }
     const ok = st.state !== "unknown" && st.state !== "unavailable";
     if (!ok) {
-      const ca = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
-      const n = (Array.isArray(ca.days) ? ca.days : []).filter(p => p && Number.isFinite(p.t) && p.t <= 16 && Number.isFinite(p.kwh)).length;
+      const n = Number(a.days) || 0;
       setText(this.$("hs-big"), fill(H.wait, { n: Math.min(n, 14) })); setText(this.$("hs-u"), H.waitU); setText(this.$("hs-sub"), "");
-      setHidden(this.$("hs-class"), true); setText(this.$("hs-hint"), H.none); return;
+      setHidden(this.$("hs-class"), true); setText(this.$("hs-hint"), n >= 14 ? H.spread : H.none); return;
     }
-    setText(this.$("hs-big"), `≈ ${this.fmt(Number(st.state), 0)}`); setText(this.$("hs-u"), `${H.unit}, ${H.per}`);
-    const year = a.year_kwh != null ? `${a.year_estimated ? "≈ " : ""}${this.fmt(a.year_kwh, 0)}` : "–";
-    setText(this.$("hs-sub"), (a.basis === "heat_pump" ? fill(H.sub, { l: a.limit != null ? this.fmt(a.limit, 0) : "–", y: year }) : fill(H.subAir, { y: year }))
-      + (a.year_estimated ? ` (${H.est})` : ""));
-    const cls = a.class && H.cls[a.class];
+    setText(this.$("hs-big"), `≈ ${this.fmt(a.day_kwh_0, 0)} kWh`); setText(this.$("hs-u"), H.per);
+    const y = a.year_kwh == null ? null : this.fmt(a.year_estimated ? Math.round(a.year_kwh / 100) * 100 : a.year_kwh, 0);
+    setText(this.$("hs-sub"), [fill(H.deg, { k: this.fmt(a.per_degree_kwh, 1) }), a.limit != null ? fill(H.limit, { l: this.fmt(a.limit, 0) }) : "",
+      y === null ? ((a.days || 0) < 30 ? H.yearSoon : "") : fill(a.year_estimated ? H.yearEst : H.yearOwn, { y })].filter(Boolean).join(" "));
+    const keys = Object.keys(H.cls), lo = keys.indexOf(a.class), hi = Math.max(lo, keys.indexOf(a.class_to)), cls = lo >= 0;
     setHidden(this.$("hs-class"), !cls);
-    if (cls) { setText(this.$("hs-class-t"), cls); setText(this.$("hs-class-s"), fill(H.load, { w: this.fmt(a.load_m2, 0), h: this.fmt(a.year_kwh_m2, 0) })); }
-    setText(this.$("hs-hint"), [fill(H.hint, { n: a.days ?? "–" }), cls ? "" : a.area ? H.soon : H.noArea].filter(Boolean).join(" "));
+    if (cls) {
+      setText(this.$("hs-class-t"), lo === hi ? fill(H.kfw, { a: H.clsOne[a.class] || H.cls[a.class] }) : fill(H.between, { a: H.cls[keys[lo]], b: H.cls[keys[hi]] }));
+      [...this.$("hs-scale").children].forEach((el, i) => el.classList.toggle("on", i >= lo && i <= hi));
+      setText(this.$("hs-class-s"), [fill(H.load, { w: this.fmt(a.load_m2, 0) }), a.year_kwh_m2 != null ? fill(H.loadYear, { h: this.fmt(a.year_kwh_m2, 0) }) : ""].filter(Boolean).join(", "));
+    }
+    setText(this.$("hs-hint"), [fill(H.hint, { n: a.days ?? "–", w: this.fmt(Number(st.state), 0) }), H.panels[a.panels] || "", cls ? H.kfwHint : H.noArea].filter(Boolean).join(" "));
   }
   // the immersion heater this month (sensor "heater this month"): energy, cost, hours, starts, the boost's part, a bar per day
   _updateRod() {
@@ -5699,7 +5720,14 @@ class ProxonPanel extends HTMLElement {
     const clock = v => { const w = when(v); return !w || typeof w === "string" ? w : w.today ? w.hm : `${w.d}, ${w.hm}`; };
     const txt = W[kind][r], n = (v, d) => (typeof v === "number" ? this.fmt(v, d) : null);
     let html = "";
-    if (txt) {
+    if (kind === "fan" && r === "auto") {  // ECO comfort: what the unit measures against the limits set for it
+      const lvl = this.num("IstLuefterstufe"), line = (key, limit, off, on, is) => {
+        const v = this.num(key), g = this.num(limit);
+        return v === null || v <= 0 || g === null ? "" : `<p>${esc(fill(is(v, g) ? on : off, { v: this.fmt(v, 0), g: this.fmt(g, 0) }))}</p>`;
+      };
+      if (lvl !== null) html = `<div class="why-box"><small>${W.title}</small><b>${esc(fill(txt.t, { l: this.fmt(lvl, 0) }))}</b>${line("CurrentCO2", "GrenzwertCO2", txt.co2, txt.co2Hi, (v, g) => v > g)}${
+        line("LuftfeuchteRel", "GrenzwertFeuchte", txt.hum, txt.humLo, (v, g) => v < g)}<button class="link" data-sec="vent">${esc(fill(W.open, { s: this.t.s.vent }))}</button></div>`;
+    } else if (txt) {
       const room = a.room === undefined ? null : (this._room(a.room) || {}).name || String(a.room + 1);
       const v = { r: room, h: n(a.humidity, 0), b: n(a.back, Number.isInteger(a.back) ? 0 : 1), i: n(a.inside, 1), o: n(a.outside, 1), u: clock(a.until), n: a.name,
         v: n(a.value, r === "price" ? 1 : 0), s: clock(a.since), l: n(a.limit, 0), m: n(a.margin, 1) };

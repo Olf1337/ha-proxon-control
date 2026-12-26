@@ -6,11 +6,19 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 ## English summary
 
 **Not released yet:**
+- "All heating panels": the switch is clearly off while only some rooms are on; the text beside it says how many
 - Quick actions now also ventilate in ECO Comfort mode: the unit sets the level itself there, so level 4 (e.g. "Cooking") uses the boost ventilation, for as long as the action runs; switched off by hand it stays off
 - Quick actions with level 1 to 3 say in ECO Comfort mode and during boost ventilation why they can't start, instead of showing as running without effect
 - Quick actions: if a value can't be written, the action no longer stays "running"; what was already set goes back
 - Mould watch now also ventilates in ECO Comfort mode: up to 15 minutes of boost ventilation every hour, from 7 to 22 h, until the room is drier; switched off by hand it pauses until the next morning
 - Holiday mode: in ECO Comfort mode the page says that the unit keeps setting the ventilation itself
+- "Why now?" for the ventilation in ECO Comfort mode: the level the unit chose, CO₂ and humidity against your limits
+- Party mode: boost ventilation switched off by hand stays off, the rooms stay warmer
+- House check: only counts the heat pump's own heat; before, the first two weeks used all heat of the supply air and gave far too high figures
+- House check: easier to read (heat a day at 0 °C outside), the amount for a year only from 30 heating days
+- House check: estimated KfW level on a scale (with the living area); between two levels it names both
+- House check: also counts the room heating panels (power entered in the room)
+- "All heating panels": as tall as "History" beside it, on one line
 
 **New in 2.3.1:** Fixes and small changes to the new design:
 - Control desk on a phone: the bar at the bottom is no longer see-through
@@ -370,11 +378,19 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- „Alle Wärmeelemente“: Der Schalter steht klar auf Aus, solange nur ein Teil der Räume an ist; wie viele es sind, steht daneben
 - Schnellaktionen lüften jetzt auch im ECO Komfortbetrieb: Dort regelt die Anlage die Stufe selbst, deshalb nutzt Stufe 4 (z. B. „Kochen“) die Intensivlüftung, solange die Aktion läuft; von Hand ausgeschaltet bleibt sie aus
 - Schnellaktionen mit Stufe 1 bis 3 sagen im ECO Komfortbetrieb und während der Intensivlüftung, warum sie nicht starten, statt ohne Wirkung als „läuft“ zu erscheinen
 - Schnellaktionen: Lässt sich ein Wert nicht schreiben, bleibt die Aktion nicht mehr auf „läuft“ stehen; bereits Gesetztes geht zurück
 - Schimmel-Wächter lüftet jetzt auch im ECO Komfortbetrieb: stündlich bis zu 15 Minuten Intensivlüftung, von 7 bis 22 Uhr, bis der Raum trockener ist; von Hand ausgeschaltet pausiert er bis zum nächsten Morgen
 - Urlaubsmodus: Im ECO Komfortbetrieb sagt die Seite, dass die Anlage die Lüftung weiter selbst regelt
+- „Warum gerade?“ bei der Lüftung im ECO Komfortbetrieb: die Stufe, die die Anlage gewählt hat, dazu CO₂ und Feuchte mit deinen Grenzen
+- Partymodus: Eine von Hand ausgeschaltete Intensivlüftung bleibt aus, die Räume bleiben wärmer
+- Haus-Check: zählt nur noch die Wärme der Wärmepumpe; in den ersten zwei Wochen war es die ganze Wärme der Zuluft, die Werte waren viel zu hoch
+- Haus-Check: verständlicher (Heizwärme am Tag bei 0 °C draußen), die Menge fürs Jahr erst ab 30 Heiztagen
+- Haus-Check: geschätzte KfW-Stufe auf einer Skala (mit Wohnfläche); zwischen zwei Stufen nennt er beide
+- Haus-Check: zählt auch die Heizpanels mit (Leistung im Raum eintragen)
+- „Alle Wärmeelemente“: gleich hoch wie „Verlauf“ daneben, auf einer Linie
 
 ### Neu in Version 2.3.1
 

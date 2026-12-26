@@ -29,21 +29,54 @@ def days(n: int = 40, hp: bool = True) -> list[dict]:
 
 
 def test_house_check() -> None:
-    c = HOUSE.check(days(hp=False), None, TODAY)  # only the heat into the supply air so far: no heating limit, no class
-    assert c["heat_loss"] == 100 and c["basis"] == "supply_air" and c["limit"] is None and c["class"] is None  # 2.4 kWh/K/d
-    assert HOUSE.check(days(hp=False), 160.0, TODAY)["class"] is None
+    # only the whole heat into the supply air so far: most of it just comes back from the extract air - no figures from it
+    assert HOUSE.check(days(hp=False), 160.0, TODAY) is None and HOUSE.heating_days(days(hp=False)) == 0
     c = HOUSE.check(days(), None, TODAY)  # the heat pump's heat: 1.2 kWh/K/d = 50 W/K, 0 at 16 °C
     assert c["heat_loss"] == 50 and c["basis"] == "heat_pump" and c["limit"] == 16.0 and c["year_estimated"] and c["class"] is None
+    assert c["day_kwh_0"] == 19.2 and c["per_degree_kwh"] == 1.2 and c["days"] == 40
     assert c["year_kwh"] == round(sum(n * max(0.0, 1.2 * (16 - t)) for t, n in zip(HOUSE.REF_MONTHS, HOUSE.REF_DAYS, strict=True)))
     c = HOUSE.check(days(), 160.0, TODAY)
-    assert c["load"] == 1600 and c["load_m2"] == 10.0 and c["class"] == "passive"  # 50 W/K x 32 K
-    assert HOUSE.check(days(), 60.0, TODAY)["class"] == "kfw55"  # 27 W/m²
+    assert c["load"] == 1600 and c["load_m2"] == 10.0 and (c["class"], c["class_to"]) == ("passive", "kfw40")  # 50 W/K x 32 K, on the boundary
+    for area, want in ((200, ("passive", "passive")), (107, ("kfw40", "kfw40")), (77, ("kfw40", "kfw55")), (60, ("kfw55", "kfw55")), (47, ("kfw55", "kfw70")),
+                       (38, ("kfw70", "kfw70")), (25, ("renovated", "renovated")), (12, ("old", "old"))):
+        c = HOUSE.check(days(), float(area), TODAY)
+        assert (c["class"], c["class_to"]) == want, area
     assert HOUSE.check(days(10), None, TODAY) is None  # too few days
-    assert HOUSE.check([{k: v for k, v in p.items() if k != "kwh_hp"} | {"kwh": 30.0} for p in days()], None, TODAY) is None  # flat
+    assert HOUSE.check([p | {"kwh_hp": 30.0} for p in days()], None, TODAY) is None  # flat
+
+
+def test_house_year_only_when_it_is_no_guess() -> None:
+    c = HOUSE.check(days(20), 160.0, TODAY)  # two weeks: what a cold day needs, but no whole year from it yet
+    assert c["heat_loss"] == 50 and c["year_kwh"] is None and c["year_estimated"] is None and c["year_kwh_m2"] is None and c["class"] == "passive"
+    # a line that reaches 0 far above any heating limit would heat all summer: no year from it
+    c = HOUSE.check([p | {"kwh_hp": round(0.5 * (40 - p["t"]), 1)} for p in days()], None, TODAY)
+    assert c["limit"] is None and c["year_kwh"] is None
+    # a real year of days counts as it was
+    c = HOUSE.check([p | {"kwh_hp": 10.0 if p["t"] > 0 else 12.0} for p in days(340)], None, TODAY)
+    assert c["year_estimated"] is False and 3400 < c["year_kwh"] < 4080
+
+
+def test_house_check_counts_the_room_panels() -> None:
+    assert HOUSE.check(days(), 60.0, TODAY)["panels"] == "soon"  # days recorded before the panels were
+    # a panel (600 W) that runs an hour more for each degree below 16 °C: 0.6 kWh a day per degree on top of 1.2
+    ran = [p | {"el_h": {"3": float(16 - p["t"])}} for p in days()]
+    c = HOUSE.check(ran, 60.0, TODAY)  # its power isn't entered: only the heat pump, and it says so
+    assert c["panels"] == "power" and c["heat_loss"] == 50 and c["basis"] == "heat_pump"
+    c = HOUSE.check(ran, 60.0, TODAY, {3: 600.0})  # entered later: the days before count too
+    assert c["panels"] == "counted" and c["heat_loss"] == 75 and c["day_kwh_0"] == 28.8 and c["class"] == "kfw70"
+    # panels that never ran need no power
+    assert HOUSE.check([p | {"el_h": {}} for p in days()], None, TODAY)["panels"] == "counted"
+    # two weeks with the panels after a longer time without: the year isn't given up for them
+    c = HOUSE.check([*days()[:20], *ran[20:]], None, TODAY, {3: 600.0})
+    assert c["panels"] == "soon" and c["year_kwh"] is not None and c["days"] == 40
 
 
 async def test_house_sensor_and_area(hass: HomeAssistant, device) -> None:
     entry = await setup(hass)
+    entry.runtime_data.heat.d.days = days(9)
+    entry.runtime_data.async_update_listeners()
+    waiting = hass.states.get(eid(hass, "sensor", "HausHeizverlust"))
+    assert waiting.state == "unknown" and waiting.attributes["days"] == 9
     entry.runtime_data.heat.d.days = days()
     await call(hass, "number", "set_value", entity_id=eid(hass, "number", "Wohnflaeche"), value=160)
     assert entry.options["living_area"] == 160.0
