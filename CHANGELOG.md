@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.3.2:** ECO Comfort mode and house check:
 - "All heating panels": the switch is clearly off while only some rooms are on; the text beside it says how many
 - Quick actions now also ventilate in ECO Comfort mode: the unit sets the level itself there, so level 4 (e.g. "Cooking") uses the boost ventilation, for as long as the action runs; switched off by hand it stays off
 - Quick actions with level 1 to 3 say in ECO Comfort mode and during boost ventilation why they can't start, instead of showing as running without effect
@@ -376,7 +376,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.3.2
 
 - „Alle Wärmeelemente“: Der Schalter steht klar auf Aus, solange nur ein Teil der Räume an ist; wie viele es sind, steht daneben
 - Schnellaktionen lüften jetzt auch im ECO Komfortbetrieb: Dort regelt die Anlage die Stufe selbst, deshalb nutzt Stufe 4 (z. B. „Kochen“) die Intensivlüftung, solange die Aktion läuft; von Hand ausgeschaltet bleibt sie aus
