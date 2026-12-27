@@ -7,6 +7,7 @@ import os
 import socket
 import struct
 import threading
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -280,6 +281,85 @@ def test_local_api_keeps_a_new_certificate_for_a_week(unit: FakeUnit, stored_cer
     unit.accepted_fp = b"\x02" * 16
     with pytest.raises(A.RefusedError, match="ein neues"):  # it worked before: a day is enough
         api.read()
+
+
+OWN, OTHER = "127.0.0.1", "10.0.0.7"
+
+
+@pytest.fixture
+def neighbours(unit: FakeUnit):
+    """Two units answer the search (issue 17: a second one in the granny flat). The other one refuses, `tried` lists the attempts."""
+    real, state = L.LocalClient.connect, SimpleNamespace(found=[OTHER, OWN], tried=[], code=0x8004)
+
+    def connect(client):
+        state.tried.append(client.host)
+        if client.host == OTHER:
+            raise L.LocalRejected(f"the unit refused the connection (code {state.code})", state.code)
+        real(client)
+
+    with patch.object(L.LocalClient, "connect", connect), \
+            patch.object(L, "discover", lambda port: [L.Found(h, port) for h in state.found]):
+        yield state
+
+
+def _old(stored_cert, days: int = 30) -> None:
+    cert = stored_cert / "local" / DEVICE_ID / "certificate.pem"
+    then = cert.stat().st_mtime - days * 86400
+    os.utime(cert, (then, then))
+
+
+def test_of_two_units_the_own_one_is_used(unit: FakeUnit, stored_cert, neighbours) -> None:
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    api.read()
+    assert api.host == OWN and neighbours.tried == [OTHER, OWN]
+    assert api.write("SollWassertemperatur", 47)["SollWassertemperatur"] == 47.0
+    assert neighbours.tried == [OTHER, OWN, OWN]  # known now: the other one is left alone
+    again = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)  # after a restart too
+    again.read()
+    assert neighbours.tried == [OTHER, OWN, OWN, OWN]
+
+
+def test_the_own_units_address_now_belongs_to_the_other(unit: FakeUnit, stored_cert, neighbours) -> None:
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    api.host = OTHER
+    api.read()
+    assert api.host == OWN
+
+
+def test_another_unit_costs_no_certificate(unit: FakeUnit, stored_cert, neighbours) -> None:
+    """The own unit is off, only the neighbour's answers: the certificate that works is kept, however old."""
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    api.read()
+    _old(stored_cert)
+    neighbours.found, api.host = [OTHER], None
+    with pytest.raises(A.RefusedError, match=f"zuletzt unter {OWN}"):
+        api.read()
+    assert C.load(str(stored_cert), DEVICE_ID) == CERT
+    neighbours.found = [OTHER, OWN]
+    api.read()
+
+
+def test_two_units_and_both_refuse(unit: FakeUnit, stored_cert, neighbours) -> None:
+    unit.accepted_fp = b"\x02" * 16
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    with pytest.raises(A.RefusedError, match="antworten 2 Anlagen.*bleibt gespeichert"):
+        api.read()
+    assert api.host is None
+    _old(stored_cert)
+    neighbours.code = 0x8009  # one is only busy: perhaps the own one
+    with pytest.raises(A.RefusedError, match="gerade keine"):
+        api.read()
+    assert C.load(str(stored_cert), DEVICE_ID) == CERT
+    neighbours.code = 0x8004
+    with pytest.raises(A.RefusedError, match="ein neues"):
+        api.read()
+
+
+def test_a_fixed_address_is_the_only_one_tried(unit: FakeUnit, stored_cert, neighbours) -> None:
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), OTHER, unit.port)
+    with pytest.raises(A.RefusedError):
+        api.read()
+    assert neighbours.tried == [OTHER]
 
 
 def test_a_busy_unit_costs_no_certificate(unit: FakeUnit, stored_cert) -> None:

@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from custom_components.proxon_control import coordinator as coord_mod
-from custom_components.proxon_control.demo import demo_days
+from custom_components.proxon_control.demo import demo_days, fill_days
 
 from .test_integration import setup
 
@@ -20,6 +20,17 @@ async def test_reload_keeps_the_days(hass: HomeAssistant, device) -> None:
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert day["d"] in [p.get("d") for p in entry.runtime_data.heat.d.days]
+
+
+def test_demo_days_cost_only_their_own_energy() -> None:
+    # a day counted without the heater kept the sample day's cost: 4.17 for 2.53 kWh in the month
+    today = dt_util.now().date()
+    sample = next(p for p in reversed(demo_days(today)) if p.get("rod_ct"))
+    idle = {**sample, "rod": 0, "rod_h": 0.0, "rod_kwh": 0.0, "rod_ct": None}
+    day = next(p for p in fill_days([idle], today) if p["d"] == sample["d"])
+    assert day["rod_kwh"] == 0.0 and day["rod_ct"] is None
+    for p in fill_days([], today):
+        assert p.get("rod_ct") is None or abs(p["rod_ct"] - p["rod_kwh"] * 31) < 0.2
 
 
 async def test_stores_written_at_most_every_two_and_five_minutes(hass: HomeAssistant, device, monkeypatch) -> None:

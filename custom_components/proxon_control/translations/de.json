@@ -122,7 +122,7 @@
       "cannot_connect": "Die Anlage ist nicht erreichbar. Bitte Device ID und Internetverbindung prüfen.",
       "unknown": "Unerwarteter Fehler, siehe Protokoll.",
       "invalid_token": "Die Bridge hat den Zugriffsschlüssel abgelehnt. Bitte denselben Schlüssel wie in der Bridge eintragen.",
-      "refused_local": "Die Anlage ist im Heimnetz erreichbar, lehnt die Verbindung aber ab. Netzwerk und Adresse stimmen also. Möglicherweise kennt sie das Zertifikat von Home Assistant noch nicht; es bleibt gespeichert. Bitte die Anlage online lassen und es später noch einmal versuchen. Der genaue Grund steht im Protokoll von Home Assistant.",
+      "refused_local": "Die Anlage ist im Heimnetz erreichbar, lehnt die Verbindung aber ab. Möglicherweise kennt sie das Zertifikat von Home Assistant noch nicht; es bleibt gespeichert. Bitte die Anlage online lassen und es später noch einmal versuchen. Gibt es im Netz mehrere Proxon-Anlagen, bitte prüfen, ob die eingetragene IP-Adresse zur eigenen gehört. Der genaue Grund steht im Protokoll von Home Assistant.",
       "cannot_connect_local": "Die Anlage hat im Heimnetz nicht geantwortet. Bitte prüfen, ob sie eingeschaltet und im selben Netz ist, oder ihre IP-Adresse eintragen. Für den allerersten Kontakt braucht sie einmal Internet."
     },
     "abort": {
@@ -202,25 +202,25 @@
         }
       },
       "schedule_monday": {
-        "name": "Zeitprogramm Montag"
+        "name": "Wochenprogramm Montag"
       },
       "schedule_tuesday": {
-        "name": "Zeitprogramm Dienstag"
+        "name": "Wochenprogramm Dienstag"
       },
       "schedule_wednesday": {
-        "name": "Zeitprogramm Mittwoch"
+        "name": "Wochenprogramm Mittwoch"
       },
       "schedule_thursday": {
-        "name": "Zeitprogramm Donnerstag"
+        "name": "Wochenprogramm Donnerstag"
       },
       "schedule_friday": {
-        "name": "Zeitprogramm Freitag"
+        "name": "Wochenprogramm Freitag"
       },
       "schedule_saturday": {
-        "name": "Zeitprogramm Samstag"
+        "name": "Wochenprogramm Samstag"
       },
       "schedule_sunday": {
-        "name": "Zeitprogramm Sonntag"
+        "name": "Wochenprogramm Sonntag"
       },
       "unit_clock": {
         "name": "Uhr der Anlage"
@@ -618,10 +618,10 @@
         "name": "Wärmepreis heute"
       },
       "heating_panel_today": {
-        "name": "Heizpanel heute"
+        "name": "Wärmeelement heute"
       },
       "heating_panel_energy_today": {
-        "name": "Heizpanel-Energie heute"
+        "name": "Wärmeelement-Energie heute"
       },
       "t11_suction_gas": {
         "name": "Sauggas (T11)"
@@ -915,7 +915,7 @@
         "name": "Vergleichspreis Wärme"
       },
       "heating_panel_power": {
-        "name": "Heizpanel-Leistung"
+        "name": "Leistung des Wärmeelements"
       },
       "bypass_min_fresh_air": {
         "name": "Bypass: Mindest-Frischluft"
@@ -1045,7 +1045,7 @@
         }
       },
       "schedule": {
-        "name": "Zeitprogramm Lüftung"
+        "name": "Wochenprogramm Lüftung"
       },
       "all_heating_elements": {
         "name": "Wärmeelemente aller Räume"
@@ -1244,10 +1244,10 @@
     },
     "button": {
       "copy_monday_weekdays": {
-        "name": "Zeitprogramm: Montag → Dienstag bis Freitag"
+        "name": "Wochenprogramm: Montag → Dienstag bis Freitag"
       },
       "copy_monday_all": {
-        "name": "Zeitprogramm: Montag → alle Tage"
+        "name": "Wochenprogramm: Montag → alle Tage"
       },
       "holiday_plan_clear": {
         "name": "Urlaubsplan löschen"
@@ -1288,7 +1288,7 @@
       "message": "Bitte die Proxon-Anlage auswählen (Proxon Control muss eingerichtet und geladen sein)."
     },
     "schedule_not_loaded": {
-      "message": "Das Zeitprogramm wurde noch nicht von der Anlage gelesen. Bitte gleich noch einmal versuchen."
+      "message": "Das Wochenprogramm wurde noch nicht von der Anlage gelesen. Bitte gleich noch einmal versuchen."
     },
     "schedule_invalid_time": {
       "message": "{day}: Phase {phase} hat eine ungültige Uhrzeit."
@@ -1366,7 +1366,7 @@
       "message": "Für die letzte Woche gibt es weniger als 4 aufgezeichnete Tage – noch kein Bericht."
     },
     "settings_not_loaded": {
-      "message": "Die Einstellungen der Anlage sind noch nicht vollständig gelesen (Betriebsart und Wochenplan) – in einer Minute noch einmal versuchen."
+      "message": "Die Einstellungen der Anlage sind noch nicht vollständig gelesen (Betriebsart und Wochenprogramm) – in einer Minute noch einmal versuchen."
     },
     "settings_unknown": {
       "message": "Es gibt keinen gesicherten Schnappschuss vom {time}."
@@ -1446,7 +1446,7 @@
   },
   "services": {
     "set_schedule_phase": {
-      "name": "Zeitprogramm-Phase setzen",
+      "name": "Wochenprogramm-Phase setzen",
       "description": "Ändert eine Phase des Lüftungs-Wochenprogramms der Anlage. Vorher werden die Regeln der Anlage geprüft: keine Überschneidungen, laufende Phasen nur in der Stufe, Zeiten nur für Phasen, die frühestens in 2 Stunden beginnen.",
       "fields": {
         "config_entry_id": {
@@ -1476,7 +1476,7 @@
       }
     },
     "copy_schedule_day": {
-      "name": "Zeitprogramm-Tag kopieren",
+      "name": "Wochenprogramm-Tag kopieren",
       "description": "Kopiert die Phasen eines Tages auf andere Tage (z. B. Montag auf Dienstag–Freitag). Alle Tage werden vorher geprüft; geht es bei einem nicht, wird nichts geschrieben.",
       "fields": {
         "config_entry_id": {
@@ -1585,7 +1585,7 @@
     },
     "save_settings": {
       "name": "Einstellungen der Anlage sichern",
-      "description": "Ein Schnappschuss der Einstellungen der Anlage: Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Lüftung, Warmwasser, Nachtabsenkung, Bypass und Grenzen. Die letzten 10 bleiben (einmal pro Woche auch von selbst).",
+      "description": "Ein Schnappschuss der Einstellungen der Anlage: Raum-Sollwerte, Lüftungs-Wochenprogramm, Betriebsart, Lüftung, Warmwasser, Nachtabsenkung, Bypass und Grenzen. Die letzten 10 bleiben (einmal pro Woche auch von selbst).",
       "fields": {
         "config_entry_id": {
           "name": "Anlage",

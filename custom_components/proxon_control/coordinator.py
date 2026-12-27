@@ -239,12 +239,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if isinstance(cool, str):
             self.cool_paused_at = dt_util.parse_datetime(cool)
         if self.entry.unique_id == "demo":  # the demo shows its curves and months at once (values missing on a day are added)
-            from .demo import demo_days
+            from .demo import fill_days
 
-            have = {p.get("d"): p for p in self.heat.d.days or [] if isinstance(p, dict)}
-            for p in demo_days(dt_util.now().date()):
-                have[p["d"]] = {**p, **{k: v for k, v in have.get(p["d"], {}).items() if v is not None}}
-            self.heat.d.days = sorted(have.values(), key=lambda p: p["d"])
+            self.heat.d.days = fill_days(self.heat.d.days or [], dt_util.now().date())
             from .demo import demo_changes, demo_comfort_days, demo_faults, demo_filters
 
             if not self.fault_log.events:

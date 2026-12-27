@@ -25,21 +25,21 @@ const TEXT = {
     demo: "Demo: alle Werte sind simuliert, es ist keine Anlage verbunden.", demoLink: "Echte Anlage verbinden",
     tapUnit: "antippen zum Einstellen", tapValues: "Wert antippen: Verlauf", filterDue: "Filterwechsel fällig", bypass: "Bypass", bypassOn: "offen", offline: "Keine Verbindung zur Anlage seit {t}. Die Werte sind nicht aktuell.", offlineNow: "Keine Verbindung zur Anlage. Die Werte sind nicht aktuell.", noConn: "Keine Verbindung", filterSoon: "Filter bald wechseln", pumpRuns: "Wärmepumpe läuft", heaterRuns: "Heizstab heizt", runToday: "heute {h}{s}", runTap: "Antippen: Laufzeit heute", fullAt: "voll ca. {t}", fresh: "Frischluft", supply: "Zuluft", extract: "Abluft", exhaust: "Fortluft",
     out: "Außen", house: "Haus", fanSupply: "Zuluftlüfter", fanExhaust: "Abluftlüfter", recovery: "Wärmerückgewinnung",
-    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} {n|Tag|Tage}", filterChip: "Filter", power: "Leistung", hx: "Wärmetauscher", condenser: "Verflüssiger", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus", hpHeatsShort: "heizt", hpCoolsShort: "kühlt", hpDefrost: "taut ab", hpDefrosts: "Wärmepumpe taut ab",
+    unitSay: "Abluft {a}, Zuluft {z}, Frischluft {r}, Fortluft {o}. {h}. {b}. {f}.", filterOk: "Filter in Ordnung", filterSince: "Filter gewechselt am {d}", filterSinceEst: "Filter gewechselt etwa am {d}", filterLeft: "noch {n} {n|Tag|Tage}", filterChip: "Filter", power: "Leistung", hx: "Wärmetauscher", condenser: "Kondensator", evaporator: "Verdampfer", extractFan: "Abluftlüfter", supplyFan: "Zuluftlüfter", extractFilter: "Abluftfilter", freshFilter: "Frischluftfilter", bypassOff: "zu", heatsSupply: "heizt Zuluft", coolsSupply: "kühlt Zuluft", coolsExhaust: "kühlt Fortluft", warmsExhaust: "wärmt Fortluft", hpOff: "aus", hotGas: "Druckgas", suction: "Sauggas", recBack: "{n} % zurückgewonnen", relWarmer: "wärmer als Abluft", relCooler: "kühler als Abluft", stepTo: "{d} auf {v}", heatPump: "Wärmepumpe", hpHeats: "Wärmepumpe heizt", hpCools: "Wärmepumpe kühlt", hpIdle: "Wärmepumpe aus", hpHeatsShort: "heizt", hpCoolsShort: "kühlt", hpDefrost: "taut ab", hpDefrosts: "Wärmepumpe taut ab",
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} min Duschen", middle: "Mitte", min: "min",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", allElShort: "Alle Wärmeelemente", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben, gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden, gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} %. Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage: Details", filter: "Filter wechseln: fällig", clock: "Uhr der Anlage weicht um {n} min ab. Am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C, kann vereisen", rod: "Heizstab heizt, braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", bypassClosed: "Bypass bleibt zu, obwohl das Haus warm und die Luft draußen kühler ist. Klappe prüfen oder „Bypass: Mindest-Frischluft“ ansehen", bypassOpen: "Bypass steht bei kalter Frischluft offen. Klappe prüfen", coolDew: "Zuluft nur {m} K über dem Taupunkt: Kondenswasser möglich. Kühlung etwas zurücknehmen oder den Taupunkt-Schutz einschalten", coolDewPaused: "Zuluft zu nah am Taupunkt: Kühlung für eine Stunde pausiert", mold: "Schimmelgefahr {r}: an kalten Ecken über 80 % Feuchte. Stoßlüften oder etwas wärmer stellen", panel: "Wärmeelement {r}: heizt seit über 3 h, der Raum wird nicht wärmer", outage: "Nach der Unterbrechung am {d} {n|ist|sind} {n} {n|Einstellung|Einstellungen} anders als vorher. Ansehen", outdoorSun: "Außenfühler tagsüber {k} K wärmer als der Wetterdienst. Bekommt er Sonne?", outdoorOff: "Außenfühler misst seit Tagen {k} K {w} als der Wetterdienst. Fühler prüfen", warmer: "mehr", colder: "weniger", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben, heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C. Bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite, ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag, ein Name öffnet den Raum", panelPower: "Heizpanel-Leistung", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild, für die Energie", warmAt: "warm ca. {t}", targetAt: "um {t}", limits: "Grenzen", limitsSub: "niedrigstes und höchstes Soll, für alle, leer: keine", limLow: "von", limHigh: "bis", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", allElShort: "Alle Wärmeelemente", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben, gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden, gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} %. Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage: Details", filter: "Filter wechseln: fällig", clock: "Uhr der Anlage weicht um {n} min ab. Am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter 0 °C, kann vereisen", rod: "Heizstab heizt, braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", bypassClosed: "Bypass bleibt zu, obwohl das Haus warm und die Luft draußen kühler ist. Klappe prüfen oder „Bypass: Mindest-Frischluft“ ansehen", bypassOpen: "Bypass steht bei kalter Frischluft offen. Klappe prüfen", coolDew: "Zuluft nur {m} K über dem Taupunkt: Kondenswasser möglich. Kühlung etwas zurücknehmen oder den Taupunkt-Schutz einschalten", coolDewPaused: "Zuluft zu nah am Taupunkt: Kühlung für eine Stunde pausiert", mold: "Schimmelgefahr {r}: an kalten Ecken über 80 % Feuchte. Stoßlüften oder etwas wärmer stellen", panel: "Wärmeelement {r}: heizt seit über 3 h, der Raum wird nicht wärmer", outage: "Nach der Unterbrechung am {d} {n|ist|sind} {n} {n|Einstellung|Einstellungen} anders als vorher. Ansehen", outdoorSun: "Außenfühler tagsüber {k} K wärmer als der Wetterdienst. Bekommt er Sonne?", outdoorOff: "Außenfühler misst seit Tagen {k} K {w} als der Wetterdienst. Fühler prüfen", warmer: "mehr", colder: "weniger", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben, heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter 0 °C. Bleibt das lange so, kann er vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite, ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag, ein Name öffnet den Raum", panelPower: "Leistung des Wärmeelements", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild, für die Energie", warmAt: "warm ca. {t}", targetAt: "um {t}", limits: "Grenzen", limitsSub: "niedrigstes und höchstes Soll, für alle, leer: keine", limLow: "von", limHigh: "bis", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
-    element: { off: "Heizpanel aus", ready: "Heizpanel bereit", heating: "Heizpanel heizt" },
+    element: { off: "Wärmeelement aus", ready: "Wärmeelement bereit", heating: "Wärmeelement heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
     pump: "T300 in Betrieb", pumpSub: "aus: das ganze Warmwasser-Modul steht, auch der Heizstab", heater: "Heizstab", heaterSub: "schneller, braucht mehr Strom",
-    now: "Jetzt", range: "{a} bis {b} °C in {s}-°C-Schritten", released: "Heizpanel freigegeben",
+    now: "Jetzt", range: "{a} bis {b} °C in {s}-°C-Schritten", released: "Wärmeelement freigegeben",
     releasedSub: "heizt elektrisch zu, wenn der Raum zu kalt ist", winOpen: "Fenster offen (die Temperatur fällt schnell)", keyLock: "Tastensperre", keyLockSub: "nur am Bedienteil umschaltbar", keyLockOn: "Tastensperre an", keyLockOff: "Tastensperre aus",
     more: "Alle Werte", device: "Gerät in Home Assistant öffnen", groups: { temp: "Temperaturen", meas: "Messwerte", state: "Zustände", set: "Einstellungen" },
     tl: { title: "Verlauf: alles", sub: "Luft, Kältekreis, Antriebe und Leistung auf einer Zeitachse", open: "Alle Verläufe",
       groups: { air: "Luft", circ: "Kältekreis", drive: "Antriebe", power: "Leistung" },
-      s: { hot: "Heißgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
+      s: { hot: "Druckgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
     ice: "Vereisung", iceShort: "Eis {n} %", airq: "Luftqualität",
     hc: { title: "Gesundheitscheck", sub: "Alles, was die Anlage gerade misst, in einem Blick", ok: "alles im grünen Bereich", warn: "{n} Punkte prüfen", warn1: "1 Punkt prüfen",
       off: "–", hint: "Grenzen sind Richtwerte aus Proxons Modbus-Liste und Erfahrung, keine Herstellerangaben. Ein Tipp öffnet den Verlauf.",
@@ -66,7 +66,7 @@ const TEXT = {
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
       words: { data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen Handy Nachricht Benachrichtigung", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", legcheck: "Meldung Warnung abschalten Legionellenprüfung", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
-      rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Heizpanels", "Watt Wärmeelement Verbrauch"]],
+      rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Wärmeelements", "Watt Heizpanel Verbrauch"]],
       options: [["Wetter für den Wochen-Ausblick", "Außenfühler Außentemperatur Wetterdienst Entität"], ["Fester Strompreis", "Kosten Euro Cent"], ["Sensor für den Strompreis", "Tarif Tibber"], ["Sensor für Solarüberschuss", "Photovoltaik PV Einspeisung"], ["Räume im Obergeschoss oder Keller", "Etage Stockwerk Geschoss"], ["Monatsbericht und Wochenbericht", "Benachrichtigung Handy senden"], ["Verbindung und IP-Adresse", "Heimnetz Bridge Cloud"], ["Abfrageintervall", "Sekunden aktualisieren"], ["Nur lesen", "Schreiben sperren"], ["Leistung von Warmwasser-Wärmepumpe und Heizstab", "Watt"]] },
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
       items: { warm: ["Warm um", "Liegt ein Raum unter seinem Soll und wird wärmer, steht an der Kachel, wann er es erreicht (z. B. „um 18:40“). Jeder Raum lernt dafür, wie schnell er warm wird."],
@@ -123,7 +123,7 @@ const TEXT = {
         solar: ["Kühlen, weil Sonnenstrom übrig ist", "Überschuss gerade {v} W|Seit {s}"] } },
     tour: { start: "Tour durch die Seite", step: "{n} von {m}", next: "Weiter", back: "Zurück", done: "Fertig", skip: "Beenden",
       steps: [["Alles auf einen Blick", "Hier steht, ob alles läuft. Echte Probleme erscheinen darüber als Hinweis, auch geänderte Einstellungen nach einem Stromausfall oder ein falsch messender Außenfühler."],
-        ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Heizpanel."],
+        ["Räume", "Jeder Raum mit Ist und Soll. Antippen öffnet den Raum mit Thermostat und Wärmeelement."],
         ["Die Anlage", "Die Luftwege mit ihren Temperaturen. Ein Wert öffnet seinen Verlauf; oben stellst du Lüftung, Wärmepumpe und Intensivlüftung. Greift eine Automatik ein, steht dort auch, warum."],
         ["Warmwasser", "Temperatur, Duschzeit und wann der Speicher voll ist. Antippen zum Einstellen."],
         ["Springen im Leitstand", "Anlage, Luft, Warmwasser und Räume liegen nebeneinander. Wischen oder hier antippen."],
@@ -152,9 +152,9 @@ const TEXT = {
       kfw: "Geschätzt {a}", between: "Geschätzt zwischen {a} und {b}", scale: ["Passiv", "KfW 40", "KfW 55", "KfW 70", "saniert", "Altbau"],
       cls: { passive: "Passivhaus", kfw40: "KfW 40", kfw55: "KfW 55", kfw70: "KfW 70", renovated: "teilsaniertem Altbau", old: "unsaniertem Altbau" }, clsOne: { renovated: "teilsanierter Altbau", old: "unsanierter Altbau" },
       kfwHint: "Die KfW-Stufe ist aus der gemessenen Heizlast geschätzt und kein Nachweis. Offiziell vergleicht die KfW Dämmung und Energiebedarf mit einem Referenzhaus.",
-      panels: { counted: "Gezählt ist, was Wärmepumpe und Heizpanels abgeben, ohne Wärmerückgewinnung, Kamin, Sonne und Warmwasser.",
-        soon: "Gezählt ist nur die Wärmepumpe. Die Heizpanels kommen dazu, sobald genug Tage mit ihnen erfasst sind. Bis dahin kann dein Haus besser aussehen, als es ist.",
-        power: "Die Heizpanels fehlen noch, deshalb kann dein Haus besser aussehen, als es ist. Tippe auf den Raum und trage die Leistung seines Heizpanels ein, dann zählen sie mit." },
+      panels: { counted: "Gezählt ist, was Wärmepumpe und Wärmeelemente abgeben, ohne Wärmerückgewinnung, Kamin, Sonne und Warmwasser.",
+        soon: "Gezählt ist nur die Wärmepumpe. Die Wärmeelemente kommen dazu, sobald genug Tage mit ihnen erfasst sind. Bis dahin kann dein Haus besser aussehen, als es ist.",
+        power: "Die Wärmeelemente fehlen noch, deshalb kann dein Haus besser aussehen, als es ist. Tippe auf den Raum und trage die Leistung seines Wärmeelements ein, dann zählen sie mit." },
       hint: "Aus {n} Heiztagen berechnet (Fachwert: {w} W/K).",
       noArea: "Mit der Wohnfläche siehst du, welcher KfW-Stufe das etwa entspricht.",
       none: "Zeigt bald, wie viel Heizwärme dein Haus bei Kälte braucht. Dafür zählt die Anlage zwei Wochen lang die Wärme der Wärmepumpe, von selbst.",
@@ -170,7 +170,7 @@ const TEXT = {
       night: ["ohne Nachtabsenkung", "mit Nachtabsenkung"], nightVs: ["ohne statt mit Nachtabsenkung", "mit statt ohne Nachtabsenkung"], nightCol: ["Ohne", "Mit"], nightKeep: ["Nachtabsenkung aus", "Nachtabsenkung an"], nights: "Nachts", nightAt: "{t}, {s} bis {e} Uhr",
       nightLess: "{b} etwa {d} kWh am Tag weniger", nightMore: "{b} etwa {d} kWh am Tag mehr", now: "Jetzt", test: "Ausprobieren", less: "weniger", more: "mehr",
       change: "Wechsel", daily: "jeden Tag um 12 Uhr", every: "alle {n} Tage um 12 Uhr", span: "Dauer", days: "{n} {n|Tag|Tage}", what: "Gemessen",
-      whatV: "Strom für Kompressor, Lüftung und Heizpanels", whatW: "Strom für Warmwasser, geschätzt", note: "Gestörte Abschnitte werden wiederholt, dann dauert es länger. Der Legionellenschutz bleibt unberührt.",
+      whatV: "Strom für Kompressor, Lüftung und Wärmeelemente", whatW: "Strom für Warmwasser, geschätzt", note: "Gestörte Abschnitte werden wiederholt, dann dauert es länger. Der Legionellenschutz bleibt unberührt.",
       start: "Versuch starten", started: "Spar-Versuch gestartet", stop: "Beenden und zurückstellen", stopped: "Spar-Versuch beendet", versus: "{b} statt {a}",
       begins: "Beginnt {w}", running: "Gerade {v}, bis {w}", paused: "Pausiert: {r}. Weiter ab dem nächsten Mittag ohne Störung.", waiting: "Weiter {w}", progress: "{n} von {m} Abschnitten fertig, noch etwa {d} {d|Tag|Tage}", again: "{n} {n|Abschnitt|Abschnitte} wiederholt",
       later: "Das Ergebnis kommt am Ende, ein Zwischenstand würde anfangs oft täuschen.",
@@ -181,7 +181,7 @@ const TEXT = {
       ended: { changed: "Vorzeitig beendet: Jemand hat die Einstellung geändert. Sie bleibt, wie sie jetzt ist.", changed_night: "Vorzeitig beendet: Jemand hat Temperatur oder Zeiten der Nachtabsenkung geändert. Ob sie an ist, gilt wieder wie vor dem Versuch.", mold: "Vorzeitig beendet: In einem Raum droht Schimmel. Die alte Einstellung gilt wieder.", disturbed: "Vorzeitig beendet: Der Versuch wurde zu oft gestört. Die alte Einstellung gilt wieder." },
       saves: "{b} spart etwa {d} kWh am Tag", costs: "{b} braucht etwa {d} kWh am Tag mehr", unclear: "Kein klarer Unterschied", few: "Zu wenige Abschnitte für ein Ergebnis", range: "Unsicherheit {r} kWh", month: "bei diesem Wetter rund {e} im Monat",
       measured: "Gemessen {d} kWh am Tag {w}, Unsicherheit {r} kWh", tip: "{v}: {k} kWh bei {t}°", axis: "kWh am Tag je nach Außentemperatur", axis0: "kWh am Tag",
-      rows: { kwh: "Strom am Tag", co2: "CO₂ im Schnitt", room: "Raumluft im Schnitt", shower: "Duschzeit im Schnitt", panel_h: "Heizpanels ohne eingetragene Leistung" }, same: "bei gleichem Wetter",
+      rows: { kwh: "Strom am Tag", co2: "CO₂ im Schnitt", room: "Raumluft im Schnitt", shower: "Duschzeit im Schnitt", panel_h: "Wärmeelemente ohne eingetragene Leistung" }, same: "bei gleichem Wetter",
       keep: "{v} behalten", stay: "Bei {v} bleiben", extend: "{n} Tage verlängern", close: "Schließen", done: "{v} bleibt eingestellt", extended: "Spar-Versuch verlängert",
       last: "Letzter Versuch, {v}: {r}." },
     wl: { title: "Warmwasser-Protokoll", avg: "Letzte 30 Tage: {n} {n|Ladung|Ladungen}, im Schnitt {h} und {k} kWh{c}", cost: ", {v}", rod: "Heizstab bei {n} dabei", none: "Noch keine Ladung seit {d}. Jede kommt von selbst dazu.",
@@ -194,12 +194,12 @@ const TEXT = {
       started: "{a} läuft, {n} min", startedOpen: "{a} läuft, bis zum Beenden", ended: "{a} beendet. Werte zurückgestellt",
       more: "+15 min", moreLabel: "{a} 15 Minuten verlängern", longer: "{a} läuft 15 Minuten länger",
       tell: "Nachricht 3 min vor Ende", tellOff: "keine", tellNone: "Für eine Handy-Nachricht vor dem Ende muss ein Handy mit der Home-Assistant-App angemeldet sein.", tellHint: "Die Nachricht kommt aufs Handy, mit den Knöpfen „+15 min“ und „Jetzt beenden“. Offene Aktionen und solche bis 3 Minuten schicken keine." },
-    snap: { title: "Einstellungen der Anlage", text: "Raum-Sollwerte, Lüftungs-Wochenplan, Betriebsart, Warmwasser, Nachtabsenkung, Bypass und Grenzen, einmal pro Woche von selbst gesichert, hier auch von Hand. Antippen zeigt, was sich seitdem geändert hat.",
+    snap: { title: "Einstellungen der Anlage", text: "Raum-Sollwerte, Lüftungs-Wochenprogramm, Betriebsart, Warmwasser, Nachtabsenkung, Bypass und Grenzen, einmal pro Woche von selbst gesichert, hier auch von Hand. Antippen zeigt, was sich seitdem geändert hat.",
       save: "Jetzt sichern", saved: "Einstellungen gesichert", none: "Noch keine Sicherung.", auto: "automatisch", manual: "von Hand", outage: "vor der Unterbrechung", keep: "Passt so", kept: "Einstellungen bleiben wie jetzt", n: "{n} {n|Unterschied|Unterschiede}", same: "wie jetzt", differs: "anders als jetzt",
       back: "Zurückholen", sure: "{n} {n|Einstellung|Einstellungen} zurückschreiben?", go: "Ja, zurückholen", no: "Abbrechen", done: "Einstellungen zurückgeholt", dataTitle: "Gelernte Daten" },
     ch: { title: "Änderungen", count: "{n} seit {d}", none: "Keine Änderung seit {d}.", ha: "Home Assistant", other: "Gerät oder App", on: "an", off: "aus", level: "Stufe {n}", room: "{r} Soll", fx: "Strom danach {b} statt {a} kWh am Tag ({p} %)", fxWater: "Warmwasser-Strom danach {b} statt {a} kWh am Tag ({p} %)", fxWeather: "außen {b}° statt {a}°", fxWeatherBig: "außen {b}° statt {a}°, kaum vergleichbar",
-      schedule: "Wochenplan Lüftung", scheduleDay: "Wochenplan Lüftung {d}", changed: "geändert", back: "Zurückstellen auf {v}", backSay: "{s} zurückstellen auf {v}", backDone: "Zurückgestellt auf {v}",
-      names: { Betriebsart: "Betriebsart", Luefterstufe: "Lüftung", Intensivlueftung: "Intensivlüftung", SollWassertemperatur: "Warmwasser Soll", T300Betriebsart: "Warmwasser-Wärmepumpe", "E-Heizstab": "Heizstab", "Soll-E-Heizstab-Temperatur": "Heizstab bis", GlobalKuehlungFreigabe: "Kühlung", Legionellenfunktion: "Legionellenschaltung", NachtabsenkungAktiv: "Nachtabsenkung", NachtabsenkungTemperatur: "Nachtabsenkung auf", ZeitprogrammAktiv: "Wochenplan", BypassMinFrischluft: "Bypass: Mindest-Frischluft", GrenzwertCO2: "CO₂-Grenze", GrenzwertFeuchte: "Feuchte-Grenze", T300DisplayStandby: "Display aus nach" } },
+      schedule: "Wochenprogramm Lüftung", scheduleDay: "Wochenprogramm Lüftung {d}", changed: "geändert", back: "Zurückstellen auf {v}", backSay: "{s} zurückstellen auf {v}", backDone: "Zurückgestellt auf {v}",
+      names: { Betriebsart: "Betriebsart", Luefterstufe: "Lüftung", Intensivlueftung: "Intensivlüftung", SollWassertemperatur: "Warmwasser Soll", T300Betriebsart: "Warmwasser-Wärmepumpe", "E-Heizstab": "Heizstab", "Soll-E-Heizstab-Temperatur": "Heizstab bis", GlobalKuehlungFreigabe: "Kühlung", Legionellenfunktion: "Legionellenschaltung", NachtabsenkungAktiv: "Nachtabsenkung", NachtabsenkungTemperatur: "Nachtabsenkung auf", ZeitprogrammAktiv: "Wochenprogramm", BypassMinFrischluft: "Bypass: Mindest-Frischluft", GrenzwertCO2: "CO₂-Grenze", GrenzwertFeuchte: "Feuchte-Grenze", T300DisplayStandby: "Display aus nach" } },
     fl: { title: "Störungen", count: "{n} seit {d}", none: "Keine Störung seit {d}.", open: "läuft", min: "{n} min", h: "{n} h", d: "{n} {n|Tag|Tage}", t300: "Warmwasser", unit: "Anlage, Code {c}", unit0: "Anlage" },
     ms: { title: "Meilensteine", count: "{n} erreicht", all: "Alle {n} zeigen", fewer: "Weniger zeigen", next: "Als Nächstes: {l}", heat: "{v} kWh Wärme", co2: "{v} CO₂ gespart", days: "{v} Tage mit Proxon Control",
       cold: "{v} °C gemeistert", cop: "Bester Tag: COP {v}", comfort: "Wohlfühlmonat {v}", calm: "{v} Tage ohne Störung" },
@@ -453,7 +453,7 @@ const TEXT = {
       often: "Ran on {n} of the last 7 days. The heat pump alone doesn't reach the target, or the boost starts often." },
     flow: { title: "Energy flow", per: { day: "Today", week: "Week", month: "Month" }, sub: { day: "Heat for the rooms today, from {e} kWh of power", week: "Heat for the rooms this week, from {e} kWh of power", month: "Heat for the rooms this month, from {e} kWh of power" },
       times: "{x} times as much heat as power.", free: "{p} % of it the heat recovery takes back from the extract air for free.", cop: "Heat pump COP", water: "Hot water", cost: { day: "Cost today", week: "Cost this week", month: "Cost this month" },
-      colL: "POWER AND EXTRACT AIR", colR: "HEAT", gratis: "free", none: "No values for this period yet. The integration counts the heat from today on.",
+      colL: "Power and extract air", colR: "Heat", gratis: "free", none: "No values for this period yet. The integration counts the heat from today on.",
       n: { wrg: "Heat recovery", wrgS: "Extract air", comp: "Compressor", fan: "Ventilation", wwp: "Hot-water HP", wwpS: "Tank HP", rod: "Heater", rooms: "Rooms", water: "Hot water", waterE: "power" } },
     tr: { title: "Savings test", text: "Is another setting worth it in your house? The unit changes between the two at noon, and the page takes the weather out of the figures.",
       kinds: { ventilation: "Ventilation", water: "Hot water", night: "Night setback" }, level: "level {n}",
@@ -756,7 +756,7 @@ function setVar(el, k, v) { const s = String(v); if (el && el.style.getPropertyV
 Object.defineProperty(Element.prototype, "pxHtml", { configurable: true, set(v) { const s = v == null ? "" : String(v); if (this._pxHtml !== s) { this._pxHtml = s; this.innerHTML = s; } } });
 // "now" in a chart: its line and the word above it; late in the evening the highest and lowest value (lim) stand at the same
 // place on the right: the word then ends left of them and the line runs between them
-const nowMark = (cx, x0, w, text, lim) => { const end = x0 + w - lim.length * (innerWidth <= 600 ? 12 : 6.5) - 6, late = cx + 18 > end, X = cx.toFixed(1);
+const nowMark = (cx, x0, w, text, lim) => { const end = x0 + w - lim.length * (innerWidth <= 600 ? 14.5 : 10) - 6, late = cx + 18 > end, X = cx.toFixed(1);
   return `<line class="nowl" x1="${X}" y1="${late ? 34 : 22}" x2="${X}" y2="${late ? 106 : 128}"/>`
     + (late ? `<text x="${end.toFixed(1)}" y="16" text-anchor="end">${text}</text>` : `<text x="${Math.max(cx, x0 + 14).toFixed(1)}" y="16" text-anchor="middle">${text}</text>`); };
 function setVal(el, v) { if (el && el.value !== v) el.value = v; }
@@ -1003,6 +1003,11 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 @media (hover: hover) { :host .k-open:hover { color: var(--accent); border-color: var(--accent); } }
 @media (max-width: 720px), (orientation: portrait) { .kiosk { grid-template-columns: 1fr; } .k-side { grid-auto-rows: auto; } .k-main { padding: 24px; } }
 #k-dn, #k-up { font-size: var(--fs-3xl); font-weight: 500; line-height: 1; }
+@media (max-height: 680px) and (orientation: landscape) {  /* a small wall tablet (1024 x 600): everything on one screen */
+  .kiosk { gap: 10px; padding: 0; } .k-side { gap: 10px; } .k-main { padding: 12px 24px; } .k-time { font-size: clamp(3.5rem, 11vw, 7rem); } .k-line { margin-top: 6px; } .k-foot { margin-top: 8px; }
+  .kiosk .k-box { padding: 10px 14px; gap: 4px; } .kiosk .k-btn { min-height: 44px; } .k-qa { gap: 8px; margin-top: 0; } .k-qa .k-btn { flex-basis: 90px; padding: 4px 8px; font-size: var(--fs-m); }
+  .k-tank { width: 46px; height: 92px; border-radius: 23px; } .k-rooms { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } :host .k-rooms .k-room { padding: 8px 12px; } .k-room .k-rt { font-size: var(--fs-2xl); }
+}
 .data-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .hs-class { display: grid; gap: 2px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .hs-class[hidden] { display: none; } .hs-class span { color: var(--fg-2); font-size: var(--fs-s); } .hs-area { margin-top: 10px; } .hs-class b { font-size: var(--fs-l); }
@@ -1137,7 +1142,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .lvl-bar .l1, .lvl-k.l1 { opacity: .35; } .lvl-bar .l2, .lvl-k.l2 { opacity: .55; } .lvl-bar .l3, .lvl-k.l3 { opacity: .78; }
 .lvl-k { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: baseline; }
 .links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-transform: none; font-size: 11px; }
+svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-transform: none; font-size: 17px; }
 .tl-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; }
 .tl-h { flex-basis: 100%; font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-top: 6px; }
 .unit-temps div[data-k] { cursor: pointer; }
@@ -1549,23 +1554,23 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpg .hub { fill: var(--fg); }
 .hpg .out .nd, .hpg .out .hub { stroke: var(--danger); fill: var(--danger); }
 .hpg .idle .nd, .hpg .idle .hub { stroke: var(--fg-3); fill: var(--fg-3); }
-.hpg .ends { font-size: 11px; fill: var(--fg-3); }
+.hpg .ends { font-size: 18px; fill: var(--fg-3); } @media (max-width: 520px) { .hpg .ends { font-size: 13px; } }
 .hpg .v { display: block; font: 700 var(--fs-xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 2px; }
 .hpg .v small { font-size: var(--fs-xs); font-weight: 500; color: var(--fg-2); }
 .hpg .n { display: block; font-size: var(--fs-xs); font-weight: 600; margin-top: 4px; }
 .hpg .s { display: block; font-size: var(--fs-xs); color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hpd { width: 100%; height: auto; display: block; margin-top: 4px; }
+.hpd { width: 100%; height: auto; display: block; margin-top: 4px; overflow: visible; }
 .hpd .bar { fill: var(--water-hot); opacity: .8; }
 .hpd .thaw { fill: var(--cold); }
 .hps-sum .thaw-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--cold); margin-right: 6px; vertical-align: 1px; }
 .hpd .rpm { fill: none; stroke: var(--water-hot); stroke-width: 1.6; }
-.hpd .ax { stroke: var(--line); } .hpd text { font-size: 11px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
+.hpd .ax { stroke: var(--line); } .hpd text { font-size: 17px; fill: var(--fg-3); } .hpd .nowl { stroke: var(--fg); stroke-dasharray: 3 3; }
 .hps-sum { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--fg-2); font-size: var(--fs-s); margin-top: 6px; }
 .hps-sum b { color: var(--fg); font-variant-numeric: tabular-nums; }
 .hps-note { flex-basis: 100%; color: var(--fg-3); font-size: var(--fs-xs); margin: 4px 0 0; }
 .hps-sum .cmp { color: var(--fg-3); }
 .hpd.cop .ds { fill: none; stroke: var(--fg-3); stroke-width: 1.4; stroke-dasharray: 5 4; }
-.hpd.cop .ds-l { font-size: 11px; fill: var(--fg-3); }
+.hpd.cop .ds-l { font-size: 17px; fill: var(--fg-3); }
 .hpd.cop .pt { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 1.5; }
 .hpd.cop .n { fill: var(--fg-2); font-variant-numeric: tabular-nums; }
 .hpd.cop .pt.now { fill: none; stroke: var(--accent); stroke-width: 2.2; }
@@ -1750,16 +1755,16 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpd .area { fill: var(--accent); opacity: .12; }
 .hpd .onbar { fill: var(--accent); opacity: .75; }
 .hpd .grid { stroke: var(--line); stroke-dasharray: 2 4; }
-.hpd .lim { font-size: 11px; fill: var(--fg-2); font-variant-numeric: tabular-nums; }
+.hpd .lim { font-size: 17px; fill: var(--fg-2); font-variant-numeric: tabular-nums; }
 .hpd .cur { stroke: var(--fg-2); } .hpd .curdot { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2; }
-.hpd .curtx { font-size: 12px; fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hpd .curtx { font-size: 17px; fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hpd.hs { touch-action: pan-y; cursor: crosshair; }
 /* what happened that day: a line (a span: an area) in the chart, a mark below the hours, a list below the chart */
 .hpd.mk .lim { paint-order: stroke; stroke: var(--surface-solid); stroke-width: 4px; stroke-linejoin: round; }
 .mk-l { stroke: var(--fg-3); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: .7; } .mk-a { fill: var(--water-hot); opacity: .12; }
 .mk-c { fill: color-mix(in srgb, var(--fg-2) 14%, var(--surface-solid)); stroke: var(--fg-2); }
 .mk-i { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hpd .mk-n { fill: var(--fg); font-size: 12px; font-weight: 650; text-anchor: middle; }
+.hpd .mk-n { fill: var(--fg); font-size: 17px; font-weight: 650; text-anchor: middle; }
 .bad > .mk-l, .bad > .mk-i { stroke: var(--danger); opacity: 1; } .bad > .mk-c { fill: color-mix(in srgb, var(--danger) 16%, var(--surface-solid)); stroke: var(--danger); }
 .on > .mk-l, .on > .mk-i { stroke: var(--accent); opacity: 1; } .on > .mk-a { opacity: .26; } .on > .mk-c { fill: color-mix(in srgb, var(--accent) 18%, var(--surface-solid)); stroke: var(--accent); stroke-width: 2; }
 .hs-ev { margin: 14px 0 4px; font-size: var(--fs-s); } .hs-ev[hidden] { display: none; } .hs-ev h4 { margin: 0 0 6px; font-size: var(--fs-s); font-weight: 600; }
@@ -1769,11 +1774,9 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hs-ev li.on, .hs-ev li.on svg, .hs-ev li.on .num { color: var(--accent); }
 @media (hover: hover) { :host .hs-ev .link:hover { text-decoration: underline; } }
 @media (max-width: 600px) {
-  .hpd:not(.cop) text, .hpd:not(.cop) .lim { font-size: 21px; }
+  .hpd text, .hpd .lim, .hpd.cop .ds-l, .hpd .curtx, .hpd .mk-n, svg.hpd.tl .tl-n { font-size: 26px; } :host([softui]) svg.hpd { padding: 10px 4px; }
   .hpd.mk .lim { stroke-width: 8px; } .mk-l { stroke-width: 2.4; stroke-dasharray: 4 8; } .mk-c { stroke-width: 2; } .on > .mk-c { stroke-width: 3.5; }
   .hs-ev li { grid-template-columns: 18px 46px minmax(0, 1fr); } .hs-ev small { grid-column: 3; }
-  .hpd:not(.cop) .curtx { font-size: 22px; } svg.hpd.tl .tl-n { font-size: 22px; }
-  .hpd.cop text, .hpd.cop .ds-l { font-size: 20px; }
   .hpd.cop .pt { r: 7px; } .hpd.cop .pt.now { r: 8px; }
 }
 .hps-h { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); margin: 20px 0 6px; }
@@ -1952,7 +1955,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 }
 :host([desk]:not([dark])) {
   --dk-bg: #dfe3e6; --dk-panel: #f6f7f8; --dk-rule: #c9d0d5; --dk-rule-hi: #aab3ba; --dk-ink: #111619; --dk-ink-2: #4b555d; --dk-ink-3: #5b666e;
-  --dk-air: #086a8a; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #2f66c8; color-scheme: light;
+  --dk-air: #075873; --dk-heat: #c26a00; --dk-water: #c8501b; --dk-ok: #1d8f52; --dk-off: #b9c1c7; --dk-cold: #1f5fae; color-scheme: light;
+  --warm: #a5410f; --danger: #b02e2e; --cold: #1f5fae;
 }
 :host([desk]) .hero, :host([desk]) .top, :host([desk]) #floors, :host([desk]) #status > .chip { display: none !important; }
 :host([desk]) .page { max-width: 1600px; gap: 12px; }
@@ -2240,6 +2244,11 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   .hs-nav button, .e-nav button { position: relative; }
   .close::after, .hs-nav button::after, .e-nav button::after, .row > .switch::before { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .hs-nav button::after, .e-nav button::after { width: calc(100% + 2px); }  /* neighbours: only higher */
+  .seg button, .rleg, .sv-one .stepper button, button.chip:not(.c-chip):not(.rooms-hist) { position: relative; }
+  .seg button::after, .rleg::after, .sv-one .stepper button::after, button.chip:not(.c-chip):not(.rooms-hist)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  .sv-one .stepper button::after { left: -5px; right: -5px; }
+  .yr-dots { gap: 0; } .yr-dots button { width: 26px; height: 44px; }
+  input[type="date"], input[type="time"], input[type="datetime-local"] { min-height: 44px; }
   .hs-nav span, .e-nav { gap: 8px; }
   #mode button { min-height: 44px; }
 }
@@ -2286,7 +2295,8 @@ const EV_ICONS = {
 const EV_SHOWN = 5;
 const EV_WATER = ["SollWassertemperatur", "T300Betriebsart", "E-Heizstab", "Soll-E-Heizstab-Temperatur", "Legionellenfunktion", "T300DisplayStandby"];
 const WATER_KEYS = /^(Warmwasser|T300|E-Heizstab|Soll-E-Heizstab|SollWasser|Legionell|PVSignal|PVFreigabe|Speicher|Solar|Preis|Boost|Energiemanager|FirmwareT300|Heizstab)/;
-const tlBand = () => (PHONE.matches ? 160 : 112);  // a band of "all histories": taller on a phone, its labels are larger there
+const ALERT_POINTS = ["panel", "mold", "cooldew", "bypass", "outage"];  // notices that also count in the health check
+const tlBand = () => (PHONE.matches ? 170 : 136);  // a band of "all histories": taller on a phone, its labels are larger there
 const PHONE_ORDER = ["rooms", "water", "unit"], WIDE_ORDER = ["rooms", "unit", "water"];  // until the user moves a section: the rooms first
 const normLayout = v => {
   const o = v && typeof v === "object" ? v : {}, list = x => (Array.isArray(x) ? x : []);
@@ -2319,8 +2329,15 @@ class ProxonPanel extends HTMLElement {
   set hass(h) {
     this._hass = h;
     const pc = (h && h.panels && h.panels.proxon) || null; if (pc && pc.config) this._checkBuild(pc.config.build);
-    if (!this._built) this._build();
+    if (!this._built) { this._build(); this._lang = this.t; }
+    else if (this.t !== this._lang) { this._lang = this.t; this._langReload(); }
     this._update();
+  }
+  // another language chosen in Home Assistant: the texts are set when the page is built, so it loads anew (once per change)
+  _langReload() {
+    const lang = this._hass.language;
+    try { if (sessionStorage.getItem("proxon-lang") === lang) return; sessionStorage.setItem("proxon-lang", lang); } catch (_) { return; }
+    this._reload();
   }
   // after an update Home Assistant serves the new script, but an open page keeps the old one: reload once, when the page is
   // in front and nothing is open (a sheet, the tour, the customising); hidden: when it comes back to front
@@ -3107,6 +3124,7 @@ class ProxonPanel extends HTMLElement {
     setHidden(this.$("c-op"), !op);
     if (op) setText(this.$("c-op"), this._hass.formatEntityState ? this._hass.formatEntityState(op) : op.state);
     const fault = (this.st("Stoerung") || {}).state === "on", filter = (this.st("FilterRestStunden_warning") || {}).state === "on";
+    this._updateAlerts();  // first: its warnings are points of the health check too
     const hcWarn = this._health().filter(c => c.lvl !== "ok" && c.lvl !== "off").length;  // the health check's points
     const hcText = hcWarn === 1 ? t.hc.warn1 : fill(t.hc.warn, { n: hcWarn });
     setText(this.$("c-ok"), this._offline ? t.noConn : fault ? t.fault : filter ? t.filter : hcWarn ? hcText : t.ok);
@@ -3249,7 +3267,6 @@ class ProxonPanel extends HTMLElement {
     }
     this._updateFunctions();
     this._updateQuick();
-    this._updateAlerts();
     this._updateRooms();
     if (this.hasAttribute("desk")) this._updateDesk();
     this._applyLayout();
@@ -3431,7 +3448,7 @@ class ProxonPanel extends HTMLElement {
   }
   _warmAt(n) {  // "18:40": when the room, below its target now, will probably be warm (sensor per room), or null
     const st = this.st(`NBE${n}WarmUm`), at = st ? Date.parse(st.state) : NaN;
-    return Number.isFinite(at) && at > Date.now() ? new Date(at).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }) : null;
+    return Number.isFinite(at) && at > Date.now() ? new Date(at).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }).replace(/^0(?=.*[AP]M)/, "") : null;
   }
   _moldRooms() {  // the names of the rooms at risk of mould (humid at the coldest spot of their walls for hours)
     return ((this._config || {}).rooms || []).filter(r => this.swOn(`NBE${r.n}Schimmelgefahr`)).map(r => (this._room(r.n) || {}).name || String(r.n));
@@ -3525,7 +3542,7 @@ class ProxonPanel extends HTMLElement {
       // the heating panels of all rooms at once: a switch in the rooms' heading, next to what it switches
       const allel = this.id("WaermeelementeAlle") ? `<span class="allel"><button class="chip soft pill-switch pill-btn" id="allel-btn" aria-label="${this.t.allEl}">
           <svg class="elem" viewBox="0 0 24 24" aria-hidden="true">${RADIATOR}</svg><span class="pill-text">${this.t.allElShort}<small id="allel-sum"></small></span>
-          <span class="switch" role="switch" id="allel-sw" aria-checked="false"></span></button><button class="ed-btn ed-eye" data-allel="1"></button></span>` : "";
+          <span class="switch" id="allel-sw" aria-hidden="true" aria-checked="false"></span></button><button class="ed-btn ed-eye" data-allel="1"></button></span>` : "";
       for (const f of floors) {
         const sec = document.createElement("section"), first = f === floors[0]; sec.className = "floor";
         sec.innerHTML = `<div class="floor-head"><h2>${several ? this.t.floors[String(f)] : this.t.rooms}</h2>${first ? `<span class="floor-acts">${allel}<button class="chip soft pill-btn rooms-hist" id="rooms-hist" aria-haspopup="dialog">${CHART}${this.t.roomsHist}</button></span>` : ""}</div><div class="rooms"></div>`;
@@ -3603,7 +3620,8 @@ class ProxonPanel extends HTMLElement {
       el.style.setProperty("--rt", tempTint(r.temp, this.hasAttribute("dark")));
       rollText($(".tv"), `${this.fmt(r.target, digits())}°`);
       const wa = this._warmAt(n);  // below the target and warming up: when it will be there
-      setText($(".rs-v small"), wa ? fill(t.targetAt, { t: wa }) : t.target); setAttr($(".rs-v"), "title", wa ? fill(t.warmAt, { t: wa }) : "");  // a value set with − / +: ° like the large numbers (°C is too wide between the keys)
+      setText($(".rs-v small"), wa ? (wa.length > 5 ? wa : fill(t.targetAt, { t: wa })) : t.target);  // "7:27 PM" fills the space alone
+      setAttr($(".rs-v"), "title", wa ? fill(t.warmAt, { t: wa }) : "");  // a value set with − / +: ° like the large numbers (°C is too wide between the keys)
       const dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
       if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;
       setAttr(el, "aria-label", `${r.name}: ${this.fmt(r.temp)} °C, ${t.target} ${this.fmt(r.target, digits())} °C, ${t.element[r.element] || ""}`);
@@ -5875,16 +5893,16 @@ class ProxonPanel extends HTMLElement {
     this._openSheet(`<h3>${t.heatPump}</h3><p class="sub" id="hps-sub"></p><div class="why" id="why" hidden></div>
       ${dials(gauges.filter(first))}
       <div class="hps-h">${h.today}</div>
-      <svg class="hpd" viewBox="0 0 680 150" id="hpd" aria-hidden="true"></svg>
+      <svg class="hpd" viewBox="0 0 680 158" id="hpd" aria-hidden="true"></svg>
       <div class="hps-sum" id="hps-sum"></div>
       <div class="hps-folds">${fold("hps-eff", h.eff, `<div class="hps-sum" id="hps-heat"></div><div class="hps-h">${h.curve}</div>
-        <svg class="hpd cop" viewBox="0 0 680 230" id="hp-cop" role="img" aria-label="${h.curve}"></svg><p class="hps-note" id="hp-cop-note"></p>`)}
+        <svg class="hpd cop" viewBox="0 0 680 236" id="hp-cop" role="img" aria-label="${h.curve}"></svg><p class="hps-note" id="hp-cop-note"></p>`)}
       ${this.st("Vereisung") ? fold("hps-thaw", h.defrost, `<div class="hps-ice" id="hps-ice" data-k="Vereisung" role="button" tabindex="0">
         <div class="hps-ice-top"><span>${h.ice}</span><b class="num" id="hps-ice-v">–</b></div><div class="hps-ice-bar"><i id="hps-ice-bar"></i></div>
         <p class="hint" id="hps-ice-sub"></p></div><p class="hint" id="hps-ice-set"></p>
-        <div class="hps-h">${h.thaw.t}</div><svg class="hpd cop thaw" viewBox="0 0 680 230" id="hp-thaw" role="img" aria-label="${h.thaw.t}"></svg>
+        <div class="hps-h">${h.thaw.t}</div><svg class="hpd cop thaw" viewBox="0 0 680 236" id="hp-thaw" role="img" aria-label="${h.thaw.t}"></svg>
         <p class="hps-note" id="hp-thaw-note"></p>`) : ""}
-      ${this.st("KompressorLaufJeStart") || this.id("StundenKompressorHeizen") ? fold("hps-run", h.running, `${this.st("KompressorLaufJeStart") ? `<div class="hps-h">${h.rp.t}</div><svg class="hpd cop runs" viewBox="0 0 680 230" id="hp-runs" role="img" aria-label="${h.rp.t}"></svg>
+      ${this.st("KompressorLaufJeStart") || this.id("StundenKompressorHeizen") ? fold("hps-run", h.running, `${this.st("KompressorLaufJeStart") ? `<div class="hps-h">${h.rp.t}</div><svg class="hpd cop runs" viewBox="0 0 680 236" id="hp-runs" role="img" aria-label="${h.rp.t}"></svg>
         <p class="hps-note" id="hp-runs-note"></p>` : ""}${this.id("StundenKompressorHeizen") ? `<div class="hps-h">${h.hrs.t}</div><div class="hps-sum" id="hps-hrs"></div>` : ""}`) : ""}
       ${gauges.some(g => !first(g)) ? fold("hps-circ", t.tl.groups.circ, dials(gauges.filter(g => !first(g)))) : ""}</div>
       <p class="hint" style="margin-top: 14px">${h.note}</p><div class="links"><button class="link" id="hps-tl">${t.tl.open}</button></div>`, from, () => {
@@ -5961,17 +5979,21 @@ class ProxonPanel extends HTMLElement {
     const ev = n("T300Verdampfer");
     if (ev !== null) add("T300Verdampfer", H.t300, (this._iceSince && Date.now() - this._iceSince > 30 * 60000) ? "warn" : "ok", fill(H.t300[1], { n: f(ev, 1) }),
       this._iceSince && Date.now() - this._iceSince > 30 * 60000 ? H.t300[2] : "");
+    // warnings of the notices bar without a reading of their own here (mould, a panel without effect, the bypass ...)
+    for (const w of this._alerts || []) if (ALERT_POINTS.includes(w.k)) out.push({ k: "", al: w.k, name: w.text, lvl: "warn", value: "", note: "" });
     return out;
   }
   _sheetHealth(from) {
     const H = this.t.hc;
     this._openSheet(`<h3>${H.title}</h3><p class="sub" id="hc-sub"></p><div class="hc-list" id="hc-list"></div><p class="hint">${H.hint}</p>`, from, () => {
-      this.$("hc-list").addEventListener("click", ev => { const b = ev.target.closest(".hc-row"); const id = b && this.id(b.dataset.k); if (id) this._history(id, from); });
+      this.$("hc-list").addEventListener("click", ev => { const b = ev.target.closest(".hc-row"); if (!b) return;
+        const al = b.dataset.al && (this._alerts || []).find(a => a.k === b.dataset.al), id = this.id(b.dataset.k);
+        if (al) { if (al.k !== "panel") this._closeSheet(); al.go(from); } else if (id) this._history(id, from); });
     }, () => {
       const list = this._health(), warn = list.filter(c => c.lvl === "warn" || c.lvl === "bad").length;
       setText(this.$("hc-sub"), warn ? (warn === 1 ? H.warn1 : fill(H.warn, { n: warn })) : H.ok);
       const order = { bad: 0, warn: 1, ok: 2, off: 3 };
-      const html = [...list].sort((a, b) => order[a.lvl] - order[b.lvl]).map(c => `<button class="hc-row ${c.lvl}" data-k="${c.k}"><i class="led" aria-hidden="true"></i>
+      const html = [...list].sort((a, b) => order[a.lvl] - order[b.lvl]).map(c => `<button class="hc-row ${c.lvl}" data-k="${c.k}"${c.al ? ` data-al="${c.al}"` : ""}><i class="led" aria-hidden="true"></i>
         <span class="hc-n">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ""}</span><b class="num">${esc(c.value)}</b></button>`).join("");
       const box = this.$("hc-list"); if (box.innerHTML !== html) box.innerHTML = html;
     });
@@ -5983,10 +6005,10 @@ class ProxonPanel extends HTMLElement {
     const days = (Array.isArray(attrs.days) ? attrs.days : []).filter(p => Number.isFinite(p.t) && Number.isFinite(p.thaw)), today = attrs.today || null;
     const top = Math.max(12, ...days.map(p => p.thaw), today && Number.isFinite(today.thaw) ? today.thaw : 0);
     const step = top > 24 ? 10 : top > 12 ? 4 : 2, max = Math.ceil(top / step) * step;
-    const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, max) / max * (Y1 - Y0);
+    const X0 = 48, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, max) / max * (Y1 - Y0);
     let g = "";
     for (let c = 0; c <= max; c += step) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
-    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 14}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
     const tip = p => `${this.fmt(p.t, 1)} °C, ${this.fmt(p.thaw, 0)} ${T.y}${Number.isFinite(p.thaw_kwh) ? `, ${this.fmt(p.thaw_kwh, 2)} kWh` : ""}`;
     const dots = days.map(p => `<circle class="pt" cx="${x(p.t).toFixed(1)}" cy="${y(p.thaw).toFixed(1)}" r="4.5"><title>${esc(p.d)}: ${tip(p)}</title></circle>`).join("");
     const now = today && Number.isFinite(today.t) && Number.isFinite(today.thaw)
@@ -6003,11 +6025,11 @@ class ProxonPanel extends HTMLElement {
     const svg = this.$("hp-runs"), note = this.$("hp-runs-note"); if (!svg) return;
     const R = this.t.hps.rp, a = (this.st("KompressorLaufJeStart") || {}).attributes || {}, list = (Array.isArray(a.classes) ? a.classes : []).filter(c => Number.isFinite(c.t));
     svg.toggleAttribute("hidden", !list.length); if (!list.length) { setText(note, R.empty); return; }
-    const X0 = 44, X1 = 660, Y0 = 26, Y1 = 196, lo = list[0].t, n = (list[list.length - 1].t - lo) / 2 + 1, w = Math.min(90, (X1 - X0) / n);
+    const X0 = 48, X1 = 660, Y0 = 26, Y1 = 196, lo = list[0].t, n = (list[list.length - 1].t - lo) / 2 + 1, w = Math.min(90, (X1 - X0) / n);
     const x = t => X0 + (t - lo) / 2 * w, y = h => Y1 - h / 24 * (Y1 - Y0), every = Math.ceil(44 / w);
     let g = "";
     for (let h = 0; h <= 24; h += 6) g += `<line class="grid" x1="${X0}" y1="${y(h)}" x2="${X1}" y2="${y(h)}"/><text x="${X0 - 8}" y="${y(h)}" text-anchor="end" dominant-baseline="central">${h}</text>`;
-    for (let i = 0; i <= n; i += every) g += `<text x="${x(lo + 2 * i).toFixed(1)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(lo + 2 * i, 0)}°</text>`;
+    for (let i = 0; i <= n; i += every) g += `<text x="${x(lo + 2 * i).toFixed(1)}" y="${Y1 + 14}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(lo + 2 * i, 0)}°</text>`;
     const bars = list.map(c => { const h = c.share * 0.24, top = y(h);
       const tip = fill(R.tip, { a: this.fmt(c.t, 0), b: this.fmt(c.t + 2, 0), h: this.fmt(h, 1), n: this.fmt(c.per_day, c.per_day < 10 ? 1 : 0), r: c.run_min ? fill(R.run, { m: this.fmt(c.run_min, 0) }) : "" });
       return `<g><title>${esc(tip)}</title><rect class="bar" x="${(x(c.t) + 2).toFixed(1)}" y="${top.toFixed(1)}" width="${(w - 4).toFixed(1)}" height="${(Y1 - top).toFixed(1)}" rx="3"/>
@@ -6065,10 +6087,10 @@ class ProxonPanel extends HTMLElement {
     const svg = this.$("hp-cop"), note = this.$("hp-cop-note"); if (!svg) return;
     const h = this.t.hps, attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
     const days = Array.isArray(attrs.days) ? attrs.days : [], today = attrs.today || null;
-    const X0 = 44, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, 10) / 10 * (Y1 - Y0);
+    const X0 = 48, X1 = 660, Y0 = 14, Y1 = 196, x = t => X0 + (clamp(t, -15, 15) + 15) / 30 * (X1 - X0), y = c => Y1 - clamp(c, 0, 10) / 10 * (Y1 - Y0);
     let g = "";
     for (let c = 0; c <= 10; c += 2) g += `<line class="grid" x1="${X0}" y1="${y(c)}" x2="${X1}" y2="${y(c)}"/><text x="${X0 - 8}" y="${y(c)}" text-anchor="end" dominant-baseline="central">${c}</text>`;
-    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 8}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
+    for (let t = -15; t <= 15; t += 5) g += `<text x="${x(t)}" y="${Y1 + 14}" text-anchor="middle" dominant-baseline="hanging">${this.fmt(t, 0)}°</text>`;
     const line = pts => pts.map(([t, c], i) => `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(c).toFixed(1)}`).join(" ");
     const sheet = DATASHEET_COP.map(([rpm, pts]) => { const [lt, lc] = pts[pts.length - 1];
       return `<path class="ds" d="${line(pts)}"/><text class="ds-l" x="${x(lt) - 2}" y="${y(lc) - 7}" text-anchor="end">${this.fmt(rpm, 0)}</text>`; }).join("");
@@ -6124,7 +6146,7 @@ class ProxonPanel extends HTMLElement {
       bars += `<rect class="thaw" x="${x(at).toFixed(1)}" y="112" width="${Math.max(2, x(end) - x(at)).toFixed(1)}" height="14" rx="1"/>`
         + `<circle class="thaw" cx="${((x(at) + x(end)) / 2).toFixed(1)}" cy="134" r="2.5"/>`;  // a dot below: a few minutes are only a sliver
     });
-    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
+    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="153">${hh}</text>`).join("") + `<text x="${X0 + W}" y="153" text-anchor="end">24</text>`;
     const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${bars}<path class="rpm" d="${path}"/>
       <line class="nowl" x1="${x(now).toFixed(1)}" y1="8" x2="${x(now).toFixed(1)}" y2="128"/><text ${x(now) > X0 + W - 40 ? `x="${(x(now) - 4).toFixed(1)}" text-anchor="end"` : `x="${(x(now) + 4).toFixed(1)}"`} y="18">${h.now}</text>
       ${day && day.none ? `<text x="${X0}" y="70">${h.noHist}</text>` : ""}`;
@@ -6148,13 +6170,13 @@ class ProxonPanel extends HTMLElement {
     if (!binary && !Number.isFinite(parseFloat(st.state)) && !["unavailable", "unknown"].includes(st.state)) { this.moreInfo(id); return; }
     const h = this.t.hist, name = String(st.attributes.friendly_name || id).replace(/^Proxon( Demo)?\s+/i, "");
     this._hs = { id, binary, day: 0, data: null };
-    this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hs-sub"></p>${this._hsHtml(id, name)}
+    this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hist-sub"></p>${this._hsHtml(id, name)}
       <button class="link" id="hs-ha">${h.ha}</button>`, from, () => {
       this.$("hs-ha").addEventListener("click", () => this.moreInfo(id));
       this._hsWire();
     }, () => {
       const s = this._hass.states[id];
-      setText(this.$("hs-sub"), s ? this._said(s) : "");
+      setText(this.$("hist-sub"), s ? this._said(s) : "");
       if (this._hs && this._hs.day === 0) this._hsDraw();
     });
   }
@@ -6162,7 +6184,7 @@ class ProxonPanel extends HTMLElement {
   _hsHtml(id, name) {
     const h = this.t.hist;
     return `<div class="hs-nav"><p><b id="hs-day"></b><span id="hs-lit"></span></p><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
-      <svg class="hpd hs" viewBox="0 0 680 150" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
+      <svg class="hpd hs" viewBox="0 0 680 158" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
       <div class="hps-sum" id="hs-sum"></div>
       <div class="hs-ev" id="hs-ev" hidden><h4>${this.t.ev.title}</h4><ol id="hs-ev-list"></ol><button class="link" id="hs-ev-all" hidden></button></div>`;
   }
@@ -6246,7 +6268,7 @@ class ProxonPanel extends HTMLElement {
   // those events in the chart: [what goes behind the curves, the marks below the hours]; `base` is the chart's height without
   // marks, its curves lie between `top` and `bottom`. Marks that would touch become one with their number. Fills the list too
   _hsMarks(svg, x, base, top, bottom) {
-    const hs = this._hs, evs = this._hsEvents(), r = PHONE.matches ? 19 : 11, cy = base + r + 4, f = v => v.toFixed(1), groups = [], hit = hs.hit || [];
+    const hs = this._hs, evs = this._hsEvents(), r = PHONE.matches ? 19 : 13, cy = base + r + 4, f = v => v.toFixed(1), groups = [], hit = hs.hit || [];
     setAttr(svg, "viewBox", `0 0 680 ${evs.length ? base + 2 * r + 9 : base}`); svg.classList.toggle("mk", evs.length > 0);
     const at = evs.map(e => ({ ...e, a: x(Math.max(e.t, hs.start)), b: x(e.end ?? e.t) })).map(e => ({ ...e, cx: e.span ? (e.a + e.b) / 2 : e.a })).sort((p, q) => p.cx - q.cx);
     for (const e of at) { const g = groups[groups.length - 1]; if (g && e.cx - g.cx < 2 * r + 3) g.list.push(e); else groups.push({ cx: e.cx, list: [e] }); }
@@ -6283,7 +6305,7 @@ class ProxonPanel extends HTMLElement {
     const day = new Date(hs.start);
     setText(this.$("hs-day"), hs.day === 0 ? h.today : hs.day === 1 ? h.yesterday : day.toLocaleDateString(this._hass.language || undefined, { weekday: "short", day: "numeric", month: "short" }));
     const prev = this.$("hs-prev"), next = this.$("hs-next"); if (prev.disabled !== (hs.day >= 6)) prev.disabled = hs.day >= 6; if (next.disabled !== (hs.day === 0)) next.disabled = hs.day === 0;
-    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="146">${hh}</text>`).join("") + `<text x="${X0 + W}" y="146" text-anchor="end">24</text>`;
+    const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="153">${hh}</text>`).join("") + `<text x="${X0 + W}" y="153" text-anchor="end">24</text>`;
     let body = "", parts = [], limTx = "";
     // the day as segments [from, to, value]: each state holds until the next one (the last one until now or midnight)
     const rows = (hs.data || []).map(([at, v]) => [Math.max(at, hs.start), v]).filter(([at]) => at < endAt);
@@ -6356,7 +6378,7 @@ class ProxonPanel extends HTMLElement {
       }
     }
     const none = hs.data && !segs.length, loading = !hs.data;
-    const [back, marks] = this._hsMarks(svg, x, 150, 22, 128);
+    const [back, marks] = this._hsMarks(svg, x, 158, 22, 128);
     const html = `${back}<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}${marks}
       ${today && !at ? `${nowMark(x(now), X0, W, t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
@@ -6380,20 +6402,20 @@ class ProxonPanel extends HTMLElement {
     }, () => { if (this._hs && this._hs.bands && this._hs.day === 0) this._hsDraw(); });
   }
   _tlDraw({ svg, sum, hs, x, X0, W, now, today, endAt, toSegs, side, clock }) {
-    const h = this.t.hist, H = tlBand(), pad = PHONE.matches ? 32 : 22, bottom = hs.bands.length * H + 8, colors = ["var(--accent)", "#e8833a", "#5b8def", "#c95fb0"];
+    const h = this.t.hist, H = tlBand(), pad = PHONE.matches ? 34 : 28, bottom = hs.bands.length * H + 8, colors = ["var(--accent)", "#e8833a", "#5b8def", "#c95fb0"];
     let time = null;
     if (this._hsAt !== null && this._hsAt !== undefined) { const tm = hs.start + clamp((this._hsAt - X0) / W, 0, 1) * 864e5; if (tm <= endAt) time = tm; }
     const valueAt = (l, tm) => { const sg = l.segs.find(([a, b]) => tm >= a && tm < b); return sg ? sg[2] : null; };
     let body = "", any = false, leg = "";
     hs.bands.forEach((b, i) => {
-      const top = i * H + 8, y0 = top + pad, y1 = top + H - (PHONE.matches ? 32 : 14);
+      const top = i * H + 8, y0 = top + pad, y1 = top + H - (PHONE.matches ? 36 : 26);
       const lines = b.series.map(r => {
         const st = this._hass.states[r.id], rows = (((hs.multi || {})[r.id]) || []).map(([a, v]) => [Math.max(a, hs.start), v]).filter(([a]) => a < endAt);
         if (today && rows.length && st) rows.push([now, st.state]);
         return { ...r, color: colors[r.c % colors.length], segs: toSegs(rows).map(([a, c, v]) => [a, c, parseFloat(v)]).filter(sg => Number.isFinite(sg[2])) };
       });
       const all = lines.flatMap(l => l.segs.map(sg => sg[2])), u = b.u === "°C" ? "°" : ` ${b.u}`, prec = b.u === "°C" ? 1 : 0, f = v => `${this.fmt(v, prec)}${u}`;
-      body += `<text class="tl-n" x="${X0}" y="${top + (PHONE.matches ? 18 : 10)}">${esc(b.n)}</text>`;
+      body += `<text class="tl-n" x="${X0}" y="${top + (PHONE.matches ? 18 : 13)}">${esc(b.n)}</text>`;
       if (all.length) {
         any = true;
         const lo0 = Math.min(...all), hi0 = Math.max(...all), mid = (lo0 + hi0) / 2, half = Math.max((hi0 - lo0) * 1.08, b.least) / 2, lo = mid - half, hi = mid + half;
@@ -6463,7 +6485,7 @@ class ProxonPanel extends HTMLElement {
       }
     }
     const none = hs.data && !all.length, loading = !hs.data;
-    const [back, marks] = this._hsMarks(svg, x, 150, 22, 128);
+    const [back, marks] = this._hsMarks(svg, x, 158, 22, 128);
     const html = `${back}<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}${marks}
       ${today && time === null ? `${nowMark(x(now), X0, W, this.t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;

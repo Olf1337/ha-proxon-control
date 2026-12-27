@@ -10,6 +10,18 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Each history shows only what concerns its value; marks close together become one with their number
 - List "What happened that day" below the chart; point at or tap a mark to find its entry
 - The values under the pointer in the histories now match its position exactly in Relief
+- Several Proxon units in one network (granny flat, semi-detached house): the search tries all and uses the one that accepts your login; so far it took the first (issue 17)
+- Connection check: says when several units answer; another unit no longer costs you a working certificate
+- History window: shows the current value again; it was written into the house check after a visit to the review
+- State line and health check: warnings such as mould risk, a heating panel without effect or a stuck bypass now count, no "All good" beside them
+- Demo: cost of the immersion heater only for the energy it used
+- English page: column titles of the energy flow no longer in capitals, times with AM/PM fit into the room tile
+- Another language chosen in Home Assistant: the page loads anew once and is complete in it
+- Charts in the windows: larger labels (at least 12 px in the usual window width)
+- Control room, light: stronger contrast for warnings and notes
+- Phone: larger tap areas for switches between views, legends, small buttons and date fields
+- "All heating panels": announced as one button by screen readers
+- Wall tablet with 1024 x 600: everything on one screen
 
 **New in 2.3.3:** Quick actions everywhere:
 - Each quick action is now also a switch in Home Assistant (e.g. "Proxon Cooking"): on starts it, off ends it; for wall buttons, NFC tags, phone widgets, dashboards and automations
@@ -402,6 +414,19 @@ nobody home).
 - Jeder Verlauf zeigt nur, was seinen Wert betrifft; Markierungen dicht beieinander werden eine mit Anzahl
 - Liste „Was an dem Tag war“ unter dem Diagramm; auf eine Markierung zeigen oder tippen, dann ist ihr Eintrag hervorgehoben
 - Die Werte unter dem Mauszeiger passen in den Verläufen von Relief jetzt genau zur Stelle
+- Mehrere Proxon-Anlagen im selben Netz (Einliegerwohnung, Doppelhaus): Die Suche probiert alle und nimmt die, die deine Zugangsdaten annimmt; bisher nahm sie die erste (Issue 17)
+- Verbindungsprüfung: zeigt, wenn mehrere Anlagen antworten; ein funktionierendes Zertifikat geht durch eine fremde Anlage nicht mehr verloren
+- Verlaufsfenster: zeigt den aktuellen Wert wieder; nach einem Besuch im Rückblick landete er im Haus-Check
+- Statuszeile und Gesundheitscheck: Warnungen wie Schimmelgefahr, ein Wärmeelement ohne Wirkung oder ein klemmender Bypass zählen mit, daneben steht nicht mehr „Alles in Ordnung“
+- Demo: Kosten des Heizstabs nur für den Strom, den er gebraucht hat
+- Einheitliche Wörter: Wärmeelement (statt Heizpanel), Wochenprogramm der Lüftung (statt Zeitprogramm und Wochenplan), Kondensator (statt Verflüssiger), Druckgas (statt Heißgas); Entitäts-IDs bleiben gleich
+- Englische Seite: Spaltentitel im Energiefluss nicht mehr in Großbuchstaben, Uhrzeiten mit AM/PM passen in die Raumkachel
+- Andere Sprache in Home Assistant gewählt: Die Seite lädt einmal neu und ist dann vollständig übersetzt
+- Diagramme in den Fenstern: größere Beschriftung (mindestens 12 px in üblicher Fensterbreite)
+- Leitstand hell: mehr Kontrast bei Warnungen und Hinweisen
+- Handy: größere Tippflächen bei Umschaltern, Legenden, kleinen Knöpfen und Datumsfeldern
+- „Alle Wärmeelemente“: Vorleseprogramme lesen einen Knopf statt eines namenlosen Schalters
+- Wand-Tablet mit 1024 x 600: alles auf einem Bildschirm
 
 ### Neu in Version 2.3.3
 

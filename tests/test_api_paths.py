@@ -74,7 +74,7 @@ def test_home_network_certificate_refused(monkeypatch, tmp_path) -> None:
 def test_unit_not_found_in_the_home_network(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(local, "discover", lambda port: [])
     with pytest.raises(ProxonError, match="nicht gefunden"):
-        LocalApi("01ABC", "pw", str(tmp_path))._address()
+        LocalApi("01ABC", "pw", str(tmp_path)).read()
 
 
 class Reply(io.BytesIO):

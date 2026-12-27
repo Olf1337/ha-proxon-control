@@ -394,6 +394,9 @@ class DemoApi:
         pass
 
 
+DEMO_PRICE_CT = 31  # what a kWh cost on the finished days
+
+
 def demo_days(today) -> list[dict]:
     """A year of finished days for the curves, the months and the year in review: spring to autumn after the seasons (no
     compressor on warm days), then ten weeks of a winter getting colder, defrosts below 7 °C."""
@@ -407,7 +410,7 @@ def demo_days(today) -> list[dict]:
         out.append({"d": day.isoformat(), "t": t, "cop": cop, "cop_hp": round(cop - 1.1, 2) if cop else None,
                     "kwh": kwh, "kwh_hp": round(max(0.0, 0.42 * (kwh - 9)), 1),
                     "el_h": {"0": round(1.1 * (12 - t), 2)} if t < 12 else {},
-                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
+                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * DEMO_PRICE_CT, 1),
                     "rec": round(74 + 1.2 * math.sin(back / 5), 1) if t <= 14 else None, "rpm": {"2": [1560, 1548]}})
     for back in range(75, 0, -1):
         day = today - timedelta(days=back)
@@ -420,12 +423,24 @@ def demo_days(today) -> list[dict]:
                     "kwh_hp": round(max(0.0, 0.42 * (33 - 1.6 * t)), 1),
                     "el_h": {"0": round(1.1 * (12 - t), 2)} if t < 12 else {},
                     "rod": (1 + (back % 2)) if rod_h else 0, "rod_h": rod_h, "rod_kwh": round(rod_h * 1.5, 2),
-                    "rod_ct": round(rod_h * 1.5 * 31, 1) if rod_h else None, "rod_boost_h": round(rod_h * 0.7, 2) if back % 2 else 0.0,
-                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * 31, 1),
+                    "rod_ct": round(rod_h * 1.5 * DEMO_PRICE_CT, 1) if rod_h else None, "rod_boost_h": round(rod_h * 0.7, 2) if back % 2 else 0.0,
+                    "thaw": thaw, "thaw_h": round(thaw * 0.12, 2), "thaw_kwh": round(thaw * 0.055, 2), "thaw_ct": round(thaw * 0.055 * DEMO_PRICE_CT, 1),
                     "rec": round(74 + 1.2 * math.sin(back / 5), 1),
                     # level 2 most of the time; the fans speed up slowly as the filters fill (about 9 % over ten weeks)
                     "rpm": {"2": [round(1560 + (75 - back) * 1.9), round(1548 + (75 - back) * 1.9)]}})
     return out
+
+
+def fill_days(measured: list[dict], today) -> list[dict]:
+    """The sample year, with the values the demo has counted itself in place of the sample's."""
+    have = {p.get("d"): p for p in measured if isinstance(p, dict)}
+    for p in demo_days(today):
+        day = {**p, **{k: v for k, v in have.get(p["d"], {}).items() if v is not None}}
+        for part in ("rod", "thaw"):  # the cost of the day's own energy, not of the sample day's
+            kwh = day.get(f"{part}_kwh")
+            day[f"{part}_ct"] = round(kwh * DEMO_PRICE_CT, 1) if kwh else None
+        have[p["d"]] = day
+    return sorted(have.values(), key=lambda p: p["d"])
 
 
 def demo_comfort_days(today) -> list[dict]:

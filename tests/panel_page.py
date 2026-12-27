@@ -736,6 +736,23 @@ def check(page, data: dict) -> dict:
             return [q('allel-sw').className, q('allel-sw').getAttribute('aria-checked'), q('allel-sum').textContent.startsWith(String(n))]; };
         out.part = sw ? [set(0), set(1), set(rooms.length), rooms.length] : null; P.hass = hs;
         return out; }""")
+    # the review of all pages: a history keeps out of the house check, warnings count in the state, another language loads anew
+    r["review"] = js("""async () => {
+        const P = window.panel, R = P.shadowRoot, q = id => R.getElementById(id), hs = P._hass, out = {}, wait = ms => new Promise(z => setTimeout(z, ms));
+        const tab = P._current, before = q('hs-sub').textContent; P._history(P.id('T7Abluft'), null); await wait(100);
+        out.hist = [q('hist-sub').textContent.length > 0, q('hs-sub').textContent === before]; P._closeSheet(); await wait(500);
+        const n = P._health().filter(c => c.lvl === 'warn' || c.lvl === 'bad').length, e = P.id('NBE1Schimmelgefahr') || 'binary_sensor.mold_test', ents = P._config.entities;
+        P._config.entities = { ...ents, NBE1Schimmelgefahr: e };
+        P.hass = { ...hs, states: { ...hs.states, [e]: { entity_id: e, state: 'on', attributes: {} } } };
+        out.mold = [P._health().filter(c => c.lvl === 'warn' || c.lvl === 'bad').length - n, q('c-chip').className.includes('ok')];
+        P._sheetHealth(null); await wait(100); const row = R.querySelector('.hc-row[data-al="mold"]'); out.row = !!row; if (row) row.click();
+        for (let i = 0; i < 30 && !q('sheet').hidden; i++) await wait(100);
+        out.went = [P._current, q('sheet').hidden]; P._config.entities = ents; P.hass = hs; P._tab(tab, true);
+        const ids = [...R.querySelectorAll('[id]')].map(x => x.id); out.twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+        let loads = 0; P._reload = () => { loads++; }; const kept = {};  // the test page has no storage of its own
+        Object.defineProperty(window, 'sessionStorage', { configurable: true, value: { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } } });
+        P.hass = { ...hs, language: 'en' }; P.hass = { ...hs, language: 'en' }; out.loads = loads; P.hass = hs; delete P._reload; delete window.sessionStorage;
+        return out; }""")
     r["kiosk"] = js("""async () => {
         const el = document.createElement('proxon-panel'); el.kiosk = true; el.narrow = false; el.panel = { config: window.panelConfig }; el.hass = window.hassFake;
         document.body.appendChild(el); await new Promise(z => setTimeout(z, 150));

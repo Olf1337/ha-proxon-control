@@ -126,15 +126,24 @@ def age(storage_dir: str, device_id: str) -> float | None:
         return None
 
 
-def set_accepted(storage_dir: str, device_id: str) -> None:
-    """Remember that the unit has let the stored certificate in."""
+def set_accepted(storage_dir: str, device_id: str, host: str = "") -> None:
+    """Remember that the unit has let the stored certificate in, and at which address."""
     path = os.path.join(_folder(storage_dir, device_id), ACCEPTED_FILE)
     try:
-        if not os.path.exists(path):
-            with open(path, "w", encoding="ascii"):
-                pass
-    except OSError as err:
+        if not os.path.exists(path) or home(storage_dir, device_id) != host:
+            with open(path, "w", encoding="ascii") as f:
+                f.write(host)
+    except (OSError, ValueError) as err:
         _LOGGER.debug("Not noted that the certificate works: %s", err)
+
+
+def home(storage_dir: str, device_id: str) -> str:
+    """The address of the unit that let the stored certificate in last ("" when not known)."""
+    try:
+        with open(os.path.join(_folder(storage_dir, device_id), ACCEPTED_FILE), encoding="ascii") as f:
+            return f.read(255).strip()
+    except (OSError, ValueError):
+        return ""
 
 
 def was_accepted(storage_dir: str, device_id: str) -> bool:

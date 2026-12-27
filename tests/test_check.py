@@ -56,6 +56,17 @@ def test_a_unit_that_refuses_is_not_called_offline(tmp_path) -> None:
     assert keys(steps)["local"] is False and "lehnt die Verbindung aber ab" in closing and "offline" not in closing
 
 
+def test_two_units_in_the_network(tmp_path) -> None:
+    two = found("192.168.1.9", "192.168.1.8")
+    steps, closing = C.run_check(A.HybridApi(A.MODE_LOCAL, Way(), None), "abc", str(tmp_path), "de", discover=two, portal=lambda: None)
+    assert steps[0].ok and steps[0].detail.startswith("2 Anlagen antworten: 192.168.1.8, 192.168.1.9") and "erreicht" in closing
+    api = A.HybridApi(A.MODE_LOCAL, Way(A.RefusedError("code 32772")), None)
+    assert "mehrere Anlagen" in C.run_check(api, "abc", str(tmp_path), "de", discover=two, portal=lambda: None)[1]
+    api = A.HybridApi(A.MODE_LOCAL, Way(A.RefusedError("code 32772"), host="192.168.1.9"), None)
+    closing = C.run_check(api, "abc", str(tmp_path), "en", discover=two, portal=lambda: None)[1]
+    assert "192.168.1.8" in closing and "Clear the IP address" in closing
+
+
 def test_fixed_address_without_broadcast_and_no_cloud(tmp_path) -> None:
     """Docker without host network: no broadcast answers, the entered address is tried directly; no Nabto library."""
     api = A.HybridApi(A.MODE_AUTO, Way(host="10.0.0.5"), None)

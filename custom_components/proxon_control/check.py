@@ -32,6 +32,7 @@ TEXT = {
         "search": "Suche im Heimnetz", "cert": "Zertifikat", "portal": "Proxon-Portal", "local": "Verbindung im Heimnetz",
         "cloud": "Proxon-Server",
         "found": "Anlage antwortet unter {h}", "found_fixed": "Anlage antwortet unter {h} (fest eingetragen)",
+        "found_many": "{n} Anlagen antworten: {h}. Genommen wird die, die deine Zugangsdaten annimmt.",
         "moved": "Eingetragen ist {f}, die Anlage antwortet aber unter {h}. Die IP-Adresse in den Verbindungsdaten anpassen oder leeren.",
         "none_fixed": "Keine Antwort auf die Suche (UDP-Port 5570). Eingetragen ist {f} – wird direkt versucht.",
         "none": "Keine Anlage antwortet (UDP-Port 5570). Taucht sie in der Geräteliste des Routers auf? Gleiches Netz wie Home "
@@ -47,6 +48,10 @@ TEXT = {
                    "Anlage offline.",
         "refused": "Die Anlage ist im Heimnetz erreichbar, lehnt die Verbindung aber ab. Netzwerk und Adresse stimmen also. Das "
                    "Zertifikat bleibt gespeichert: Anlage online lassen und später noch einmal prüfen.",
+        "refused_many": "Im Heimnetz antworten mehrere Anlagen, keine nimmt die Verbindung an. Prüfen, ob Device ID und Passwort zur "
+                        "eigenen Anlage gehören und ob sie online ist. Das Zertifikat bleibt gespeichert: später noch einmal prüfen.",
+        "refused_other": "Die Anlage unter {f} lehnt die Verbindung ab, im Heimnetz antwortet aber noch eine andere ({h}). Die IP-Adresse "
+                         "leeren, dann werden alle probiert.",
         "wrong_address": "Die eingetragene IP-Adresse stimmt nicht. Adresse anpassen oder leeren und noch einmal versuchen.",
         "seen": "Die Anlage antwortet auf die Suche, eine Verbindung kommt aber nicht zustande. In ein paar Minuten noch einmal "
                 "versuchen. Hilft das nicht, den Bericht in ein Issue auf GitHub stellen.",
@@ -55,6 +60,7 @@ TEXT = {
         "search": "Search in the home network", "cert": "Certificate", "portal": "Proxon portal", "local": "Home network connection",
         "cloud": "Proxon server",
         "found": "The unit answers at {h}", "found_fixed": "The unit answers at {h} (entered)",
+        "found_many": "{n} units answer: {h}. The one that accepts your login is used.",
         "moved": "{f} is entered, but the unit answers at {h}. Change or clear the IP address in the connection settings.",
         "none_fixed": "No answer to the search (UDP port 5570). {f} is entered – tried directly.",
         "none": "No unit answers (UDP port 5570). Is it in the router's device list? Same network as Home Assistant (no guest "
@@ -70,6 +76,10 @@ TEXT = {
                    "offline.",
         "refused": "The unit can be reached in the home network but refuses the connection. So network and address are right. The "
                    "certificate is kept: leave the unit online and check again later.",
+        "refused_many": "Several units answer in the home network, none accepts the connection. Check that Device ID and password belong "
+                        "to your own unit and that it is online. The certificate is kept: check again later.",
+        "refused_other": "The unit at {f} refuses the connection, but another one answers in the home network ({h}). Clear the IP address, "
+                         "then all of them are tried.",
         "wrong_address": "The IP address entered is not right. Change or clear it and try again.",
         "seen": "The unit answers the search, but no connection comes about. Try again in a few minutes. If that doesn't help, put "
                 "the report into an issue on GitHub.",
@@ -116,6 +126,7 @@ def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = 
     t = TEXT["de" if language.startswith("de") else "en"]
     steps: list[Step] = []
     hosts: list[str] = []
+    fixed: str | None = None
     if api.local is not None:
         fixed = api.local._fixed_host  # noqa: SLF001 - the address entered in the settings
         try:
@@ -128,6 +139,8 @@ def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = 
             steps.append(Step("search", False, t["moved"].format(f=fixed, h=", ".join(hosts))))
         elif fixed:
             steps.append(Step("search", None, t["none_fixed"].format(f=fixed)))
+        elif len(hosts) > 1:
+            steps.append(Step("search", True, t["found_many"].format(n=len(hosts), h=", ".join(hosts))))
         elif hosts:
             steps.append(Step("search", True, t["found"].format(h=", ".join(hosts))))
         else:
@@ -148,6 +161,11 @@ def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = 
     if reached:
         return steps, t["fine"]
     if any(s.refused for s in steps):
+        others = [h for h in hosts if h != fixed]
+        if fixed and others:
+            return steps, t["refused_other"].format(f=fixed, h=", ".join(others))
+        if len(hosts) > 1:
+            return steps, t["refused_many"]
         return steps, t["refused"]
     if hosts:  # the unit is there: not offline
         return steps, t["wrong_address" if steps[0].ok is False else "seen"]

@@ -236,6 +236,7 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
   home network and Proxon server one by one, with tips – also while the integration doesn't start. After an hour without an
   answer, a notice shows under *Repairs*.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
+- **Several Proxon units in one network:** the search uses the one that accepts your login. If that doesn't work, enter the IP address of your own unit.
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
 - **Login fails:** the dialog shows what works and what doesn't, with a text to copy. More is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
 - **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;

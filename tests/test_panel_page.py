@@ -162,7 +162,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hi["cur"].endswith("\u2002\u200220,0°") and hi["back"] == 24 and hi["day2"] == "Gestern" and hi["ha"] == [E["T7Abluft"]], hi
         assert hi["bars"] == 1 and re.match(r"on (\d+ h )?\d+ min1-mal$", hi["bsum"]), hi
         ev = hi["ev"]
-        assert ev["none"][0] is True and ev["none"][1] == "0 0 680 150", ev
+        assert ev["none"][0] is True and ev["none"][1] == "0 0 680 158", ev
         assert [x[:5] for x in ev["room"][0]] == ["21:00", "21:10", "23:30"] and "von 21" in ev["room"][0][0] and ev["room"][0][0].endswith("Gerät oder App"), ev
         assert ev["room"][1] == [2, ["2"], 0, 1] and ev["lit"] == [2, 1, False] and ev["off"] == 0 and ev["tap"] == 2 and ev["above"] == "21:00 bis 21:10, 2 Einträge", ev
         assert len(ev["all"][0]) == 5 and "Warmwasser geladen, 41 auf 50 °C" in ev["all"][0][0] and ev["all"][1][2:] == [1, 1] and ev["all"][2] == "Alle 9 zeigen", ev
@@ -176,7 +176,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hs["hist"] == 1 and hs["bars"] == 2 and "längster Lauf" in hs["sum"], hs
         assert hs["sub"].startswith("Wärmepumpe kühlt") and hs["tap"] == [data["config"]["entities"]["DrehzahlKompressor"]], hs
         assert tap[2].startswith("Abluft ") and "Fortluft" in tap[2] and "Bypass" in tap[2] and "Filter" in tap[2], tap
-        assert r["hp_names"] == [["Verflüssiger", "Verdampfer"], ["Verdampfer", "Verflüssiger"]], r["hp_names"]
+        assert r["hp_names"] == [["Kondensator", "Verdampfer"], ["Verdampfer", "Kondensator"]], r["hp_names"]
         assert r["filter_line"].startswith("Filter gewechselt am 3. Dez. 2026"), r["filter_line"]
         assert r["bypass"] == [[True, "Wärmetauscher", "offen"], [False, "Wärmetauscher", "zu"]], r["bypass"]
         sf = r["shower_follow"]
@@ -199,10 +199,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hs[7] is False, f"{width}: energy dashboard offered {hs}"
         assert hs[8] is True, f"{width}: living area typed in {hs}"
         assert hs[9] == "9 von 14" and "zwei Wochen" in hs[10], f"{width}: house waiting {hs}"
-        assert hs[11] == [False, True, True, False, False, False] and "Heizpanels fehlen noch" in hs[12] and "kein Nachweis" in hs[12], f"{width}: house scale {hs}"
+        assert hs[11] == [False, True, True, False, False, False] and "Wärmeelemente fehlen noch" in hs[12] and "kein Nachweis" in hs[12], f"{width}: house scale {hs}"
         k = r["kiosk"]
         assert k["on"] and ":" in k["time"] and "Lüftung Stufe" in k["line"] and "Außen" in k["sub"] and not k["head"] and not k["home"], f"{width}: kiosk {k}"
         assert k["night"] == [[True, True], [True, True], [False, True], [False, False]], f"{width}: kiosk at night {k}"
+        rv = r["review"]
+        assert rv["hist"] == [True, True] and rv["mold"] == [1, False] and rv["row"] and rv["went"] == ["settings", True], rv
+        assert rv["twice"] == [] and rv["loads"] == 1, rv
         po = r["polish"]
         assert po["warn"] == ["1 Punkt prüfen", "1 Punkt prüfen.", "1 Punkt prüfen."] and po["ok"][1] == "Alles läuft.", f"{width}: one state everywhere {po}"
         assert po["said"] == ["−1,2", "4.177 U/min", "630 ppm", "unavailable", "−3"], f"{width}: values as text {po}"

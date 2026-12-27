@@ -119,7 +119,7 @@ class DirectApi:
 
 class LocalApi:
     """Directly in the home network. The certificate is fetched from the Proxon portal once (with Device ID and password),
-    the unit is found by a broadcast unless its address is given. One session per task, closed afterwards."""
+    the unit is found by a broadcast unless its address is given (of several, the one that lets the certificate in). One session per task, closed afterwards."""
 
     def __init__(self, device_id: str, password: str, storage_dir: str, host: str | None = None, port: int = local.PORT) -> None:
         self.device_id = device_id.strip()
@@ -129,7 +129,7 @@ class LocalApi:
         self.host = self._fixed_host
         self.port = port
         self._fp: bytes | None = None
-        self._accepted = False
+        self._accepted: str | None = None  # the address that let the certificate in
         self._lock = threading.Lock()
         self._names = registers.NameCache()
 
@@ -143,42 +143,81 @@ class LocalApi:
                 raise ProxonError(f"Zertifikat für die lokale Verbindung: {err}") from err
         return self._fp
 
-    def _address(self) -> str:
-        if not self.host:
-            found = local.discover(self.port)
-            if not found:
-                raise ProxonError("Die Anlage wurde im Heimnetz nicht gefunden (UDP-Port 5570).")
-            self.host = found[0].host
-            _LOGGER.info("Proxon unit found in the home network at %s", self.host)
-        return self.host
+    def _open(self) -> local.LocalClient:
+        """A connected client. Without a fixed address every unit that answers the search is tried until one lets the certificate in:
+        a second home in the building may have a unit of its own (issue 17). A unit refuses before anything is read or written."""
+        if self.host:
+            client = local.LocalClient(self.host, self.port, self.device_id, self._certificate())
+            try:
+                client.connect()
+                return client
+            except local.LocalRejected as err:
+                if self._fixed_host or not err.certificate:
+                    raise self._refused({self.host: err}) from err
+                self.host = None  # another unit may have this address now: search again
+        home = local_cert.home(self._dir, self.device_id)
+        hosts = sorted((f.host for f in local.discover(self.port)), key=lambda h: h != home)  # the one that let us in before comes first
+        if not hosts:
+            raise ProxonError("Die Anlage wurde im Heimnetz nicht gefunden (UDP-Port 5570).")
+        refused: dict[str, local.LocalRejected] = {}
+        silent: local.LocalError | None = None
+        for host in hosts:
+            client = local.LocalClient(host, self.port, self.device_id, self._certificate())
+            try:
+                client.connect()
+            except local.LocalRejected as err:
+                refused[host] = err
+            except local.LocalError as err:
+                silent = err
+            else:
+                self.host = host
+                _LOGGER.info("Proxon unit found in the home network at %s (%s answered the search)", host, len(hosts))
+                return client
+        if refused:
+            raise self._refused(refused, len(hosts)) from next(iter(refused.values()))
+        raise ProxonError(str(silent)) from silent
+
+    def _refused(self, refused: dict[str, local.LocalRejected], found: int = 1) -> RefusedError:
+        """What to say when no unit let us in, and whether the certificate is given up."""
+        err = next(iter(refused.values()))
+        text = str(err)
+        if found > 1:
+            text = f"Im Heimnetz antworten {found} Anlagen, keine nimmt die Verbindung an ({', '.join(refused)}): {err}"
+        if len(refused) < found or not all(e.certificate for e in refused.values()):  # e.g. busy: nothing a new certificate would change
+            return RefusedError(f"{text}. Die Anlage antwortet, nimmt aber gerade keine Verbindung an.")
+        home = local_cert.home(self._dir, self.device_id)
+        if home and home not in refused and not self._fixed_host:  # most likely someone else's unit, while the own one is off
+            return RefusedError(f"{text}. Die eigene Anlage war zuletzt unter {home} erreichbar und antwortet nicht. Das Zertifikat bleibt "
+                                "gespeichert. Hat sie eine neue Adresse, diese in den Verbindungsdaten eintragen.")
+        # the unit gives this certificate no access. One that worked before is renewed (at most once a day, so the portal
+        # isn't asked again and again); one that never did is kept for a week, so the unit has time to learn it.
+        age = local_cert.age(self._dir, self.device_id)
+        worked = local_cert.was_accepted(self._dir, self.device_id)
+        if age is None or age > (CERT_RENEW_AFTER if worked else CERT_RENEW_NEW_AFTER):
+            local_cert.forget(self._dir, self.device_id)
+            self._fp, self._accepted = None, None
+            return RefusedError(f"{text}. Die Anlage gibt dem Zertifikat keinen Zugriff. Beim nächsten Versuch wird ein neues geholt.")
+        return RefusedError(f"{text}. Die Anlage antwortet, gibt dem Zertifikat aber noch keinen Zugriff. Es bleibt gespeichert.")
 
     def _call(self, fn):
         with self._lock:
-            client = local.LocalClient(self._address(), self.port, self.device_id, self._certificate())
+            client = None
             try:
+                client = self._open()
                 result = fn(client)
-                if not self._accepted:
-                    local_cert.set_accepted(self._dir, self.device_id)
-                    self._accepted = True
+                if self._accepted != client.host:
+                    local_cert.set_accepted(self._dir, self.device_id, client.host)
+                    self._accepted = client.host
                 return result
-            except local.LocalRejected as err:
-                if not err.certificate:  # e.g. busy: nothing a new certificate would change
-                    raise RefusedError(f"{err}. Die Anlage antwortet, nimmt aber gerade keine Verbindung an.") from err
-                # the unit gives this certificate no access. One that worked before is renewed (at most once a day, so the portal
-                # isn't asked again and again); one that never did is kept for a week, so the unit has time to learn it.
-                age = local_cert.age(self._dir, self.device_id)
-                worked = local_cert.was_accepted(self._dir, self.device_id)
-                if age is None or age > (CERT_RENEW_AFTER if worked else CERT_RENEW_NEW_AFTER):
-                    local_cert.forget(self._dir, self.device_id)
-                    self._fp, self._accepted = None, False
-                    raise RefusedError(f"{err}. Die Anlage gibt dem Zertifikat keinen Zugriff. Beim nächsten Versuch wird ein neues geholt.") from err
-                raise RefusedError(f"{err}. Die Anlage antwortet, gibt dem Zertifikat aber noch keinen Zugriff. Es bleibt gespeichert.") from err
+            except local.LocalRejected as err:  # let in at first, then refused in the middle of the task
+                raise RefusedError(f"{err}. Die Anlage antwortet, nimmt aber gerade keine Verbindung an.") from err
             except local.LocalError as err:
                 if not self._fixed_host:
                     self.host = None  # the unit may have a new address: look again next time
                 raise ProxonError(str(err)) from err
             finally:
-                client.close()
+                if client is not None:
+                    client.close()
 
     def test(self) -> dict[str, float]:
         return self.read()

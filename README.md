@@ -243,6 +243,7 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
   Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet. Nach einer Stunde ohne Antwort
   steht ein Hinweis unter *Reparaturen*.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
+- **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen.
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.
 - **Anmeldung schlägt fehl:** Der Dialog zeigt, was klappt und was nicht, mit einem Text zum Kopieren. Mehr steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
 - **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;
