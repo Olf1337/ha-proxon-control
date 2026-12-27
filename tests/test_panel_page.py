@@ -161,6 +161,14 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert hi["day"] == "Heute" and hi["line"] and hi["next"] and "Min 20,0°" in hi["sum"] and "Max 22,0°" in hi["sum"], hi
         assert hi["cur"].endswith("\u2002\u200220,0°") and hi["back"] == 24 and hi["day2"] == "Gestern" and hi["ha"] == [E["T7Abluft"]], hi
         assert hi["bars"] == 1 and re.match(r"on (\d+ h )?\d+ min1-mal$", hi["bsum"]), hi
+        ev = hi["ev"]
+        assert ev["none"][0] is True and ev["none"][1] == "0 0 680 150", ev
+        assert [x[:5] for x in ev["room"][0]] == ["21:00", "21:10", "23:30"] and "von 21" in ev["room"][0][0] and ev["room"][0][0].endswith("Gerät oder App"), ev
+        assert ev["room"][1] == [2, ["2"], 0, 1] and ev["lit"] == [2, 1, False] and ev["off"] == 0 and ev["tap"] == 2 and ev["above"] == "21:00 bis 21:10, 2 Einträge", ev
+        assert len(ev["all"][0]) == 5 and "Warmwasser geladen, 41 auf 50 °C" in ev["all"][0][0] and ev["all"][1][2:] == [1, 1] and ev["all"][2] == "Alle 9 zeigen", ev
+        assert ev["last"] == [5, 1] and ev["open"] == [9, "Weniger zeigen"] and ev["over"] <= 0, ev
+        assert [x[:5] for x in ev.get("water", ["05:00", "12:00"])] == ["05:00", "12:00"], ev
+        assert [x[:5] for x in ev["air"]] == ["09:00", "15:00", "18:00", "23:30"], ev
         tap = r["dg_tap"]
         assert tap[0] == [data["config"]["entities"]["DrehzahlAbluft"]] and not tap[1], tap
         hs = r["hp_sheet"]
@@ -249,16 +257,16 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 29" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 30" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"

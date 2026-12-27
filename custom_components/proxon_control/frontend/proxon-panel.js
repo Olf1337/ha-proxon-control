@@ -12,6 +12,7 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe" },
     lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" }, reliefO: { amber: "Kupfer", rose: "Himbeere" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
+    ev: { title: "Was an dem Tag war", from: "{s} von {a} auf {b}", to: "{s} auf {b}", is: "{s} {b}", charge: "Warmwasser geladen, {a} auf {b} °C", fault: "Störung: {f}", filter: "Filter gewechselt", until: "bis {t}", on: "läuft", many: "{a} bis {b}, {n} Einträge" },
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
     hps: { eff: "Wärme und Effizienz", running: "Laufzeiten", thaw: { t: "Abtauen je Tag", y: "Abtauungen", note: "{n} {n|Tag|Tage}, letzte 7 Tage Ø {a} Abtauungen und {k} kWh am Tag{c}", cost: ", {v}",
@@ -99,6 +100,7 @@ const TEXT = {
         quickcard: ["Karte für Schnellaktionen", "Deine Schnellaktionen als Knöpfe auf jedem Dashboard, mit Restzeit und „+15 min“. Dashboard bearbeiten, Karte hinzufügen, nach „Proxon“ suchen."],
         quicktell: ["Nachricht vor dem Ende", "Auf Wunsch meldet sich dein Handy 3 Minuten bevor eine Schnellaktion endet. In der Nachricht kannst du verlängern oder gleich beenden. Hier je Aktion einstellen."],
         legcheck: ["Legionellen-Prüfung abschaltbar", "Die Meldung, wenn das Warmwasser eine Woche nicht 60 °C erreicht hat, lässt sich hier ausschalten."],
+        marks: ["Markierungen in den Verläufen", "Im Verlauf eines Raums und in allen anderen Verläufen steht jetzt, was an dem Tag war: verstellte Werte, Warmwasserladungen, Störungen, Filterwechsel. Raum antippen und nach unten blättern."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -301,6 +303,7 @@ const TEXT = {
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour" },
     lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" }, reliefO: { amber: "Copper", rose: "Raspberry" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
+    ev: { title: "What happened that day", from: "{s} from {a} to {b}", to: "{s} to {b}", is: "{s} {b}", charge: "Hot water heated, {a} to {b} °C", fault: "Fault: {f}", filter: "Filters changed", until: "until {t}", on: "ongoing", many: "{a} to {b}, {n} entries" },
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
     hps: { eff: "Heat and efficiency", running: "Running times", thaw: { t: "Defrosts per day", y: "defrosts", note: "{n} {n|day|days}, last 7 days avg. {a} defrosts and {k} kWh a day{c}", cost: ", {v}",
@@ -388,6 +391,7 @@ const TEXT = {
         quickcard: ["Card for quick actions", "Your quick actions as buttons on any dashboard, with the time left and “+15 min”. Edit dashboard, add card, search for “Proxon”."],
         quicktell: ["Message before the end", "If you like, your phone tells you 3 minutes before a quick action ends. Extend it or end it right from the message. Set it here for each action."],
         legcheck: ["Legionella check can be switched off", "The notice when the hot water hasn't reached 60 °C for a week can be switched off here."],
+        marks: ["Marks in the histories", "The history of a room and all other histories now show what happened that day: changed settings, hot water charges, faults, filter changes. Tap a room and scroll down."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -1568,7 +1572,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* the history sheet: one value over a day, drawn like the heat pump's cycles */
 .hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 2px; }
 .hs-nav b { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
-.hs-nav span { display: inline-flex; gap: 2px; }
+.hs-nav > span { display: inline-flex; gap: 2px; }
+.hs-nav p { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #hs-lit { color: var(--accent); font-size: var(--fs-s); } #hs-lit:not(:empty) { margin-left: 10px; }
 .hs-nav button { width: 34px; height: 32px; border: 0; border-radius: 9px; background: var(--line); font-size: var(--fs-l); cursor: pointer; color: var(--fg); }
 .hs-nav button:disabled { opacity: .3; cursor: default; }
 @media (hover: hover) { :host .hs-nav button:not(:disabled):hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); } }
@@ -1749,8 +1754,24 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpd .cur { stroke: var(--fg-2); } .hpd .curdot { fill: var(--accent); stroke: var(--surface-solid); stroke-width: 2; }
 .hpd .curtx { font-size: 12px; fill: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hpd.hs { touch-action: pan-y; cursor: crosshair; }
+/* what happened that day: a line (a span: an area) in the chart, a mark below the hours, a list below the chart */
+.hpd.mk .lim { paint-order: stroke; stroke: var(--surface-solid); stroke-width: 4px; stroke-linejoin: round; }
+.mk-l { stroke: var(--fg-3); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: .7; } .mk-a { fill: var(--water-hot); opacity: .12; }
+.mk-c { fill: color-mix(in srgb, var(--fg-2) 14%, var(--surface-solid)); stroke: var(--fg-2); }
+.mk-i { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hpd .mk-n { fill: var(--fg); font-size: 12px; font-weight: 650; text-anchor: middle; }
+.bad > .mk-l, .bad > .mk-i { stroke: var(--danger); opacity: 1; } .bad > .mk-c { fill: color-mix(in srgb, var(--danger) 16%, var(--surface-solid)); stroke: var(--danger); }
+.on > .mk-l, .on > .mk-i { stroke: var(--accent); opacity: 1; } .on > .mk-a { opacity: .26; } .on > .mk-c { fill: color-mix(in srgb, var(--accent) 18%, var(--surface-solid)); stroke: var(--accent); stroke-width: 2; }
+.hs-ev { margin: 14px 0 4px; font-size: var(--fs-s); } .hs-ev[hidden] { display: none; } .hs-ev h4 { margin: 0 0 6px; font-size: var(--fs-s); font-weight: 600; }
+.hs-ev ol { list-style: none; margin: 0; padding: 0; }
+.hs-ev li { display: grid; grid-template-columns: 18px 46px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.hs-ev li svg { width: 18px; height: 18px; color: var(--fg-2); } .hs-ev li.bad svg { color: var(--danger); } .hs-ev .num, .hs-ev small { color: var(--fg-2); font-size: inherit; }
+.hs-ev li.on, .hs-ev li.on svg, .hs-ev li.on .num { color: var(--accent); }
+@media (hover: hover) { :host .hs-ev .link:hover { text-decoration: underline; } }
 @media (max-width: 600px) {
   .hpd:not(.cop) text, .hpd:not(.cop) .lim { font-size: 21px; }
+  .hpd.mk .lim { stroke-width: 8px; } .mk-l { stroke-width: 2.4; stroke-dasharray: 4 8; } .mk-c { stroke-width: 2; } .on > .mk-c { stroke-width: 3.5; }
+  .hs-ev li { grid-template-columns: 18px 46px minmax(0, 1fr); } .hs-ev small { grid-column: 3; }
   .hpd:not(.cop) .curtx { font-size: 22px; } svg.hpd.tl .tl-n { font-size: 22px; }
   .hpd.cop text, .hpd.cop .ds-l { font-size: 20px; }
   .hpd.cop .pt { r: 7px; } .hpd.cop .pt.now { r: 8px; }
@@ -2247,7 +2268,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2256,6 +2277,15 @@ const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (f
 // what leans towards the mouse: tiles and buttons, not the two large cards (unit, hot water), lists, text links and switches
 const TILT = ".room, .k-room, .chip, .fchip, .e-card, .yr-teaser, .hpg > button, .stepper button, .close, .tour-next, .sf-lv button, .sf-boost, .dk-btn, .dk-read, .dk-levels button, #e-cmp, #e-csv, #e-prev, #e-next, #hs-prev, #hs-next, #sv-dn, #sv-up";
 const PHONE = matchMedia("(max-width: 600px)");
+// what happened on a day, as marks in its history: the picture of each kind; the settings and values that belong to the hot water
+const EV_ICONS = {
+  temp: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>', vent: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/>',
+  water: '<path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5z"/>', fault: '<path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.1"/>',
+  set: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>', filter: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+};
+const EV_SHOWN = 5;
+const EV_WATER = ["SollWassertemperatur", "T300Betriebsart", "E-Heizstab", "Soll-E-Heizstab-Temperatur", "Legionellenfunktion", "T300DisplayStandby"];
+const WATER_KEYS = /^(Warmwasser|T300|E-Heizstab|Soll-E-Heizstab|SollWasser|Legionell|PVSignal|PVFreigabe|Speicher|Solar|Preis|Boost|Energiemanager|FirmwareT300|Heizstab)/;
 const tlBand = () => (PHONE.matches ? 160 : 112);  // a band of "all histories": taller on a phone, its labels are larger there
 const PHONE_ORDER = ["rooms", "water", "unit"], WIDE_ORDER = ["rooms", "unit", "water"];  // until the user moves a section: the rooms first
 const normLayout = v => {
@@ -4507,6 +4537,11 @@ class ProxonPanel extends HTMLElement {
     else if (domain === "select") p = this.call("select", "select_option", { entity_id: id, option: String(v) });
     if (p) p.then(done, () => {});
   }
+  // what a fault of the fault sensor's history was
+  _faultName(e) {
+    const F = this.t.fl, names = ((this._config || {}).t300_faults || {})[this.t === TEXT.de ? "de" : "en"] || {};
+    return [...(e.t300_keys || e.t300 || []).map((k, i) => `${F.t300}: ${names[k] || (e.t300 || [])[i] || k}`), ...((e.unit || []).length ? [fill(F.unit, { c: e.unit.join(", ") })] : [])].join(", ") || F.unit0;
+  }
   // the unit's faults over time (the fault sensor's history): when, how long, what; the newest first
   _updateFaults() {
     const card = this.$("e-fl-card"); if (!card) return;
@@ -4517,9 +4552,7 @@ class ProxonPanel extends HTMLElement {
     const when = iso => new Date(iso).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const dur = e => { if (!e.end) return F.open; const m = Math.max(1, Math.round((new Date(e.end) - new Date(e.start)) / 60000));
       return m < 90 ? fill(F.min, { n: m }) : m < 2880 ? fill(F.h, { n: this.fmt(m / 60, m < 600 ? 1 : 0) }) : fill(F.d, { n: Math.round(m / 1440) }); };
-    const names = ((this._config || {}).t300_faults || {})[this.t === TEXT.de ? "de" : "en"] || {};
-    const what = e => [...(e.t300_keys || e.t300 || []).map((k, i) => `${F.t300}: ${names[k] || (e.t300 || [])[i] || k}`), ...((e.unit || []).length ? [fill(F.unit, { c: e.unit.join(", ") })] : [])].join(", ") || F.unit0;
-    this.$("fl-list").pxHtml = list.map(e => `<li class="${e.end ? "" : "on"}"><span class="num fl-when">${esc(when(e.start))}</span><span class="fl-what">${esc(what(e))}</span><span class="num fl-dur">${esc(dur(e))}</span></li>`).join("");
+    this.$("fl-list").pxHtml = list.map(e => `<li class="${e.end ? "" : "on"}"><span class="num fl-when">${esc(when(e.start))}</span><span class="fl-what">${esc(this._faultName(e))}</span><span class="num fl-dur">${esc(dur(e))}</span></li>`).join("");
     const all = this.$("fl-all"), many = list.length > FL_SHOWN;
     setHidden(all, !many); setAttr(this.$("fl-list"), "data-all", many && this._flAll ? "1" : "0");
     setText(all, this._flAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
@@ -6128,17 +6161,29 @@ class ProxonPanel extends HTMLElement {
   // the day chart with its day keys and summary: in the history sheet and under a room's settings
   _hsHtml(id, name) {
     const h = this.t.hist;
-    return `<div class="hs-nav"><b id="hs-day"></b><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
+    return `<div class="hs-nav"><p><b id="hs-day"></b><span id="hs-lit"></span></p><span><button id="hs-prev" aria-label="${h.earlier}">‹</button><button id="hs-next" aria-label="${h.later}">›</button></span></div>
       <svg class="hpd hs" viewBox="0 0 680 150" id="hsd" data-entity="${esc(id)}" role="img" aria-label="${esc(name)}"></svg>
-      <div class="hps-sum" id="hs-sum"></div>`;
+      <div class="hps-sum" id="hs-sum"></div>
+      <div class="hs-ev" id="hs-ev" hidden><h4>${this.t.ev.title}</h4><ol id="hs-ev-list"></ol><button class="link" id="hs-ev-all" hidden></button></div>`;
   }
   _hsWire() {
-    const go = d => { this._hs.day = clamp(this._hs.day + d, 0, 6); this._hs.data = null; this._hsFetch(); };
+    const go = d => { Object.assign(this._hs, { day: clamp(this._hs.day + d, 0, 6), data: null, hit: null, evAll: false, evFrom: 0 }); this._hsAt = null; this._hsFetch(); };
     this.$("hs-prev").addEventListener("click", () => go(1));
     this.$("hs-next").addEventListener("click", () => go(-1));
     const svg = this.$("hsd");
-    svg.addEventListener("pointermove", e => { const r = svg.getBoundingClientRect(); this._hsAt = (e.clientX - r.left) / r.width * 680; this._hsDraw(); });
-    svg.addEventListener("pointerleave", () => { this._hsAt = null; this._hsDraw(); });
+    // over the curve: the values at that time; over the marks below it: the nearest one (after a tap it stays lit)
+    const point = e => {
+      const hs = this._hs, m = svg.getScreenCTM(); if (!hs || !m || !m.a) return;
+      const px = (e.clientX - m.e) / m.a, py = (e.clientY - m.f) / m.d, near = (hs.marks || []).reduce((b, g) => (!b || Math.abs(g.cx - px) < Math.abs(b.cx - px) ? g : b), null);
+      const lane = near && py > hs.lane;
+      hs.hit = lane && Math.abs(near.cx - px) < (PHONE.matches ? 44 : 22) ? near.keys : null; this._hsAt = lane ? null : px; this._hsDraw();
+    };
+    svg.addEventListener("pointermove", point); svg.addEventListener("pointerdown", point);
+    svg.addEventListener("pointerleave", e => { this._hsAt = null; if (this._hs && e.pointerType !== "touch") this._hs.hit = null; this._hsDraw(); });
+    const list = this.$("hs-ev-list");
+    list.addEventListener("pointerover", e => { const li = e.target.closest("li"); if (li && this._hs) { this._hs.hit = [li.dataset.k]; this._hsDraw(); } });
+    list.addEventListener("pointerleave", e => { if (this._hs && e.pointerType !== "touch") { this._hs.hit = null; this._hsDraw(); } });
+    this.$("hs-ev-all").addEventListener("click", () => { this._hs.evAll = !this._hs.evAll; this._hsDraw(); });
     this._hsAt = null; this._hsFetch();
   }
   _hsFetch() {
@@ -6168,6 +6213,66 @@ class ProxonPanel extends HTMLElement {
         this._hsDraw();
       }, () => { if (this._hs === hs) { hs.data = []; this._hsDraw(); } });
     clearTimeout(this._hsTimer); this._hsTimer = setTimeout(() => { if (this._hs === hs && this.$("hsd") && hs.day === 0) this._hsFetch(); }, 300000);
+  }
+  // what happened on the day of the open history, as far as it concerns that value: changed settings, hot-water charges,
+  // faults, filter changes (from the logs the review shows): { k, t, end, icon, bad, text, side }, the earliest first
+  _hsEvents() {
+    const hs = this._hs, E = this.t.ev, C = this.t.ch, ents = (this._config || {}).entities || {}, out = [];
+    const key = hs.room || hs.rooms ? "" : Object.keys(ents).find(k => ents[k] === hs.id) || "", all = hs.id === "timeline", rooms = hs.id === "rooms";
+    const n = hs.room ? String(hs.room.n) : (/^NBE(\d+)/.exec(key) || [])[1], ofRoom = n !== undefined, power = /^(Leistung|Energie|Strom)/.test(key), water = !power && WATER_KEYS.test(key);
+    const takes = item => all || (/^room\d/.test(item) ? rooms || (ofRoom && item === `room${n}`) : EV_WATER.includes(item) ? water || power : item === "Betriebsart" ? !water : !water && !ofRoom && !rooms);
+    const history = k => { const h = ((this.st(k) || {}).attributes || {}).history; return Array.isArray(h) ? h : []; };
+    const clock = at => new Date(at).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" });
+    const add = (iso, end, e) => { const at = Date.parse(iso); if (at < hs.end && (end ?? at) >= hs.start) out.push({ ...e, t: at, end, k: `${iso}|${e.span ? "" : e.text}` }); };
+    for (const e of history("LetzteAenderung")) {
+      if (!takes(e.item)) continue;
+      const s = ofRoom && /^room/.test(e.item) ? this.t.target : this._setName(e.item), a = this._setVal(e.item, e.from), b = this._setVal(e.item, e.to);
+      const text = e.item === "schedule" ? fill(E.is, { s, b: C.changed }) : b === C.on || b === C.off ? fill(E.is, { s, b }) : fill(a ? E.from : E.to, { s, a, b });
+      const icon = /^room|Temperatur|temperatur/.test(e.item) ? "temp" : /^(Luefterstufe|Intensivlueftung|schedule|ZeitprogrammAktiv)$/.test(e.item) ? "vent" : "set";
+      add(e.t, null, { icon, text, side: e.src === "ha" ? C.ha : C.other });
+    }
+    if (all || water || power) {
+      const run = ((this.st("LetzteWarmwasserLadung") || {}).attributes || {}).running, deg = v => (Number.isFinite(v) ? this.fmt(v, 0) : "–");
+      for (const e of [...(run ? [{ ...run, on: true }] : []), ...history("LetzteWarmwasserLadung")])
+        add(e.start, e.on ? Date.now() : Date.parse(e.end), { icon: "water", span: true, text: fill(E.charge, { a: deg(e.from), b: deg(e.to) }), side: e.on ? E.on : fill(E.until, { t: clock(e.end) }) });
+    }
+    for (const e of history("Stoerung")) {
+      const tank = !(e.unit || []).length && (e.t300_keys || e.t300 || []).length > 0;
+      if (all || power || tank === water) add(e.start, e.end ? Date.parse(e.end) : Date.now(), { icon: "fault", bad: true, text: fill(E.fault, { f: this._faultName(e) }), side: e.end ? fill(E.until, { t: clock(e.end) }) : E.on });
+    }
+    if (all || (!water && !ofRoom && !rooms)) for (const e of history("FilterGewechselt")) add(e.t, null, { icon: "filter", text: E.filter, side: "" });
+    return out.sort((a, b) => a.t - b.t);
+  }
+  // those events in the chart: [what goes behind the curves, the marks below the hours]; `base` is the chart's height without
+  // marks, its curves lie between `top` and `bottom`. Marks that would touch become one with their number. Fills the list too
+  _hsMarks(svg, x, base, top, bottom) {
+    const hs = this._hs, evs = this._hsEvents(), r = PHONE.matches ? 19 : 11, cy = base + r + 4, f = v => v.toFixed(1), groups = [], hit = hs.hit || [];
+    setAttr(svg, "viewBox", `0 0 680 ${evs.length ? base + 2 * r + 9 : base}`); svg.classList.toggle("mk", evs.length > 0);
+    const at = evs.map(e => ({ ...e, a: x(Math.max(e.t, hs.start)), b: x(e.end ?? e.t) })).map(e => ({ ...e, cx: e.span ? (e.a + e.b) / 2 : e.a })).sort((p, q) => p.cx - q.cx);
+    for (const e of at) { const g = groups[groups.length - 1]; if (g && e.cx - g.cx < 2 * r + 3) g.list.push(e); else groups.push({ cx: e.cx, list: [e] }); }
+    hs.lane = base; hs.marks = groups.map(g => ({ cx: g.cx, keys: g.list.map(e => e.k) }));
+    const cls = l => `${l.some(e => e.bad) ? "bad" : ""}${l.some(e => hit.includes(e.k)) ? " on" : ""}`;
+    const back = at.map(e => `<g class="${cls([e])}">${e.span ? `<rect class="mk-a" x="${f(e.a)}" y="${top}" width="${f(Math.max(2, e.b - e.a))}" height="${bottom - top}"/>`
+      : `<line class="mk-l" x1="${f(e.a)}" y1="${top}" x2="${f(e.a)}" y2="${bottom}"/>`}</g>`).join("");
+    const front = groups.map(g => `<g class="${cls(g.list)}"><circle class="mk-c" cx="${f(g.cx)}" cy="${cy}" r="${r}"/>${g.list.length > 1 ? `<text class="mk-n" x="${f(g.cx)}" y="${f(cy + r * .38)}">${g.list.length}</text>`
+      : `<g class="mk-i" transform="translate(${f(g.cx - r * .62)} ${f(cy - r * .62)}) scale(${(r * 1.24 / 24).toFixed(3)})">${EV_ICONS[g.list[0].icon]}</g>`}</g>`).join("");
+    this._hsList(evs, hit);
+    return [back, front];
+  }
+  // the list below the chart: the first few (always as many, so that the sheet doesn't move under the pointer; those of a
+  // lit mark come into view), or all of them
+  _hsList(evs, hit) {
+    const hs = this._hs, box = this.$("hs-ev"), list = this.$("hs-ev-list"), all = this.$("hs-ev-all"); if (!box) return;
+    const many = evs.length > EV_SHOWN, lit = evs.findIndex(e => hit.includes(e.k)), last = evs.findLastIndex(e => hit.includes(e.k)), from = hs.evFrom || 0, day = at => new Date(at).toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "numeric" });
+    hs.evFrom = !many || hs.evAll || lit < 0 ? 0 : lit >= from && last < from + EV_SHOWN ? from : Math.min(lit, evs.length - EV_SHOWN);
+    const shown = many && !hs.evAll ? evs.slice(hs.evFrom, hs.evFrom + EV_SHOWN) : evs;
+    const when = e => (e.t < hs.start ? day(e.t) : new Date(e.t).toLocaleTimeString(this._hass.language || undefined, { hour: "2-digit", minute: "2-digit" }));
+    list.pxHtml = shown.map(e => `<li data-k="${esc(e.k)}">${ICON(EV_ICONS[e.icon])}<span class="num">${esc(when(e))}</span><span>${esc(e.text)}</span>${e.side ? `<small>${esc(e.side)}</small>` : ""}</li>`).join("");
+    // what is lit also stands above the chart: the list may lie far below it
+    const on = evs.filter(e => hit.includes(e.k));
+    setText(this.$("hs-lit"), !on.length ? "" : on.length === 1 ? `${when(on[0])} ${on[0].text}` : fill(this.t.ev.many, { a: when(on[0]), b: when(on[on.length - 1]), n: on.length }));
+    [...list.children].forEach((li, i) => { li.classList.toggle("on", hit.includes(li.dataset.k)); li.classList.toggle("bad", !!shown[i].bad); });
+    setHidden(all, !many); setText(all, hs.evAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: evs.length })); setHidden(box, !evs.length);
   }
   _hsDraw() {
     const hs = this._hs, svg = this.$("hsd"), sum = this.$("hs-sum"); if (!hs || !svg || !sum) return;
@@ -6251,10 +6356,11 @@ class ProxonPanel extends HTMLElement {
       }
     }
     const none = hs.data && !segs.length, loading = !hs.data;
-    const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}
+    const [back, marks] = this._hsMarks(svg, x, 150, 22, 128);
+    const html = `${back}<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}${marks}
       ${today && !at ? `${nowMark(x(now), X0, W, t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
-    if (svg.innerHTML !== html) svg.innerHTML = html;
+    svg.pxHtml = html;
     const s = parts.map(p => `<span>${p}</span>`).join(""); if (sum.innerHTML !== s) sum.innerHTML = s;
   }
   // the unit's day at a glance: air, refrigerant circuit, drives and power in bands over one time axis (a name opens its history)
@@ -6268,7 +6374,6 @@ class ProxonPanel extends HTMLElement {
     ].map(b => ({ ...b, series: b.keys.map(([k, name], c) => ({ k, name, c, id: this.id(k) })).filter(x => x.id) })).filter(b => b.series.length);
     this._hs = { id: "timeline", rooms: bands.flatMap(b => b.series), bands, binary: false, day: 0, data: null };
     this._openSheet(`<h3>${t.tl.title}</h3><p class="sub">${t.tl.sub}</p>${this._hsHtml("timeline", t.tl.title)}`, from, () => {
-      setAttr(this.$("hsd"), "viewBox", `0 0 680 ${bands.length * tlBand() + (PHONE.matches ? 36 : 30)}`);
       this.$("hsd").classList.add("tl");
       this._hsWire();
       this.$("hs-sum").addEventListener("click", e => { const b = e.target.closest(".rleg"); if (b) this._history(b.dataset.id, from); });
@@ -6309,10 +6414,11 @@ class ProxonPanel extends HTMLElement {
     const hours = [0, 6, 12, 18].map(hh => `<text x="${X0 + hh / 24 * W}" y="${bottom + 18}">${hh}</text>`).join("") + `<text x="${X0 + W}" y="${bottom + 18}" text-anchor="end">24</text>`;
     if (time !== null) { const cx = x(time); body += `<line class="cur" x1="${cx.toFixed(1)}" y1="14" x2="${cx.toFixed(1)}" y2="${bottom}"/><text class="curtx" ${side(cx)} y="10">${clock(time)}</text>`; }
     const loading = !hs.multi && !hs.data;
-    const html = `<line class="ax" x1="${X0}" y1="${bottom}" x2="${X0 + W}" y2="${bottom}"/>${hours}${body}
+    const [back, marks] = this._hsMarks(svg, x, hs.bands.length * H + (PHONE.matches ? 36 : 30), 14, bottom);
+    const html = `${back}<line class="ax" x1="${X0}" y1="${bottom}" x2="${X0 + W}" y2="${bottom}"/>${hours}${body}${marks}
       ${today && time === null ? `<line class="nowl" x1="${x(now).toFixed(1)}" y1="14" x2="${x(now).toFixed(1)}" y2="${bottom}"/>` : ""}
       ${loading || (hs.data && !any) ? `<text x="${X0}" y="60">${loading ? h.load : h.none}</text>` : ""}`;
-    if (svg.innerHTML !== html) svg.innerHTML = html;
+    svg.pxHtml = html;
     if (sum.innerHTML !== leg) sum.innerHTML = leg;
   }
   // every room's temperature over one day, one line each (a name in the legend opens the room)
@@ -6357,10 +6463,11 @@ class ProxonPanel extends HTMLElement {
       }
     }
     const none = hs.data && !all.length, loading = !hs.data;
-    const html = `<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}
+    const [back, marks] = this._hsMarks(svg, x, 150, 22, 128);
+    const html = `${back}<line class="ax" x1="${X0}" y1="128" x2="${X0 + W}" y2="128"/>${hours}${body}${marks}
       ${today && time === null ? `${nowMark(x(now), X0, W, this.t.hps.now, limTx)}` : ""}
       ${none || loading ? `<text x="${X0}" y="70">${loading ? h.load : h.none}</text>` : ""}`;
-    if (svg.innerHTML !== html) svg.innerHTML = html;
+    svg.pxHtml = html;
     // the legend: each room's value at the pointer (or its latest), a tap opens the room
     const leg = lines.map(l => { const v = time !== null ? valueAt(l, time) : (l.segs.length ? l.segs[l.segs.length - 1][2] : null);
       return `<button class="rleg" data-room="${l.n}"><i style="background: ${l.color}"></i>${esc(l.name)} <b>${v === null ? "–" : f(v)}</b></button>`; }).join("");
@@ -6621,8 +6728,7 @@ class ProxonPanel extends HTMLElement {
   _sheetAll(kind, from) {
     const t = this.t, ents = (this._config || {}).entities || {};
     const skip = /^(NBE\d|ZP\d|Zeitprogramm|Urlaub|Waermeelemente|Saison|Nachtkuehl|Kuehl|Nachtabsenkung|Stromkosten|Energie|Leistung)/;
-    const water = /^(Warmwasser|T300|E-Heizstab|Soll-E-Heizstab|SollWasser|Legionell|PVSignal|PVFreigabe|Speicher|Solar|Preis|Boost|Energiemanager|FirmwareT300|Heizstab)/;
-    const keys = Object.keys(ents).filter(k => !skip.test(k) && (kind === "water" ? water.test(k) : !water.test(k)) && this._hass.states[ents[k]]);
+    const keys = Object.keys(ents).filter(k => !skip.test(k) && (kind === "water" ? WATER_KEYS.test(k) : !WATER_KEYS.test(k)) && this._hass.states[ents[k]]);
     const domain = k => ents[k].split(".")[0];
     const group = k => {
       const st = this._hass.states[ents[k]], d = domain(k);

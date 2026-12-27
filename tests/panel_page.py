@@ -561,6 +561,38 @@ def check(page, data: dict) -> dict:
       window.moreInfo = []; r.getElementById('hs-ha').click(); out.ha = window.moreInfo.slice();
       p._history(E.Bypass, r.getElementById('unit')); await new Promise(res => setTimeout(res, 100));
       out.bars = r.querySelectorAll('#hsd .onbar').length; out.bsum = r.getElementById('hs-sum').textContent;
+      // what happened that day: marks and list, per value only what concerns it; two close together share a mark; a lit mark lights its row
+      const h = window.hassFake, was = h.states, d0 = new Date(); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - 1);
+      const T = (hh, m = 0) => new Date(d0.getTime() + (hh * 60 + m) * 6e4).toISOString(), ev = out.ev = {{}};
+      const c = (t, item, from, to, src = 'ha') => ({{ t, item, from, to, src }}), more = {{}};
+      const put = (k, history) => {{
+        if (E[k]) more[E[k]] = {{ ...(was[E[k]] || {{ state: 'unknown' }}), attributes: {{ ...(was[E[k]] || {{ attributes: {{}} }}).attributes, history,
+          history_since: T(0) }} }}; }};
+      put('LetzteAenderung', [c(T(21, 10), 'room1', 23, 21), c(T(21), 'room1', 21, 23, 'other'), c(T(18), 'Intensivlueftung', 0, 1), c(T(12), 'SollWassertemperatur', 50, 45),
+        c(T(9), 'Luefterstufe', 2, 3),
+        c(T(8), 'room2', 20, 21), c(T(-5), 'room1', 19, 21)]);
+      put('LetzteWarmwasserLadung', [{{ start: T(5), end: T(6), from: 41, to: 50, pump: 3600, rod: 0, wh_pump: 500, wh_rod: 0, ct: 0 }}]);
+      put('Stoerung', [{{ start: T(23, 30), end: T(23, 45), unit: [5], t300: [] }}]); put('FilterGewechselt', [{{ t: T(15), hours: 2400 }}]);
+      h.states = {{ ...was, ...more }}; p.hass = {{ ...h }};
+      const wait = () => new Promise(res => setTimeout(res, 100)), rows = () => [...r.querySelectorAll('#hs-ev-list li')].map(li => li.textContent);
+      const marks = () => [r.querySelectorAll('#hsd .mk-c').length, [...r.querySelectorAll('#hsd .mk-n')].map(x => x.textContent),
+        r.querySelectorAll('#hsd .mk-a').length, r.querySelectorAll('#hsd .bad .mk-c').length];
+      p._sheetRoom(1, null); await wait(); ev.none = [r.getElementById('hs-ev').hidden, r.getElementById('hsd').getAttribute('viewBox')];
+      r.getElementById('hs-prev').click(); await wait(); ev.room = [rows(), marks()];
+      const svg = r.getElementById('hsd'), n = svg.querySelector('.mk-n').getBoundingClientRect();
+      const fire = (el, type, x, y, pointerType = 'mouse') => el.dispatchEvent(new PointerEvent(type, {{ clientX: x, clientY: y, pointerType, bubbles: true, composed: true }}));
+      fire(svg, 'pointermove', n.x + n.width / 2, n.y + n.height / 2); ev.above = r.getElementById('hs-lit').textContent;
+      ev.lit = [r.querySelectorAll('#hs-ev-list .on').length, svg.querySelectorAll('.on .mk-c').length, !!svg.querySelector('.cur')];
+      fire(svg, 'pointerleave', 0, 0); ev.off = r.querySelectorAll('#hs-ev .on').length;
+      fire(svg, 'pointerdown', n.x + n.width / 2, n.y + n.height / 2, 'touch'); fire(svg, 'pointerleave', 0, 0, 'touch'); ev.tap = r.querySelectorAll('#hs-ev-list .on').length;
+      p._sheetTimeline(null); await wait(); r.getElementById('hs-prev').click(); await wait(); ev.all = [rows(), marks(), r.getElementById('hs-ev-all').textContent];
+      fire(svg.isConnected ? svg : r.getElementById('hsd'), 'pointerleave', 0, 0); p._hs.hit = [p._hsEvents().at(-1).k]; p._hsDraw();
+      ev.last = [rows().length, r.querySelectorAll('#hs-ev-list .on.bad').length]; p._hs.hit = null;
+      r.getElementById('hs-ev-all').click(); ev.open = [rows().length, r.getElementById('hs-ev-all').textContent];
+      ev.over = document.documentElement.scrollWidth - innerWidth;
+      if (E.WarmwasserIstTemperatur) {{ p._history(E.WarmwasserIstTemperatur, null); await wait(); r.getElementById('hs-prev').click(); await wait(); ev.water = rows(); }}
+      p._history(E.T7Abluft, null); await wait(); r.getElementById('hs-prev').click(); await wait(); ev.air = rows();
+      h.states = was; p.hass = {{ ...h }};
       p._closeSheet(); window.wsAnswer = null; return out; }}""")
     page.wait_for_function(f"() => {root}.getElementById('sheet').hidden", timeout=5000)
     # the heat pump's exchangers named, swapped while cooling

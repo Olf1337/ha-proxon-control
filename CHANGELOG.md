@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Marks in the histories: the day of a room, of "All histories" and of every other value shows what happened that day: changed settings (Home Assistant or unit/app), hot water charges, faults, filter changes
+- Each history shows only what concerns its value; marks close together become one with their number
+- List "What happened that day" below the chart; point at or tap a mark to find its entry
+- The values under the pointer in the histories now match its position exactly in Relief
+
 **New in 2.3.3:** Quick actions everywhere:
 - Each quick action is now also a switch in Home Assistant (e.g. "Proxon Cooking"): on starts it, off ends it; for wall buttons, NFC tags, phone widgets, dashboards and automations
 - The switch stays the same when the action is renamed or moved
@@ -389,6 +395,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Markierungen in den Verläufen: Im Tagesverlauf eines Raums, in „Alle Verläufe“ und bei allen anderen Werten steht, was an dem Tag war: verstellte Werte (Home Assistant oder Gerät/App), Warmwasserladungen, Störungen, Filterwechsel
+- Jeder Verlauf zeigt nur, was seinen Wert betrifft; Markierungen dicht beieinander werden eine mit Anzahl
+- Liste „Was an dem Tag war“ unter dem Diagramm; auf eine Markierung zeigen oder tippen, dann ist ihr Eintrag hervorgehoben
+- Die Werte unter dem Mauszeiger passen in den Verläufen von Relief jetzt genau zur Stelle
 
 ### Neu in Version 2.3.3
 
