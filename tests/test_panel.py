@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
 
 from custom_components.proxon_control import panel as P
@@ -49,8 +50,24 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None
         assert await hass.config_entries.async_reload(entry.entry_id)
         assert register.await_count == 2 and serve.await_count == 1 and extra.call_count == 1
         remove.reset_mock()
+        # only unloaded (as in a reload): the page stays, an open one would go blank; gone with the entry
         assert await hass.config_entries.async_unload(entry.entry_id)
-        remove.assert_called_with(hass, "proxon", warn_if_unknown=False)
+        remove.assert_not_called()
+        await hass.config_entries.async_remove(entry.entry_id)
+        remove.assert_called_once_with(hass, "proxon", warn_if_unknown=False)
+
+
+async def test_panel_gone_while_the_entry_is_disabled(hass: HomeAssistant, device) -> None:
+    hass.config.components.add("frontend")
+    with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()), \
+         patch("homeassistant.components.frontend.async_remove_panel") as remove, \
+         patch.object(P, "_async_serve_files", new=AsyncMock()), patch.object(hass, "http", MagicMock()), \
+         patch("homeassistant.components.frontend.add_extra_js_url"):
+        entry = await setup(hass)
+        remove.reset_mock()
+        await hass.config_entries.async_set_disabled_by(entry.entry_id, ConfigEntryDisabler.USER)
+        await hass.async_block_till_done()
+        remove.assert_called_once_with(hass, "proxon", warn_if_unknown=False)
 
 
 async def test_no_panel_without_the_web_interface(hass: HomeAssistant, device) -> None:

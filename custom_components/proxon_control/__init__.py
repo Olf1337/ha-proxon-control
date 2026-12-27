@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 import re
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
@@ -41,7 +41,7 @@ from .coordinator import ProxonCoordinator
 from .demo import DemoApi
 from .demo_reset import async_forget_removed_demo
 from .energy_manager import EnergyManager
-from .entity import room_identifier, room_name, unit_name
+from .entity import room_identifier, room_name
 from .holiday import HolidayMode
 from .look import async_setup_look
 from .milestones import Milestones
@@ -58,6 +58,7 @@ from .room_plan import RoomPlan
 from .services import async_setup_services
 from .settings_backup import SettingsBackup
 from .trial import Trial
+from .units import async_watch_name, is_main, unit_entries, unit_name
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -138,6 +139,8 @@ def _remove_legacy_room_entities(hass: HomeAssistant, entry: ConfigEntry) -> Non
 def _put_new_rooms_into_areas(hass: HomeAssistant, entry: ConfigEntry, coordinator: ProxonCoordinator, known: set[str]) -> None:
     """A room device that was just created goes into the area of the same name, if there is one (e.g. room "Bad" -> area "Bad").
     Only once, when the device is new: an area chosen or removed by hand later stays as it is."""
+    if not is_main(hass, entry):  # a second home has its own "Bad": not the area of the first one
+        return
     devices, areas = dr.async_get(hass), ar.async_get(hass)
     by_identifier = {i: d for d in dr.async_entries_for_config_entry(devices, entry.entry_id) for i in d.identifiers}
     for n in range(ROOM_COUNT):
@@ -198,6 +201,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
         known.update(d.id for d in dr.async_entries_for_config_entry(devices, entry.entry_id))
 
     entry.async_on_unload(coordinator.async_add_listener(new_room_areas))
+    async_watch_name(hass, entry)
     # hot water as a store for solar surplus / cheap electricity
     coordinator.energy.async_start()
     entry.async_on_unload(coordinator.energy.async_stop)
@@ -255,6 +259,10 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """A deleted demo leaves nothing behind (its history and statistics, see demo_reset)."""
     if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO:
         await async_forget_removed_demo(hass, entry)
+    async_unregister_panel(hass, entry)
+    for other in unit_entries(hass):  # another unit may be the one meant without a name now (sentences, notices)
+        if other.state is ConfigEntryState.LOADED:
+            hass.config_entries.async_schedule_reload(other.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:
@@ -262,7 +270,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> b
     if ok:
         await entry.runtime_data.trial.async_save()
         await entry.runtime_data.async_save_now()  # the new instance after a reload starts from the latest days and curves
-        async_unregister_panel(hass, entry)
+        if entry.disabled_by:  # only loaded again: the page stays, one that is open would go blank without it
+            async_unregister_panel(hass, entry)
         remove_issues(hass, entry)
         await hass.async_add_executor_job(entry.runtime_data.api.close)
     return ok

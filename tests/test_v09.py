@@ -178,7 +178,7 @@ async def test_clock_deviation_notice(hass: HomeAssistant, device) -> None:
     coordinator.async_set_updated_data({**coordinator.data, "UhrAbweichung": -60.0})
     await hass.async_block_till_done()
     issue = issues.async_get_issue(DOMAIN, f"clock_drift_{entry.entry_id}")
-    assert issue and issue.translation_placeholders == {"minutes": "60", "direction": "-"}
+    assert issue and issue.translation_placeholders == {"unit": "Proxon", "minutes": "60", "direction": "-"}
     coordinator.async_set_updated_data({**coordinator.data, "UhrAbweichung": 1.0})
     await hass.async_block_till_done()
     assert issues.async_get_issue(DOMAIN, f"clock_drift_{entry.entry_id}") is None

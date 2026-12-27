@@ -14,12 +14,14 @@
         "title": "Log in with Device ID + password",
         "description": "The same login as in the Proxon Control app: your appliance's Device ID and password.\n\nHome Assistant can talk to the unit directly in your home network (fast, works without internet) and use the Proxon server as a fallback. On the first connection a certificate is fetched once from the Proxon portal; the unit must have been online at least once since.",
         "data": {
+          "unit_name": "Name of the unit",
           "device_id": "Device ID",
           "password": "Password",
           "mode": "Connection",
           "local_host": "IP address of the unit (optional)"
         },
         "data_description": {
+          "unit_name": "Another unit is set up already. With its name this one gets a page of its own in the sidebar, e.g. Granny flat.",
           "mode": "Home network first: fastest, the Proxon server is only used when the unit can't be reached directly.",
           "local_host": "Leave empty to find the unit automatically. Enter its address if it isn't found (e.g. a different subnet or VLAN); a fixed address in the router helps."
         }
@@ -28,11 +30,13 @@
         "title": "Log in with Device ID + password (home network)",
         "description": "The same login as in the Proxon Control app: your appliance's Device ID and password.\n\nOn this system (for example a Raspberry Pi) Home Assistant talks to the unit directly in your home network – Nabto's library for the Proxon server isn't available here. A certificate is fetched once from the Proxon portal; the unit must have been online at least once since. Home Assistant and the unit must be in the same network.",
         "data": {
+          "unit_name": "Name of the unit",
           "device_id": "Device ID",
           "password": "Password",
           "local_host": "IP address of the unit (optional)"
         },
         "data_description": {
+          "unit_name": "Another unit is set up already. With its name this one gets a page of its own in the sidebar, e.g. Granny flat.",
           "local_host": "Leave empty to find the unit automatically. Enter its address if it isn't found (e.g. a different subnet or VLAN); a fixed address in the router helps."
         }
       },
@@ -50,11 +54,13 @@
         "title": "Proxon Bridge add-on",
         "description": "Address and port of the Proxon Bridge (port 8765 by default) – the add-on on this Home Assistant, or the bridge container on another computer (e.g. a NAS, for Home Assistant on a Raspberry Pi).",
         "data": {
+          "unit_name": "Name of the unit",
           "host": "Host",
           "port": "Port",
           "token": "Access key"
         },
         "data_description": {
+          "unit_name": "Another unit is set up already. With its name this one gets a page of its own in the sidebar, e.g. Granny flat.",
           "token": "Only if the bridge has an access key set (add-on option \"token\" or PROXON_TOKEN). Leave empty otherwise."
         }
       },
@@ -123,7 +129,9 @@
       "unknown": "Unexpected error, see the log.",
       "invalid_token": "The bridge rejected the access key. Enter the same key as in the bridge.",
       "refused_local": "The unit can be reached in the home network but refuses the connection. It may not know Home Assistant's certificate yet; that one is kept. Leave the unit online and try again later. With several Proxon units in the network, check that the IP address entered belongs to your own. The exact reason is in the Home Assistant log.",
-      "cannot_connect_local": "The unit didn't answer in the home network. Check that it is switched on and in the same network, or enter its IP address. Its first contact needs the internet once."
+      "cannot_connect_local": "The unit didn't answer in the home network. Check that it is switched on and in the same network, or enter its IP address. Its first contact needs the internet once.",
+      "name_missing": "Please enter a name with letters or digits.",
+      "name_taken": "Another unit already has this name."
     },
     "abort": {
       "already_configured": "This unit is already set up.",
@@ -1402,6 +1410,7 @@
         "title": "Proxon Control",
         "description": "How should Home Assistant reach the unit, and how often should it ask for its values? Over the home network short intervals are no problem; through Proxon's server, shorter times put more load on the connection.\n\nHot water as a store: choose the sensors for solar surplus and electricity price. Switch the use on and off and set the limits on the Proxon device page.\n\nThe look of the page \"Proxon\" is chosen on the page itself: Settings → Look.",
         "data": {
+          "unit_title": "Name of the unit",
           "mode": "Connection",
           "local_host": "IP address of the unit (optional)",
           "scan_interval": "Query interval (seconds)",
@@ -1422,6 +1431,7 @@
           "weather_entity": "Weather for the week ahead"
         },
         "data_description": {
+          "unit_title": "What the unit is called in the sidebar, in notices and in voice commands. Leave empty for the original name. The page's address and the entities stay the same.",
           "mode": "Home network first: fastest, the Proxon server is only used when the unit can't be reached directly.",
           "local_host": "Leave empty to find the unit automatically. Enter its address if it isn't found (e.g. a different subnet or VLAN); a fixed address in the router helps.",
           "scan_interval": "Between 5 and 3600 seconds. Default: 10.",
@@ -1442,6 +1452,10 @@
           "weather_entity": "The daily forecast for the expected power, heat and cost of the next 7 days. Empty: the first weather entity there is."
         }
       }
+    },
+    "error": {
+      "name_missing": "Please enter a name with letters or digits.",
+      "name_taken": "Another unit already has this name."
     }
   },
   "services": {
@@ -1776,23 +1790,23 @@
   },
   "issues": {
     "filter_change": {
-      "title": "Proxon: change the filter soon",
+      "title": "{unit}: change the filter soon",
       "description": "The unit's filters are due for a change in about {days} days. After changing them, reset the filter time on the unit or in the Proxon app; this notice then disappears by itself."
     },
     "unit_fault": {
-      "title": "Proxon: the unit reports a fault",
+      "title": "{unit}: the unit reports a fault",
       "description": "The unit reports a fault ({words}). Check the display of the unit or the Proxon app. This notice disappears by itself once the fault is gone."
     },
     "clock_drift": {
-      "title": "Proxon: The unit's clock is wrong",
+      "title": "{unit}: The unit's clock is wrong",
       "description": "The unit's clock is {direction}{minutes} minutes off Home Assistant's time. The weekly ventilation schedule runs on this clock. Please set the clock at the unit's control panel – neither the network nor the Proxon app can set it. A common cause: the switch to summer/winter time is turned off at the unit. This notice disappears by itself once the clock is right."
     },
     "compressor_cycling": {
-      "title": "Proxon: The compressor starts very often",
+      "title": "{unit}: The compressor starts very often",
       "description": "The compressor has started {starts} times today. An inverter heat pump normally runs long and steadily; switching on and off very often (short-cycling) wears the compressor. Possible causes: dirty filters, too little air flow, settings of the unit. Please keep an eye on it and ask the service if it continues. This notice disappears by itself the next day."
     },
     "legionella_risk": {
-      "title": "Proxon: hot water not at {temperature} °C for {days} days",
+      "title": "{unit}: hot water not at {temperature} °C for {days} days",
       "description": "The hot water hasn't reached {temperature} °C for {days} days, and no legionella protection is on. Heating the water to {temperature} °C regularly (about once a week) is recommended - all the more with a circulation pump, as lukewarm water in the circulation pipe favours legionella. Switch on \"Legionella protection with solar\" or the unit's own legionella function. The notice goes away by itself as soon as one of them is on or the water was hot enough. The check can be switched off on the \"Proxon\" page under Settings, Automations."
     },
     "dashboard_deprecated": {
@@ -1800,15 +1814,15 @@
       "description": "The dashboard at {url} comes from a version before 2.0. Since 2.0 the integration no longer creates or updates it: the page \"Proxon\" in the sidebar shows the unit, the hot water and every room and has all settings. Delete the dashboard under Settings → Dashboards; this notice goes away at the next start of Home Assistant."
     },
     "filter_overdue": {
-      "title": "Proxon: filter overdue",
+      "title": "{unit}: filter overdue",
       "description": "The unit reports that its filters are due. Without a change it switches itself off about 21 days after the reminder (users' experience), about {days} days from now. After the change reset the filter runtime at the unit or in the Proxon app; this notice then goes away by itself."
     },
     "unreachable": {
-      "title": "Proxon: the unit doesn't answer",
+      "title": "{unit}: the unit doesn't answer",
       "description": "{name} has not answered for {hours} h. Last error: {error}\n\nTo find out why: Settings → Devices & services → Proxon Control → ⋮ → Reconfigure → **Check the connection**. It checks the search in the home network, the certificate, the home network connection and the Proxon server one by one.\n\nIf the Proxon app doesn't work either, it is mostly the unit itself: switch it off for a few minutes (fuse), check its network cable or Wi-Fi and the router's device list.\n\nThe notice goes by itself as soon as the unit answers again."
     },
     "panel_not_warming": {
-      "title": "Proxon: heating panel without effect ({rooms})",
+      "title": "{unit}: heating panel without effect ({rooms})",
       "description": "The heating panel in {rooms} has been heating for more than {hours} hours, but the room doesn't get warmer. Possible causes: panel broken, fuse or relay, panel too weak for the room, a door or window open. The notice goes away by itself once the room gets warmer or the panel stops heating."
     }
   }

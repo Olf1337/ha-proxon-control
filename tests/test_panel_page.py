@@ -63,6 +63,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
                                  "card": str(P.FRONTEND_DIR / "proxon-card.js")}, default=str))
     result = await hass.async_add_executor_job(_browse, data, tmp_path)
 
+    own = {"config_entry_id": entry.entry_id}  # which unit the integration's actions mean
     for width, r in result.items():
         assert r["errors"] == [], f"{width}: errors in the page"
         assert r["overflow_home"] <= 0, f"{width}: the home page runs out sideways"
@@ -212,10 +213,10 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert po["part"] is None or po["part"][:3] == [["switch", "false", True], ["switch", "false", True], ["switch", "true", True]], f"{width}: some rooms on {po}"
         assert len(k["rooms"]) >= 2 and all(n and t.endswith("°") and below for n, t, below in k["rooms"]), f"{width}: kiosk rooms {k}"
         assert ["number", "set_value", "level"] in k["calls"] and any(c[2] == "rod" for c in k["calls"]) and k["normal"], f"{width}: kiosk buttons {k}"
-        assert k["qa"] == [["Kochen", "Sauna"], "Schnellaktionen", ["Kochen", "noch 12 min", "+15 min"], ["run_quick_action", {"action": 2}],
-                           ["stop_quick_action", {}], ["extend_quick_action", {"minutes": 15}], [False, False], True], f"{width}: kiosk quick actions {k}"
+        assert k["qa"] == [["Kochen", "Sauna"], "Schnellaktionen", ["Kochen", "noch 12 min", "+15 min"], ["run_quick_action", {**own, "action": 2}],
+                           ["stop_quick_action", own], ["extend_quick_action", {**own, "minutes": 15}], [False, False], True], f"{width}: kiosk quick actions {k}"
         assert k["qaTell"] == [["keine", "flos handy"], True, "mobile_app_flos_handy", False, "mobile_app_altes", True], f"{width}: phone message in the editor {k}"
-        assert k["qaHome"] == [["true", "false"], "+15 min", [["extend_quick_action", {"minutes": 15}]], [False, 0]], f"{width}: quick actions {k}"
+        assert k["qaHome"] == [["true", "false"], "+15 min", [["extend_quick_action", {**own, "minutes": 15}]], [False, 0]], f"{width}: quick actions {k}"
         assert k["tank"][0].startswith("translateY(") and any(c.isdigit() for c in k["tank"][1]) and k["tank"][2] and k["glow"] in (None, [True, False]), f"{width}: kiosk tank {k}"
         rod = r["rod"]
         assert rod and rod[0] is False and rod[1] == "3,60 kWh" and "2 Starts in 2,4 h" in rod[2] and "davon Boost 42 %" in rod[2], f"{width}: heater {rod}"
@@ -260,22 +261,22 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 30" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 31" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
         assert lm["mold"] and (lm["moldAlert"] or "").startswith("Schimmelgefahr ") and lm["moldGo"] == ["settings", True], f"{width}: mould {lm}"
         assert "ist 1 Einstellung anders" in (lm["outage"][0] or "") and "sind 2 Einstellungen anders" in (lm["outage"][1] or ""), f"{width}: outage {lm}"
-        assert lm["call"] == ["proxon_control", "set_room_limits", {"room": 0, "min_temp": 18, "max_temp": None}], f"{width}: limits {lm}"
+        assert lm["call"] == ["proxon_control", "set_room_limits", {**own, "room": 0, "min_temp": 18, "max_temp": None}], f"{width}: limits {lm}"
         assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
@@ -307,10 +308,18 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         qc = rc["quick"]
         assert qc["idle"] == [["Kochen", "30 min", "false"], ["Sauna", "", "false"]] and qc["head"] == "Schnellaktionen", f"{width}: quick card {qc}"
         assert qc["run"] == [["Kochen", "noch 12 min", "true"], ["Sauna", "", "false"]] and qc["more"] == [True, False], f"{width}: quick card runs {qc}"
-        assert qc["calls"] == [["run_quick_action", {"action": 2}], ["stop_quick_action", {}], ["extend_quick_action", {"minutes": 15}]], f"{width}: quick card {qc}"
+        assert qc["calls"] == [["run_quick_action", {**own, "action": 2}], ["stop_quick_action", own], ["extend_quick_action", {**own, "minutes": 15}]], f"{width}: quick card {qc}"
         assert qc["once"] == 1 and qc["quiet"] == 0 and qc["open"] == ["läuft", False] and qc["wide"] <= 0, f"{width}: quick card {qc}"
-        assert qc["one"] == [["Sauna", "", "false"]] and qc["oneCall"] == ["run_quick_action", {"action": 2}], f"{width}: quick card with one action {qc}"
+        assert qc["one"] == [["Sauna", "", "false"]] and qc["oneCall"] == ["run_quick_action", {**own, "action": 2}], f"{width}: quick card with one action {qc}"
         assert "nicht mehr" in qc["gone"] and "Keine Verbindung" in qc["off"] and qc["edit"] == [["b2"], False, ["Kochen", "Sauna"]], f"{width}: quick card {qc}"
+        un = c["units"]
+        assert un["names"] == ["Proxon", "Einliegerwohnung", "Proxon"] and un["paths"] == ["proxon", "proxon-einliegerwohnung"], f"{width}: cards of two units {un}"
+        assert un["call"] == ["run_quick_action", {"config_entry_id": "two", "action": 1}] and un["gone"], f"{width}: a card's actions mean its unit {un}"
+        assert un["edit"] == [[None, ["Anlage", "one", ["Proxon", "Einliegerwohnung"]]]] * 2, f"{width}: the unit in the card editors {un}"
+        pu = r["units"]
+        assert pu["one"] == [True, "proxon_control_layout"], f"{width}: one unit looks as before {pu}"
+        assert pu["two"] == [False, "Einliegerwohnung", "proxon_control_layout_two", "Bad", "Bad"], f"{width}: the second unit's page {pu}"
+        assert pu["sent"][0][2] == {"config_entry_id": "two"} and pu["sent"][1][2] == {"value": 1}, f"{width}: the page's actions mean its unit {pu}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"
         assert mo["head"].startswith("Dein ") and "Monatsrückblick" in mo["cover"], f"{width}: month cards {mo}"

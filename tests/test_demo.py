@@ -163,8 +163,9 @@ async def test_demo_setup_names_everything_demo(hass: HomeAssistant) -> None:
     await hass.services.async_call("number", "set_value", {"entity_id": level, "value": 3}, blocking=True)
     await hass.async_block_till_done()
     assert float(hass.states.get(level).state) == 3
-    # a second setup is refused: one Proxon entry
+    # a second demo is refused (a real unit beside it is not)
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    again = await hass.config_entries.flow.async_configure(again["flow_id"], {"next_step_id": "demo"})
     assert again["type"] is FlowResultType.ABORT
 
 

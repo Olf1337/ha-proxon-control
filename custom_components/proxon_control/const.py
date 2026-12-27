@@ -96,6 +96,7 @@ CONNECTION_BRIDGE = "bridge"
 # its entity ids (…proxon_demo_…) and their history never mix with a real unit's.
 CONNECTION_DEMO = "demo"
 DEMO_UNIQUE_ID = "demo"
+CONF_UNIT_NAME = "unit_name"  # a further unit's own name (the first has none and is "Proxon")
 DEMO_NAME = "Proxon Demo"
 
 DEFAULT_PORT = 8765

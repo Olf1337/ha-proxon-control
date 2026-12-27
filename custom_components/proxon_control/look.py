@@ -35,7 +35,7 @@ FIELDS = {"look": CONF_PANEL_LOOK, CONF_RELIEF_ACCENT: CONF_RELIEF_ACCENT,
           CONF_TILES_LAYOUT: CONF_TILES_LAYOUT, CONF_TILES_SIZE: CONF_TILES_SIZE, CONF_TILES_ACCENT: CONF_TILES_ACCENT}
 DEFAULTS = {CONF_PANEL_LOOK: DEFAULT_PANEL_LOOK, CONF_RELIEF_ACCENT: DEFAULT_RELIEF_ACCENT, **TILES_DEFAULTS}
 # a page still open from an older version may send a look that was replaced since: it gets the look that replaced it
-SCHEMA: dict[Any, Any] = {vol.Required("type"): COMMAND, **{
+SCHEMA: dict[Any, Any] = {vol.Required("type"): COMMAND, vol.Optional("entry_id"): str, **{
     vol.Optional(f): vol.In([*CHOICES[k], *RETIRED_LOOKS]) if k == CONF_PANEL_LOOK else vol.In(CHOICES[k]) for f, k in FIELDS.items()}}
 
 
@@ -64,6 +64,8 @@ async def ws_set_look(hass: HomeAssistant, connection: websocket_api.ActiveConne
     from .panel import async_update_look, look_config  # noqa: PLC0415 - panel imports the dashboard parts
 
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if "entry_id" in msg:
+        entries = [e for e in entries if e.entry_id == msg["entry_id"]]
     if not entries:
         connection.send_error(msg["id"], "not_loaded", "Proxon Control is not loaded")
         return

@@ -49,8 +49,8 @@ async def test_the_registered_page_carries_the_new_look(hass: HomeAssistant, dev
     class Panel:
         config = {"look": "soft", "tiles": {}, "_panel_custom": {"name": "proxon-panel"}}
 
-    hass.data["frontend_panels"] = {P.PANEL_PATH: Panel}
-    hass.data[P._OWNER] = entry.entry_id
+    hass.data["frontend_panels"] = {"proxon": Panel}
+    hass.data[P._PAGES] = {entry.entry_id: "proxon"}
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     assert (await client.receive_json())["success"]

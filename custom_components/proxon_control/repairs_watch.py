@@ -13,6 +13,7 @@ from homeassistant.helpers import issue_registry as ir
 from .const import DOMAIN
 from .panel_check import CHECK
 from .registers import ROOM_COUNT, room_name_from_unit, t300_fault_texts, unit_filter_due
+from .units import unit_title
 
 # same limit as the binary sensor "Filter change soon" (30 days)
 FILTER_WARN_HOURS = 30 * 24
@@ -53,12 +54,12 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
             ir.async_create_issue(
                 hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False,
                 severity=ir.IssueSeverity.ERROR if stop <= FILTER_SHUTDOWN_ERROR_DAYS else ir.IssueSeverity.WARNING,
-                translation_key="filter_overdue", translation_placeholders={"days": str(int(stop))},
+                translation_key="filter_overdue", translation_placeholders={"unit": unit_title(hass, entry), "days": str(int(stop))},
             )
         else:
             ir.async_create_issue(
                 hass, DOMAIN, filter_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-                translation_key="filter_change", translation_placeholders={"days": str(days)},
+                translation_key="filter_change", translation_placeholders={"unit": unit_title(hass, entry), "days": str(days)},
             )
     else:
         ir.async_delete_issue(hass, DOMAIN, filter_id)
@@ -67,7 +68,7 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
         ir.async_create_issue(
             hass, DOMAIN, fault_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.ERROR,
             translation_key="unit_fault",
-            translation_placeholders={"words": _fault_words(hass, data, faults)},
+            translation_placeholders={"unit": unit_title(hass, entry), "words": _fault_words(hass, data, faults)},
         )
     else:
         ir.async_delete_issue(hass, DOMAIN, fault_id)
@@ -76,7 +77,7 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
         ir.async_create_issue(
             hass, DOMAIN, clock_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
             translation_key="clock_drift",
-            translation_placeholders={"minutes": str(abs(int(drift))), "direction": "+" if drift > 0 else "-"},
+            translation_placeholders={"unit": unit_title(hass, entry), "minutes": str(abs(int(drift))), "direction": "+" if drift > 0 else "-"},
         )
     else:
         ir.async_delete_issue(hass, DOMAIN, clock_id)
@@ -84,7 +85,7 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
     if isinstance(starts, (int, float)) and starts >= CYCLING_STARTS_PER_DAY:
         ir.async_create_issue(
             hass, DOMAIN, cycling_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="compressor_cycling", translation_placeholders={"starts": str(int(starts))},
+            translation_key="compressor_cycling", translation_placeholders={"unit": unit_title(hass, entry), "starts": str(int(starts))},
         )
     elif isinstance(starts, (int, float)):
         ir.async_delete_issue(hass, DOMAIN, cycling_id)
@@ -93,7 +94,7 @@ def update_issues(hass: HomeAssistant, entry: ConfigEntry, data: dict | None) ->
     if stuck:
         ir.async_create_issue(
             hass, DOMAIN, panel_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="panel_not_warming", translation_placeholders={"rooms": ", ".join(stuck), "hours": str(int(CHECK.total_seconds() // 3600))},
+            translation_key="panel_not_warming", translation_placeholders={"unit": unit_title(hass, entry), "rooms": ", ".join(stuck), "hours": str(int(CHECK.total_seconds() // 3600))},
         )
     else:
         ir.async_delete_issue(hass, DOMAIN, panel_id)
@@ -113,7 +114,7 @@ def note_reachable(hass: HomeAssistant, entry: ConfigEntry, now: datetime, error
         ir.async_create_issue(
             hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False, severity=ir.IssueSeverity.WARNING,
             translation_key="unreachable",
-            translation_placeholders={"name": entry.title, "hours": str(int((now - first) / timedelta(hours=1))), "error": error[:300]},
+            translation_placeholders={"unit": unit_title(hass, entry), "name": entry.title, "hours": str(int((now - first) / timedelta(hours=1))), "error": error[:300]},
         )
 
 

@@ -49,6 +49,7 @@ from .const import (
     CONF_SHOWER_TEMP,
     CONF_SURPLUS_SENSOR,
     CONF_TOKEN,
+    CONF_UNIT_NAME,
     CONF_UPPER_FLOOR,
     CONF_WATER_HEATER_POWER,
     CONF_WATER_PUMP_POWER,
@@ -77,6 +78,7 @@ from .const import (
 from .demo_reset import async_clear_demo, kept_options
 from .entity import guess_floor, house_rooms, room_name
 from .nabto import library_supported
+from .units import cleaned, name_error, several, title_error, unit_title, usual_title
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -87,12 +89,24 @@ def mode_selector() -> SelectSelector:
     return SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST, translation_key=CONF_MODE))
 
 
+UNIT_TITLE = "unit_title"  # field of the "Configure" dialog: kept as the entry's title, not as an option
+
+
 class ProxonOptionsFlow(OptionsFlowWithReload):
     """"Configure" dialog: how often the unit is asked for its values, and whether Home Assistant may change anything."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             data: dict[str, Any] = {CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
+            title = None
+            if self._renamable:
+                title = cleaned(user_input.get(UNIT_TITLE))
+                if not title:  # empty: the first name again
+                    title = usual_title(self.config_entry)
+                elif title == unit_title(self.hass, self.config_entry):
+                    title = None
+                elif wrong := title_error(self.hass, title, self.config_entry):
+                    return self._form(user_input, {UNIT_TITLE: wrong})
             if user_input.get(CONF_READ_ONLY):
                 data[CONF_READ_ONLY] = True
             for key in (CONF_SURPLUS_SENSOR, CONF_PRICE_SENSOR):
@@ -133,6 +147,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                     data[CONF_MODE] = mode
                 if host != (setup.get(CONF_LOCAL_HOST) or ""):
                     data[CONF_LOCAL_HOST] = host
+            if title:
+                self.hass.config_entries.async_update_entry(self.config_entry, title=title)
             return self.async_create_entry(data=data)
         return self._form()
 
@@ -153,8 +169,10 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                     options=[SelectOptionDict(value=i, label=name) for i, name in rooms.items()], multiple=True,
                     mode=SelectSelectorMode.LIST,
                 ))
+        name: dict[Any, Any] = {vol.Optional(UNIT_TITLE): str} if self._renamable else {}
         schema = vol.Schema(
             {
+                **name,
                 **connection,
                 # read only: show all values, never change anything on the unit
                 vol.Optional(CONF_READ_ONLY, default=False): BooleanSelector(),
@@ -196,12 +214,18 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
         )
         current = {**self.config_entry.data, **self.config_entry.options}
         current.pop(CONF_PASSWORD, None)
+        current[UNIT_TITLE] = unit_title(self.hass, self.config_entry)
         for key, floor in ((CONF_UPPER_FLOOR, 1), (CONF_BASEMENT, -1)):
             if rooms and key not in current:
                 current[key] = self._guess(rooms, floor)
         if user_input:
             current.update(user_input)
         return self.async_show_form(step_id="init", data_schema=self.add_suggested_values_to_schema(schema, current), errors=errors)
+
+    @property
+    def _renamable(self) -> bool:
+        """The only unit is simply "Proxon"; names matter with several (or once one was given at the setup)."""
+        return several(self.hass) or bool(self.config_entry.data.get(CONF_UNIT_NAME))
 
     def _rooms(self) -> dict[str, str]:
         """Room number -> name of the rooms with a thermostat (empty while the integration isn't loaded)."""
@@ -236,7 +260,12 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(DEMO_UNIQUE_ID)
         self._abort_if_unique_id_configured()
         if user_input is not None:
-            return self.async_create_entry(title=DEMO_NAME, data={CONF_CONNECTION: CONNECTION_DEMO})
+            data = {CONF_CONNECTION: CONNECTION_DEMO}
+            if self._others():  # beside a real unit: with a name, so its page doesn't take the address /proxon
+                if name_error(self.hass, DEMO_NAME):
+                    return self.async_abort(reason="already_configured")
+                data[CONF_UNIT_NAME] = DEMO_NAME
+            return self.async_create_entry(title=DEMO_NAME, data=data)
         return self.async_show_form(step_id="demo", data_schema=vol.Schema({}))
 
     async def _test(self, api: HybridApi | BridgeApi, local_only: bool = False) -> str | None:
@@ -290,20 +319,30 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             if demo is None:
                 await self.async_set_unique_id(device.lower())
                 self._abort_if_unique_id_configured()
+            elif any(e.unique_id == device.lower() for e in self._others()):
+                return self.async_abort(reason="already_configured")
+            named, wrong = self._named(user_input)
+            if wrong:
+                return self._direct_form(user_input, {CONF_UNIT_NAME: wrong})
             api = self._login_api(device, user_input[CONF_PASSWORD], mode, host)
             err = await self._test(api, local_only=api.cloud is None)
             if err is None:
-                data = {CONF_CONNECTION: CONNECTION_DIRECT, CONF_DEVICE_ID: device, CONF_PASSWORD: user_input[CONF_PASSWORD], CONF_MODE: mode}
+                data = {CONF_CONNECTION: CONNECTION_DIRECT, CONF_DEVICE_ID: device, CONF_PASSWORD: user_input[CONF_PASSWORD], CONF_MODE: mode, **named}
+                title = named.get(CONF_UNIT_NAME) or f"Proxon {device}"
                 if host:
                     data[CONF_LOCAL_HOST] = host
                 if demo is not None:
-                    return await self._async_leave_demo(demo, device.lower(), f"Proxon {device}", data)
-                return self.async_create_entry(title=f"Proxon {device}", data=data)
+                    return await self._async_leave_demo(demo, device.lower(), title, data)
+                return self.async_create_entry(title=title, data=data)
             if err in ("cannot_connect", "cannot_connect_local", "refused_local"):
                 self._tried = user_input
                 return await self._checked("login_failed", api, device)
             errors["base"] = err
-        fields: dict[Any, Any] = {vol.Required(CONF_DEVICE_ID): str, vol.Required(CONF_PASSWORD): str}
+        return self._direct_form(user_input, errors)
+
+    def _direct_form(self, user_input: dict[str, Any] | None, errors: dict[str, str]) -> ConfigFlowResult:
+        cloud_possible = library_supported()
+        fields: dict[Any, Any] = {**self._name_field(), vol.Required(CONF_DEVICE_ID): str, vol.Required(CONF_PASSWORD): str}
         if cloud_possible:
             fields[vol.Required(CONF_MODE, default=DEFAULT_MODE)] = mode_selector()
         fields[vol.Optional(CONF_LOCAL_HOST)] = str
@@ -323,20 +362,29 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
             host, port = user_input[CONF_HOST].strip(), user_input[CONF_PORT]
             token = (user_input.get(CONF_TOKEN) or "").strip()
             demo = self._demo_entry()
+            unique_id = f"bridge-{host}-{port}".lower()
             if demo is None:
-                await self.async_set_unique_id(f"bridge-{host}-{port}".lower())
+                await self.async_set_unique_id(unique_id)
                 self._abort_if_unique_id_configured()
-            err = await self._test(BridgeApi(host, port, token))
-            if err is None:
-                data = {CONF_CONNECTION: CONNECTION_BRIDGE, CONF_HOST: host, CONF_PORT: port}
+            elif any(e.unique_id == unique_id for e in self._others()):
+                return self.async_abort(reason="already_configured")
+            named, wrong = self._named(user_input)
+            err = None if wrong else await self._test(BridgeApi(host, port, token))
+            if wrong:
+                errors[CONF_UNIT_NAME] = wrong
+            elif err is None:
+                data = {CONF_CONNECTION: CONNECTION_BRIDGE, CONF_HOST: host, CONF_PORT: port, **named}
+                title = named.get(CONF_UNIT_NAME) or "Proxon (Bridge)"
                 if token:
                     data[CONF_TOKEN] = token
                 if demo is not None:
-                    return await self._async_leave_demo(demo, f"bridge-{host}-{port}".lower(), "Proxon (Bridge)", data)
-                return self.async_create_entry(title="Proxon (Bridge)", data=data)
-            errors["base"] = err
+                    return await self._async_leave_demo(demo, unique_id, title, data)
+                return self.async_create_entry(title=title, data=data)
+            else:
+                errors["base"] = err
         schema = vol.Schema(
             {
+                **self._name_field(),
                 vol.Required(CONF_HOST, default="homeassistant.local"): str,
                 vol.Required(CONF_PORT, default=DEFAULT_PORT): int,
                 vol.Optional(CONF_TOKEN, default=""): str,
@@ -421,6 +469,8 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
                 data = {CONF_CONNECTION: CONNECTION_BRIDGE, CONF_HOST: host, CONF_PORT: port}
                 if token:
                     data[CONF_TOKEN] = token
+                if name := entry.data.get(CONF_UNIT_NAME):
+                    data[CONF_UNIT_NAME] = name
                 return self.async_update_reload_and_abort(entry, unique_id=unique_id, data=data)
             errors["base"] = err
         schema = vol.Schema(
@@ -433,6 +483,22 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
         suggested = user_input or {CONF_HOST: entry.data.get(CONF_HOST), CONF_PORT: entry.data.get(CONF_PORT, DEFAULT_PORT),
                                    CONF_TOKEN: entry.data.get(CONF_TOKEN, "")}
         return self.async_show_form(step_id="reconfigure_bridge", data_schema=self.add_suggested_values_to_schema(schema, suggested), errors=errors)
+
+    def _others(self) -> list[ConfigEntry]:
+        """The units already set up (without the one this flow changes)."""
+        own = self._get_reconfigure_entry().entry_id if self.source == SOURCE_RECONFIGURE else None
+        return [e for e in self._async_current_entries(include_ignore=False) if e.entry_id != own]
+
+    def _name_field(self) -> dict[Any, Any]:
+        """A further unit needs a name: its page, devices and notices carry it."""
+        return {vol.Required(CONF_UNIT_NAME): str} if self._others() else {}
+
+    def _named(self, user_input: dict[str, Any]) -> tuple[dict[str, str], str | None]:
+        """The name to store (nothing for the only unit), or what is wrong with it."""
+        if not self._others():
+            return {}, None
+        name = cleaned(user_input.get(CONF_UNIT_NAME))
+        return {CONF_UNIT_NAME: name}, name_error(self.hass, name, self._demo_entry())
 
     def _demo_entry(self) -> ConfigEntry | None:
         """The demo being switched to a real unit (this flow is its "Reconfigure"), else None."""

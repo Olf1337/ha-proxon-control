@@ -15,12 +15,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_BASEMENT,
-    CONF_CONNECTION,
     CONF_DEVICE_ID,
     CONF_UPPER_FLOOR,
-    CONNECTION_DEMO,
     DEFAULT_ROOM_NAMES,
-    DEMO_NAME,
     DOMAIN,
     MANUFACTURER,
     MODEL,
@@ -28,6 +25,7 @@ from .const import (
 )
 from .coordinator import ProxonCoordinator
 from .registers import ROOM_COUNT, room_connected, room_name_from_unit, room_target
+from .units import unit_name
 
 # room names that usually lie upstairs (the default until the floors are chosen in the options)
 _UPPER = re.compile(r"schlaf|kind|eltern|ankleide|ober|dach|oben|\bog\b|\bdg\b|bed|kid|child|nursery|upstairs|upper|attic|loft", re.I)
@@ -69,11 +67,6 @@ def room_floors(options: Mapping[str, Any], data: dict, rooms: Iterable[int]) ->
         down = str(i) in basement if basement is not None else guess == -1
         out.append(1 if up else -1 if down else 0)
     return out
-
-
-def unit_name(entry: ConfigEntry) -> str:
-    """The appliance's device name, the start of every entity id: \"Proxon\", or \"Proxon Demo\" for the simulated unit."""
-    return DEMO_NAME if entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO else "Proxon"
 
 
 def base_id(coordinator: ProxonCoordinator) -> str:

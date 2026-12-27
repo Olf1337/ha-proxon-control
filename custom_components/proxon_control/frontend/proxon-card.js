@@ -1,7 +1,7 @@
 // Proxon Control: cards for your own dashboards: the unit ("custom:proxon-card"), one room ("custom:proxon-room-card"),
 // all rooms ("custom:proxon-rooms-card"), the hot water ("custom:proxon-water-card"), energy ("custom:proxon-energy-card")
 // and the quick actions ("custom:proxon-quick-card"). Loaded on every page of Home Assistant by the integration, so it needs no resource and no download of its own. It reads the unit's entity IDs and the chosen look from
-// the "Proxon" page's configuration (hass.panels.proxon), and changes things only through the entities' normal actions.
+// the unit's "Proxon" page (cardPage: of several units the one chosen in the card, else the first), and changes things only through the entities' normal actions.
 // Every update writes only what changed (no jumping on phones).
 
 const CARD_TEXT = {
@@ -18,7 +18,7 @@ const CARD_TEXT = {
     energy: { name: "Proxon Energie", desc: "Strom und Wärme von heute, COP und die letzten sieben Tage.", head: "Energie heute", power: "Strom", hot: "davon Warmwasser {v}", heat: "Wärme", cop: "COP Wärmepumpe", days: "Strom der letzten sieben Tage", none: "Die Anlage meldet keinen Stromverbrauch.", title: "Name (leer: Energie heute)" },
     quick: { name: "Proxon Schnellaktionen", desc: "Deine Schnellaktionen als Knöpfe, mit Restzeit und +15 min.", head: "Schnellaktionen", none: "Noch keine Schnellaktion. Anlegen auf der Proxon-Seite unter Einstellungen, Schnellaktionen.", gone: "Diese Schnellaktionen gibt es nicht mehr. Bitte im Karten-Editor neu wählen.",
       left: "noch {n} min", on: "läuft", min: "{n} min", more: "+15 min", longer: "{a} 15 Minuten verlängern", end: "{a} beenden", start: "{a} starten", pick: "Aktionen (keine gewählt: alle)", title: "Name (leer: Schnellaktionen)" },
-    e: { size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
+    e: { unit: "Anlage", size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
   },
   en: {
     name: "Proxon", desc: "The unit at a glance: operation, temperatures, fan level and hot water. A tap opens the Proxon page.",
@@ -33,7 +33,7 @@ const CARD_TEXT = {
     energy: { name: "Proxon energy", desc: "Today's electricity and heat, COP and the last seven days.", head: "Energy today", power: "Electricity", hot: "hot water {v}", heat: "Heat", cop: "COP heat pump", days: "Electricity of the last seven days", none: "The unit reports no electricity use.", title: "Name (empty: Energy today)" },
     quick: { name: "Proxon quick actions", desc: "Your quick actions as buttons, with the time left and +15 min.", head: "Quick actions", none: "No quick action yet. Add one on the Proxon page under Settings, Quick actions.", gone: "These quick actions no longer exist. Choose again in the card's editor.",
       left: "{n} min left", on: "running", min: "{n} min", more: "+15 min", longer: "Extend {a} by 15 minutes", end: "End {a}", start: "Start {a}", pick: "Actions (none chosen: all)", title: "Name (empty: Quick actions)" },
-    e: { size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
+    e: { unit: "Unit", size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
   },
 };
 
@@ -58,6 +58,10 @@ function cardFont(base) {
   st.textContent = `@font-face { font-family: "Antonio"; font-weight: 400 700; font-display: swap; src: url("${base}/fonts/antonio-latin.woff2") format("woff2"); }`;
   document.head.appendChild(st);
 }
+// the pages of the units, the first unit's first; a card shows the unit chosen in it (by its entry id), else the first
+const cardPages = hass => Object.entries((hass || {}).panels || {}).filter(([k, p]) => /^proxon(-|$)/.test(k) && p && p.config && p.config.entities).map(([k, p]) => ({ ...p, url_path: k }))
+  .sort((a, b) => (b.url_path === "proxon") - (a.url_path === "proxon") || a.url_path.localeCompare(b.url_path));
+const cardPage = (hass, cfg) => { const all = cardPages(hass), unit = (cfg || {}).unit; return unit ? all.find(p => p.config.entry_id === unit) : all[0]; };
 const cardFill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ""));
 const cardSet = (el, prop, v) => { if (el && el[prop] !== v) el[prop] = v; };
 const cardAttr = (el, a, v) => { if (!el) return; const s = v === false || v === null || v === undefined ? null : String(v === true ? "" : v);
@@ -96,7 +100,7 @@ class ProxonCard extends HTMLElement {
   getCardSize() { return this._cfg.size === "compact" ? 2 : 5; }
   getGridOptions() { return this._cfg.size === "compact" ? { columns: 6, rows: 2, min_columns: 4 } : { columns: 12, rows: 5, min_columns: 6 }; }
 
-  get _page() { return ((this._hass && this._hass.panels) || {}).proxon; }
+  get _page() { return cardPage(this._hass, this._cfg); }
   _id(k) { return (((this._page || {}).config || {}).entities || {})[k]; }
   _st(k) { const e = this._id(k); return e ? this._hass.states[e] : undefined; }
   _num(k) { const s = this._st(k), v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; }
@@ -119,7 +123,7 @@ class ProxonCard extends HTMLElement {
     const tiles = show.map(k => `<button class="tile" data-k="${CARD_VALUES[k][0]}"><span class="tl">${t[CARD_VALUES[k][1]]}</span><b class="tv" data-v="${k}">–</b></button>`).join("");
     const rows = show.map(k => `<button class="row" data-k="${CARD_VALUES[k][0]}"><span>${t[CARD_VALUES[k][1]]}</span><b data-v="${k}">–</b></button>`).join("");
     this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style><ha-card>${!this._page ? `<div class="miss">${t.noPage}</div>` : `
-      <div class="head"><button class="name" id="open" aria-label="${t.open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg>${t.name}</button>
+      <div class="head"><button class="name" id="open" aria-label="${t.open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg><span id="u-name"></span></button>
         <span class="chip" id="chip"><i id="dot"></i><span id="chip-t">–</span></span></div>
       <div class="notice" id="notice" hidden></div>
       ${compact ? `<div class="rows">${rows}${hasWater ? `<button class="row" id="w-row"><span>${t.water}</span><b id="w-short">–</b></button>` : ""}</div>` : `
@@ -138,7 +142,8 @@ class ProxonCard extends HTMLElement {
 
   // the look, light or dark and the colour, as chosen for the page "Proxon"
   _paint() {
-    const c = this._page.config || {}, look = c.look === "tiles" || c.look === "desk" ? c.look : "soft", dark = !!(this._hass.themes && this._hass.themes.darkMode);
+    const c = this._page.config || {}, el = this.shadowRoot.getElementById("u-name"); if (el) cardSet(el, "textContent", cardPages(this._hass).length > 1 && c.unit ? c.unit : this.t.name);
+    const look = c.look === "tiles" || c.look === "desk" ? c.look : "soft", dark = !!(this._hass.themes && this._hass.themes.darkMode);
     const relief = CARD_RELIEF[c.accent] || CARD_RELIEF.green;
     const color = (look === "soft" ? relief : CARD_ACCENT[look === "desk" ? "desk" : (c.tiles || {}).accent] || CARD_ACCENT.amber)[dark ? 1 : 0];
     for (const [k, v] of [["--px-accent", color], ["--px-cap-ink", relief[dark ? 3 : 2]]]) if (this.style.getPropertyValue(k) !== v) this.style.setProperty(k, v);
@@ -185,7 +190,7 @@ class ProxonCard extends HTMLElement {
   }
 
   _more(key) { const id = this._id(key); if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
-  _go() { history.pushState(null, "", "/proxon"); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
+  _go() { history.pushState(null, "", `/${(this._page || {}).url_path || "proxon"}`); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
   _level(n) {
     if (n === this._num("Luefterstufe")) return;
     this._pending = { n, at: Date.now() }; this._render();
@@ -230,7 +235,7 @@ class ProxonRoomCard extends ProxonStepCard {
   static getStubConfig(hass) { return { room: (cardRooms(hass)[0] || {}).n ?? 1 }; }
   getCardSize() { return 3; }
   getGridOptions() { return { columns: 6, rows: "auto", min_columns: 4 }; }
-  get _n() { return this._cfg.room ?? (cardRooms(this._hass)[0] || {}).n; }
+  get _n() { return this._cfg.room ?? (cardRooms(this._hass, this._cfg)[0] || {}).n; }
 
   _render() {
     if (!this._hass) return;
@@ -256,7 +261,7 @@ class ProxonRoomCard extends ProxonStepCard {
   _draw() {
     const t = this.t, $ = id => this.shadowRoot.getElementById(id), c = this._st(`NBE${this._n}Thermostat`), a = c.attributes, g = this._target();
     const heat = !!g && (this._st(`NBE${this._n}Waermeelement`) || {}).state === "heating", at = g && this._clock(`NBE${this._n}WarmUm`);
-    cardSet($("r-name"), "textContent", this._cfg.name || cardRoomName(this._hass, this._n));
+    cardSet($("r-name"), "textContent", this._cfg.name || cardRoomName(this._hass, this._n, this._cfg));
     cardRoll($("r-t"), g && Number.isFinite(a.current_temperature) ? `${this._fmt(a.current_temperature, 1)}°` : "–");
     cardSet($("r-l"), "textContent", at ? cardFill(t.room.at, { t: at }) : t.room.target);
     cardAttr($("r-fl"), "hidden", !heat); cardAttr(this, "heat", heat);
@@ -273,14 +278,14 @@ class ProxonRoomsCard extends ProxonCard {
   getGridOptions() { return { columns: "full", rows: "auto", min_columns: 6 }; }
   _render() {
     if (!this._hass) return;
-    const t = this.t, want = String(this._cfg.floor ?? "all"), rooms = cardRooms(this._hass).filter(r => this._st(`NBE${r.n}Thermostat`) && (want === "all" || String(r.floor) === want));
+    const t = this.t, want = String(this._cfg.floor ?? "all"), rooms = cardRooms(this._hass, this._cfg).filter(r => this._st(`NBE${r.n}Thermostat`) && (want === "all" || String(r.floor) === want));
     const floors = ["0", "1", "-1"].filter(f => rooms.some(r => String(r.floor) === f)), sig = JSON.stringify([!!this._page, rooms, this._hass.language]);
     if (sig !== this._sig) {
       this._sig = sig;
       this.shadowRoot.innerHTML = `<style>${CARD_CSS}</style>${!rooms.length ? `<ha-card><div class="miss">${this._page ? t.rooms.none : t.noPage}</div></ha-card>`
         : floors.map(f => `${floors.length > 1 ? `<h3 class="rs-h">${t.rooms.floors[f]}</h3>` : ""}<div class="rs-g" data-f="${f}"></div>`).join("")}`;
       this._cards = rooms.map(r => {
-        const e = document.createElement("proxon-room-card"); e.setConfig({ room: r.n });
+        const e = document.createElement("proxon-room-card"); e.setConfig({ room: r.n, ...(this._cfg.unit ? { unit: this._cfg.unit } : {}) });
         this.shadowRoot.querySelector(`[data-f="${r.floor}"]`).append(e); return e;
       });
     }
@@ -366,7 +371,7 @@ class ProxonEnergyCard extends ProxonCard {
   }
 
   _load() {  // the six days before today, once an hour
-    const now = new Date(), key = `${now.toDateString()}${now.getHours()}`;
+    const now = new Date(), key = `${now.toDateString()}${now.getHours()}${this._cfg.unit || ""}`;
     if (this._key === key || !this._hass.callWS || Date.now() < (this._retry || 0)) return;
     this._key = key;
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6), ids = CARD_ENERGY.map(k => this._id(k)).filter(Boolean);
@@ -401,7 +406,7 @@ class ProxonEnergyCard extends ProxonCard {
 }
 
 // the quick actions as buttons, all or the chosen ones (by their id, so a renamed or moved one stays); a tap on the running one ends it
-const cardQuick = hass => { const id = ((((hass || {}).panels || {}).proxon || {}).config || {}).entities || {}, a = ((hass.states[id.Schnellaktion] || {}).attributes || {}).actions; return Array.isArray(a) ? a : []; };
+const cardQuick = (hass, cfg) => { const id = ((cardPage(hass, cfg) || {}).config || {}).entities || {}, a = ((hass.states[id.Schnellaktion] || {}).attributes || {}).actions; return Array.isArray(a) ? a : []; };
 class ProxonQuickCard extends ProxonCard {
   static getConfigElement() { return document.createElement("proxon-quick-card-editor"); }
   static getStubConfig() { return {}; }
@@ -411,7 +416,7 @@ class ProxonQuickCard extends ProxonCard {
 
   _render() {
     if (!this._hass) return;
-    const t = this.t, q = t.quick, st = this._st("Schnellaktion"), all = cardQuick(this._hass), only = Array.isArray(this._cfg.actions) && this._cfg.actions.length ? this._cfg.actions : null;
+    const t = this.t, q = t.quick, st = this._st("Schnellaktion"), all = cardQuick(this._hass, this._cfg), only = Array.isArray(this._cfg.actions) && this._cfg.actions.length ? this._cfg.actions : null;
     const list = only ? all.filter(a => only.includes(a.id)) : all;
     const state = !this._page ? "page" : !st || st.state === "unavailable" ? "off" : !all.length ? "none" : !list.length ? "gone" : "ok";
     const sig = [state, this._hass.language, JSON.stringify(list.map(a => [a.id, a.name, a.minutes]))].join("|");
@@ -439,7 +444,7 @@ class ProxonQuickCard extends ProxonCard {
   }
 
   _tap(b, id) {
-    const all = cardQuick(this._hass), i = all.findIndex(a => a.id === id); if (i < 0) return;
+    const all = cardQuick(this._hass, this._cfg), i = all.findIndex(a => a.id === id); if (i < 0) return;
     if (((this._st("Schnellaktion") || {}).attributes || {}).index === i) this._send(b, "stop_quick_action", {}); else this._send(b, "run_quick_action", { action: i + 1 });
   }
   // a second tap waits until the unit took the first (Home Assistant itself says when something failed)
@@ -447,14 +452,20 @@ class ProxonQuickCard extends ProxonCard {
     if (this._busy) return;
     this._busy = true; cardAttr(b, "aria-busy", "true");
     const done = () => { this._busy = false; cardAttr(b, "aria-busy", null); };
-    this._hass.callService("proxon_control", action, data).then(done, done);
+    this._hass.callService("proxon_control", action, { ...(((this._page || {}).config || {}).entry_id ? { config_entry_id: this._page.config.entry_id } : {}), ...data }).then(done, done);
   }
 }
 
-const cardRooms = hass => (((((hass || {}).panels || {}).proxon || {}).config || {}).rooms) || [];
-const cardRoomName = (hass, n) => {
-  const id = ((((hass.panels || {}).proxon || {}).config || {}).entities || {})[`NBE${n}Thermostat`];
-  return (((hass.states[id] || {}).attributes || {}).friendly_name || `NBE${n}`).replace(/^Proxon\s+(Demo\s+)?/, "");
+const cardRooms = (hass, cfg) => ((cardPage(hass, cfg) || {}).config || {}).rooms || [];
+const cardRoomName = (hass, n, cfg) => {
+  const c = (cardPage(hass, cfg) || {}).config || {}, id = (c.entities || {})[`NBE${n}Thermostat`];
+  const full = ((hass.states[id] || {}).attributes || {}).friendly_name || `NBE${n}`, own = [c.unit, c.device_name, c.name].find(u => u && full.startsWith(`${u} `));
+  return own ? full.slice(own.length + 1) : full.replace(/^Proxon\s+(Demo\s+)?/, "");
+};
+// "Unit" in a card's editor, only where there are several
+const cardUnitField = (hass, cfg) => {
+  const all = cardPages(hass); if (all.length < 2 && !(cfg || {}).unit) return { schema: [], data: {} };
+  return { data: { unit: (cfg || {}).unit || all[0].config.entry_id }, schema: [{ name: "unit", selector: { select: { mode: "dropdown", options: all.map(p => ({ value: p.config.entry_id, label: p.config.unit || p.title })) } } }] };
 };
 // the editor of a card: form(hass, t, config) gives { schema, labels, data }; clean() turns the form's values into the config
 const cardEditor = (form, clean = c => c) => class extends HTMLElement {
@@ -466,26 +477,28 @@ const cardEditor = (form, clean = c => c) => class extends HTMLElement {
       this._form = document.createElement("ha-form");
       this._form.addEventListener("value-changed", e => {
         const next = clean({ ...this._cfg, ...e.detail.value }); if (!next.name) delete next.name;
+        if (this._cfg.unit && next.unit !== this._cfg.unit) delete next.actions;  // the other unit has its own
         this._cfg = next; this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: next }, bubbles: true, composed: true }));
       });
       this.appendChild(this._form);
     }
     const f = form(this._hass, CARD_TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"], this._cfg);
-    this._form.hass = this._hass; this._form.schema = f.schema; this._form.computeLabel = x => f.labels[x.name]; this._form.data = f.data;
+    const u = cardUnitField(this._hass, this._cfg), e = CARD_TEXT[(this._hass.language || "en").startsWith("de") ? "de" : "en"].e;
+    this._form.hass = this._hass; this._form.schema = [...u.schema, ...f.schema]; this._form.computeLabel = x => (x.name === "unit" ? e.unit : f.labels[x.name]); this._form.data = { ...u.data, ...f.data };
   }
 };
 const ProxonRoomCardEditor = cardEditor((hass, t, c) => ({ labels: { room: t.room.pick, name: t.room.title }, data: { ...c, room: String(c.room ?? "") },
-  schema: [{ name: "room", required: true, selector: { select: { mode: "dropdown", options: cardRooms(hass).map(r => ({ value: String(r.n), label: cardRoomName(hass, r.n) })) } } }, { name: "name", selector: { text: {} } }] }),
+  schema: [{ name: "room", required: true, selector: { select: { mode: "dropdown", options: cardRooms(hass, c).map(r => ({ value: String(r.n), label: cardRoomName(hass, r.n, c) })) } } }, { name: "name", selector: { text: {} } }] }),
 c => ({ ...c, room: Number(c.room) }));
 const ProxonRoomsCardEditor = cardEditor((hass, t, c) => ({ labels: { floor: t.rooms.pick }, data: { ...c, floor: String(c.floor ?? "all") },
   schema: [{ name: "floor", required: true, selector: { select: { mode: "dropdown", options: [{ value: "all", label: t.rooms.all },
-    ...["0", "1", "-1"].filter(f => cardRooms(hass).some(r => String(r.floor) === f)).map(f => ({ value: f, label: t.rooms.floors[f] }))] } } }] }));
+    ...["0", "1", "-1"].filter(f => cardRooms(hass, c).some(r => String(r.floor) === f)).map(f => ({ value: f, label: t.rooms.floors[f] }))] } } }] }));
 const ProxonWaterCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.hot.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
 
 const ProxonEnergyCardEditor = cardEditor((hass, t, c) => ({ labels: { name: t.energy.title }, data: c, schema: [{ name: "name", selector: { text: {} } }] }));
 
 const ProxonQuickCardEditor = cardEditor((hass, t, c) => ({ labels: { actions: t.quick.pick, name: t.quick.title }, data: { ...c, actions: c.actions || [] },
-  schema: [{ name: "actions", selector: { select: { multiple: true, mode: "list", options: cardQuick(hass).map(a => ({ value: a.id, label: a.name })) } } }, { name: "name", selector: { text: {} } }] }),
+  schema: [{ name: "actions", selector: { select: { multiple: true, mode: "list", options: cardQuick(hass, c).map(a => ({ value: a.id, label: a.name })) } } }, { name: "name", selector: { text: {} } }] }),
 c => { const next = { ...c }; if (!(next.actions || []).length) delete next.actions; return next; });
 
 const CARD_CSS = `
@@ -671,13 +684,15 @@ class ProxonCardEditor extends HTMLElement {
     }
     const opts = Object.keys(CARD_VALUES).map(k => ({ value: k, label: t[CARD_VALUES[k][1]] }));
     this._form.hass = this._hass;
+    const u = cardUnitField(this._hass, this._cfg);
     this._form.schema = [
+      ...u.schema,
       { name: "size", selector: { select: { mode: "box", options: [{ value: "normal", label: t.e.normal }, { value: "compact", label: t.e.compact }] } } },
       { name: "show", selector: { select: { multiple: true, mode: "list", options: opts } } },
       { name: "fan", selector: { boolean: {} } }, { name: "water", selector: { boolean: {} } },
     ];
     this._form.computeLabel = s => t.e[s.name] || s.name;
-    this._form.data = { fan: true, water: true, ...this._cfg };
+    this._form.data = { fan: true, water: true, ...u.data, ...this._cfg };
   }
 }
 

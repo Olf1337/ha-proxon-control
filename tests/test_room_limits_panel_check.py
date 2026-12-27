@@ -48,7 +48,7 @@ async def test_panel_sensor_and_repair_notice(hass: HomeAssistant, device) -> No
     assert hass.states.get(eid(hass, "binary_sensor", "NBE0HeiztNicht")).state == "off"
     update_issues(hass, entry, {"NBE1HeiztNicht": 1.0, "NBE1name": "Bad"})
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"panel_not_warming_{entry.entry_id}")
-    assert issue is not None and issue.translation_placeholders == {"rooms": "Bad", "hours": "3"}
+    assert issue is not None and issue.translation_placeholders == {"unit": "Proxon", "rooms": "Bad", "hours": "3"}
     update_issues(hass, entry, {"NBE1HeiztNicht": 0.0})
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"panel_not_warming_{entry.entry_id}") is None
 

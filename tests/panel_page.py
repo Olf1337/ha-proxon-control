@@ -737,6 +737,14 @@ def check(page, data: dict) -> dict:
         out.part = sw ? [set(0), set(1), set(rooms.length), rooms.length] : null; P.hass = hs;
         return out; }""")
     # the review of all pages: a history keeps out of the house check, warnings count in the state, another language loads anew
+    r["units"] = js("""() => {
+        const P = window.panel, hs = P._hass, was = P._config, path = P._panelPath, el = P.shadowRoot.getElementById('h-unit'), out = { one: [el.hidden, P._layoutKey] };
+        const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
+        const sent = [], h = { ...hs, panels: pages, callService: (d, s, x) => { sent.push([d, s, x]); return Promise.resolve(); } };
+        P.panel = { url_path: 'proxon-einliegerwohnung', ...pages['proxon-einliegerwohnung'] }; P.hass = h; P._render && P._render();
+        out.two = [el.hidden, el.textContent, P._layoutKey, P._short('Einliegerwohnung Bad'), P._short('Proxon Bad')];
+        P.call('proxon_control', 'stop_quick_action', {}); P.call('number', 'set_value', { value: 1 }); out.sent = sent;
+        P.panel = { url_path: path, config: was }; P.hass = hs; P._render && P._render(); return out; }""")
     r["review"] = js("""async () => {
         const P = window.panel, R = P.shadowRoot, q = id => R.getElementById(id), hs = P._hass, out = {}, wait = ms => new Promise(z => setTimeout(z, ms));
         const tab = P._current, before = q('hs-sub').textContent; P._history(P.id('T7Abluft'), null); await wait(100);
@@ -1265,6 +1273,16 @@ def check_card(page, data: dict) -> dict:
       const ed = customElements.get('proxon-rooms-card').getConfigElement(); ed.setConfig({ floor: 'all' }); ed.hass = hass;
       let got = null; ed.addEventListener('config-changed', e => { got = e.detail.config; });
       ed.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: { floor: '1' } } })); wa.edit = !!got && got.floor === '1';
+      // two units: a card shows the chosen one, its actions and its link mean that one, without a choice the first; the choice in the editors
+      const own = { ...config, entry_id: 'one', unit: 'Proxon' }, flat = { ...config, entry_id: 'two', unit: 'Einliegerwohnung' };
+      const both = { ...quick(null, null), panels: { 'proxon-einliegerwohnung': { config: flat }, proxon: { config: own } } }, un = res.units = {};
+      const pair = [{}, { unit: 'two' }].map(c => { const e = mk(c); e.hass = both; return e; });
+      un.names = [...pair, big].map(e => e.shadowRoot.getElementById('u-name').textContent); un.paths = pair.map(e => e._page.url_path); pair.forEach(e => e.remove());
+      const q2 = document.createElement('proxon-quick-card'); q2.setConfig({ unit: 'two' }); q2.hass = both; document.body.appendChild(q2);
+      sent.length = 0; q2.shadowRoot.querySelector('.q-b').click(); await nap(5); un.call = sent[0]; q2.setConfig({ unit: 'gone' }); un.gone = !!q2.shadowRoot.querySelector('.miss'); q2.remove();
+      un.edit = ['proxon-card', 'proxon-water-card'].map(n => [hass, both].map(h => {
+        const e = customElements.get(n).getConfigElement(); e.setConfig({}); e.hass = h; const f = e.firstChild, x = f.schema.find(y => y.name === 'unit');
+        return x ? [f.computeLabel(x), f.data.unit, x.selector.select.options.map(o => o.label)] : null; }));
       [big, small, lost].forEach(e => e.remove());
       return res; }""", [data["config"]])
 

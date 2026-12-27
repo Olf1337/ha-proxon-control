@@ -21,6 +21,7 @@ from homeassistant.util import dt as dt_util
 
 from . import rod as ROD
 from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, CONF_WEEKLY_REPORT, DOMAIN
+from .units import with_unit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -257,6 +258,7 @@ class MonthlyReport:
         return True
 
     async def _notify(self, title: str, message: str, kind: str) -> None:
+        title = with_unit(self.hass, self.entry, title)
         persistent_notification.async_create(self.hass, message, title, f"{DOMAIN}_{kind}_{self.entry.entry_id}")
         if target := self.entry.options.get(CONF_REPORT_NOTIFY):
             try:

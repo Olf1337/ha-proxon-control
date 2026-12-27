@@ -118,7 +118,7 @@ async def test_counters_and_runtime_sensors(hass: HomeAssistant, device) -> None
     coordinator.async_set_updated_data({**coordinator.data, "KompressorStartsHeute": 31.0})
     await hass.async_block_till_done()
     issue = issues.async_get_issue(DOMAIN, f"compressor_cycling_{entry.entry_id}")
-    assert issue and issue.translation_placeholders == {"starts": "31"}
+    assert issue and issue.translation_placeholders == {"unit": "Proxon", "starts": "31"}
 
 
 # ---------------- night setback ----------------

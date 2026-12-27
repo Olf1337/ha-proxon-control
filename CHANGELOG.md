@@ -10,7 +10,16 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Each history shows only what concerns its value; marks close together become one with their number
 - List "What happened that day" below the chart; point at or tap a mark to find its entry
 - The values under the pointer in the histories now match its position exactly in Relief
+- **Two units in one Home Assistant** (granny flat, semi-detached house): add another one under Devices & services, Proxon Control and give it a name
+  - Each unit has a page of its own in the sidebar, with its own look and arrangement
+  - Rename: under Configure of the unit, "Name of the unit", or with ⋮, Rename
+  - Dashboard cards: choose the unit in the editor (shown only with several)
+  - Voice commands: without a name the first unit is meant, otherwise "... in the granny flat"
+  - Notices and reports name the unit
+  - Your own automations with Proxon actions: with two units, choose the one you mean
+  - With one unit everything stays as it was
 - Several Proxon units in one network (granny flat, semi-detached house): the search tries all and uses the one that accepts your login; so far it took the first (issue 17)
+- An open Proxon page no longer goes blank when the integration loads again, e.g. after a change under Configure
 - Connection check: says when several units answer; another unit no longer costs you a working certificate
 - History window: shows the current value again; it was written into the house check after a visit to the review
 - State line and health check: warnings such as mould risk, a heating panel without effect or a stuck bypass now count, no "All good" beside them
@@ -414,8 +423,17 @@ nobody home).
 - Jeder Verlauf zeigt nur, was seinen Wert betrifft; Markierungen dicht beieinander werden eine mit Anzahl
 - Liste „Was an dem Tag war“ unter dem Diagramm; auf eine Markierung zeigen oder tippen, dann ist ihr Eintrag hervorgehoben
 - Die Werte unter dem Mauszeiger passen in den Verläufen von Relief jetzt genau zur Stelle
+- **Zwei Anlagen in einem Home Assistant** (Einliegerwohnung, Doppelhaus): unter Geräte & Dienste, Proxon Control einfach eine weitere hinzufügen und ihr einen Namen geben
+  - Jede Anlage hat eine eigene Seite in der Seitenleiste, mit eigenem Aussehen und eigener Anordnung
+  - Umbenennen: bei der Anlage unter Konfigurieren, „Name der Anlage“, oder über ⋮, Umbenennen
+  - Dashboard-Karten: im Editor die Anlage wählen (nur bei mehreren sichtbar)
+  - Sprachbefehle: ohne Namen ist die erste Anlage gemeint, sonst „… in der Einliegerwohnung“
+  - Meldungen und Berichte nennen die Anlage
+  - Eigene Automationen mit Proxon-Aktionen: bei zwei Anlagen die gemeinte auswählen
+  - Mit einer Anlage bleibt alles wie bisher
 - Mehrere Proxon-Anlagen im selben Netz (Einliegerwohnung, Doppelhaus): Die Suche probiert alle und nimmt die, die deine Zugangsdaten annimmt; bisher nahm sie die erste (Issue 17)
 - Verbindungsprüfung: zeigt, wenn mehrere Anlagen antworten; ein funktionierendes Zertifikat geht durch eine fremde Anlage nicht mehr verloren
+- Eine offene Proxon-Seite wird nicht mehr leer, wenn die Integration neu lädt, z. B. nach einer Änderung unter Konfigurieren
 - Verlaufsfenster: zeigt den aktuellen Wert wieder; nach einem Besuch im Rückblick landete er im Haus-Check
 - Statuszeile und Gesundheitscheck: Warnungen wie Schimmelgefahr, ein Wärmeelement ohne Wirkung oder ein klemmender Bypass zählen mit, daneben steht nicht mehr „Alles in Ordnung“
 - Demo: Kosten des Heizstabs nur für den Strom, den er gebraucht hat

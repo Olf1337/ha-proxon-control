@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from . import energy as E
 from . import legionella as L
 from .const import CONF_FEED_IN_NEGATIVE, CONF_FIXED_PRICE, CONF_PRICE_SENSOR, CONF_SURPLUS_SENSOR, DOMAIN
+from .units import unit_title
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -370,7 +371,7 @@ class LegionellaFeature:
         else:
             ir.async_create_issue(m.hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False,
                                   severity=ir.IssueSeverity.WARNING, translation_key="legionella_risk",
-                                  translation_placeholders={"days": str(days), "temperature": f"{L.TEMP:g}"})
+                                  translation_placeholders={"unit": unit_title(m.hass, m.entry), "days": str(days), "temperature": f"{L.TEMP:g}"})
 
     async def _start(self, now: datetime, source: str) -> None:
         m = self._manager

@@ -213,7 +213,7 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 - **Heimnetz:** überall, auch Raspberry Pi. UDP-Port 5570 zur Anlage.
 - **Proxon-Server (Ausweichweg):** nur Linux x86-64 (auch Home Assistant OS auf Intel/AMD) und macOS mit Apple-Chip –
   dafür lädt die Integration Nabtos Bibliothek einmalig nach (mit Prüfsumme). Raspberry Pi: nur Heimnetz.
-- Eine Anlage pro Home Assistant.
+- Mehrere Anlagen in einem Home Assistant: die weitere über *Integration hinzufügen* einrichten und benennen, sie bekommt eine eigene Seite. Neu, bisher nur mit simulierten Anlagen getestet.
 
 ## Qualität
 

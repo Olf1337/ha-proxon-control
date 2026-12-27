@@ -465,6 +465,7 @@
   "tiles_layout",
   "tiles_size",
   "token",
+  "unit_name",
   "upper_floor_rooms",
   "weather_entity",
   "weekly_report"

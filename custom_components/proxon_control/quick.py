@@ -31,6 +31,7 @@ from .boost_timer import BOOST, BoostTimer
 from .change_log import differs
 from .const import CONF_QUICK_ACTIONS, DOMAIN
 from .registers import MODE_COMFORT, room_target, room_write
+from .units import with_unit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -228,7 +229,7 @@ class QuickActions:
         self._save()
         t = TELL["de" if (self.hass.config.language or "").startswith("de") else "en"]
         self._send(target, {
-            "title": t["title"].format(name=run["name"]), "message": t["text"].format(time=dt_util.as_local(end).strftime("%H:%M")),
+            "title": with_unit(self.hass, self.coordinator.entry, t["title"].format(name=run["name"])), "message": t["text"].format(time=dt_util.as_local(end).strftime("%H:%M")),
             # ttl and priority: Android delivers it at once, also to a phone lying asleep
             "data": {"tag": self._tag, "ttl": 0, "priority": "high",
                      "actions": [{"action": f"PROXON_MORE_{run['token']}", "title": t["more"]}, {"action": f"PROXON_END_{run['token']}", "title": t["end"]}]}})

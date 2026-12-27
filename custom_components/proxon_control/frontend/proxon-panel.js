@@ -101,6 +101,7 @@ const TEXT = {
         quicktell: ["Nachricht vor dem Ende", "Auf Wunsch meldet sich dein Handy 3 Minuten bevor eine Schnellaktion endet. In der Nachricht kannst du verlängern oder gleich beenden. Hier je Aktion einstellen."],
         legcheck: ["Legionellen-Prüfung abschaltbar", "Die Meldung, wenn das Warmwasser eine Woche nicht 60 °C erreicht hat, lässt sich hier ausschalten."],
         marks: ["Markierungen in den Verläufen", "Im Verlauf eines Raums und in allen anderen Verläufen steht jetzt, was an dem Tag war: verstellte Werte, Warmwasserladungen, Störungen, Filterwechsel. Raum antippen und nach unten blättern."],
+        units: ["Zwei Anlagen in einem Home Assistant", "Für Einliegerwohnung oder Doppelhaus: Eine zweite Anlage bekommt eine eigene Seite in der Seitenleiste. Hinzufügen unter Einstellungen, Geräte & Dienste, Proxon Control."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -392,6 +393,7 @@ const TEXT = {
         quicktell: ["Message before the end", "If you like, your phone tells you 3 minutes before a quick action ends. Extend it or end it right from the message. Set it here for each action."],
         legcheck: ["Legionella check can be switched off", "The notice when the hot water hasn't reached 60 °C for a week can be switched off here."],
         marks: ["Marks in the histories", "The history of a room and all other histories now show what happened that day: changed settings, hot water charges, faults, filter changes. Tap a room and scroll down."],
+        units: ["Two units in one Home Assistant", "For a granny flat or a semi-detached house: a second unit gets a page of its own in the sidebar. Add it under Settings, Devices & services, Proxon Control."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -832,7 +834,8 @@ button { font: inherit; color: inherit; }
 .page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; container: page / inline-size;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.head h1 { font: 700 var(--fs-2xl)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; }
+.head h1 { font: 700 var(--fs-2xl)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.h-unit { font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--line); }
 .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--surface-solid); color: var(--fg); box-shadow: 0 1px 3px var(--shade-12); }
@@ -2277,7 +2280,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2324,11 +2327,11 @@ class ProxonPanel extends HTMLElement {
     this._tilt(this.attachShadow({ mode: "open" })); this._glide(this.shadowRoot);
     this._built = false; this._rooms = new Map(); this._fnCards = new Map(); this._pending = new Map();
   }
-  set panel(p) { this._config = (p && p.config) || {}; this._checkBuild(this._config.build); if (this._hass) this._update(); }
+  set panel(p) { this._panelPath = (p && p.url_path) || "proxon"; this._config = (p && p.config) || {}; this._checkBuild(this._config.build); if (this._hass) this._update(); }
   set narrow(n) { this._narrow = n; if (this._built) setHidden(this.$("menu"), !n); }
   set hass(h) {
     this._hass = h;
-    const pc = (h && h.panels && h.panels.proxon) || null; if (pc && pc.config) this._checkBuild(pc.config.build);
+    const pc = (h && h.panels && h.panels[this._panelPath || "proxon"]) || null; if (pc && pc.config) this._checkBuild(pc.config.build);
     if (!this._built) { this._build(); this._lang = this.t; }
     else if (this.t !== this._lang) { this._lang = this.t; this._langReload(); }
     this._update();
@@ -2364,6 +2367,12 @@ class ProxonPanel extends HTMLElement {
   // ---------- helpers ----------
   $(id) { return this.shadowRoot.getElementById(id); }
   id(key) { return ((this._config || {}).entities || {})[key]; }
+  // several units in this Home Assistant: each has its own page (/proxon, /proxon-...), its name then stands in the head
+  get _several() { return Object.keys((this._hass && this._hass.panels) || {}).filter(p => /^proxon(-|$)/.test(p) && ((this._hass.panels[p] || {}).config || {}).entities).length > 1; }
+  // the integration's own actions say which unit is meant
+  _own(data) { const e = (this._config || {}).entry_id; return e ? { config_entry_id: e, ...(data || {}) } : data || {}; }
+  // an entity's name without the unit's in front of it
+  _short(name) { const c = this._config || {}, own = [c.unit, c.device_name, c.name].find(u => u && name.startsWith(`${u} `)); return own ? name.slice(own.length + 1) : name.replace(/^Proxon\s+(Demo\s+)?/, ""); }
   st(key) { const e = this.id(key); return e ? this._hass.states[e] : undefined; }
   num(key) { const s = this.st(key); const v = s ? parseFloat(s.state) : NaN; return Number.isFinite(v) ? v : null; }
   // a duration in hours, whatever unit the user (or Home Assistant's suggestion, e.g. days) shows the sensor in
@@ -2380,7 +2389,7 @@ class ProxonPanel extends HTMLElement {
   // an action of an entity; a failure (e.g. "solar surplus needs a sensor") is shown in the page's own toast, like its
   // other hints, instead of Home Assistant's; the caller only puts its view back
   call(domain, service, data) {
-    return this._hass.callService(domain, service, data, undefined, false).catch(async err => {
+    return this._hass.callService(domain, service, domain === "proxon_control" ? this._own(data) : data, undefined, false).catch(async err => {
       this._toast(await this._errorText(err, domain, service), null);
       throw err;
     });
@@ -2405,7 +2414,7 @@ class ProxonPanel extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
       <div class="page">
         <header class="head">
-          <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span></h1>
+          <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span><span class="h-unit" id="h-unit" hidden></span></h1>
           <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>${t.review}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
           <button class="chip soft pill-btn edit-btn" id="edit-btn" aria-pressed="false">${PENCIL}${t.edit}</button>
         </header>
@@ -2783,6 +2792,7 @@ class ProxonPanel extends HTMLElement {
 
   // ---------- the unit not answering: say so, with the time of its last answer, instead of showing old values silently ----------
   _updateOffline() {
+    const unit = (this._several && this._config.unit) || ""; setHidden(this.$("h-unit"), !unit); setText(this.$("h-unit"), unit);  // which of several units this is
     setHidden(this.$("demo"), !(this._config || {}).demo);  // the simulated unit: said above everything
     const t = this.t, last = this.st("LetzteAbfrage"), at = last ? Date.parse(last.state) : NaN;
     const gone = (this.st("T7Abluft") || {}).state === "unavailable";  // the readings fail: the unit's values are unavailable
@@ -2915,19 +2925,21 @@ class ProxonPanel extends HTMLElement {
       this.$("fav-picks").addEventListener("click", e => { const b = e.target.closest(".fav-pick"); if (b) { this._toggleLayout("favs", b.dataset.k); draw(); } });
     }, draw);
   }
-  _layoutCache() { return `proxon-layout-${(this._hass.user && this._hass.user.id) || "default"}`; }
+  // each unit's page has its own arrangement; the page /proxon keeps the one saved before there were several
+  get _layoutKey() { const c = this._config || {}; return (this._panelPath || "proxon") === "proxon" || !c.entry_id ? LAYOUT_KEY : `${LAYOUT_KEY}_${c.entry_id}`; }
+  _layoutCache() { return `proxon-layout-${(this._hass.user && this._hass.user.id) || "default"}${this._layoutKey.slice(LAYOUT_KEY.length)}`; }
   async _loadLayout() {
     try { const c = localStorage.getItem(this._layoutCache()); if (c) this._layout = normLayout(JSON.parse(c)); } catch (_) { /* no storage */ }
     this._applyLayout();
     try {
-      const r = await this._hass.callWS({ type: "frontend/get_user_data", key: LAYOUT_KEY });
+      const r = await this._hass.callWS({ type: "frontend/get_user_data", key: this._layoutKey });
       if (r && r.value) { this._layout = normLayout(r.value); this._cacheLayout(); this._applyLayout(); }
     } catch (_) { /* no connection: this browser's copy */ }
   }
   _cacheLayout() { try { localStorage.setItem(this._layoutCache(), JSON.stringify(this._layout)); } catch (_) { /* no storage */ } }
   _setLayout(L) {
     this._layout = normLayout(L); this._applyLayout(); this._cacheLayout();
-    Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: LAYOUT_KEY, value: this._layout })).catch(() => {});
+    Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: this._layoutKey, value: this._layout })).catch(() => {});
   }
   _toggleLayout(list, v) {
     const L = normLayout(this._layout);
@@ -2963,7 +2975,7 @@ class ProxonPanel extends HTMLElement {
     if (!this.hasAttribute("kiosk") || !this._hass) return;
     const K = this.t.kiosk, t = this.t, now = new Date(), lang = this._hass.language || undefined;
     setText(this.$("k-time"), now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }));
-    setText(this.$("k-date"), now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" }));
+    setText(this.$("k-date"), `${now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" })}${this._several && this._config.unit ? `, ${this._config.unit}` : ""}`);
     const dim = this._kNight() && !(this._kWake > Date.now());  // a tap lifts the dimming for a minute, the page stays dark
     if (this.hasAttribute("dim") !== dim) this.toggleAttribute("dim", dim);
     this._setDark();
@@ -3586,7 +3598,7 @@ class ProxonPanel extends HTMLElement {
     const pend = this._pending.get(n);
     if (pend && (Math.abs(a.temperature - pend.v) < 0.01 || Date.now() - pend.at > 8000)) this._pending.delete(n);
     return {
-      name: (a.friendly_name || `NBE${n}`).replace(/^Proxon\s+(Demo\s+)?/, ""), temp: a.current_temperature, target: this._pending.has(n) ? this._pending.get(n).v : a.temperature,
+      name: this._short(a.friendly_name || `NBE${n}`), temp: a.current_temperature, target: this._pending.has(n) ? this._pending.get(n).v : a.temperature,
       min: a.min_temp, max: a.max_temp, step: a.target_temp_step || 0.5, mode: c.state, available: c.state !== "unavailable",
       element: el ? el.state : c.state === "heat" ? "ready" : "off", entity: c.entity_id,
     };
@@ -4127,7 +4139,7 @@ class ProxonPanel extends HTMLElement {
   }
   async _addEnergyDash() {
     let res;
-    try { res = await this._hass.callService("proxon_control", "add_to_energy_dashboard", {}, undefined, false, true); }
+    try { res = await this._hass.callService("proxon_control", "add_to_energy_dashboard", this._own(), undefined, false, true); }
     catch (err) { this._toast(await this._errorText(err, "proxon_control", "add_to_energy_dashboard"), null); return; }
     const r = (res && res.response) || {}, E = this.t.edash;
     this._toast(r.added ? fill(E.done, { n: r.added }) : E.there, null);
@@ -4417,7 +4429,7 @@ class ProxonPanel extends HTMLElement {
     if (m) return fill(C.room, { r: (this._room(+m[1]) || {}).name || m[1] });
     if (item === "schedule") return C.schedule;
     const d = /^schedule(\d)$/.exec(item); if (d) return fill(C.scheduleDay, { d: this.t.days[+d[1]] });
-    const st = this.st(item); return C.names[item] || this.t.s[item] || (st ? (st.attributes.friendly_name || item).replace(/^Proxon\s+(Demo\s+)?/, "") : item);
+    const st = this.st(item); return C.names[item] || this.t.s[item] || (st ? this._short(st.attributes.friendly_name || item) : item);
   }
   _setVal(item, v) {
     const C = this.t.ch;
@@ -4902,7 +4914,7 @@ class ProxonPanel extends HTMLElement {
   // backing up the days (action export_data) and playing a backup back (import_data); admins only
   async _dataExport() {
     let res;
-    try { res = await this._hass.callService("proxon_control", "export_data", {}, undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "export_data"), null); return; }
+    try { res = await this._hass.callService("proxon_control", "export_data", this._own(), undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "export_data"), null); return; }
     const data = res && res.response; if (!data) return;
     await this._shareOrSave(new Blob([JSON.stringify(data)], { type: "application/json" }), `proxon-daten-${new Date().toISOString().slice(0, 10)}.json`);
   }
@@ -4910,7 +4922,7 @@ class ProxonPanel extends HTMLElement {
     const D = this.t.data; let data;
     try { data = JSON.parse(await file.text()); } catch (_) { this._toast(D.bad, null); return; }
     let res;
-    try { res = await this._hass.callService("proxon_control", "import_data", { data }, undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "import_data"), null); return; }
+    try { res = await this._hass.callService("proxon_control", "import_data", this._own({ data }), undefined, false, true); } catch (err) { this._toast(await this._errorText(err, "proxon_control", "import_data"), null); return; }
     const r = (res && res.response) || {};
     this._toast(fill(D.done, { n: r.heat_days ?? 0, c: r.comfort_days ?? 0 }), null);
   }
@@ -5109,7 +5121,7 @@ class ProxonPanel extends HTMLElement {
   }
 
   // ---------- settings: grouped like iOS settings, every row an entity of this unit ----------
-  _label(key) { const s = this.st(key); return esc(this.t.s[key] || (s ? (s.attributes.friendly_name || key).replace(/^Proxon\s+(Demo\s+)?/, "") : key)); }
+  _label(key) { const s = this.st(key); return esc(this.t.s[key] || (s ? this._short(s.attributes.friendly_name || key) : key)); }
   _buildSettings() {
     this._settingsBuilt = true; this._settingCtl = [];
     const t = this.t, has = k => !!this.id(k);
@@ -5339,7 +5351,7 @@ class ProxonPanel extends HTMLElement {
     const next = { ...before, tiles };
     if (key === "look") next.look = value; else if (key === "relief_accent") next.accent = value; else tiles[key.slice(6)] = value;
     this._config = next; this._update(); this._drawLook();  // shown at once; the integration keeps it for everyone
-    this._hass.callWS({ type: "proxon_control/look", [key]: value })
+    this._hass.callWS({ type: "proxon_control/look", ...((this._config || {}).entry_id ? { entry_id: this._config.entry_id } : {}), [key]: value })
       .then(saved => { this._config = { ...this._config, ...saved }; this._update(); this._drawLook(); })
       .catch(err => { this._config = before; this._update(); this._drawLook(); this._toast(fill(this.t.failed, { a: (err && err.message) || "?" }), null); });
   }
@@ -6168,7 +6180,7 @@ class ProxonPanel extends HTMLElement {
     if (!st) return;
     const binary = id.startsWith("binary_sensor.") || id.startsWith("switch.");
     if (!binary && !Number.isFinite(parseFloat(st.state)) && !["unavailable", "unknown"].includes(st.state)) { this.moreInfo(id); return; }
-    const h = this.t.hist, name = String(st.attributes.friendly_name || id).replace(/^Proxon( Demo)?\s+/i, "");
+    const h = this.t.hist, name = this._short(String(st.attributes.friendly_name || id));
     this._hs = { id, binary, day: 0, data: null };
     this._openSheet(`<h3>${esc(name)}</h3><p class="sub" id="hist-sub"></p>${this._hsHtml(id, name)}
       <button class="link" id="hs-ha">${h.ha}</button>`, from, () => {
@@ -6759,7 +6771,7 @@ class ProxonPanel extends HTMLElement {
       if (d === "binary_sensor") return "state";
       return ["button", "image"].includes(d) ? null : "set";
     };
-    const name = k => (this._hass.states[ents[k]].attributes.friendly_name || k).replace(/^Proxon\s+(Demo\s+)?/, "");
+    const name = k => this._short(this._hass.states[ents[k]].attributes.friendly_name || k);
     const groups = ["temp", "meas", "state", "set"].map(g => [g, keys.filter(k => group(k) === g).sort((a, b) => name(a).localeCompare(name(b)))]).filter(([, l]) => l.length);
     const device = (this._config || {}).device_id;
     this._openSheet(`<h3>${kind === "water" ? t.water : t.unit}</h3><p class="sub">${t.more}</p>

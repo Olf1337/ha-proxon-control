@@ -206,7 +206,7 @@ Electricity price, polling interval, sensors for solar and price: *Configure*. P
 - **Home network:** works everywhere, including Raspberry Pi. UDP port 5570 to the unit.
 - **Proxon server (fallback):** only Linux x86-64 (including Home Assistant OS on Intel/AMD) and macOS on Apple silicon – for it the
   integration downloads Nabto's library once (with checksum). Raspberry Pi: home network only.
-- One unit per Home Assistant.
+- Several units in one Home Assistant: set up the further one with *Add integration* and name it, it gets a page of its own. New, so far tested with simulated units only.
 
 ## Quality
 

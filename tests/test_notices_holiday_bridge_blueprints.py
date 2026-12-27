@@ -34,7 +34,7 @@ def writes(device) -> list[tuple[int, int, int]]:
 async def test_filter_notice_comes_and_goes(hass: HomeAssistant, device) -> None:
     entry = await setup(hass)  # 120 h filter time left
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"filter_change_{entry.entry_id}")
-    assert issue is not None and issue.translation_placeholders == {"days": "5"}
+    assert issue is not None and issue.translation_placeholders == {"unit": "Proxon", "days": "5"}
     coordinator = entry.runtime_data
     coordinator.async_set_updated_data({**coordinator.data, "FilterRestStunden": 2000.0})
     await hass.async_block_till_done()

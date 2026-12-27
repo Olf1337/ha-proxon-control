@@ -20,6 +20,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_REPORT_NOTIFY, DOMAIN
+from .units import is_main, with_unit
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -176,9 +177,11 @@ class Milestones:
         lang = self.hass.config.language or "en"
         t = TEXT["de" if lang.startswith("de") else "en"]
         text = f"{label(m, lang)}\n\n{t['more']}"
-        persistent_notification.async_create(self.hass, text, t["title"], f"{DOMAIN}_milestone_{m['id']}")
+        title = with_unit(self.hass, self.entry, t["title"])
+        own = "" if is_main(self.hass, self.entry) else f"_{self.entry.entry_id}"
+        persistent_notification.async_create(self.hass, text, title, f"{DOMAIN}_milestone_{m['id']}{own}")
         if target := self.entry.options.get(CONF_REPORT_NOTIFY):
             try:
-                await self.hass.services.async_call("notify", str(target), {"title": t["title"], "message": label(m, lang)}, blocking=True)
+                await self.hass.services.async_call("notify", str(target), {"title": title, "message": label(m, lang)}, blocking=True)
             except Exception as err:  # noqa: BLE001 - a broken phone target must not stop the milestones
                 _LOGGER.warning("Milestone not sent to notify.%s: %s", target, err)

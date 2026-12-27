@@ -79,7 +79,7 @@ async def test_filter_shutdown_countdown(hass: HomeAssistant, device) -> None:
         await hass.async_block_till_done()
         assert float(hass.states.get(eid(hass, "sensor", "FilterAbschaltungTage")).state) == left
         issue = issues.async_get_issue("proxon_control", f"filter_change_{entry.entry_id}")
-        assert (issue.translation_key, issue.severity, issue.translation_placeholders) == ("filter_overdue", severity, {"days": str(left)})
+        assert (issue.translation_key, issue.severity, issue.translation_placeholders) == ("filter_overdue", severity, {"unit": "Proxon", "days": str(left)})
     # far over: never below 0
     set_raw(device, LaufzeitFilter=(6 * R.HOURS_PER_MONTH + 40 * 24) // 2)
     await entry.runtime_data.async_refresh()

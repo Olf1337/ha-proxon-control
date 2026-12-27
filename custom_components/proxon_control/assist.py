@@ -21,6 +21,7 @@ from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.setup import ATTR_COMPONENT
 
 from .entity import entity_ids
+from .units import is_main, several, unit_entries, unit_title
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,6 +76,9 @@ QUICK_SENTENCES: dict[str, dict[str, list[str]]] = {
 }
 QUICK_BOTH = {"on": ["start [the] {n}"], "off": ["stop [the] {n}"], "more": []}
 QUICK_TAKEN = {"partymodus", "party mode"}  # have sentences of their own
+
+# with several units: "... in der Einliegerwohnung" ({u}: the unit's name) means that one, without a name the main one
+UNIT_SUFFIX = {"de": " (in|im|für|bei|von|vom) [der|dem|die|das|den] {u}", "en": " (in|at|for|of) [the] {u}"}
 
 ANSWERS: dict[str, dict[str, str]] = {
     "de": {
@@ -267,12 +271,32 @@ class Assist:
         return self.say["week"].format(k=self._fmt(sum(d.get("power") or 0 for d in days)), d=name, m=self._fmt(top.get("power") or 0, 1))
 
 
+def spoken(name: str) -> str:
+    """A name as it is said, without characters that mean something in a sentence template."""
+    return " ".join(re.sub(r"[^\w\s'+&-]", " ", name.lower()).split())
+
+
+def for_unit(hass: HomeAssistant, entry: ConfigEntry, lang: str, sentences: list[str]) -> list[str]:
+    """The sentences that mean this unit. The main one is meant without a name; any other only when it is named - every
+    matching sentence is carried out, so the same sentence for two units would switch both."""
+    if not several(hass):
+        return sentences
+    named = [s + UNIT_SUFFIX[lang].replace("{u}", spoken(unit_title(hass, entry))) for s in sentences]
+    return [*sentences, *named] if is_main(hass, entry) else named
+
+
+def names_another(hass: HomeAssistant, entry: ConfigEntry, said: str) -> bool:
+    """Whether a sentence with a free part ("level ...") names another unit in it."""
+    words = f" {spoken(said)} "
+    return any(f" {spoken(unit_title(hass, e))} " in words for e in unit_entries(hass) if e.entry_id != entry.entry_id)
+
+
 def quick_sentences(actions: list[dict[str, Any]], own: str) -> list[tuple[str, str, str, list[str]]]:
     """(language, kind, action id, sentences) for each quick action; `own`: Home Assistant's language. Characters that mean
     something in a sentence template are left out of the names; the second of two equal names has no sentences."""
     out, seen = [], set(QUICK_TAKEN)
     for a in actions:
-        name = " ".join(re.sub(r"[^\w\s'+&-]", " ", str(a["name"]).lower()).split())
+        name = spoken(str(a["name"]))
         if not re.search(r"\w", name) or name in seen:
             continue
         seen.add(name)
@@ -306,13 +330,15 @@ def async_setup_assist(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE
             async def respond(_user_input: Any, result: Any) -> str | None:
                 ents = getattr(result, "entities", None) or {}
                 slots = {name: str(getattr(ent, "value", "") or getattr(ent, "text", "")) for name, ent in ents.items()}
+                if "level" in slots and names_another(hass, entry, slots["level"]):
+                    return None  # the other unit answers
                 return await Assist(hass, entry, lang).answer(kind, slots)
             return respond
 
         try:  # both languages: the answer in the language of the question
             for lang, kinds in SENTENCES.items():
                 for kind, sentences in kinds.items():
-                    removers.append(manager.register_trigger(sentences, make(kind, lang)))
+                    removers.append(manager.register_trigger(for_unit(hass, entry, lang, sentences), make(kind, lang)))
         except Exception as err:  # noqa: BLE001 - the conversation interface changed: Assist just doesn't know the sentences
             _LOGGER.warning("Assist sentences not registered: %s", err)
             return
@@ -338,7 +364,7 @@ def async_setup_assist(hass: HomeAssistant, entry: ConfigEntry) -> CALLBACK_TYPE
             own = "de" if str(hass.config.language).startswith("de") else "en"
             try:
                 for lang, kind, action_id, sentences in quick_sentences(actions, own):
-                    quick_removers.append(manager.register_trigger(sentences, make_quick(kind, lang, action_id)))
+                    quick_removers.append(manager.register_trigger(for_unit(hass, entry, lang, sentences), make_quick(kind, lang, action_id)))
             except Exception as err:  # noqa: BLE001 - as above
                 _LOGGER.warning("Assist sentences of the quick actions not registered: %s", err)
 

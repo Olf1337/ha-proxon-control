@@ -19,6 +19,7 @@ from .entity import schedule_device
 from .registers import ROOM_COUNT
 from .schedule import DAYS, ScheduleError, plan_day, read_day, set_phase, unit_clock
 from .trial import KINDS as TRIAL_KINDS
+from .units import several
 
 ATTR_CONFIG_ENTRY = "config_entry_id"
 SERVICE_SET_PHASE = "set_schedule_phase"
@@ -113,6 +114,8 @@ def _entry(hass: HomeAssistant, entry_id: str | None):
     loaded = [e for e in hass.config_entries.async_entries(DOMAIN) if e.state is ConfigEntryState.LOADED]
     if entry_id:
         loaded = [e for e in loaded if e.entry_id == entry_id]
+    elif several(hass):  # also while the other one isn't loaded: never the wrong unit
+        loaded = []
     if len(loaded) != 1:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="schedule_no_entry")
     return loaded[0]

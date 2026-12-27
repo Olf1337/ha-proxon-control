@@ -1,8 +1,8 @@
 """The "Proxon" page in the sidebar: our own interface (frontend/proxon-panel.js), drawn in the browser from the live
 entities, with the unit's air paths, hot water and every room. Also the card "Proxon" for one's own dashboards
 (frontend/proxon-card.js), which reads its entity IDs from this page's configuration. Registered when the integration starts, refreshed on every
-start (entity IDs and rooms may have changed), removed when the unit's entry goes away. One page for the first unit; a
-second unit keeps its ready-made dashboard.
+start (entity IDs and rooms may have changed), removed when the unit's entry goes away. Every unit has a page of its own
+(units.py: its name and address).
 
 The page gets as its configuration the entity IDs of this unit (by their unique-id suffix, like the ready-made dashboard)
 and its rooms with their floor; all values come live from Home Assistant, and everything it changes goes through the
@@ -37,15 +37,15 @@ from .const import (
 )
 from .entity import entity_ids, house_rooms, room_floors
 from .registers import T300_FAULT_TEXT
+from .units import page_path, renamed_device, unit_name, unit_title
 
 _LOGGER = logging.getLogger(__name__)
 
-PANEL_PATH = "proxon"
 STATIC_URL = "/proxon_control_static"
 COMPONENT = "proxon-panel"
 CARD = "proxon-card"  # the card for one's own dashboards, loaded on every page
 FRONTEND_DIR = Path(__file__).parent / "frontend"
-_OWNER = f"{DOMAIN}_panel_owner"
+_PAGES = f"{DOMAIN}_panel_pages"  # in hass.data: entry id -> the address of its page
 _STATIC = f"{DOMAIN}_panel_static"
 _CARD = f"{DOMAIN}_card_js"
 
@@ -65,6 +65,10 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     rooms = house_rooms(data)
     floors = room_floors(entry.options, data, rooms)
     return {
+        "entry_id": entry.entry_id,  # which unit the page's actions and the cards mean
+        "unit": unit_title(hass, entry),
+        "name": unit_name(entry),  # what the names of its entities start with (or the device's name given by hand)
+        "device_name": renamed_device(hass, entry),
         "demo": entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO,  # the simulated unit: the page says so
         "entities": entity_ids(hass, entry),
         "rooms": [{"n": i, "floor": f} for i, f in zip(rooms, floors)],
@@ -82,11 +86,8 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
 
 
 async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Show the page in the sidebar (only where the web interface runs; the first unit owns it)."""
+    """Show the unit's page in the sidebar (only where the web interface runs)."""
     if "frontend" not in hass.config.components or hass.http is None:
-        return
-    owner = hass.data.get(_OWNER)
-    if owner and owner != entry.entry_id and hass.config_entries.async_get_entry(owner):
         return
     from homeassistant.components import frontend, panel_custom
 
@@ -101,22 +102,24 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
         card = await hass.async_add_executor_job(_fingerprint, CARD)
         frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD}.js?v={version}-{card}")
         hass.data[_CARD] = True
-    frontend.async_remove_panel(hass, PANEL_PATH, warn_if_unknown=False)
+    path = page_path(hass, entry)
+    if (before := hass.data.get(_PAGES, {}).get(entry.entry_id)) and before != path:
+        frontend.async_remove_panel(hass, before, warn_if_unknown=False)
+    frontend.async_remove_panel(hass, path, warn_if_unknown=False)
     await panel_custom.async_register_panel(
-        hass, frontend_url_path=PANEL_PATH, webcomponent_name=COMPONENT, sidebar_title="Proxon",
+        hass, frontend_url_path=path, webcomponent_name=COMPONENT, sidebar_title=unit_title(hass, entry),
         sidebar_icon="mdi:home-thermometer-outline", module_url=f"{STATIC_URL}/{COMPONENT}.js?v={version}-{fingerprint}",
         config={**panel_config(hass, entry), "version": version, "build": f"{version}-{fingerprint}"}, require_admin=False, handle_safe_area=True,
     )
-    hass.data[_OWNER] = entry.entry_id
+    hass.data.setdefault(_PAGES, {})[entry.entry_id] = path
     async_dashboard_notice(hass)
 
 
 def async_update_look(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """A new look chosen on the page: the registered page carries it from now on (the next time it is opened). Changed in
     place - registering the page again would make the open page start over; the open page shows the new look itself."""
-    if hass.data.get(_OWNER) != entry.entry_id:
-        return
-    panel = (hass.data.get("frontend_panels") or {}).get(PANEL_PATH)  # the frontend's registered pages (frontend.DATA_PANELS)
+    path = hass.data.get(_PAGES, {}).get(entry.entry_id)
+    panel = (hass.data.get("frontend_panels") or {}).get(path)  # the frontend's registered pages (frontend.DATA_PANELS)
     if panel is not None and isinstance(getattr(panel, "config", None), dict):
         panel.config.update(look_config(entry))
 
@@ -152,10 +155,8 @@ async def _async_serve_files(hass: HomeAssistant) -> None:
 
 
 def async_unregister(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    if hass.data.get(_OWNER) != entry.entry_id:
-        return
-    hass.data.pop(_OWNER, None)
-    if "frontend" in hass.config.components:
+    path = hass.data.get(_PAGES, {}).pop(entry.entry_id, None)
+    if path and "frontend" in hass.config.components:
         from homeassistant.components import frontend
 
-        frontend.async_remove_panel(hass, PANEL_PATH, warn_if_unknown=False)
+        frontend.async_remove_panel(hass, path, warn_if_unknown=False)
