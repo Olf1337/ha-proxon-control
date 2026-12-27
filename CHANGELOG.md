@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.0b0 (beta):**
 - Marks in the histories: the day of a room, of "All histories" and of every other value shows what happened that day: changed settings (Home Assistant or unit/app), hot water charges, faults, filter changes
 - Each history shows only what concerns its value; marks close together become one with their number
 - List "What happened that day" below the chart; point at or tap a mark to find its entry
@@ -417,7 +417,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.0b0 (Beta)
 
 - Markierungen in den Verläufen: Im Tagesverlauf eines Raums, in „Alle Verläufe“ und bei allen anderen Werten steht, was an dem Tag war: verstellte Werte (Home Assistant oder Gerät/App), Warmwasserladungen, Störungen, Filterwechsel
 - Jeder Verlauf zeigt nur, was seinen Wert betrifft; Markierungen dicht beieinander werden eine mit Anzahl
