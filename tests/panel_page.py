@@ -744,7 +744,15 @@ def check(page, data: dict) -> dict:
         P.panel = { url_path: 'proxon-einliegerwohnung', ...pages['proxon-einliegerwohnung'] }; P.hass = h; P._render && P._render();
         out.two = [el.hidden, el.textContent, P._layoutKey, P._short('Einliegerwohnung Bad'), P._short('Proxon Bad')];
         P.call('proxon_control', 'stop_quick_action', {}); P.call('number', 'set_value', { value: 1 }); out.sent = sent;
-        P.panel = { url_path: path, config: was }; P.hass = hs; P._render && P._render(); return out; }""")
+        // a long name never runs into what stands beside it, in every look
+        const long = 'Einliegerwohnung im Obergeschoss links 12', cfg = { ...was, entry_id: 'two', unit: long, name: long };
+        out.fits = ['soft', 'desk', 'tiles'].map(look => { P.panel = { url_path: 'proxon-einliegerwohnung', config: { ...cfg, look } }; P.hass = { ...h }; P._update();
+          const box = e => e.getBoundingClientRect(), head = P.shadowRoot.querySelector('.page > .head'), home = P.shadowRoot.getElementById('v-home'), a = box(head), b = box(home), u = box(el);
+          const tabs = box(P.shadowRoot.querySelector('.tabs')), side = tabs.height && u.bottom > tabs.top && u.top < tabs.bottom;
+          const apart = !b.width || a.bottom <= b.top + 1 || a.right <= b.left + 1;  // no width: another tab is open
+          return [look, !el.hidden && u.width > 0, apart, u.right <= a.right + 1, !side || u.right <= tabs.left + 1 || tabs.right <= u.left,
+            P.scrollWidth <= P.clientWidth]; });
+        P.panel = { url_path: path, config: was }; P.hass = hs; P._render && P._render(); P._update(); return out; }""")
     r["review"] = js("""async () => {
         const P = window.panel, R = P.shadowRoot, q = id => R.getElementById(id), hs = P._hass, out = {}, wait = ms => new Promise(z => setTimeout(z, ms));
         const tab = P._current, before = q('hs-sub').textContent; P._history(P.id('T7Abluft'), null); await wait(100);

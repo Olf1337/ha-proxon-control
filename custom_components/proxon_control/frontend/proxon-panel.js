@@ -833,8 +833,9 @@ button { font: inherit; color: inherit; }
 .card { border-radius: 28px !important; }
 .page { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; display: grid; gap: 20px; container: page / inline-size;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-.head h1 { font: 700 var(--fs-2xl)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
+.head h1 { font: 700 var(--fs-2xl)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.head h1 > :not(.h-unit) { flex: none; }
 .h-unit { font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--line); }
 .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); cursor: pointer; }
@@ -2160,7 +2161,9 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   :host([tiles][kiosk]) .page { max-width: none; align-items: stretch; }  /* the wall tablet fills its screen */
   :host([tiles]) .page > .head { grid-row: 1 / span 20; position: sticky; top: 20px; flex-direction: column; align-items: stretch; gap: 26px; }
   :host([tiles]) .page > :not(.head) { grid-column: 2; }
-  :host([tiles]) .head h1 { margin: 0; }
+  :host([tiles]) .page > .head { flex-wrap: nowrap; }
+  :host([tiles]) .head h1 { margin: 0; flex-wrap: wrap; }
+  :host([tiles]) .h-unit { flex: 0 0 100%; margin-left: 0; }  /* the unit's name below: the column is narrow */
   :host([tiles]) .tabs { flex-direction: column; background: transparent; padding: 0; gap: 6px; }
   :host([tiles]) .tabs button { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent;
     font-size: var(--fs-xs); text-align: left; color: var(--fg-2); }

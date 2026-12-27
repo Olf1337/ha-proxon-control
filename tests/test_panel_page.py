@@ -319,6 +319,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         pu = r["units"]
         assert pu["one"] == [True, "proxon_control_layout"], f"{width}: one unit looks as before {pu}"
         assert pu["two"] == [False, "Einliegerwohnung", "proxon_control_layout_two", "Bad", "Bad"], f"{width}: the second unit's page {pu}"
+        assert all(all(f[1:]) for f in pu["fits"]), f"{width}: a long unit name in the head {pu['fits']}"
         assert pu["sent"][0][2] == {"config_entry_id": "two"} and pu["sent"][1][2] == {"value": 1}, f"{width}: the page's actions mean its unit {pu}"
         mo = r["month"]
         assert mo["enabled"] and mo["slides"] == 7 and re.search(r"\d{4}$", mo["title"]) and "von" in mo["since"] and "{" not in mo["since"], f"{width}: month in review {mo}"

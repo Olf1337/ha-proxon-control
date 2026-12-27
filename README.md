@@ -20,7 +20,7 @@
   <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="README.en.md">English version</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="CHANGELOG.md">Änderungen</a></p>
+<p align="center"><a href="README.en.md">English version</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="#mehrere-anlagen">Mehrere Anlagen</a> · <a href="CHANGELOG.md">Änderungen</a></p>
 
 Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komplett in Home Assistant – mit derselben Anmeldung wie die
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
@@ -79,6 +79,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Speicher mit Füllstand, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“, „Proxon Räume“ und „Proxon Warmwasser“.
+- **Mehrere Anlagen** – z. B. Haupthaus und Einliegerwohnung in einem Home Assistant, jede mit eigener Seite ([mehr](#mehrere-anlagen)).
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
@@ -205,6 +206,28 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 
 <img src="docs/setup-4-integration.png" width="640" alt="Integration mit Gerät Proxon und Räumen">
 
+## Mehrere Anlagen
+
+Für Einliegerwohnung oder Doppelhaus: mehrere Proxon-Anlagen in einem Home Assistant (ab 2.4.0b0).
+
+<p align="center">
+  <img src="docs/units-main.png" width="49%" alt="Seite Haupthaus im Design Relief, beide Anlagen in der Seitenleiste">
+  <img src="docs/units-flat.png" width="49%" alt="Seite Einliegerwohnung im Design Kachelwand">
+</p>
+
+- **Hinzufügen:** *Einstellungen → Geräte & Dienste → Integration hinzufügen → Proxon Control*, mit Device ID und Passwort der weiteren Anlage und einem Namen.
+- **Eigene Seite** in der Seitenleiste, mit eigenem Design und eigener Anordnung.
+- **Umbenennen:** bei der Anlage unter *Konfigurieren* „Name der Anlage“ oder *⋮ → Umbenennen*. Adresse der Seite und Entitäten bleiben gleich.
+- **Dashboard-Karten:** im Editor unter „Anlage“ wählen, welche gemeint ist.
+- **Sprache:** ohne Namen ist die erste Anlage gemeint, sonst „Stelle die Lüftung auf Stufe 3 in der Einliegerwohnung“.
+- **Meldungen und Berichte** nennen die Anlage.
+- **Eigene Automationen:** bei Proxon-Aktionen die Anlage auswählen.
+- Bisher nur mit simulierten Anlagen getestet, Rückmeldungen gern als [Issue](https://github.com/Olf1337/ha-proxon-control/issues).
+
+<p align="center"><img src="docs/units-cards.png" width="100%" alt="Dashboard-Karten von Haupthaus und Einliegerwohnung nebeneinander"></p>
+
+<img src="docs/setup-5-second-unit.png" width="520" alt="Einrichtung der zweiten Anlage mit dem Feld Name der Anlage">
+
 ## Voraussetzungen
 
 - Eine Proxon-Anlage, die mit der Proxon-App läuft (Device ID + Passwort). Getestet mit FWT 2 und T300.
@@ -213,7 +236,6 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 - **Heimnetz:** überall, auch Raspberry Pi. UDP-Port 5570 zur Anlage.
 - **Proxon-Server (Ausweichweg):** nur Linux x86-64 (auch Home Assistant OS auf Intel/AMD) und macOS mit Apple-Chip –
   dafür lädt die Integration Nabtos Bibliothek einmalig nach (mit Prüfsumme). Raspberry Pi: nur Heimnetz.
-- Mehrere Anlagen in einem Home Assistant: die weitere über *Integration hinzufügen* einrichten und benennen, sie bekommt eine eigene Seite. Neu, bisher nur mit simulierten Anlagen getestet.
 
 ## Qualität
 
@@ -243,7 +265,7 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
   Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet. Nach einer Stunde ohne Antwort
   steht ein Hinweis unter *Reparaturen*.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
-- **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen.
+- **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen. Beide nutzen: [Mehrere Anlagen](#mehrere-anlagen).
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.
 - **Anmeldung schlägt fehl:** Der Dialog zeigt, was klappt und was nicht, mit einem Text zum Kopieren. Mehr steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
 - **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;

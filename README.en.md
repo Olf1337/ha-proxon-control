@@ -20,7 +20,7 @@
   <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="README.md">Deutsche Version</a> · <a href="#installation">Installation</a> · <a href="#setup">Setup</a> · <a href="CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="README.md">Deutsche Version</a> · <a href="#installation">Installation</a> · <a href="#setup">Setup</a> · <a href="#several-units">Several units</a> · <a href="CHANGELOG.md">Changes</a></p>
 
 Your Proxon unit (fresh-air heat technology, T300 hot-water heat pump) fully in Home Assistant – with the same login as the
 Proxon app: **Device ID + password**. Local in the home network, Proxon's server as fallback.
@@ -78,6 +78,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, tank level, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact; plus "Proxon room", "Proxon rooms" and "Proxon hot water".
+- **Several units** – e.g. main house and granny flat in one Home Assistant, each with a page of its own ([more](#several-units)).
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
@@ -198,6 +199,28 @@ replaces them. Delete a dashboard made earlier under *Settings → Dashboards*.
 Afterwards there is the device "Proxon", each room as its own device and the page **"Proxon"** in the sidebar.
 Electricity price, polling interval, sensors for solar and price: *Configure*. Password or connection: *⋮ → Reconfigure*.
 
+## Several units
+
+For a granny flat or a semi-detached house: several Proxon units in one Home Assistant (from 2.4.0b0).
+
+<p align="center">
+  <img src="docs/units-main.png" width="49%" alt="Page of the main house in the look Relief, both units in the sidebar">
+  <img src="docs/units-flat.png" width="49%" alt="Page of the granny flat in the look Tile wall">
+</p>
+
+- **Add:** *Settings → Devices & services → Add integration → Proxon Control*, with Device ID and password of the further unit and a name.
+- **A page of its own** in the sidebar, with its own look and arrangement.
+- **Rename:** under *Configure* of the unit, "Name of the unit", or *⋮ → Rename*. The page's address and the entities stay the same.
+- **Dashboard cards:** choose the unit in the editor.
+- **Voice:** without a name the first unit is meant, otherwise "Set the ventilation to level 3 in the granny flat".
+- **Notices and reports** name the unit.
+- **Your own automations:** choose the unit in Proxon actions.
+- So far tested with simulated units only, feedback is welcome as an [issue](https://github.com/Olf1337/ha-proxon-control/issues).
+
+<p align="center"><img src="docs/units-cards.png" width="100%" alt="Dashboard cards of the main house and the granny flat side by side"></p>
+
+<img src="docs/setup-5-second-unit.png" width="520" alt="Setup of the second unit with the field for its name">
+
 ## Requirements
 
 - A Proxon unit that works with the Proxon app (Device ID + password). Tested with FWT 2 and T300.
@@ -206,7 +229,6 @@ Electricity price, polling interval, sensors for solar and price: *Configure*. P
 - **Home network:** works everywhere, including Raspberry Pi. UDP port 5570 to the unit.
 - **Proxon server (fallback):** only Linux x86-64 (including Home Assistant OS on Intel/AMD) and macOS on Apple silicon – for it the
   integration downloads Nabto's library once (with checksum). Raspberry Pi: home network only.
-- Several units in one Home Assistant: set up the further one with *Add integration* and name it, it gets a page of its own. New, so far tested with simulated units only.
 
 ## Quality
 
@@ -236,7 +258,7 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
   home network and Proxon server one by one, with tips – also while the integration doesn't start. After an hour without an
   answer, a notice shows under *Repairs*.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
-- **Several Proxon units in one network:** the search uses the one that accepts your login. If that doesn't work, enter the IP address of your own unit.
+- **Several Proxon units in one network:** the search uses the one that accepts your login. If that doesn't work, enter the IP address of your own unit. To use both: [Several units](#several-units).
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
 - **Login fails:** the dialog shows what works and what doesn't, with a text to copy. More is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
 - **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
