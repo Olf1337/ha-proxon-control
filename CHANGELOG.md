@@ -5,6 +5,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Connection check: shows how long the unit itself takes to answer; so far the search (always 3 seconds) and the reading of all values were counted in
+
 **New in 2.4.0b0 (beta):**
 - Marks in the histories: the day of a room, of "All histories" and of every other value shows what happened that day: changed settings (Home Assistant or unit/app), hot water charges, faults, filter changes
 - Each history shows only what concerns its value; marks close together become one with their number
@@ -416,6 +419,10 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Verbindungsprüfung: zeigt, wie lange die Anlage selbst zum Antworten braucht; bisher waren die Suche (immer 3 Sekunden) und das Lesen aller Werte mitgezählt
 
 ### Neu in Version 2.4.0b0 (Beta)
 

@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import re
-import time
 import urllib.error
 import urllib.request
 
@@ -110,12 +109,13 @@ def _answer(api, t: dict[str, str], failed: ProxonError | None = None) -> Step:
     """Whether the unit answers this way; `failed`: it was just tried, with this error."""
     if failed is not None:
         return Step("", False, str(failed), isinstance(failed, RefusedError))
-    started = time.monotonic()
     try:
-        api.test()
+        values = api.test()
     except ProxonError as err:
         return Step("", False, str(err), isinstance(err, RefusedError))
-    return Step("", True, t["answer"].format(ms=round((time.monotonic() - started) * 1000)))
+    # the unit's own answer, as on the page: the whole task also holds the search (always 3 s) and the pauses between the queries (issue 17)
+    ms = (values or {}).get("Antwortzeit")
+    return Step("", True, t["answer_plain"] if ms is None else t["answer"].format(ms=max(1, round(ms))))
 
 
 def run_check(api: HybridApi, device_id: str, storage_dir: str, language: str = "en",

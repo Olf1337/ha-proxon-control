@@ -128,3 +128,12 @@ def test_the_report_to_copy_holds_nothing_personal(tmp_path) -> None:
     text = C.report(steps, closing, "de", "Abc.123", ["Proxon Control 9.9"])
     assert "0 Std. alt, von der Anlage noch nie angenommen" in text and "code 32772" in text and "192.168.x.x" in text
     assert "178" not in text and "abc.123" not in text.lower() and "@" not in text and "80.1.2" not in text
+
+
+def test_the_answer_time_is_the_units_own() -> None:
+    """Neither the search nor the pauses between the queries count (issue 17: 5005 ms in the check, 1 ms on the page)."""
+    t = C.TEXT["de"]
+    for values, said in (({"Antwortzeit": 1.2}, "Antwort in 1 ms"), ({"Antwortzeit": 0.3}, "Antwort in 1 ms"),
+                         ({"Antwortzeit": 48.6}, "Antwort in 49 ms"), ({}, "Anlage antwortet")):
+        step = C._answer(SimpleNamespace(test=lambda v=values: v), t)
+        assert step.ok and step.detail == said
