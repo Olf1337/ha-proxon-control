@@ -41,6 +41,7 @@ const TEXT = {
       groups: { air: "Luft", circ: "Kältekreis", drive: "Antriebe", power: "Leistung" },
       s: { hot: "Druckgas", pre: "vor Kondensator", suc: "Sauggas", evap: "Verdampfer", sup: "Zuluft", ext: "Abluft", comp: "Kompressor", all: "Gesamt", vent: "Lüftung" } },
     ice: "Vereisung", iceShort: "Eis {n} %", airq: "Luftqualität",
+    un: { title: "Anlagen", sub: "Antippen öffnet die Seite der Anlage", here: "diese Seite", gone: "keine Verbindung", pick: "andere Anlage wählen" },
     hc: { title: "Gesundheitscheck", sub: "Alles, was die Anlage gerade misst, in einem Blick", ok: "alles im grünen Bereich", warn: "{n} Punkte prüfen", warn1: "1 Punkt prüfen",
       off: "–", hint: "Grenzen sind Richtwerte aus Proxons Modbus-Liste und Erfahrung, keine Herstellerangaben. Ein Tipp öffnet den Verlauf.",
       fault: ["Störung", "keine", "Störung meldet die Anlage"], filter: ["Filter", "noch {n} {n|Tag|Tage}", "bald wechseln", "fällig: Abschaltung in {n} {n|Tag|Tagen}"],
@@ -102,6 +103,8 @@ const TEXT = {
         legcheck: ["Legionellen-Prüfung abschaltbar", "Die Meldung, wenn das Warmwasser eine Woche nicht 60 °C erreicht hat, lässt sich hier ausschalten."],
         marks: ["Markierungen in den Verläufen", "Im Verlauf eines Raums und in allen anderen Verläufen steht jetzt, was an dem Tag war: verstellte Werte, Warmwasserladungen, Störungen, Filterwechsel. Raum antippen und nach unten blättern."],
         units: ["Zwei Anlagen in einem Home Assistant", "Für Einliegerwohnung oder Doppelhaus: Eine zweite Anlage bekommt eine eigene Seite in der Seitenleiste. Hinzufügen unter Einstellungen, Geräte & Dienste, Proxon Control."],
+        unitsw: ["Zwischen Anlagen wechseln", "Auf den Namen der Anlage oben tippen: Die Auswahl zeigt alle Anlagen und ob bei einer etwas zu prüfen ist."],
+        activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
         outdoor: ["Außenfühler-Check", "Der Außenfühler der Anlage wird mit dem Wetterdienst verglichen. Misst er über Tage daneben oder wird er nur tagsüber warm (Sonne), erscheint ein Hinweis."] } },
@@ -333,6 +336,7 @@ const TEXT = {
       groups: { air: "Air", circ: "Refrigerant circuit", drive: "Drives", power: "Power" },
       s: { hot: "Hot gas", pre: "before condenser", suc: "Suction gas", evap: "Evaporator", sup: "Supply", ext: "Extract", comp: "Compressor", all: "Total", vent: "Ventilation" } },
     ice: "Icing", iceShort: "Ice {n} %", airq: "Air quality",
+    un: { title: "Units", sub: "Tap one to open its page", here: "this page", gone: "no connection", pick: "choose another unit" },
     hc: { title: "Health check", sub: "Everything the unit measures right now, at a glance", ok: "all in the green", warn: "{n} points to check", warn1: "1 point to check",
       off: "–", hint: "Limits are guide values from Proxon's Modbus list and experience, not the maker's figures. A tap opens the history.",
       fault: ["Fault", "none", "the unit reports a fault"], filter: ["Filters", "{n} {n|day|days} left", "change soon", "due: shutdown in {n} {n|day|days}"],
@@ -394,6 +398,8 @@ const TEXT = {
         legcheck: ["Legionella check can be switched off", "The notice when the hot water hasn't reached 60 °C for a week can be switched off here."],
         marks: ["Marks in the histories", "The history of a room and all other histories now show what happened that day: changed settings, hot water charges, faults, filter changes. Tap a room and scroll down."],
         units: ["Two units in one Home Assistant", "For a granny flat or a semi-detached house: a second unit gets a page of its own in the sidebar. Add it under Settings, Devices & services, Proxon Control."],
+        unitsw: ["Switch between units", "Tap the unit's name at the top: the list shows all units and whether one of them needs a look."],
+        activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
         outdoor: ["Outdoor sensor check", "The unit's outdoor sensor is compared with the weather service. If it is off for days or gets warm only by day (sun), a notice shows."] } },
@@ -836,7 +842,12 @@ button { font: inherit; color: inherit; }
 .head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
 .head h1 { font: 700 var(--fs-2xl)/1.1 var(--font-display); letter-spacing: -.02em; margin: 0 auto 0 0; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
 .head h1 > :not(.h-unit) { flex: none; }
-.h-unit { font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-left: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-unit { display: inline-flex; align-items: center; gap: 2px; font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin-left: 2px; padding: 8px 4px; min-width: 0; border: 0; background: none; cursor: pointer; transition: color .16s ease; }
+.h-unit[hidden] { display: none; }
+.h-unit span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-unit svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .h-unit:hover { color: var(--accent); } }
+.un-row[aria-current] { cursor: default; } .un-row .led.off { background: var(--fg-3); } .un-row.ok .led { background: var(--ok-fill); box-shadow: none; }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--line); }
 .tabs button { border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; font-size: var(--fs-s); font-weight: 600; color: var(--fg-2); cursor: pointer; }
 .tabs button[aria-selected="true"] { background: var(--surface-solid); color: var(--fg); box-shadow: 0 1px 3px var(--shade-12); }
@@ -2163,7 +2174,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   :host([tiles]) .page > :not(.head) { grid-column: 2; }
   :host([tiles]) .page > .head { flex-wrap: nowrap; }
   :host([tiles]) .head h1 { margin: 0; flex-wrap: wrap; }
-  :host([tiles]) .h-unit { flex: 0 0 100%; margin-left: 0; }  /* the unit's name below: the column is narrow */
+  :host([tiles]) .h-unit { flex: 0 1 auto; max-width: 100%; margin-left: 0; padding-left: 0; }  /* the unit's name below: the column is narrow */
   :host([tiles]) .tabs { flex-direction: column; background: transparent; padding: 0; gap: 6px; }
   :host([tiles]) .tabs button { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent;
     font-size: var(--fs-xs); text-align: left; color: var(--fg-2); }
@@ -2283,7 +2294,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2371,7 +2382,16 @@ class ProxonPanel extends HTMLElement {
   $(id) { return this.shadowRoot.getElementById(id); }
   id(key) { return ((this._config || {}).entities || {})[key]; }
   // several units in this Home Assistant: each has its own page (/proxon, /proxon-...), its name then stands in the head
-  get _several() { return Object.keys((this._hass && this._hass.panels) || {}).filter(p => /^proxon(-|$)/.test(p) && ((this._hass.panels[p] || {}).config || {}).entities).length > 1; }
+  get _unitPages() { return Object.keys((this._hass && this._hass.panels) || {}).filter(p => /^proxon(-|$)/.test(p) && ((this._hass.panels[p] || {}).config || {}).entities); }
+  get _several() { return this._unitPages.length > 1; }
+  // another unit's values, read as on its own page (its entities; nothing of what is under way on this page)
+  _asUnit(path) {
+    if (path === this._panelPath) return this;
+    const u = Object.create(this);
+    u._config = this._hass.panels[path].config; u._swPending = new Map(); u._pending = new Map(); u._iceSince = 0;
+    u._alerts = u._alertList();
+    return u;
+  }
   // the integration's own actions say which unit is meant
   _own(data) { const e = (this._config || {}).entry_id; return e ? { config_entry_id: e, ...(data || {}) } : data || {}; }
   // an entity's name without the unit's in front of it
@@ -2417,7 +2437,7 @@ class ProxonPanel extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
       <div class="page">
         <header class="head">
-          <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span><span class="h-unit" id="h-unit" hidden></span></h1>
+          <h1><button class="menu" id="menu" aria-label="Menu" ${this._narrow ? "" : "hidden"}><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span id="h-title">${t.home}</span><button class="h-unit" id="h-unit" hidden aria-haspopup="dialog"><span id="h-unit-n"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></h1>
           <div class="tabs" role="tablist"><button role="tab" id="tab-home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>${t.home}</button><button role="tab" id="tab-energy" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>${t.energy}</button><button role="tab" id="tab-review" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>${t.review}</button><button role="tab" id="tab-settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg>${t.settings}</button></div>
           <button class="chip soft pill-btn edit-btn" id="edit-btn" aria-pressed="false">${PENCIL}${t.edit}</button>
         </header>
@@ -2652,6 +2672,7 @@ class ProxonPanel extends HTMLElement {
         <button class="close" id="sheet-close" aria-label="${t.close}">✕</button><div id="sheet-body"></div></div>`;
     this.$("menu").addEventListener("click", () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })));
     this.$("boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
+    this.$("h-unit").addEventListener("click", e => this._sheetUnits(e.currentTarget));
     this.$("c-chip").addEventListener("click", e => this._sheetHealth(e.currentTarget));
     this.$("hero-h").addEventListener("click", e => this._sheetHealth(e.currentTarget));
     this.$("dk-health").addEventListener("click", e => this._sheetHealth(e.currentTarget));
@@ -2794,13 +2815,17 @@ class ProxonPanel extends HTMLElement {
   }
 
   // ---------- the unit not answering: say so, with the time of its last answer, instead of showing old values silently ----------
+  _lastAnswer() {
+    const last = this.st("LetzteAbfrage"), at = last ? Date.parse(last.state) : NaN;
+    // the readings fail (the unit's values are unavailable), or the last one is long ago
+    return { at, gone: (this.st("T7Abluft") || {}).state === "unavailable" || (Number.isFinite(at) && Date.now() - at > OFFLINE_AFTER) };
+  }
   _updateOffline() {
-    const unit = (this._several && this._config.unit) || ""; setHidden(this.$("h-unit"), !unit); setText(this.$("h-unit"), unit);  // which of several units this is
+    const unit = (this._several && this._config.unit) || ""; setHidden(this.$("h-unit"), !unit); setText(this.$("h-unit-n"), unit);  // which of several units this is
+    if (unit) setAttr(this.$("h-unit"), "aria-label", `${unit}, ${this.t.un.pick}`);
     setHidden(this.$("demo"), !(this._config || {}).demo);  // the simulated unit: said above everything
-    const t = this.t, last = this.st("LetzteAbfrage"), at = last ? Date.parse(last.state) : NaN;
-    const gone = (this.st("T7Abluft") || {}).state === "unavailable";  // the readings fail: the unit's values are unavailable
-    const old = Number.isFinite(at) && Date.now() - at > OFFLINE_AFTER;
-    const box = this.$("offline"); setHidden(box, !(gone || old)); this._offline = !box.hidden;
+    const t = this.t, { gone, at } = this._lastAnswer();
+    const box = this.$("offline"); setHidden(box, !gone); this._offline = !box.hidden;
     if (box.hidden) return;
     const d = new Date(at), today = Number.isFinite(at) && d.toDateString() === new Date().toDateString(), lang = this._hass.language || undefined;
     const when = !Number.isFinite(at) ? "" : today ? d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })
@@ -4799,7 +4824,7 @@ class ProxonPanel extends HTMLElement {
       seen = [];
     }
     this._newsIds = seen;
-    const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()));
+    const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (n[0] !== "unitsw" || this._several));
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
   }
@@ -5998,6 +6023,32 @@ class ProxonPanel extends HTMLElement {
     for (const w of this._alerts || []) if (ALERT_POINTS.includes(w.k)) out.push({ k: "", al: w.k, name: w.text, lvl: "warn", value: "", note: "" });
     return out;
   }
+  // several units: each with whether something should be checked there (as its own health check counts), a tap opens its page
+  _unitState(path) {
+    const u = this._asUnit(path), H = this.t.hc, N = this.t.un;
+    if (u._lastAnswer().gone) return { lvl: "off", text: N.gone };
+    const list = u._health(), n = list.filter(c => c.lvl === "warn" || c.lvl === "bad").length;
+    if (!list.length) return { lvl: "off", text: N.gone };
+    if ((u.st("Stoerung") || {}).state === "on") return { lvl: "bad", text: this.t.fault };
+    return n ? { lvl: list.some(c => c.lvl === "bad") ? "bad" : "warn", text: n === 1 ? H.warn1 : fill(H.warn, { n }) } : { lvl: "ok", text: this.t.ok };
+  }
+  _sheetUnits(from) {
+    const N = this.t.un;
+    this._openSheet(`<h3>${N.title}</h3><p class="sub">${N.sub}</p><div class="hc-list" id="un-list"></div>`, from, () => {
+      this.$("un-list").addEventListener("click", ev => {
+        const b = ev.target.closest(".un-row"); if (!b) return;
+        this._closeSheet();
+        if (b.dataset.p === this._panelPath) return;
+        history.pushState(null, "", `/${b.dataset.p}`);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+      });
+    }, () => {
+      this.$("un-list").pxHtml = this._unitPages.map(p => {
+        const c = this._hass.panels[p].config, s = this._unitState(p), here = p === this._panelPath;
+        return `<button class="hc-row un-row ${s.lvl}" data-p="${esc(p)}"${here ? ' aria-current="page"' : ""}><i class="led ${s.lvl}" aria-hidden="true"></i>
+          <span class="hc-n">${esc(c.unit || "Proxon")}${here ? `<small>${N.here}</small>` : ""}</span><b>${esc(s.text)}</b></button>`; }).join("");
+    });
+  }
   _sheetHealth(from) {
     const H = this.t.hc;
     this._openSheet(`<h3>${H.title}</h3><p class="sub" id="hc-sub"></p><div class="hc-list" id="hc-list"></div><p class="hint">${H.hint}</p>`, from, () => {
@@ -6536,7 +6587,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- the T300's own heat pump: a drawing after the manual's layout (module with fan, evaporator and compressor on top,
   // the tank below with the condenser coil round its lower part, the heating rod on the side) and its values in place ----------
   // ---------- notices: only what needs attention, at the top, each with its own action (nothing shows while all is well) ----------
-  _updateAlerts() {
+  _alertList() {
     const t = this.t, A = t.al, list = [];
     const fault = this.st("Stoerung"), fa = (fault || {}).attributes || {}, t3 = Array.isArray(fa.hot_water_module) ? fa.hot_water_module : [];
     const more = k => () => { const id = this.id(k); if (id) this.moreInfo(id); };
@@ -6588,7 +6639,10 @@ class ProxonPanel extends HTMLElement {
       list.push({ k: "outdoor", lvl: "info", text: fill(sun ? A.outdoorSun : A.outdoorOff, { k: this.fmt(Math.abs(k), 0), w: k >= 0 ? A.warmer : A.colder }),
         go: el => { const id = this.id("T3Frischluft"); if (id) this._history(id, el); } });
     }
-    this._alerts = list;
+    return list;
+  }
+  _updateAlerts() {
+    const list = this._alerts = this._alertList();
     const box = this.$("alerts"), sig = list.map(a => `${a.k}|${a.text}`).join("\n");
     if (box._sig !== sig) {  // rebuilt only when it changes (iOS)
       box._sig = sig;

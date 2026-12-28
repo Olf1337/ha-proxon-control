@@ -27,6 +27,7 @@ from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .activity import async_note
 from .boost_timer import BOOST, BoostTimer
 from .change_log import differs
 from .const import CONF_QUICK_ACTIONS, DOMAIN
@@ -316,6 +317,8 @@ class QuickActions:
         except HomeAssistantError:
             await self.async_stop()  # not started: what was already set goes back, nothing stays "running"
             raise
+        self.running["noted"] = True
+        async_note(self.hass, self.coordinator, "quick_on", name=action["name"])
         self._save()
         self._schedule()
         self.coordinator.async_update_listeners()
@@ -352,6 +355,8 @@ class QuickActions:
         self.coordinator.async_update_listeners()
         if not run:
             return
+        if run.get("noted"):
+            async_note(self.hass, self.coordinator, "quick_off", name=run["name"])
         values = dict(self.coordinator.data or {})
         for item, was_set in run["set"].items():
             old, now = run["before"].get(item), current(values, item)

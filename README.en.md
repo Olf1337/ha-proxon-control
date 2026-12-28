@@ -78,6 +78,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Reports** – the monthly report on the 1st, the weekly report every Monday, to your phone if you like.
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, tank level, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact; plus "Proxon room", "Proxon rooms" and "Proxon hot water".
+- **Activity** – Home Assistant shows in whole sentences what happened: quick action started, hot water heated, filter changed, fault, change made at the unit.
 - **Several units** – e.g. main house and granny flat in one Home Assistant, each with a page of its own ([more](#several-units)).
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
@@ -210,6 +211,7 @@ For a granny flat or a semi-detached house: several Proxon units in one Home Ass
 
 - **Add:** *Settings → Devices & services → Add integration → Proxon Control*, with Device ID and password of the further unit and a name.
 - **A page of its own** in the sidebar, with its own look and arrangement.
+- **Switch:** tap the name at the top of the page. The list also shows whether a unit needs a look.
 - **Rename:** under *Configure* of the unit, "Name of the unit", or *⋮ → Rename*. The page's address and the entities stay the same.
 - **Dashboard cards:** choose the unit in the editor.
 - **Voice:** without a name the first unit is meant, otherwise "Set the ventilation to level 3 in the granny flat".

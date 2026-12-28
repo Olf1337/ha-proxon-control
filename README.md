@@ -79,6 +79,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Berichte** – am 1. der Monatsbericht, jeden Montag der Wochenbericht, auf Wunsch aufs Handy.
 - **Wand-Tablet** – eigene Ansicht `/proxon?kiosk`: Uhr, Zustand, Lüftung, Speicher mit Füllstand, Heizstab, Intensiv/Party, Räume; Vollbild, nachts gedimmt.
 - **Dashboard-Karte** – „Proxon“ für eigene Dashboards, normal oder kompakt; dazu „Proxon Raum“, „Proxon Räume“ und „Proxon Warmwasser“.
+- **Aktivität** – Home Assistant zeigt in ganzen Sätzen, was passiert ist: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät.
 - **Mehrere Anlagen** – z. B. Haupthaus und Einliegerwohnung in einem Home Assistant, jede mit eigener Seite ([mehr](#mehrere-anlagen)).
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“).
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
@@ -217,6 +218,7 @@ Für Einliegerwohnung oder Doppelhaus: mehrere Proxon-Anlagen in einem Home Assi
 
 - **Hinzufügen:** *Einstellungen → Geräte & Dienste → Integration hinzufügen → Proxon Control*, mit Device ID und Passwort der weiteren Anlage und einem Namen.
 - **Eigene Seite** in der Seitenleiste, mit eigenem Design und eigener Anordnung.
+- **Wechseln:** auf den Namen oben auf der Seite tippen. Die Auswahl zeigt auch, ob bei einer Anlage etwas zu prüfen ist.
 - **Umbenennen:** bei der Anlage unter *Konfigurieren* „Name der Anlage“ oder *⋮ → Umbenennen*. Adresse der Seite und Entitäten bleiben gleich.
 - **Dashboard-Karten:** im Editor unter „Anlage“ wählen, welche gemeint ist.
 - **Sprache:** ohne Namen ist die erste Anlage gemeint, sonst „Stelle die Lüftung auf Stufe 3 in der Einliegerwohnung“.

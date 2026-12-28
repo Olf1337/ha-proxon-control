@@ -24,6 +24,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .activity import async_note
 from .const import DOMAIN
 from .registers import ROOM_COUNT, room_connected
 
@@ -205,11 +206,12 @@ class HolidayMode:
                 await self.coordinator.async_write(key, value)
             if HEAT_PUMP_KEY in data:
                 await self.coordinator.async_write(HEAT_PUMP_KEY, 0)
+            async_note(self.coordinator.hass, self.coordinator, "holiday_on")
             _LOGGER.info("Holiday mode on, %d values saved", len(saved))
 
     async def async_turn_off(self) -> None:
         async with self._lock:
-            saved = self.saved
+            saved, was_on = self.saved, self.active
             if saved:
                 if HEAT_PUMP_KEY in saved:
                     await self.coordinator.async_write(HEAT_PUMP_KEY, saved[HEAT_PUMP_KEY])
@@ -223,5 +225,7 @@ class HolidayMode:
             plan = {} if self.plan.get("started") else self.plan
             self._state = {**self._state, "active": False, "saved": {}, "plan": plan}
             await self._store.async_save(self._state)
+            if was_on:
+                async_note(self.coordinator.hass, self.coordinator, "holiday_off")
             _LOGGER.info("Holiday mode off, %d values restored", len(saved))
         self._notify()

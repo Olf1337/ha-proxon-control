@@ -744,6 +744,18 @@ def check(page, data: dict) -> dict:
         P.panel = { url_path: 'proxon-einliegerwohnung', ...pages['proxon-einliegerwohnung'] }; P.hass = h; P._render && P._render();
         out.two = [el.hidden, el.textContent, P._layoutKey, P._short('Einliegerwohnung Bad'), P._short('Proxon Bad')];
         P.call('proxon_control', 'stop_quick_action', {}); P.call('number', 'set_value', { value: 1 }); out.sent = sent;
+        // a tap on the name: all units with their state, a tap there opens that unit's page
+        const R = P.shadowRoot, rows = () => [...R.querySelectorAll('.un-row')], st = hs.states, fault = was.entities.Stoerung, evac = was.entities.T7Abluft;
+        const other = { ...was.entities, Stoerung: 'binary_sensor.flat_fault', T7Abluft: 'sensor.flat_t7' }; pages.proxon.config.entities = other;
+        const flat = (f, t7) => ({ ...h, states: { ...st, 'binary_sensor.flat_fault': { ...st[fault], state: f }, 'sensor.flat_t7': { ...st[evac], state: t7 } } });
+        P.hass = flat('off', '21'); el.click(); const own = P._health().filter(c => c.lvl === 'warn' || c.lvl === 'bad').length;
+        const said = () => rows().map(b => b.querySelector('.hc-n').firstChild.textContent + '|' + b.querySelector('b').textContent + '|' + (b.getAttribute('aria-current') || ''));
+        out.sw = { open: !R.getElementById('sheet').hidden, own, ok: said(), al: P._alerts.length };
+        P.hass = flat('on', '21'); P._sheetRefresh(); out.sw.fault = said()[0]; P.hass = flat('off', 'unavailable'); P._sheetRefresh(); out.sw.gone = said()[0];
+        out.sw.kept = [P._config.entry_id, P._alerts.length];
+        const push = history.pushState, went = []; history.pushState = (a, b, to) => went.push(to); const heard = () => went.push('told'); window.addEventListener('location-changed', heard);
+        rows()[1].click(); out.sw.stay = went.length; P._sheetUnits(el); rows()[0].click(); out.sw.went = went; history.pushState = push; window.removeEventListener('location-changed', heard);
+        P._closeSheet(); P._sheetClosing = false; R.getElementById('sheet').hidden = true; P._sheetY.set(1);
         // a long name never runs into what stands beside it, in every look
         const long = 'Einliegerwohnung im Obergeschoss links 12', cfg = { ...was, entry_id: 'two', unit: long, name: long };
         out.fits = ['soft', 'desk', 'tiles'].map(look => { P.panel = { url_path: 'proxon-einliegerwohnung', config: { ...cfg, look } }; P.hass = { ...h }; P._update();

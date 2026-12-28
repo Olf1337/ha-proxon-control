@@ -6,6 +6,11 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 ## English summary
 
 **Not released yet:**
+- Home Assistant's Activity shows what happened as whole sentences: quick action, party and holiday mode started or ended, hot water heated (temperatures, duration, immersion heater), filter changed, fault, settings changed at the unit or in the app
+  - Mould watch airs more: with the rooms, at most once a day
+  - With several units under the unit's name
+  - Times that change with every reading (last reading, unit clock, "Warm at", hot water full at) no longer fill the list
+- Several units: a tap on the unit's name at the top of the page shows all units, whether something needs a look there, and opens their page
 - Connection check: shows how long the unit itself takes to answer; so far the search (always 3 seconds) and the reading of all values were counted in
 
 **New in 2.4.0b0 (beta):**
@@ -422,6 +427,11 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- „Aktivität“ in Home Assistant zeigt in ganzen Sätzen, was passiert ist: Schnellaktion, Partymodus und Urlaubsmodus gestartet oder beendet, Warmwasser geladen (Temperaturen, Dauer, Heizstab), Filter gewechselt, Störung, Einstellungen am Gerät oder in der App geändert
+  - Schimmel-Wächter lüftet mehr: mit den Räumen, höchstens einmal am Tag
+  - Bei mehreren Anlagen unter dem Namen der Anlage
+  - Zeiten, die sich mit jeder Abfrage ändern (letzte Abfrage, Uhr der Anlage, „Warm um“, Warmwasser voll um), füllen die Liste nicht mehr
+- Mehrere Anlagen: Antippen des Namens oben auf der Seite zeigt alle Anlagen, ob dort etwas zu prüfen ist, und öffnet ihre Seite
 - Verbindungsprüfung: zeigt, wie lange die Anlage selbst zum Antworten braucht; bisher waren die Suche (immer 3 Sekunden) und das Lesen aller Werte mitgezählt
 
 ### Neu in Version 2.4.0b0 (Beta)

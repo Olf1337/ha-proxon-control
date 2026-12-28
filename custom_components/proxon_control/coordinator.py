@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import deque
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import logging
 import math
 from statistics import median
@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import TemperatureConverter
 
+from .activity import async_note, async_note_change, fault_open, room
 from .api import AuthError, BridgeApi, DirectApi, HybridApi, ProxonError, WriteNotAccepted
 from .bypass_watch import BypassWatch
 from .change_log import ChangeLog
@@ -180,6 +181,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.mold_vent = False
         self.mold_raised: tuple[int, int] | None = None  # (level before, level set) while the fans are up
         self._mold_busy = False
+        self._mold_noted: date | None = None
         self.mold_air = MoldAir()  # in ECO Comfort: short bursts of boost ventilation instead
         # a room target outside its limits (set at the room panel or in the Proxon app) is put back - at most every few minutes
         self._limit_fixed: dict[int, float] = {}
@@ -505,9 +507,15 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data.update({k: v for k, v in self.room_eta.update(data, dt_util.now()).items() if v is not None})
             # the hot-water module's "change filter" is a reminder, not a fault (like in active_faults)
             data.update(self.bypass_watch.update(data, dt_util.utcnow()))
-            self.change_log.update(data, dt_util.utcnow(), rooms)
-            self.filter_log.update(data.get("LaufzeitFilter"), dt_util.utcnow())
-            self.water_log.update(data, dt_util.utcnow(), max(MAX_GAP_SECONDS, 3 * interval), price)
+            seen_at = dt_util.utcnow()
+            if self.change_log.update(data, seen_at, rooms):
+                for event in self.change_log.events:
+                    if event["t"] == seen_at.isoformat():
+                        async_note_change(self.hass, self, event, data)
+            if self.filter_log.update(data.get("LaufzeitFilter"), seen_at):
+                async_note(self.hass, self, "filter", hours=self.filter_log.events[-1]["hours"])
+            if self.water_log.update(data, seen_at, max(MAX_GAP_SECONDS, 3 * interval), price) and not (charge := self.water_log.events[-1])["cut"]:
+                async_note(self.hass, self, "water", **{k: charge[k] for k in ("from", "to", "start", "end")}, rod=charge["rod"] > 0)
             self.run_profile.update(data, dt_util.now(), max(MAX_GAP_SECONDS, 3 * interval))
             # the unit's settings once a week by themselves - not while holiday or party mode or a savings test have changed them
             backup = getattr(self, "settings_backup", None)
@@ -517,7 +525,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if backup is not None:
                 data.update(self._outage(data, rooms, interval))
             data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
+            faulty = fault_open(self.fault_log.events)
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
+            if faulty != (now_faulty := fault_open(self.fault_log.events)):
+                async_note(self.hass, self, "fault_on" if now_faulty else "fault_off")
             risk = self.mold_vent and bool(self.mold.at_risk())
             if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
@@ -758,6 +769,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         and not data.get("Intensivlueftung"):
                     await self.async_write("Luefterstufe", float(level) + 1)
                     self.mold_raised = (int(level), int(level) + 1)
+                    self._note_mold()
             elif not risk and self.mold_raised is not None:
                 before, raised = self.mold_raised
                 self.mold_raised = None
@@ -768,10 +780,18 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         finally:
             self._mold_busy = False
 
+    def _note_mold(self) -> None:
+        """In "Activity" once a day: in ECO Comfort the bursts come every hour."""
+        if self._mold_noted != (today := dt_util.now().date()):
+            self._mold_noted = today
+            async_note(self.hass, self, "mold", rooms=[room(self.data or {}, n) for n in self.mold.at_risk()])
+
     async def _mold_boost(self, on: bool) -> None:
         """Starts or ends a burst of boost ventilation against mould (mold_air.py)."""
         try:
             await self.async_write("Intensivlueftung", 1 if on else 0)
+            if on:
+                self._note_mold()
         except HomeAssistantError as err:
             if on:
                 self.mold_air.started = None  # tried again with the next burst

@@ -261,16 +261,17 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 31" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 32" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
-            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units"]], f"{width}: news for a new user {nw_}"
+            "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
+            "unitsw", "activity"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -319,6 +320,12 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         pu = r["units"]
         assert pu["one"] == [True, "proxon_control_layout"], f"{width}: one unit looks as before {pu}"
         assert pu["two"] == [False, "Einliegerwohnung", "proxon_control_layout_two", "Bad", "Bad"], f"{width}: the second unit's page {pu}"
+        sw = pu["sw"]
+        assert sw["open"] and [x.split("|")[0] for x in sw["ok"]] == ["Proxon", "Einliegerwohnung"], f"{width}: the choice of units {sw}"
+        assert [x.split("|")[2] for x in sw["ok"]] == ["", "page"] and sw["fault"].split("|")[1] == "Störung", f"{width}: the units' states {sw}"
+        assert sw["ok"][1].split("|")[1] == ("Alles in Ordnung" if not sw["own"] else "1 Punkt prüfen" if sw["own"] == 1 else f"{sw['own']} Punkte prüfen"), f"{width}: {sw}"
+        assert sw["gone"].split("|")[1] == "keine Verbindung" and sw["kept"] == ["two", sw["al"]], f"{width}: this page's own state stays {sw}"
+        assert sw["stay"] == 0 and sw["went"] == ["/proxon", "told"], f"{width}: a tap opens the unit's page {sw}"
         assert all(all(f[1:]) for f in pu["fits"]), f"{width}: a long unit name in the head {pu['fits']}"
         assert pu["sent"][0][2] == {"config_entry_id": "two"} and pu["sent"][1][2] == {"value": 1}, f"{width}: the page's actions mean its unit {pu}"
         mo = r["month"]

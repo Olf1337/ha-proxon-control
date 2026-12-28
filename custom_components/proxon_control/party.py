@@ -19,6 +19,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .activity import async_note
 from .boost_timer import BOOST as BOOST_KEY
 from .boost_timer import BoostTimer
 from .const import DOMAIN
@@ -121,6 +122,7 @@ class PartyMode:
             if BOOST_KEY in data and not data.get(BOOST_KEY):
                 await self.coordinator.async_write(BOOST_KEY, 1)
             self._timer.update(self.coordinator.data or {}, dt_util.utcnow())
+            async_note(self.hass, self.coordinator, "party_on")
             _LOGGER.info("Party mode on until %s, %d rooms warmer", self._state["until"], len(warmer))
         self._notify()
 
@@ -139,5 +141,6 @@ class PartyMode:
                 await self.coordinator.async_write(BOOST_KEY, 0)
             self._state = {"active": False, "saved": {}, "set": {}, "until": None, "boost": False}
             await self._store.async_save(self._state)
+            async_note(self.hass, self.coordinator, "party_off")
             _LOGGER.info("Party mode off, %d values restored", len(saved))
         self._notify()

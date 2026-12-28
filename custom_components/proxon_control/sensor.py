@@ -8,6 +8,7 @@ import time
 from typing import Any
 
 from homeassistant.components.sensor import (
+    ATTR_STATE_CLASS,
     RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
@@ -1047,7 +1048,16 @@ class ProxonScheduleDay(ProxonEntity, SensorEntity):
         }
 
 
-class ProxonClock(ProxonEntity, SensorEntity):
+class _Moving:
+    """A time that moves on with every reading. Home Assistant's "Activity" leaves out sensors that have a state class, whatever
+    it says; an empty one keeps these times out of it and makes them no number (no statistics, no curve)."""
+
+    @property
+    def capability_attributes(self) -> dict[str, Any]:
+        return {ATTR_STATE_CLASS: ""}
+
+
+class ProxonClock(_Moving, ProxonEntity, SensorEntity):
     """The unit's own clock. The weekly schedule runs on it, so a wrong clock shifts the schedule."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
@@ -1174,7 +1184,7 @@ class ProxonFeatureStatus(ProxonEnergyEntity, SensorEntity):
         return attrs
 
 
-class ProxonLastReading(ProxonEntity, SensorEntity):
+class ProxonLastReading(_Moving, ProxonEntity, SensorEntity):
     """When the unit last answered a full reading. Stays at that time while readings fail - so an automation can tell
     "Proxon hasn't answered for 30 minutes" (e.g. a template or a time pattern comparing it with now)."""
 
@@ -1432,7 +1442,7 @@ class ProxonRunLength(ProxonEntity, SensorEntity):
         return {"classes": profile.classes(), **profile.summary(), "days": len(profile.days)}
 
 
-class ProxonWaterFullAt(ProxonEntity, SensorEntity):
+class ProxonWaterFullAt(_Moving, ProxonEntity, SensorEntity):
     """When the hot water is probably full: while the heat pump or the immersion heater heats it, from how fast the middle
     temperature rises (after some minutes of heating). Empty while it isn't heated."""
 
@@ -1456,7 +1466,7 @@ class ProxonWaterFullAt(ProxonEntity, SensorEntity):
         return {**self.coordinator.water_info, "stop_sensor": None if learned is None else ("bottom" if learned == 1 else "mid")}
 
 
-class ProxonRoomWarmAt(ProxonEntity, SensorEntity):
+class ProxonRoomWarmAt(_Moving, ProxonEntity, SensorEntity):
     """When the room, below its target now, will probably be warm (room_eta.py): from how fast it gets warmer, else from its
     own earlier warm-ups while its heating panel heats. Empty at the target or while it doesn't get warmer."""
 
