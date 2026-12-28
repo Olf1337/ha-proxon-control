@@ -6,6 +6,7 @@ restart of Home Assistant. The decision rules are in energy.py.
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime, time, timedelta
 import logging
 from typing import Any
@@ -168,6 +169,10 @@ class EnergyManager:
         self._schedule()
 
     @callback
+    def check_soon(self) -> None:
+        self._schedule()
+
+    @callback
     def _schedule(self) -> None:
         if not self.hass.is_running:  # starting up, shutting down or stopped
             return
@@ -189,8 +194,10 @@ class EnergyManager:
             return
         async with self._lock:
             now = now or dt_util.now()
-            d = E.decide(now, self.settings, self.state, self._surplus(), self._price(), self._unit_ok())
-            self.status, self.details = d.status, d.details
+            held = self.coordinator.held  # all automatic functions held (pause.py): decided as if they were switched off
+            settings = replace(self.settings, solar_on=False, price_on=False) if held else self.settings
+            d = E.decide(now, settings, self.state, self._surplus(), self._price(), self._unit_ok())
+            self.status, self.details = E.BLOCKED if held and (self.settings.solar_on or self.settings.price_on) else d.status, d.details
             try:
                 if d.action == "start":
                     await self._start(now, d.source)
@@ -343,7 +350,9 @@ class LegionellaFeature:
             return
         m = self._manager
         holiday = getattr(m.coordinator, "holiday", None)
-        blocked = not m.coordinator.last_update_success or bool(holiday and holiday.active)
+        if m.coordinator.held and self.state.plan_on:
+            self.state.held_until = now  # a planned heating that falls into the pause is made up for afterwards
+        blocked = not m.coordinator.last_update_success or bool(holiday and holiday.active) or m.coordinator.held
         water = self._num(WATER_KEY)
         before = self.state.last_done
         action, self.status = L.decide(now, self.state, water=water, surplus_w=m._surplus(),
@@ -363,7 +372,10 @@ class LegionellaFeature:
         if self.state.watching_since is None:
             self.state.watching_since = now
             await m._save()
-        protected = self.state.on or self.state.plan_on or bool(self._num(UNIT_LEGIONELLA_KEY))
+        # held for more than a day (pause.py), this function protects no longer
+        pause = getattr(m.coordinator, "pause", None)
+        held = pause is not None and pause.active and pause.since is not None and now - pause.since > timedelta(days=1)
+        protected = ((self.state.on or self.state.plan_on) and not held) or bool(self._num(UNIT_LEGIONELLA_KEY))
         days = L.days_without_heat(now, self.state, protected=protected)
         issue_id = f"legionella_risk_{m.entry.entry_id}"
         if days is None or not self.state.check:

@@ -88,6 +88,7 @@ if TYPE_CHECKING:
     from .milestones import Milestones
     from .outlook import Outlook
     from .party import PartyMode
+    from .pause import AutomationPause
     from .quick import QuickActions
     from .report import MonthlyReport
     from .room_plan import RoomPlan
@@ -118,6 +119,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     milestones: Milestones
     backup: AutoBackup
     party: PartyMode
+    pause: AutomationPause
     room_plan: RoomPlan
     settings_backup: SettingsBackup
     quick: QuickActions
@@ -330,7 +332,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.hass.config_entries.async_update_entry(entry, options=options)
         self._limit_fixed.pop(room, None)
         self.async_update_listeners()
-        if self.data and self.limits_outside(self.data) and not self._limit_busy and not self.read_only:
+        if self.data and self.limits_outside(self.data) and not self._limit_busy and not self.read_only and not self.held:
             self.hass.async_create_task(self._limits_back(dict(self.data)))
 
     def clamp_target(self, room: int, target: float) -> float:
@@ -497,7 +499,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             rooms = [n for n in range(ROOM_COUNT) if isinstance(data.get(f"NBE{n}Temperatur"), (int, float))]
             self.comfort_days.update(data, rooms, {n for n in rooms if self.windows.is_open(n)}, dt_util.now(),
                                      max(MAX_GAP_SECONDS, 3 * interval))
-            if (self.window_lock or self._window_locked) and not self._window_busy:
+            if ((self.window_lock and not self.held) or self._window_locked) and not self._window_busy:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
             data.update(self.mold.update(data, dt_util.now()))
@@ -529,7 +531,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             if faulty != (now_faulty := fault_open(self.fault_log.events)):
                 async_note(self.hass, self, "fault_on" if now_faulty else "fault_off")
-            risk = self.mold_vent and bool(self.mold.at_risk())
+            risk = self.mold_vent and not self.held and bool(self.mold.at_risk())
             if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
             if not self.read_only and "Intensivlueftung" in data:
@@ -539,7 +541,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                            taken=taken, duration=data.get("IntensivlueftungsDauer"))
                 if air is not None:
                     self.hass.async_create_task(self._mold_boost(air))
-            if self.limits_outside(data) and not self._limit_busy and not self.read_only:
+            if self.limits_outside(data) and not self._limit_busy and not self.read_only and not self.held:
                 self.hass.async_create_task(self._limits_back(dict(data)))
             self._save_soon()
             if self.trace.update(data, dt_util.now()):
@@ -736,6 +738,12 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Read-only mode (option): values are read as usual, but nothing is written to the unit."""
         return bool(self.entry.options.get(CONF_READ_ONLY))
 
+    @property
+    def held(self) -> bool:
+        """All automatic functions held for a while (pause.py)."""
+        pause = getattr(self, "pause", None)
+        return bool(pause is not None and pause.active)
+
     async def _cool_protect(self, data: dict) -> None:
         """Cooling near the dew point and the protection on: the cooling off; back on after COOL_PAUSE (it pauses again if it
         is still too close then). Switched on meanwhile by somebody, or the protection off: not paused any more."""
@@ -806,7 +814,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 key = f"NBE{n}PTC"
                 if key not in data:
                     continue
-                open_now = self.window_lock and self.windows.is_open(n)
+                open_now = self.window_lock and not self.held and self.windows.is_open(n)
                 if open_now and data.get(key) and n not in self._window_locked:
                     await self.async_write(key, 0.0)
                     self._window_locked.add(n)

@@ -41,7 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         # no cooling switch on units that can only heat (device type reported by the unit)
         if key in data and not (key == "GlobalKuehlungFreigabe" and data.get("GeraeteTyp") == 0)
     ]
-    entities.append(ProxonHolidaySwitch(coordinator))
+    entities += [ProxonHolidaySwitch(coordinator), ProxonPauseSwitch(coordinator)]
     if "Intensivlueftung" in (coordinator.data or {}):
         entities.append(ProxonPartySwitch(coordinator))
     if house_rooms(coordinator.data or {}):
@@ -443,6 +443,34 @@ class ProxonPartySwitch(ProxonEntity, SwitchEntity):
             await self.coordinator.party.async_turn_off()
         finally:
             self.async_write_ha_state()
+
+
+class ProxonPauseSwitch(ProxonEntity, SwitchEntity):
+    """All automatic functions held (pause.py): switched on until it is switched off, with an end by the action
+    proxon_control.pause_automations (or on the page)."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "AutomatikPause", "automation_pause")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.held
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        p = self.coordinator.pause
+        return {"until": p.until.isoformat() if self.is_on and p.until else None}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        if not self.is_on:
+            await self.coordinator.pause.async_start()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.pause.async_end()
 
 
 class ProxonRoomPlanSwitch(ProxonEntity, SwitchEntity):

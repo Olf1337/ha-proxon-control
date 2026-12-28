@@ -79,7 +79,8 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Wall tablet** – its own view `/proxon?kiosk`: clock, state, ventilation, tank level, heater, boost/party, rooms; full screen, dimmed at night.
 - **Dashboard card** – "Proxon" for your own dashboards, normal or compact; plus "Proxon room", "Proxon rooms" and "Proxon hot water".
 - **Activity** – Home Assistant shows in whole sentences what happened: quick action started, hot water heated, filter changed, fault, change made at the unit.
-- **Several units** – e.g. main house and granny flat in one Home Assistant, each with a page of its own ([more](#several-units)).
+- **Pause automations** – hold all automatic functions for 2 hours, until tomorrow or until you end it, e.g. for a service visit.
+- **Several units** – e.g. main house and granny flat in one Home Assistant, each with a page of its own, compared in the tab "Energy" ([more](#several-units)).
 - **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise").
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,

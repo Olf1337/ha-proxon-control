@@ -228,7 +228,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         hidden, tiles, nxt = r["milestones"]
         assert not hidden and tiles == ["1 t CO₂ gespart", "1.000 kWh Wärme"] and nxt == "Als Nächstes: 5.000 kWh Wärme42 %", f"{width}: milestones {r['milestones']}"
         eo = r["energy_order"]
-        assert eo["ids"][:4] == ["e-grid", "e-main", "e-flow-card", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
+        assert eo["ids"][:5] == ["e-grid", "e-main", "e-flow-card", "e-units-card", "e-cost"] and eo["ids"][-1] == "e-foot", f"{width}: energy order {eo}"
         assert "e-pair" in eo["ids"] and not {"e-yr-card", "e-mon-card", "e-house-card", "e-ms-card"} & set(eo["ids"]), f"{width}: energy order {eo}"
         assert eo["review"] == ["e-yr-card", "e-mon-card", "e-tr-card", "e-house-card", "e-ms-card", "e-fl-card", "e-ch-card", "e-wl-card", "e-fw-card"], f"{width}: review tab {eo}"
         assert eo["two"] and eo["before"] == [4, False, "Alle 7 zeigen"] and eo["after"] == [7, "Weniger zeigen"], f"{width}: milestones all {eo}"
@@ -261,17 +261,17 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 32" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 33" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -320,6 +320,13 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         pu = r["units"]
         assert pu["one"] == [True, "proxon_control_layout"], f"{width}: one unit looks as before {pu}"
         assert pu["two"] == [False, "Einliegerwohnung", "proxon_control_layout_two", "Bad", "Bad"], f"{width}: the second unit's page {pu}"
+        cu = r["compare"]
+        assert cu["shown"] and cu["wide"] and cu["say"] and "Proxon zählt erst seit" in cu["hint"], f"{width}: units compared {cu}"
+        assert [x[:4] for x in cu["rows"]] == [["Proxon", "240", "40,0", "2,0"], ["Einliegerwohnung", "120", "40,0", "4,0"], ["Zusammen", "360", "80,0", "2,7"]], f"{width}: {cu}"
+        ps = r["pause"]
+        assert ps["off"] and ps["open"] == [False, "Automatiken pausiert"] and ps["until"].startswith("Automatiken pausiert bis "), f"{width}: pause {ps}"
+        assert ps["sent"][0][:2] == ["switch", "turn_off"] and ps["sent"][1][2]["minutes"] == 120 and ps["sent"][2][2]["until"].endswith(" 06:00:00"), f"{width}: pause {ps}"
+        assert "until" not in ps["sent"][3][2] and ps["card"] == [True, False, False, "Pausiert"], f"{width}: pause {ps}"
         sw = pu["sw"]
         assert sw["open"] and [x.split("|")[0] for x in sw["ok"]] == ["Proxon", "Einliegerwohnung"], f"{width}: the choice of units {sw}"
         assert [x.split("|")[2] for x in sw["ok"]] == ["", "page"] and sw["fault"].split("|")[1] == "Störung", f"{width}: the units' states {sw}"
@@ -337,7 +344,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["quiet_energy"] == 0, f"{width}: energy {r['quiet_energy']} {r.get('seen_energy')}"
         assert r["quiet_update"] == 0, f"{width}: {r['quiet_update']} {r.get('seen')} changes in the settings on an update without new values"
         av = r["auto_view"]
-        assert av["groups"] == ["Warmwasser", "Heizen & Kühlen"] and av["showerInWater"] and not av["showerInAuto"], av
+        assert av["groups"] == ["Automatiken pausieren", "Warmwasser", "Heizen & Kühlen"] and av["showerInWater"] and not av["showerInAuto"], av
         assert av["autos"][5] == "legcheck", av
         assert av["autos"][:5] == ["boost", "solar", "price", "legsun", "legplan"] and av["autos"].index("legplan") < av["autos"].index("heatlock") and "shower" not in av["autos"], av
         assert av["jump"] and av["opened"] == "true" and av["page"], av

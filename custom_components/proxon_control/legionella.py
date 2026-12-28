@@ -67,6 +67,7 @@ class State:
     plan_day: int = PLAN_DAY
     plan_time: time = PLAN_TIME
     plan_slot: datetime | None = None  # the planned time last dealt with (done, skipped or given up)
+    held_until: datetime | None = None  # all automatic functions were held until then (pause.py)
     check: bool = True  # tell when the water hasn't been hot enough for a week
 
     def to_dict(self) -> dict:
@@ -78,7 +79,7 @@ class State:
             "saved_heater_on": self.saved_heater_on, "unit_function_was_on": self.unit_function_was_on,
             "watching_since": iso(self.watching_since), "due_time": self.due_time.strftime("%H:%M"),
             "plan_on": self.plan_on, "plan_day": self.plan_day, "plan_time": self.plan_time.strftime("%H:%M"),
-            "plan_slot": iso(self.plan_slot), "check": self.check,
+            "plan_slot": iso(self.plan_slot), "held_until": iso(self.held_until), "check": self.check,
         }
 
     @classmethod
@@ -91,7 +92,7 @@ class State:
             saved_heater_on=d.get("saved_heater_on"), unit_function_was_on=bool(d.get("unit_function_was_on")),
             watching_since=dt(d.get("watching_since")), due_time=_time(d.get("due_time")),
             plan_on=bool(d.get("plan_on")), plan_day=_day(d.get("plan_day")), plan_time=_time(d.get("plan_time"), PLAN_TIME),
-            plan_slot=dt(d.get("plan_slot")), check=d.get("check") is not False,
+            plan_slot=dt(d.get("plan_slot")), held_until=dt(d.get("held_until")), check=d.get("check") is not False,
         )
 
 
@@ -194,7 +195,7 @@ def _decide_plan(now: datetime, st: State) -> tuple[str | None, str]:
     slot = last_slot(now, st.plan_day, st.plan_time)
     if st.plan_slot is not None and st.plan_slot >= slot:
         return None, PLANNED
-    if now - slot >= PLAN_WINDOW or (st.last_done is not None and st.last_done >= slot - timedelta(days=1)):
+    if now - max(slot, st.held_until or slot) >= PLAN_WINDOW or (st.last_done is not None and st.last_done >= slot - timedelta(days=1)):
         st.plan_slot = slot  # given up for this week, or the water was hot enough the day before: nothing to do
         return None, PLANNED
     if st.last_try is not None and now - st.last_try < RETRY:

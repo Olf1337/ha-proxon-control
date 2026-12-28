@@ -673,6 +673,12 @@
       },
       "quick_action": {
         "default": "mdi:lightning-bolt-circle"
+      },
+      "automation_pause": {
+        "default": "mdi:pause-circle-outline",
+        "state": {
+          "on": "mdi:pause-circle"
+        }
       }
     },
     "time": {
@@ -747,6 +753,9 @@
     },
     "finish_savings_test": {
       "service": "mdi:check-circle-outline"
+    },
+    "pause_automations": {
+      "service": "mdi:pause-circle"
     }
   }
 }

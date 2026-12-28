@@ -1114,6 +1114,9 @@
       },
       "quick_action": {
         "name": "Quick action"
+      },
+      "automation_pause": {
+        "name": "Automations paused"
       }
     },
     "binary_sensor": {
@@ -1402,6 +1405,9 @@
     },
     "trial_changed": {
       "message": "The setting is a different one now, so the savings test can't go on. Start a new one."
+    },
+    "pause_in_the_past": {
+      "message": "The end of the pause is in the past."
     }
   },
   "options": {
@@ -1722,6 +1728,24 @@
         "choice": {
           "name": "Choice",
           "description": "Keep the setting from before, keep the tried one, or extend."
+        }
+      }
+    },
+    "pause_automations": {
+      "name": "Pause automations",
+      "description": "Holds all automatic functions of the integration as if they were switched off. Afterwards they go on by themselves. Without an end until the switch \"Automations paused\" is switched off.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Unit",
+          "description": "Only needed with more than one unit."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long, a week at most."
+        },
+        "until": {
+          "name": "Until",
+          "description": "A time instead."
         }
       }
     }

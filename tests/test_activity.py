@@ -113,6 +113,7 @@ async def test_what_the_readings_show(hass: HomeAssistant, device, monkeypatch) 
 
 
 async def test_the_mould_watch_is_told_once_a_day(hass: HomeAssistant, device, monkeypatch, freezer) -> None:
+    freezer.move_to("2026-12-10 20:00:00+00:00")  # noon in the tests' time zone: an hour later is the same day
     c, seen = (await setup(hass)).runtime_data, async_capture_events(hass, A.EVENT_ACTIVITY)
     monkeypatch.setattr(c.mold, "at_risk", lambda: [0])
     for hours in (0, 1, 24):

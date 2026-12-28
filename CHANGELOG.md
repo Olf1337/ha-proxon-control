@@ -6,6 +6,13 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 ## English summary
 
 **Not released yet:**
+- Pause automations: one button in Settings under Automations holds all automatic functions for 2 hours, until tomorrow or until you end it
+  - What a function has raised goes back first; afterwards everything goes on by itself
+  - The top of the page says until when, with "Resume now"
+  - Keep running: quick action, party and holiday mode, "No electric heating", dew-point protection while cooling
+  - Legionella protection rests as well; after more than a day the notice about a week without hot water comes despite it being switched on
+  - Switch "Automations paused" and action `proxon_control.pause_automations` for automations
+- Several units: the tab "Energy" compares power, room heat, COP and cost of all units for week, month and year, with the sum
 - Home Assistant's Activity shows what happened as whole sentences: quick action, party and holiday mode started or ended, hot water heated (temperatures, duration, immersion heater), filter changed, fault, settings changed at the unit or in the app
   - Mould watch airs more: with the rooms, at most once a day
   - With several units under the unit's name
@@ -427,6 +434,13 @@ nobody home).
 
 ### Noch nicht veröffentlicht
 
+- Automatiken pausieren: ein Knopf in den Einstellungen unter Automatiken hält alle Automatiken für 2 Stunden, bis morgen oder bis zum Beenden an
+  - Was eine Automatik gerade angehoben hat, geht zuerst zurück; danach läuft alles von selbst weiter
+  - Oben auf der Seite steht, bis wann, mit „Jetzt fortsetzen“
+  - Weiter laufen: Schnellaktion, Party- und Urlaubsmodus, „Elektrisches Heizen sperren“, Taupunkt-Schutz beim Kühlen
+  - Der Legionellenschutz ruht mit; nach mehr als einem Tag kommt der Hinweis auf eine Woche ohne heißes Wasser, obwohl er eingeschaltet ist
+  - Schalter „Automatiken pausiert“ und Aktion `proxon_control.pause_automations` für Automationen
+- Mehrere Anlagen: Der Tab „Energie“ vergleicht Strom, Raumwärme, COP und Kosten aller Anlagen für Woche, Monat und Jahr, mit Summe
 - „Aktivität“ in Home Assistant zeigt in ganzen Sätzen, was passiert ist: Schnellaktion, Partymodus und Urlaubsmodus gestartet oder beendet, Warmwasser geladen (Temperaturen, Dauer, Heizstab), Filter gewechselt, Störung, Einstellungen am Gerät oder in der App geändert
   - Schimmel-Wächter lüftet mehr: mit den Räumen, höchstens einmal am Tag
   - Bei mehreren Anlagen unter dem Namen der Anlage

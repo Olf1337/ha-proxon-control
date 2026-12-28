@@ -114,6 +114,8 @@ def disturbed(c: Any, kind: str, max_target: float = 60.0) -> str | None:
     data = c.data or {}
     if c.read_only:
         return "read_only"
+    if c.held:
+        return "held"
     if c.faults():
         return "fault"
     if c.holiday.active:
@@ -318,8 +320,8 @@ class Trial:
         if (b := self.back) is None or (self._tried_at is not None and now - self._tried_at < RETRY):
             return
         why = disturbed(self.coordinator, b["kind"])
-        # nothing else ever sets the night setback: there only "read only" is in the way
-        waits = ("read_only",) if b["kind"] == "night" else ("holiday", "read_only", "cooling", "mold", "surplus", "boost")
+        # nothing else ever sets the night setback: there only "read only" and the pause are in the way
+        waits = ("read_only", "held") if b["kind"] == "night" else ("holiday", "read_only", "held", "cooling", "mold", "surplus", "boost")
         if why in waits or self._quick(b["key"]):
             self._disturbed_at = now
             return

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta
 import logging
 from typing import Any
@@ -124,6 +125,10 @@ class ComfortManager:
         self._schedule()
 
     @callback
+    def check_soon(self) -> None:
+        self._schedule()
+
+    @callback
     def _schedule(self) -> None:
         if not self.hass.is_running or self._lock.locked() or self._pending:
             return
@@ -153,25 +158,26 @@ class ComfortManager:
                 v = data.get(key)
                 return float(v) if ok and isinstance(v, (int, float)) else None
 
+            held = self.coordinator.held  # all automatic functions held (pause.py): decided as if they were switched off
             changed = False
             if self.cooling.supported:
                 mode = num("Betriebsart")
                 d = C.decide_cooling(
-                    now, self.cooling.settings, self.cooling.state, mode=None if mode is None else int(mode),
+                    now, replace(self.cooling.settings, on=False) if held else self.cooling.settings, self.cooling.state, mode=None if mode is None else int(mode),
                     inside=num("T7Abluft"), outside=num("T3Frischluft"), level_now=num("Luefterstufe"),
                     boost=bool(data.get("Intensivlueftung")), holiday=self._holiday(),
                 )
-                self.cooling.status, self.cooling.details = d.status, d.details
+                self.cooling.status, self.cooling.details = C.C_BLOCKED if held and self.cooling.settings.on else d.status, d.details
                 if d.level is not None:
                     changed = True
                     await self._write("Luefterstufe", d.level, f"night cooling: ventilation level {d.level}")
             if self.boost.supported:
                 heater = num("E-Heizstab")
                 action, status = C.decide_boost(
-                    now, self.boost.settings, self.boost.state, water=num("WarmwasserIstTemperatur"),
+                    now, replace(self.boost.settings, on=False) if held else self.boost.settings, self.boost.state, water=num("WarmwasserIstTemperatur"),
                     heater_on=None if heater is None else bool(heater), holiday=self._holiday(),
                 )
-                self.boost.status = status
+                self.boost.status = C.B_BLOCKED if held and self.boost.settings.on else status
                 self.boost.details = {"water": num("WarmwasserIstTemperatur"), "heater_target": num("Soll-E-Heizstab-Temperatur"),
                                       "targets_before": dict(self.boost.state.saved) or None}
                 targets = {k: num(k) for k in C.BOOST_TARGET_KEYS}
@@ -195,7 +201,9 @@ class ComfortManager:
                         _LOGGER.debug("Hot-water boost done; the immersion heater stays on for the legionella protection")
                     else:
                         await self._write("E-Heizstab", 0, "hot-water boost: immersion heater off")
-            if self.season.supported:
+            if self.season.supported and held:
+                self.season.status = C.S_BLOCKED if self.season.settings.on else C.S_OFF
+            elif self.season.supported:
                 mode = num("Betriebsart")
                 before = (len(self.season.state.samples), self.season.state.last_switch, self.season.state.last_mode)
                 write, status, details = C.decide_season(
@@ -214,10 +222,11 @@ class ComfortManager:
                 energy = getattr(self.coordinator, "energy", None)
                 surplus = energy.surplus_w() if energy is not None else None
                 action, status = C.decide_pv_cooling(
-                    now, self.pvcool.settings, self.pvcool.state, mode=None if mode is None else int(mode), inside=num("T7Abluft"),
+                    now, replace(self.pvcool.settings, on=False) if held else self.pvcool.settings, self.pvcool.state,
+                    mode=None if mode is None else int(mode), inside=num("T7Abluft"),
                     surplus=surplus, released=None if released is None else bool(released), holiday=self._holiday(),
                 )
-                self.pvcool.status = status
+                self.pvcool.status = C.PV_BLOCKED if held and self.pvcool.settings.on else status
                 self.pvcool.details = {"inside": num("T7Abluft"), "surplus": surplus}
                 if action is not None:
                     changed = True

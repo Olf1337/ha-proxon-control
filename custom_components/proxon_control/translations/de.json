@@ -1114,6 +1114,9 @@
       },
       "quick_action": {
         "name": "Schnellaktion"
+      },
+      "automation_pause": {
+        "name": "Automatiken pausiert"
       }
     },
     "binary_sensor": {
@@ -1402,6 +1405,9 @@
     },
     "trial_changed": {
       "message": "Die Einstellung ist inzwischen eine andere, deshalb kann der Spar-Versuch nicht weitergehen. Bitte einen neuen starten."
+    },
+    "pause_in_the_past": {
+      "message": "Das Ende der Pause liegt in der Vergangenheit."
     }
   },
   "options": {
@@ -1722,6 +1728,24 @@
         "choice": {
           "name": "Auswahl",
           "description": "Die alte Einstellung behalten, die neue behalten oder verlängern."
+        }
+      }
+    },
+    "pause_automations": {
+      "name": "Automatiken pausieren",
+      "description": "Hält alle Automatiken der Integration an, als wären sie ausgeschaltet. Danach laufen sie von selbst weiter. Ohne Angabe bis der Schalter „Automatiken pausiert“ ausgeschaltet wird.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Anlage",
+          "description": "Nur nötig bei mehr als einer Anlage."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Wie lange, höchstens eine Woche."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "Stattdessen ein Zeitpunkt."
         }
       }
     }

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .registers import room_name_from_unit
@@ -25,11 +26,13 @@ ICONS = {
     "quick_on": "mdi:gesture-tap-button", "quick_off": "mdi:gesture-tap-button", "party_on": "mdi:party-popper", "party_off": "mdi:party-popper",
     "holiday_on": "mdi:bag-suitcase", "holiday_off": "mdi:bag-suitcase", "water": "mdi:water-boiler", "filter": "mdi:air-filter",
     "fault_on": "mdi:alert", "fault_off": "mdi:check-circle", "mold": "mdi:fan-plus", "changed": "mdi:tune",
+    "pause_on": "mdi:pause-circle", "pause_off": "mdi:play-circle",
 }
 TEXT: dict[str, dict[str, str]] = {
     "de": {
         "quick_on": "Schnellaktion „{name}“ gestartet", "quick_off": "Schnellaktion „{name}“ beendet",
         "party_on": "Partymodus gestartet", "party_off": "Partymodus beendet",
+        "pause_on": "Automatiken pausiert", "pause_until": "Automatiken pausiert bis {until}", "pause_off": "Automatiken laufen weiter",
         "holiday_on": "Urlaubsmodus gestartet", "holiday_off": "Urlaubsmodus beendet",
         "water": "Warmwasser geladen, {a} auf {b} °C in {t}", "water_rod": "Warmwasser geladen, {a} auf {b} °C in {t}, mit Heizstab",
         "filter": "Filter gewechselt, nach {n} Betriebsstunden",
@@ -41,6 +44,7 @@ TEXT: dict[str, dict[str, str]] = {
     "en": {
         "quick_on": "Quick action \"{name}\" started", "quick_off": "Quick action \"{name}\" ended",
         "party_on": "Party mode started", "party_off": "Party mode ended",
+        "pause_on": "Automations paused", "pause_until": "Automations paused until {until}", "pause_off": "Automations running again",
         "holiday_on": "Holiday mode started", "holiday_off": "Holiday mode ended",
         "water": "Hot water heated, {a} to {b} °C in {t}", "water_rod": "Hot water heated, {a} to {b} °C in {t}, with the immersion heater",
         "filter": "Filter changed, after {n} running hours",
@@ -129,6 +133,9 @@ def message(data: dict[str, Any], language: str | None) -> str:
         if kind == "filter":
             n = f"{round(data['hours']):,}"
             return t[kind].format(n=n.replace(",", ".") if lang == "de" else n)
+        if kind == "pause_on" and data.get("until"):
+            at = dt_util.as_local(datetime.fromisoformat(data["until"]))
+            return t["pause_until"].format(until=at.strftime("%d.%m., %H:%M" if lang == "de" else "%b %d, %H:%M"))
         if kind == "mold":
             return t[kind].format(rooms=", ".join(data["rooms"]))
         if kind == "changed":

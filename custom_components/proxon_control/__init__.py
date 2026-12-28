@@ -50,6 +50,7 @@ from .outlook import Outlook
 from .panel import async_register as async_register_panel
 from .panel import async_unregister as async_unregister_panel
 from .party import PartyMode
+from .pause import AutomationPause
 from .quick import QuickActions
 from .registers import ROOM_COUNT, room_connected
 from .repairs_watch import remove_issues, update_issues
@@ -155,6 +156,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     coordinator = ProxonCoordinator(hass, entry, make_api(hass, {**entry.data, **entry.options}))
     coordinator.holiday = HolidayMode(hass, coordinator, entry.entry_id)
     await coordinator.holiday.async_load()
+    coordinator.pause = AutomationPause(hass, coordinator, entry.entry_id)
+    await coordinator.pause.async_load()
+    entry.async_on_unload(coordinator.pause.unload)
     coordinator.party = PartyMode(hass, coordinator, entry.entry_id)
     await coordinator.party.async_load()
     coordinator.room_plan = RoomPlan(hass, coordinator, entry.entry_id)

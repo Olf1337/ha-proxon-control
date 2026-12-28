@@ -281,6 +281,7 @@
   "sensor.ZuluftStufe2",
   "sensor.ZuluftStufe3",
   "sensor.ZuluftStufe4",
+  "switch.AutomatikPause",
   "switch.DuschvorratModus",
   "switch.E-Heizstab",
   "switch.FensterHeizsperre",
@@ -381,6 +382,11 @@
   ],
   "keep_settings": [
    "config_entry_id"
+  ],
+  "pause_automations": [
+   "config_entry_id",
+   "minutes",
+   "until"
   ],
   "restore_settings": [
    "config_entry_id",

@@ -100,7 +100,7 @@ class RoomPlan:
 
     @property
     def paused(self) -> bool:
-        return bool(self.coordinator.holiday.active or self.coordinator.party.active)
+        return bool(self.coordinator.holiday.active or self.coordinator.party.active or self.coordinator.held)
 
     async def async_set_on(self, on: bool) -> None:
         if on and self.coordinator.read_only:

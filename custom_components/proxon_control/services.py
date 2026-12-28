@@ -1,7 +1,7 @@
 """Actions: set one phase of the weekly ventilation schedule, copy one day to other days, set a room's schedule."""
 from __future__ import annotations
 
-from datetime import time
+from datetime import time, timedelta
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
@@ -31,6 +31,7 @@ SERVICE_ENERGY = "add_to_energy_dashboard"
 SERVICE_LIMITS = "set_room_limits"
 SERVICE_SAVE_SETTINGS = "save_settings"
 SERVICE_RESTORE_SETTINGS = "restore_settings"
+SERVICE_PAUSE = "pause_automations"
 SERVICE_KEEP_SETTINGS = "keep_settings"
 SERVICE_RUN_QUICK = "run_quick_action"
 SERVICE_STOP_QUICK = "stop_quick_action"
@@ -84,6 +85,13 @@ SET_PHASE_SCHEMA = vol.Schema(
         vol.Optional("start"): cv.time,
         vol.Optional("end"): cv.time,
         vol.Required("level"): vol.All(vol.Coerce(int), vol.Range(min=0, max=4)),
+    }
+)
+PAUSE_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_CONFIG_ENTRY): cv.string,
+        vol.Exclusive("minutes", "end"): vol.All(vol.Coerce(int), vol.Range(min=1, max=7 * 24 * 60)),
+        vol.Exclusive("until", "end"): cv.datetime,
     }
 )
 COPY_DAY_SCHEMA = vol.Schema(
@@ -236,6 +244,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(DOMAIN, SERVICE_SAVE_SETTINGS, save_settings, schema=EXPORT_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     async_register_admin_service(hass, DOMAIN, SERVICE_RESTORE_SETTINGS, restore_settings, schema=RESTORE_SCHEMA)
+
+    async def pause_automations(call: ServiceCall) -> None:
+        # all automatic functions held: for minutes, until a time, or until the switch "Automations paused" is switched off
+        until = call.data.get("until")
+        if "minutes" in call.data:
+            until = dt_util.utcnow() + timedelta(minutes=call.data["minutes"])
+        await _coordinator(hass, call.data.get(ATTR_CONFIG_ENTRY)).pause.async_start(until)
+
+    hass.services.async_register(DOMAIN, SERVICE_PAUSE, pause_automations, schema=PAUSE_SCHEMA)
 
     async def keep_settings(call: ServiceCall) -> None:
         # settings that differ after a break are fine as they are: the notice ends

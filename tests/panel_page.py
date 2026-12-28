@@ -736,6 +736,21 @@ def check(page, data: dict) -> dict:
             return [q('allel-sw').className, q('allel-sw').getAttribute('aria-checked'), q('allel-sum').textContent.startsWith(String(n))]; };
         out.part = sw ? [set(0), set(1), set(rooms.length), rooms.length] : null; P.hass = hs;
         return out; }""")
+    # all automatic functions held: said at the top with the end, started and ended with one tap
+    r["pause"] = js("""() => {
+        const P = window.panel, R = P.shadowRoot, hs = P._hass, was = P._config, q = id => R.getElementById(id), sent = [], out = {}, e = was.entities;
+        const cfg = { ...was, entities: { ...e, AutomatikPause: 'switch.hold', SchimmelLueften: 'switch.mold', LegionellenSonne: 'switch.leg' } };
+        const h = (on, until) => ({ ...hs, callService: (d, s, x) => { sent.push([d, s, x]); return Promise.resolve(); }, states: { ...hs.states, 'switch.mold': { state: 'on', attributes: {} },
+          'switch.leg': { state: 'on', attributes: {} }, 'switch.hold': { state: on ? 'on' : 'off', attributes: { until: until || null } } } });
+        const page = (on, until) => { P._config = cfg; P.hass = h(on, until); P._config = cfg; P._update(); };
+        page(false); out.off = q('pausebar').hidden;
+        page(true); out.open = [q('pausebar').hidden, q('pause-t').textContent];
+        page(true, new Date(Date.now() + 3 * 86400000).toISOString()); out.until = q('pause-t').textContent; q('pause-go').click();
+        for (const k of ['h2', 'tomorrow', 'open']) P._pauseStart(k); out.sent = sent;
+        const built = P._settingsBuilt; P._buildSettings(); P._updateSettings();
+        out.card = [!!q('ps-card'), q('ps-end').hidden, q('ps-leg').hidden, q('foot-mold') && q('foot-mold').textContent];
+        P._config = was; P.hass = hs; P._buildSettings(); P._settingsBuilt = built; P._update(); if (built) P._updateSettings();
+        return out; }""")
     # the review of all pages: a history keeps out of the house check, warnings count in the state, another language loads anew
     r["units"] = js("""() => {
         const P = window.panel, hs = P._hass, was = P._config, path = P._panelPath, el = P.shadowRoot.getElementById('h-unit'), out = { one: [el.hidden, P._layoutKey] };
@@ -1195,6 +1210,29 @@ def check(page, data: dict) -> dict:
       return [same, n, p._reloadFor]; }""")
     if data.get("card"):
         r["card"] = check_card(page, data)
+    # last: it opens the energy tab with other values
+    r["compare"] = js("""() => {
+        const P = window.panel, hs = P._hass, was = P._config, path = P._panelPath, out = {};
+        const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
+        const h = { ...hs, panels: pages };
+        // the units side by side in the energy tab: the other unit has twice the power at half the COP
+        const day = new Date().toISOString().slice(0, 10), e = was.entities, old = pages.proxon.config.entities, near = {}, far = {}, sts = { ...hs.states };
+          const vals = { EnergieGesamtWoche: 100, EnergieWarmwasserWPWoche: 20, EnergieHeizstabWoche: 0, StromkostenWoche: 30, COPWaermepumpeHeute: 4 };
+          for (const [k, v] of Object.entries(vals)) {
+            near[k] = `sensor.near_${k}`; far[k] = `sensor.far_${k}`;
+            const at = (cop, since) => (k === 'COPWaermepumpeHeute' ? { days: [{ d: day.slice(0, 4) + '-01-01', kwh: 999, cop }], today: { d: day, kwh: 40, cop } } : { counting_since: since });
+            sts[near[k]] = { state: String(v), attributes: at(4, '2020-01-01T00:00:00Z') };
+            sts[far[k]] = { state: String(v * 2), attributes: at(2, new Date().toISOString()) };
+          }
+          const mine = pages['proxon-einliegerwohnung'].config; mine.entities = { ...e, ...near }; pages.proxon.config.entities = { ...e, ...far };
+          P.panel = { url_path: 'proxon-einliegerwohnung', config: mine }; P.hass = { ...h, states: sts };
+          P._tab('energy', true); P._cuPer = 'week'; P._updateUnits();
+          const R = P.shadowRoot, card = R.getElementById('e-units-card');
+          out.cu = { shown: !card.hidden, rows: [...R.querySelectorAll('#cu-tbl tbody tr')].map(r => [...r.cells].map(c => c.textContent)),
+            hint: R.getElementById('cu-hint').textContent, say: R.getElementById('cu-say').hidden, wide: card.scrollWidth <= card.clientWidth + 1 };
+          mine.entities = e; pages.proxon.config.entities = old;
+          P.panel = { url_path: 'proxon-einliegerwohnung', config: mine }; P.hass = h; P._updateEnergy(); P._tab('home', true);
+        P.panel = { url_path: path, config: was }; P.hass = hs; return out.cu; }""")
     return r
 
 
