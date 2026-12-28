@@ -6,6 +6,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 ## English summary
 
 **New in 2.4.1b0 (beta):**
+- Rooms on the Proxon page: "Normal" or "Compact", one line per room (Settings, Look, Room tiles), in all three looks
 - Dashboard cards "Proxon room" and "Proxon rooms": size "Compact", one line per room (edit the card, Size)
 - Button for the room's heating panel on both cards: grey is off, coloured is on, orange is heating; can be hidden in the editor
 - "Proxon room": humidity beside the temperature, with a sensor of your choice
@@ -442,6 +443,7 @@ nobody home).
 
 ### Neu in Version 2.4.1b0 (Beta)
 
+- Räume auf der Proxon-Seite: „Normal“ oder „Kompakt“, eine Zeile je Raum (Einstellungen, Darstellung, Raumkacheln), in allen drei Designs
 - Dashboard-Karten „Proxon Raum“ und „Proxon Räume“: Größe „Kompakt“, eine Zeile je Raum (Karte bearbeiten, Größe)
 - Knopf für das Wärmeelement des Raums auf beiden Karten: grau ist aus, farbig ist ein, orange heizt; im Editor ausblendbar
 - „Proxon Raum“: Luftfeuchte neben der Temperatur, mit einem Sensor deiner Wahl

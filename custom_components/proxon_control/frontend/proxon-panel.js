@@ -9,8 +9,8 @@ const TEXT = {
     title: "Zuhause", outside: "Außen", op: "Betrieb", ok: "Alles in Ordnung", fault: "Störung", filter: "Filter bald wechseln",
     heroOk: "Alles läuft.", heroFault: "Störung.", heroFilter: "Filter wechseln.", heroLevel: "Stufe {n}", heroOut: "außen {v}",
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} min", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
-    lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe" },
-    lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé" }, reliefO: { amber: "Kupfer", rose: "Himbeere" },
+    lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe", rooms_size: "Raumkacheln" },
+    lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé", normal: "Normal", compact: "Kompakt" }, reliefO: { amber: "Kupfer", rose: "Himbeere" },
     lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     ev: { title: "Was an dem Tag war", from: "{s} von {a} auf {b}", to: "{s} auf {b}", is: "{s} {b}", charge: "Warmwasser geladen, {a} auf {b} °C", fault: "Störung: {f}", filter: "Filter gewechselt", until: "bis {t}", on: "läuft", many: "{a} bis {b}, {n} Einträge" },
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
@@ -111,6 +111,7 @@ const TEXT = {
         pause: ["Automatiken pausieren", "Ein Knopf hält alle Automatiken für 2 Stunden, bis morgen oder bis zum Beenden an. Oben auf der Seite steht dann, bis wann."],
         cmpunits: ["Anlagen im Vergleich", "Strom, Raumwärme, COP und Kosten aller Anlagen nebeneinander, für Woche, Monat und Jahr."],
         roomrow: ["Raum-Karten: kompakt und mit Wärmeelement", "Die Karten „Proxon Raum“ und „Proxon Räume“ fürs Dashboard gibt es auch als eine Zeile je Raum. Ein Knopf schaltet das Wärmeelement, dazu auf Wunsch die Luftfeuchte. Umschalten: Karte bearbeiten, Größe."],
+        roomsize: ["Räume auch als Zeilen", "Unter Darstellung lassen sich die Raumkacheln auf „Kompakt“ stellen: eine Zeile je Raum, mit − und + direkt daneben. Das gilt in allen drei Designs."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -311,8 +312,8 @@ const TEXT = {
     title: "Home", outside: "Outside", op: "Mode", ok: "All good", fault: "Fault", filter: "Filter change soon",
     heroOk: "All good.", heroFault: "Fault.", heroFilter: "Change the filter.", heroLevel: "level {n}", heroOut: "outside {v}",
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
-    lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour" },
-    lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose" }, reliefO: { amber: "Copper", rose: "Raspberry" },
+    lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour", rooms_size: "Room tiles" },
+    lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose", normal: "Normal", compact: "Compact" }, reliefO: { amber: "Copper", rose: "Raspberry" },
     lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
     ev: { title: "What happened that day", from: "{s} from {a} to {b}", to: "{s} to {b}", is: "{s} {b}", charge: "Hot water heated, {a} to {b} °C", fault: "Fault: {f}", filter: "Filters changed", until: "until {t}", on: "ongoing", many: "{a} to {b}, {n} entries" },
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
@@ -413,6 +414,7 @@ const TEXT = {
         pause: ["Pause automations", "One button holds all automatic functions for 2 hours, until tomorrow or until you end it. The top of the page says until when."],
         cmpunits: ["Units compared", "Power, room heat, COP and cost of all units side by side, for week, month and year."],
         roomrow: ["Room cards: compact and with the heating panel", "The dashboard cards \"Proxon room\" and \"Proxon rooms\" also come as one line per room. A button switches the heating panel, humidity is optional. To change: edit the card, Size."],
+        roomsize: ["Rooms as lines, too", "Under Look the room tiles can be set to \"Compact\": one line per room, with − and + right beside it. It works in all three looks."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -2228,6 +2230,22 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 #e-run { margin-top: 6px; }
 /* room tiles with a symbol are as tall as those without */
 .room-name { min-height: 26px; }
+/* the rooms as one line each (Settings, Look): name and temperature left, - and + right; no tile to open first on the tile wall */
+:host([rm-small]) #floors { --tile-w: 290px; }
+:host([rm-small]) .rooms, :host([tiles][rm-small][tl-layout]) .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px 12px; overflow: visible; }
+:host([rm-small]) .rooms > .room { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: center; min-height: 0; padding: 8px 10px 8px 16px; }
+:host([rm-small]) .room-name { display: contents; } :host([rm-small]) .room-name .nm { grid-area: 1 / 1; align-self: end; } :host([rm-small]) .room-name .icons { grid-area: 1 / 2 / 3 / 3; }
+:host([rm-small]) .room-temp { grid-area: 2 / 1; align-self: start; margin: 0; font: 500 var(--fs-s)/1.35 var(--font); letter-spacing: 0; color: var(--fg-2); }
+:host([rm-small]) .room-temp small { font-weight: inherit; }
+:host([rm-small]) .room .room-step { grid-area: 1 / 3 / 3 / 4; margin: 0; gap: 2px; }
+:host([rm-small]) .rs-v { min-width: 48px; } :host([rm-small]) .rs-v small { display: none; }
+:host([tiles][rm-small]) .room:not(.open) .rs-btn { display: block; width: 44px; height: 44px; }
+:host([tiles][rm-small]) .room:not(.open) .rs-v { display: grid; }
+:host([rm-small]) .dk-chan { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+:host([rm-small]) .dk-ch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 8px 12px; }
+:host([rm-small]) .dk-ch-nm { grid-area: 1 / 1; justify-content: flex-start; } :host([rm-small]) .dk-ch-t { grid-area: 2 / 1; font-size: 17px; white-space: nowrap; } :host([rm-small]) .dk-sl { display: none; }
+:host([rm-small]) .dk-ch-step { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 40px 40px; }
+:host([rm-small][editing]) :is(.room, .dk-ch) > .ed-tools { left: auto; right: 10px; top: 50%; bottom: auto; width: auto; gap: 4px; transform: translateY(-50%); }  /* where - and + are: the name stays readable */
 .tank-cap { fill: var(--fg-2); }
 /* a wide hot water card (alone in its row, by its own width): facts, target and the T300's values beside the tank */
 .w-lay { display: contents; }
@@ -2319,7 +2337,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -3196,6 +3214,7 @@ class ProxonPanel extends HTMLElement {
     this._updateSimple();
     if (this._crop) this._crop();
     if (look === "tiles") loadTileFont((this._config || {}).static);
+    this.toggleAttribute("rm-small", (this._config || {}).rooms_size === "compact");  // one line per room
     const tl = (this._config || {}).tiles || {};  // the tile wall's layout, tile size and accent (options)
     setAttr(this, "tl-layout", tl.layout || "row"); setAttr(this, "tl-size", tl.size || "medium"); setAttr(this, "tl-accent", tl.accent || "amber"); setAttr(this, "rl-accent", (this._config || {}).accent || "green");
     const deg = key => { const v = this.num(key); return v === null ? "–" : `${this.fmt(v)}°`; };
@@ -3711,7 +3730,7 @@ class ProxonPanel extends HTMLElement {
     el.addEventListener("click", e => {
       if (e.target.closest(".rs-btn") || !r) return;
       // the tile wall: a tap opens the tile (- and +), another tap closes it again; the name of an open tile opens the details
-      if (this.hasAttribute("tiles")) {
+      if (this.hasAttribute("tiles") && !this.hasAttribute("rm-small")) {
         if (!el.classList.contains("open")) {
           el.parentElement.querySelectorAll(".room.open").forEach(o => o.classList.remove("open"));
           el.classList.add("open");
@@ -5273,7 +5292,7 @@ class ProxonPanel extends HTMLElement {
     if (this._hass.user && this._hass.user.is_admin) {
       const seg = (key, opts) => `<div class="row"><span class="row-label">${t.lookL[key]}</span><div class="seg" id="look-${key}">${opts.map(o =>
         `<button data-o="${o}" aria-pressed="false">${(key === "relief_accent" && t.reliefO[o]) || t.lookO[o]}</button>`).join("")}</div></div>`;
-      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}</div>
+      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}${seg("rooms_size", ["normal", "compact"])}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
           <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
@@ -5436,7 +5455,7 @@ class ProxonPanel extends HTMLElement {
   // ---------- the page's look (Settings → Look): saved in the integration, shown at once ----------
   _lookNow() {
     const c = this._config || {}, tl = c.tiles || {};
-    return { look: LOOKS.includes(c.look) ? c.look : "soft", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber", relief_accent: c.accent || "green" };
+    return { look: LOOKS.includes(c.look) ? c.look : "soft", tiles_layout: tl.layout || "row", tiles_size: tl.size || "medium", tiles_accent: tl.accent || "amber", relief_accent: c.accent || "green", rooms_size: c.rooms_size || "normal" };
   }
   _drawLook() {
     const now = this._lookNow();
@@ -5445,6 +5464,7 @@ class ProxonPanel extends HTMLElement {
       seg.querySelectorAll("button").forEach(b => setAttr(b, "aria-pressed", String(b.dataset.o === value)));
     }
     const row = this.$("look-relief_accent"); if (row) setHidden(row.closest(".row"), now.look !== "soft");
+    for (const k of ["layout", "size"]) { const b = this.$(`look-tiles_${k}`); if (b) setHidden(b.closest(".row"), now.rooms_size === "compact"); }  // of the tiles only
     const tiles = this.$("look-tiles"), hide = now.look !== "tiles"; if (tiles && tiles.hidden !== hide) setHidden(tiles, hide);  // only when it changes (iOS)
   }
   _setLook(key, value) {
@@ -5452,7 +5472,7 @@ class ProxonPanel extends HTMLElement {
     const before = this._config;
     const tiles = { ...(before.tiles || {}) };
     const next = { ...before, tiles };
-    if (key === "look") next.look = value; else if (key === "relief_accent") next.accent = value; else tiles[key.slice(6)] = value;
+    if (key === "look") next.look = value; else if (key === "relief_accent") next.accent = value; else if (key === "rooms_size") next.rooms_size = value; else tiles[key.slice(6)] = value;
     this._config = next; this._update(); this._drawLook();  // shown at once; the integration keeps it for everyone
     this._hass.callWS({ type: "proxon_control/look", ...((this._config || {}).entry_id ? { entry_id: this._config.entry_id } : {}), [key]: value })
       .then(saved => { this._config = { ...this._config, ...saved }; this._update(); this._drawLook(); })

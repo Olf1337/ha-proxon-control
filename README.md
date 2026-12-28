@@ -48,7 +48,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 ## Funktionen
 
 - **Eigene Seite „Proxon“** – Tabs Zuhause, Energie, Rückblick, Einstellungen; Anlage als animiertes Schaubild.
-  Drei Designs (Relief in vier Farben, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop.
+  Drei Designs (Relief in vier Farben, Leitstand, Kachelwand), hell und dunkel, Handy bis Desktop. Räume als Kacheln oder kompakt als Zeilen.
 - **Jeder Raum ein Thermostat** – Ist, Soll, Wärmeelement, eigenes Gerät je Raum (einem Bereich zuordenbar).
 - **Warm um** – liegt ein Raum unter Soll, zeigt die Kachel, wann er es erreicht; jeder Raum lernt sein Tempo.
 - **Grenzen je Raum** – niedrigstes und höchstes Soll (Admins), z. B. Kinderzimmer bis 22 °C; ein Soll außerhalb wird zurückgesetzt.

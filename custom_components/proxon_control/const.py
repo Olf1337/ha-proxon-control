@@ -46,6 +46,10 @@ DEFAULT_PANEL_LOOK = "soft"
 CONF_RELIEF_ACCENT = "relief_accent"
 RELIEF_ACCENTS = ["green", "blue", "amber", "rose"]
 DEFAULT_RELIEF_ACCENT = "green"
+# the rooms on the page: tiles, or one line per room (in every look)
+CONF_ROOMS_SIZE = "rooms_size"
+ROOMS_SIZES = ["normal", "compact"]
+DEFAULT_ROOMS_SIZE = "normal"
 # the tile wall: rooms as a row to swipe or all in a grid, the size of the tiles, the accent colour
 CONF_TILES_LAYOUT = "tiles_layout"
 TILES_LAYOUTS = ["row", "grid"]
@@ -55,7 +59,7 @@ CONF_TILES_ACCENT = "tiles_accent"
 TILES_ACCENTS = ["amber", "blue", "green", "rose"]
 TILES_DEFAULTS = {CONF_TILES_LAYOUT: "row", CONF_TILES_SIZE: "medium", CONF_TILES_ACCENT: "amber"}
 # settings of the look only: kept when a demo is switched to a real unit (everything else belonged to the simulated one)
-DISPLAY_OPTIONS = (CONF_PANEL_LOOK, CONF_RELIEF_ACCENT, *TILES_DEFAULTS)
+DISPLAY_OPTIONS = (CONF_PANEL_LOOK, CONF_RELIEF_ACCENT, CONF_ROOMS_SIZE, *TILES_DEFAULTS)
 # the shower supply: how warm and how much water a shower takes (an ordinary shower head: 40 °C, 8 l/min)
 # the air volume of each fan level (m3/h), from the commissioning report: option key per level
 CONF_AIRFLOW = "airflow_level_{}"

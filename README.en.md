@@ -47,7 +47,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 ## Features
 
 - **Own page "Proxon"** – tabs Home, Energy, Review, Settings; the unit as an animated diagram.
-  Three looks (Relief in four colours, Control desk, Tile wall), light and dark, phone to desktop.
+  Three looks (Relief in four colours, Control desk, Tile wall), light and dark, phone to desktop. Rooms as tiles or compact as lines.
 - **Every room a thermostat** – current, target, heating element, one device per room (assignable to an area).
 - **Warm at** – a room below its target shows on its tile when it will be there; each room learns its pace.
 - **Room limits** – lowest and highest target (admins), e.g. children's room up to 22 °C; a target outside them is put back.

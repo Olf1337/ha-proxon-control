@@ -24,11 +24,13 @@ from .const import (
     CONF_FIXED_PRICE,
     CONF_PANEL_LOOK,
     CONF_RELIEF_ACCENT,
+    CONF_ROOMS_SIZE,
     CONF_SHOWER_FLOW,
     CONF_SHOWER_TEMP,
     CONNECTION_DEMO,
     DEFAULT_PANEL_LOOK,
     DEFAULT_RELIEF_ACCENT,
+    DEFAULT_ROOMS_SIZE,
     DEFAULT_SHOWER_FLOW,
     DEFAULT_SHOWER_TEMP,
     DOMAIN,
@@ -57,6 +59,7 @@ def look_config(entry: ConfigEntry) -> dict[str, Any]:
     return {
         "look": RETIRED_LOOKS.get(look := entry.options.get(CONF_PANEL_LOOK, DEFAULT_PANEL_LOOK), look),
         "accent": entry.options.get(CONF_RELIEF_ACCENT, DEFAULT_RELIEF_ACCENT),
+        "rooms_size": entry.options.get(CONF_ROOMS_SIZE, DEFAULT_ROOMS_SIZE),
         "tiles": {k.removeprefix("tiles_"): entry.options.get(k, v) for k, v in TILES_DEFAULTS.items()},
     }
 

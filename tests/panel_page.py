@@ -372,6 +372,31 @@ def check(page, data: dict) -> dict:
       return out;
     }}""")
 
+    # Settings → Look: the rooms as one line each, in every look: low, nothing cut off or too wide, - and + there at once
+    r["rooms_small"] = js(f"""async () => {{
+      const r = {root}, p = window.panel, out = {{}}, wait = ms => new Promise(res => setTimeout(res, ms));
+      window.wsAnswer = m => ({{ rooms_size: m.rooms_size }}); window.ws = [];
+      r.querySelector('#look-rooms_size button[data-o=compact]').click(); await wait(50);
+      out.sent = window.ws.filter(m => m.type === 'proxon_control/look').map(m => m.rooms_size);
+      out.pressed = r.querySelector('#look-rooms_size button[aria-pressed=true]').dataset.o;
+      p._tab('home', true);
+      for (const look of ['soft', 'desk', 'tiles']) {{
+        p._config = {{ ...p._config, look }}; p._update(); p._drawLook(); await wait(150);
+        const all = [...r.querySelectorAll(look === 'desk' ? '.dk-ch' : '.rooms > .room')].filter(e => e.offsetWidth);
+        out[look] = {{ n: all.length, high: Math.max(...all.map(e => e.offsetHeight)), wide: Math.max(...all.map(e => e.scrollWidth - e.clientWidth)),
+          keys: all.every(e => [...e.querySelectorAll('.rs-btn, .dk-ch-step button')].filter(b => b.offsetWidth > 30).length === 2),
+          page: Math.max(document.documentElement.scrollWidth, p.scrollWidth) - innerWidth }};
+        p.toggleAttribute('editing', true);  // arranging: the arrows leave the name free
+        out[look].free = all.every(e => {{ const n = e.querySelector('.nm, .dk-ch-nm span').getBoundingClientRect(), b = e.querySelector('.ed-tools').getBoundingClientRect();
+          return b.width > 90 && b.left >= n.right - 1 && b.right <= e.getBoundingClientRect().right; }});
+        p.toggleAttribute('editing', false);
+      }}
+      out.rows = ['layout', 'size'].map(k => r.getElementById(`look-tiles_${{k}}`).closest('.row').hidden);
+      p._config = {{ ...p._config, look: 'soft', rooms_size: 'normal' }}; p._update(); p._drawLook(); window.wsAnswer = null;
+      out.back = !p.hasAttribute('rm-small'); p._tab('settings', true);
+      return out;
+    }}""")
+
     # settings: every section; the list stays in its column, nothing runs out sideways
     js(f"() => {root}.getElementById('tab-settings').click()")
     page.wait_for_timeout(400)

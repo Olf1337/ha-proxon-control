@@ -17,7 +17,7 @@ async def test_the_page_changes_its_look(hass: HomeAssistant, device, hass_ws_cl
     assert (await client.receive_json())["result"]["look"] == "desk" and entry.options["panel_look"] == "desk"
     await client.send_json_auto_id({"type": "proxon_control/look", "look": "tiles"})
     msg = await client.receive_json()
-    assert msg["success"] and msg["result"] == {"look": "tiles", "accent": "green", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}
+    assert msg["success"] and msg["result"] == {"look": "tiles", "accent": "green", "rooms_size": "normal", "tiles": {"layout": "row", "size": "medium", "accent": "amber"}}
     assert entry.options["panel_look"] == "tiles"
     await client.send_json_auto_id({"type": "proxon_control/look", "tiles_layout": "grid", "tiles_size": "large", "tiles_accent": "blue"})
     msg = await client.receive_json()
@@ -40,6 +40,19 @@ async def test_the_relief_has_a_colour(hass: HomeAssistant, device, hass_ws_clie
     assert not (await client.receive_json())["success"] and entry.options["relief_accent"] == "rose"
     await client.send_json_auto_id({"type": "proxon_control/look", "relief_accent": "green"})  # the default is not stored
     assert (await client.receive_json())["success"] and "relief_accent" not in entry.options
+
+
+async def test_the_rooms_as_lines(hass: HomeAssistant, device, hass_ws_client) -> None:
+    entry = await setup(hass)
+    assert P.panel_config(hass, entry)["rooms_size"] == "normal"
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "proxon_control/look", "rooms_size": "compact"})
+    assert (await client.receive_json())["result"]["rooms_size"] == "compact" and entry.options["rooms_size"] == "compact"
+    assert P.panel_config(hass, entry)["rooms_size"] == "compact"
+    await client.send_json_auto_id({"type": "proxon_control/look", "rooms_size": "tiny"})
+    assert not (await client.receive_json())["success"] and entry.options["rooms_size"] == "compact"
+    await client.send_json_auto_id({"type": "proxon_control/look", "rooms_size": "normal"})  # the default is not stored
+    assert (await client.receive_json())["success"] and "rooms_size" not in entry.options
 
 
 async def test_the_registered_page_carries_the_new_look(hass: HomeAssistant, device, hass_ws_client) -> None:
