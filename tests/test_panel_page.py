@@ -261,17 +261,17 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 33" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 34" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -292,12 +292,19 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["pressed"] == "true" and c["quiet"] == 0, f"{width}: card level / quiet {c}"
         assert c["rows"] == ["Zuluft", "Warmwasser"] and c["smallFan"] == 0 and c["missing"], f"{width}: small card {c}"
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
-        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card",
+        assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-control-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card",
                                                                      "proxon-quick-card"], f"{width}: card picker {c}"
         rc = c["room"]
         assert rc["first"] != rc["shown"] and rc["temp"].endswith("°") and rc["quiet"] == 0 and rc["none"] and rc["stub"], f"{width}: room card {rc}"
         assert len(rc["calls"]) == 1 and rc["calls"][0][:2] == ["climate", "set_temperature"], f"{width}: room card sends once {rc}"
         assert rc["rooms"][0] == rc["rooms"][1] > 0 and rc["floor"][0] == rc["floor"][1], f"{width}: all rooms / one floor {rc}"
+        el = rc["el"]
+        assert el["shows"][:3] == [[False, "off", "false", False], [False, "ready", "true", False], [False, "heating", "true", True]] and el["shows"][3][0], f"{width}: heating panel button {el}"
+        assert el["tap"][:2] == ["ready", 1] and el["tap"][2][:2] == ["climate", "set_hvac_mode"] and el["tap"][2][2]["hvac_mode"] == "heat" and el["own"], f"{width}: {el}"
+        assert el["held"] == "ready" and el["back"] == ["off", "auto"] and [el["failing"], el["failed"]] == ["ready", "off"], f"{width}: heating panel button {el}"
+        assert el["hum"] == [False, "48 %"] and el["without"] == [True, False, True] and el["small"] == [True, True, True, True, 12, True, True, True], f"{width}: room card sizes {el}"
+        assert el["edit"] == [["room", "size", "element", "humidity", "name"], [{"room": True, "size": "compact", "element": False}, {"room": True}]], f"{width}: {el}"
+        assert rc["lines"] == [rc["rooms"][1], True, True], f"{width}: all rooms as lines {rc}"
         assert rc["roll"][0] == rc["roll"][2] and rc["roll"][1] >= 1 and rc["roll"][3] == 0, f"{width}: rolling figures on a card {rc}"
         wa = rc["water"]
         assert wa["fill"].startswith("translateY(") and wa["heat"] in (None, [True, False]) and wa["quiet"] == 0 and wa["edit"], f"{width}: hot water card {wa}"

@@ -105,19 +105,23 @@ show: [aussen, zuluft, cop]
 
 <p align="center"><img src="docs/dashboard-cards.png" width="100%" alt="Dashboard-Karten: Energie, Warmwasser und Räume"></p>
 
-- Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Glüht beim Heizen, ein Tipp öffnet das Thermostat.
+- Karte „Proxon Raum“: ein Raum mit Temperatur, Soll, − und +. Knopf für das Wärmeelement, auf Wunsch die Luftfeuchte. Glüht beim Heizen, ein Tipp öffnet das Thermostat.
 
 ```yaml
-type: custom:proxon-room-card
+type: custom:proxon-control-room-card
 room: 1             # Nummer des Raums, im Editor als Liste
 name: Wohnzimmer    # optional
+size: normal        # oder compact: eine Zeile
+element: true       # Knopf für das Wärmeelement
+humidity: sensor.wohnzimmer_luftfeuchte   # optional
 ```
 
-- Karte „Proxon Räume“: alle Räume auf einmal, nach Stockwerk oder nur eines davon.
+- Karte „Proxon Räume“: alle Räume auf einmal, nach Stockwerk oder nur eines davon, normal oder kompakt.
 
 ```yaml
 type: custom:proxon-rooms-card
 floor: all          # oder "0" (Erdgeschoss), "1" (Obergeschoss), "-1" (Keller)
+size: normal        # oder compact: eine Zeile je Raum
 ```
 
 - Karte „Proxon Warmwasser“: Füllstand, Duschminuten, Temperaturen, Soll mit − und +. Der Speicher glüht beim Laden.

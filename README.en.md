@@ -104,19 +104,23 @@ show: [aussen, zuluft, cop]
 
 <p align="center"><img src="docs/dashboard-cards.png" width="100%" alt="Dashboard cards: energy, hot water and rooms"></p>
 
-- Card "Proxon room": one room with temperature, target, − and +. Glows while heating, a tap opens the thermostat.
+- Card "Proxon room": one room with temperature, target, − and +. Button for the heating panel, humidity if you like. Glows while heating, a tap opens the thermostat.
 
 ```yaml
-type: custom:proxon-room-card
+type: custom:proxon-control-room-card
 room: 1             # number of the room, a list in the editor
 name: Living room   # optional
+size: normal        # or compact: one line
+element: true       # button for the heating panel
+humidity: sensor.living_room_humidity     # optional
 ```
 
-- Card "Proxon rooms": all rooms at once, by floor or only one of them.
+- Card "Proxon rooms": all rooms at once, by floor or only one of them, normal or compact.
 
 ```yaml
 type: custom:proxon-rooms-card
 floor: all          # or "0" (ground floor), "1" (upper floor), "-1" (basement)
+size: normal        # or compact: one line per room
 ```
 
 - Card "Proxon hot water": tank level, shower minutes, temperatures, target with − and +. The tank glows while heating up.

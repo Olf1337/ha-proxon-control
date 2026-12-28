@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.proxon_control import panel as P
 
@@ -41,20 +42,32 @@ async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None
         assert kwargs["config"]["version"]
         assert kwargs["config"]["build"].endswith(P._fingerprint())  # an open page reloads when this changes
         # the dashboard card: one script for every page, once per run
-        extra.assert_called_once()
-        assert extra.call_args.args[1].startswith("/proxon_control_static/proxon-card.js?v=")
-        assert extra.call_args.args[1].endswith(P._fingerprint("proxon-card"))
+        card, old = [c.args[1] for c in extra.call_args_list]
+        assert card.startswith("/proxon_control_static/proxon-card.js?v=") and card.endswith(P._fingerprint("proxon-card"))
+        assert old.startswith("/proxon_control_static/proxon-room-card.js?v=")  # the room card's name up to 2.4.0
         assert kwargs["config"]["entities"]["T3Frischluft"] == eid(hass, "sensor", "T3Frischluft")
         serve.assert_awaited_once()
         # the page is refreshed on a reload (entity IDs may change), the files are served once
         assert await hass.config_entries.async_reload(entry.entry_id)
-        assert register.await_count == 2 and serve.await_count == 1 and extra.call_count == 1
+        assert register.await_count == 2 and serve.await_count == 1 and extra.call_count == 2
         remove.reset_mock()
         # only unloaded (as in a reload): the page stays, an open one would go blank; gone with the entry
         assert await hass.config_entries.async_unload(entry.entry_id)
         remove.assert_not_called()
         await hass.config_entries.async_remove(entry.entry_id)
         remove.assert_called_once_with(hass, "proxon", warn_if_unknown=False)
+
+
+async def test_the_old_name_of_the_room_card_is_left_to_the_modbus_integration(hass: HomeAssistant, device) -> None:
+    """Its room card has the same name and is used on its own page: whichever loaded first would win."""
+    MockConfigEntry(domain="proxon").add_to_hass(hass)
+    hass.config.components.add("frontend")
+    with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()), \
+         patch("homeassistant.components.frontend.async_remove_panel"), \
+         patch.object(P, "_async_serve_files", new=AsyncMock()), patch.object(hass, "http", MagicMock()), \
+         patch("homeassistant.components.frontend.add_extra_js_url") as extra:
+        await setup(hass)
+        assert [c.args[1].split("?")[0] for c in extra.call_args_list] == ["/proxon_control_static/proxon-card.js"]
 
 
 async def test_panel_gone_while_the_entry_is_disabled(hass: HomeAssistant, device) -> None:

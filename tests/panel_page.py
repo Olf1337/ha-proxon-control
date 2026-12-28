@@ -1263,23 +1263,43 @@ def check_card(page, data: dict) -> dict:
       res.stub = customElements.get('proxon-card').getStubConfig();
       res.picker = (window.customCards || []).map(c => c.type);
       // one room: − and + show at once and send one action, a room the unit doesn't have says so
-      const rn = (config.rooms[0] || {}).n, rc = document.createElement('proxon-room-card'); rc.setConfig({ room: rn }); rc.hass = hass; document.body.appendChild(rc);
+      const rn = (config.rooms[0] || {}).n, rc = document.createElement('proxon-control-room-card'); rc.setConfig({ room: rn }); rc.hass = hass; document.body.appendChild(rc);
       const Q = rc.shadowRoot, val = () => Q.getElementById('r-v').textContent; window.calls = [];
       const first = val(), plus = Q.querySelectorAll('.r-step button')[1]; plus.click(); plus.click(); const shown = val();
       await new Promise(z => setTimeout(z, 800));
       let m = 0; const mo2 = new MutationObserver(l => { m += l.length; }); mo2.observe(Q, { subtree: true, childList: true, characterData: true, attributes: true });
       rc.hass = { ...hass }; rc.hass = { ...hass }; await new Promise(z => setTimeout(z, 60)); mo2.disconnect();
-      const none = document.createElement('proxon-room-card'); none.setConfig({ room: 99 }); none.hass = hass; document.body.appendChild(none);
+      const none = document.createElement('proxon-control-room-card'); none.setConfig({ room: 99 }); none.hass = hass; document.body.appendChild(none);
       res.room = { first, shown, calls: window.calls, quiet: m, temp: Q.getElementById('r-t').textContent, none: !!none.shadowRoot.querySelector('.miss'),
-        stub: customElements.get('proxon-room-card').getStubConfig(hass).room === rn }; none.remove();
+        stub: customElements.get('proxon-control-room-card').getStubConfig(hass).room === rn }; none.remove();
+      // its heating panel: off, on, heating; a tap shows at once and is sent once, a failed one goes back; compact is one line; humidity
+      { const cid = config.entities[`NBE${rn}Thermostat`], eid = config.entities[`NBE${rn}Waermeelement`], el = res.room.el = { shows: [] }, E = Q.getElementById('r-el');
+      const say = (x, more) => ({ ...hass, ...more, states: { ...hass.states, 'sensor.hum': { state: '47.6', attributes: {} }, [eid]: { ...(hass.states[eid] || { attributes: {} }), state: x } } });
+      for (const x of ['off', 'ready', 'heating', 'unavailable']) { rc.hass = say(x); el.shows.push([E.hidden, E.dataset.s, E.getAttribute('aria-pressed'), rc.hasAttribute('heat')]); }
+      rc.hass = say('off'); window.calls = []; E.click(); el.tap = [E.dataset.s, window.calls.length, window.calls[0]]; el.own = window.calls[0][2].entity_id === cid;
+      rc.hass = say('off'); el.held = E.dataset.s; rc.hass = say('ready'); window.calls = []; E.click(); el.back = [E.dataset.s, window.calls[0][2].hvac_mode]; rc.hass = say('off');
+      rc.hass = say('off', { callService: () => Promise.reject(new Error('no')) }); E.click(); el.failing = E.dataset.s; await new Promise(z => setTimeout(z, 30)); el.failed = E.dataset.s;
+      rc.setConfig({ room: rn, humidity: 'sensor.hum' }); rc.hass = say('heating'); const F = i => rc.shadowRoot.getElementById(i); el.hum = [F('r-h').hidden, F('r-h').textContent];
+      rc.setConfig({ room: rn, element: false }); el.without = [F('r-el').hidden, F('r-fl').hasAttribute('hidden'), F('r-h').hidden];
+      const tall = rc.getBoundingClientRect().height; rc.style.cssText = 'display:block;width:300px'; rc.setConfig({ room: rn, size: 'compact', humidity: 'sensor.hum' });
+      el.small = [rc.getBoundingClientRect().height < tall, F('r-h').hidden, rc.shadowRoot.querySelector('ha-card').scrollWidth <= 300, F('r-name').clientWidth > 40, rc.getGridOptions().columns];
+      for (const look of ['desk', 'tiles', 'soft']) { rc.setAttribute('look', look); el.small.push(rc.getBoundingClientRect().height < 72); }
+      rc.style.cssText = ''; rc.setConfig({ room: rn }); rc.hass = hass;
+      const ed = document.createElement('proxon-control-room-card-editor'), got = [];
+      ed.addEventListener('config-changed', x => got.push(x.detail.config)); ed.setConfig({ room: rn }); ed.hass = hass; document.body.appendChild(ed);
+      const send = v => ed.firstChild.dispatchEvent(new CustomEvent('value-changed', { detail: { value: v } }));
+      send({ size: 'compact', element: false }); send({ size: 'normal', element: true, humidity: '' });
+      el.edit = [ed.firstChild.schema.map(x => x.name), got.map(x => ({ ...x, room: x.room === rn }))]; ed.remove(); }
       // its temperature rolls to the new figure; all rooms, one floor
       const tid = config.entities[`NBE${rn}Thermostat`], was = hass.states[tid], big2 = Q.getElementById('r-t'),
         at = v => ({ ...hass, states: { ...hass.states, [tid]: { ...was, attributes: { ...was.attributes, current_temperature: v } } } });
       rc.hass = at(21.4); await new Promise(z => setTimeout(z, 600)); rc.hass = at(21.6); const mid = [big2.textContent, big2.querySelectorAll('.roll').length];
       await new Promise(z => setTimeout(z, 600)); res.room.roll = [...mid, big2.textContent, big2.children.length]; rc.remove();
       const all = document.createElement('proxon-rooms-card'); all.setConfig({}); all.hass = hass; document.body.appendChild(all);
-      const cards = () => all.shadowRoot.querySelectorAll('proxon-room-card').length;
-      res.room.rooms = [cards(), config.rooms.length];
+      const cards = () => all.shadowRoot.querySelectorAll('proxon-control-room-card').length;
+      res.room.rooms = [cards(), config.rooms.length]; all.setConfig({ size: 'compact' });
+      res.room.lines = [cards(), all.shadowRoot.querySelectorAll('.rs-g.row1').length > 0,
+        [...all.shadowRoot.querySelectorAll('proxon-control-room-card')].every(x => x.shadowRoot.querySelector('.rc.row1'))];
       const fl = config.rooms[0].floor; all.setConfig({ floor: String(fl) }); res.room.floor = [cards(), config.rooms.filter(x => x.floor === fl).length]; all.remove();
       // the hot water: its level, the glow while the heat pump charges, the target sent once
       const hw = document.createElement('proxon-water-card'); hw.setConfig({}); hw.hass = hass; document.body.appendChild(hw); const W = hw.shadowRoot, wa = res.room.water = {}; window.calls = [];

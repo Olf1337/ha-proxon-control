@@ -44,6 +44,8 @@ _LOGGER = logging.getLogger(__name__)
 STATIC_URL = "/proxon_control_static"
 COMPONENT = "proxon-panel"
 CARD = "proxon-card"  # the card for one's own dashboards, loaded on every page
+OLD_ROOM_CARD = "proxon-room-card"
+OTHER_DOMAIN = "proxon"  # HA Proxon FWT 2.0 Modbus
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 _PAGES = f"{DOMAIN}_panel_pages"  # in hass.data: entry id -> the address of its page
 _STATIC = f"{DOMAIN}_panel_static"
@@ -101,6 +103,9 @@ async def async_register(hass: HomeAssistant, entry: ConfigEntry) -> None:
     if not hass.data.get(_CARD):  # the dashboard card: one extra script for every page (once per run of Home Assistant)
         card = await hass.async_add_executor_job(_fingerprint, CARD)
         frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD}.js?v={version}-{card}")
+        # the room card's old name, unless the integration "proxon" (Modbus) is there: its own card has that name, first come wins
+        if not any(e.disabled_by is None for e in hass.config_entries.async_entries(OTHER_DOMAIN)):
+            frontend.add_extra_js_url(hass, f"{STATIC_URL}/{OLD_ROOM_CARD}.js?v={version}")
         hass.data[_CARD] = True
     path = page_path(hass, entry)
     if (before := hass.data.get(_PAGES, {}).get(entry.entry_id)) and before != path:

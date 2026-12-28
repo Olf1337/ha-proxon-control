@@ -5,6 +5,14 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Dashboard cards "Proxon room" and "Proxon rooms": size "Compact", one line per room (edit the card, Size)
+- Button for the room's heating panel on both cards: grey is off, coloured is on, orange is heating; can be hidden in the editor
+- "Proxon room": humidity beside the temperature, with a sensor of your choice
+- Room card and the integration "HA Proxon FWT 2.0 Modbus" in one Home Assistant: both had a card named `proxon-room-card`, only the one loaded first worked
+  - Ours is now `custom:proxon-control-room-card`
+  - Existing dashboards keep working; only with both integrations change the type in the card's YAML
+
 **New in 2.4.0:** contains everything from 2.4.0b0 (below), plus:
 - Pause automations: one button in Settings under Automations holds all automatic functions for 2 hours, until tomorrow or until you end it
   - What a function has raised goes back first; afterwards everything goes on by itself
@@ -431,6 +439,15 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Dashboard-Karten „Proxon Raum“ und „Proxon Räume“: Größe „Kompakt“, eine Zeile je Raum (Karte bearbeiten, Größe)
+- Knopf für das Wärmeelement des Raums auf beiden Karten: grau ist aus, farbig ist ein, orange heizt; im Editor ausblendbar
+- „Proxon Raum“: Luftfeuchte neben der Temperatur, mit einem Sensor deiner Wahl
+- Raum-Karte und die Integration „HA Proxon FWT 2.0 Modbus“ in einem Home Assistant: Beide hatten eine Karte namens `proxon-room-card`, nur die zuerst geladene ging
+  - Unsere heißt jetzt `custom:proxon-control-room-card`
+  - Bestehende Dashboards laufen weiter; nur mit beiden Integrationen den Typ im YAML der Karte ändern
 
 ### Neu in Version 2.4.0
 
