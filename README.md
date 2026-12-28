@@ -210,7 +210,7 @@ Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. 
 
 ## Mehrere Anlagen
 
-Für Einliegerwohnung oder Doppelhaus: mehrere Proxon-Anlagen in einem Home Assistant (ab 2.4.0b0).
+Für Einliegerwohnung oder Doppelhaus: mehrere Proxon-Anlagen in einem Home Assistant (ab 2.4.0).
 
 <p align="center">
   <img src="docs/units-main.png" width="49%" alt="Seite Haupthaus im Design Relief, beide Anlagen in der Seitenleiste">

@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.0:** contains everything from 2.4.0b0 (below), plus:
 - Pause automations: one button in Settings under Automations holds all automatic functions for 2 hours, until tomorrow or until you end it
   - What a function has raised goes back first; afterwards everything goes on by itself
   - The top of the page says until when, with "Resume now"
@@ -432,7 +432,9 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.0
+
+Enthält alles aus 2.4.0b0 (siehe unten), dazu:
 
 - Automatiken pausieren: ein Knopf in den Einstellungen unter Automatiken hält alle Automatiken für 2 Stunden, bis morgen oder bis zum Beenden an
   - Was eine Automatik gerade angehoben hat, geht zuerst zurück; danach läuft alles von selbst weiter

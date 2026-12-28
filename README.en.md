@@ -203,7 +203,7 @@ Electricity price, polling interval, sensors for solar and price: *Configure*. P
 
 ## Several units
 
-For a granny flat or a semi-detached house: several Proxon units in one Home Assistant (from 2.4.0b0).
+For a granny flat or a semi-detached house: several Proxon units in one Home Assistant (from 2.4.0).
 
 <p align="center">
   <img src="docs/units-main.png" width="49%" alt="Page of the main house in the look Relief, both units in the sidebar">
