@@ -29,9 +29,8 @@ async def test_party_on_and_back_by_itself(hass: HomeAssistant, device, freezer)
     # the unit ends boost ventilation after its own duration (15 minutes): started again
     freezer.tick(timedelta(minutes=15))
     await call(hass, "switch", "turn_off", entity_id=eid(hass, "switch", "Intensivlueftung"))
-    device.writes.clear()
-    await entry.runtime_data.party.async_check()
-    assert writes(device) == [(0, 380, 1)]
+    await entry.runtime_data.party.async_check()  # the check of every minute may have been quicker: started again once either way
+    assert writes(device) == [(0, 380, 0), (0, 380, 1)]
     device.writes.clear()
     freezer.tick(timedelta(hours=3, minutes=1))
     async_fire_time_changed(hass)

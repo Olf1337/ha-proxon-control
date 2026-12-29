@@ -139,6 +139,32 @@ async def test_a_reading_during_our_own_change(hass: HomeAssistant, device, monk
     assert c.data["Intensivlueftung"] == 1 and not [e for e in seen if e.data["kind"] == "changed"]
 
 
+@pytest.mark.parametrize("key", ["Intensivlueftung", "ZP0_0_level"])
+async def test_a_reading_from_before_our_change_does_not_undo_it(hass: HomeAssistant, device, monkeypatch, key) -> None:
+    """The unit was read, then a value was changed, and only then the reading arrives: the change stays."""
+    c, seen = (await setup(hass)).runtime_data, async_capture_events(hass, A.EVENT_ACTIVITY)
+    c._schedule_read_at = None  # the schedule is read again too
+    reads = {name: getattr(c.api, name) for name in ("read", "read_schedule")}
+    new = 1.0 if key == "Intensivlueftung" else 4.0
+    done = []
+
+    def late(name):
+        def read():
+            old = reads[name]()
+            if key in old and not done:
+                done.append(name)
+                asyncio.run_coroutine_threadsafe(c.async_write(key, new), hass.loop).result(10)
+            return old
+        return read
+
+    for name in reads:
+        monkeypatch.setattr(c.api, name, late(name))
+    data = await c._async_update_data()
+    assert done and data[key] == new and c._schedule.get(key, new) == new
+    await hass.async_block_till_done()
+    assert not [e for e in seen if e.data["kind"] == "changed"]
+
+
 async def test_shown_under_the_units_name(hass: HomeAssistant, device) -> None:
     first, second = await two(hass)
     hass.config.language = "de"

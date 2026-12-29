@@ -5,6 +5,10 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.4.1b3 (beta):**
+- Switching: a reading that had begun before could show the old value again until the next one
+  - Party mode and quick actions could then leave the boost ventilation on or not start it again
+
 **New in 2.4.1b2 (beta):**
 - Home network: a single lost packet no longer fails the whole reading; the request is sent again, and if needed the connection is opened anew (#18)
   - So far all values were unavailable until the next reading
@@ -453,6 +457,11 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.4.1b3 (Beta)
+
+- Schalten: Eine Abfrage, die schon vorher begonnen hatte, konnte bis zur nächsten wieder den alten Wert zeigen
+  - Partymodus und Schnellaktionen konnten die Intensivlüftung dadurch anlassen oder nicht neu starten
 
 ### Neu in Version 2.4.1b2 (Beta)
 

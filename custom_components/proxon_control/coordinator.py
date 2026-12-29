@@ -172,6 +172,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # after a break (power cut, no network, Home Assistant off): settings that differ from before it (kept across restarts)
         self.outage = OutageCheck()
         self.outage_changes: list[dict] = []
+        self._writes = 0  # own writes so far, and per value: which of them, and what the unit reported after it
+        self._written: dict[str, tuple[int, Any]] = {}
         self._demo_outage = False
         # the fresh air sensor against the weather service's temperature (kept across restarts)
         self.outdoor_check = OutdoorCheck()
@@ -464,6 +466,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.async_update_listeners()
 
     async def _async_update_data(self) -> dict[str, Any]:
+        since = self._writes
         try:
             data: dict[str, Any] = await self.hass.async_add_executor_job(self.api.read)
             if self._schedule_read_at is None or time.monotonic() - self._schedule_read_at >= SCHEDULE_SECONDS:
@@ -472,7 +475,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     self._schedule_read_at = time.monotonic()
                 except ProxonError as err:
                     _LOGGER.warning("Reading the weekly schedule failed: %s", err)
-            data = {**data, **self._schedule}
+            newer = self._written_since(since)
+            self._remember_schedule(newer)
+            data = {**data, **self._schedule, **newer}
             # how far the unit's clock is off (it can't be set over the network; the weekly schedule runs on it)
             if (drift := clock_drift(data, dt_util.now())) is not None:
                 data["UhrAbweichung"] = float(drift)
@@ -849,7 +854,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except WriteNotAccepted as err:
             self._write_failed(key, value, "not_accepted", err.got)
             if err.values:  # show what the unit really holds
-                self._remember_schedule(err.values)
+                self._remember_written(err.values)
                 self.async_set_updated_data({**(self.data or {}), **err.values})
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -859,7 +864,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except ProxonError as err:
             self._write_failed(key, value, "no_connection")
             raise HomeAssistantError(f"Proxon: {err}") from err
-        self._remember_schedule(got)
+        self._remember_written(got)
         self.change_log.wrote([key, *got], dt_util.utcnow())
         self.async_set_updated_data({**(self.data or {}), **got})
         await self.async_request_refresh()
@@ -868,6 +873,15 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.write_errors += 1
         self.last_write_error = {"time": dt_util.utcnow(), "name": key, "wanted": value, "got": got, "reason": reason}
         self.async_update_listeners()
+
+    def _remember_written(self, values: dict) -> None:
+        self._writes += 1
+        self._written.update({k: (self._writes, v) for k, v in values.items()})
+        self._remember_schedule(values)
+
+    def _written_since(self, since: int) -> dict[str, Any]:
+        """What was written after the first `since` writes: a reading that began before is older and must not undo it."""
+        return {k: v for k, (n, v) in self._written.items() if n > since}
 
     def _remember_schedule(self, values: dict) -> None:
         self._schedule.update({k: v for k, v in values.items() if k in SCHEDULE_KEYS})
