@@ -131,6 +131,7 @@ class LocalApi:
         self._fp: bytes | None = None
         self._accepted: str | None = None  # the address that let the certificate in
         self._lock = threading.Lock()
+        self.tasks = self.resent = 0  # for the diagnostics: tasks done or tried, requests that had to be sent again
         self._names = registers.NameCache()
 
     def _certificate(self) -> bytes:
@@ -202,6 +203,7 @@ class LocalApi:
     def _call(self, fn):
         with self._lock:
             client = None
+            self.tasks += 1
             try:
                 client = self._open()
                 result = fn(client)
@@ -218,6 +220,7 @@ class LocalApi:
             finally:
                 if client is not None:
                     client.close()
+                    self.resent += client.resent
 
     def test(self) -> dict[str, float]:
         return self.read()
@@ -230,7 +233,11 @@ class LocalApi:
 
     def read_raw(self, chunks: list[list[tuple[int, int]]], data: bool = False) -> dict[str, int | None]:
         """Raw set points (or data points) for the diagnostics (one session)."""
-        return self._call(lambda c: registers.read_raw(c, chunks, data))
+        def scan(client: local.LocalClient) -> dict[str, int | None]:
+            client.sends = 1  # an object the unit doesn't have may stay unanswered: asking again would only take long
+            return registers.read_raw(client, chunks, data)
+
+        return self._call(scan)
 
     def write(self, key: str, value: float) -> dict:
         try:

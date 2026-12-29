@@ -6,6 +6,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 ## English summary
 
 **New in 2.4.1b2 (beta):**
+- Home network: a single lost packet no longer fails the whole reading; the request is sent again, and if needed the connection is opened anew (#18)
+  - So far all values were unavailable until the next reading
 - CO₂ sensor of your own for units without one: Settings, Devices & services, Proxon Control, *Configure*, "CO₂ sensor (display only)"
   - The value is shown on the Proxon page and the card "Proxon"; the unit doesn't ventilate by it
 - Editor of the card "Proxon": offers only what your unit has; so far CO₂ could be ticked without a sensor and nothing happened
@@ -454,6 +456,8 @@ nobody home).
 
 ### Neu in Version 2.4.1b2 (Beta)
 
+- Heimnetz: Ein einzelnes verlorenes Paket lässt nicht mehr die ganze Abfrage scheitern; die Anfrage geht noch einmal raus, wenn nötig wird die Verbindung neu aufgebaut (#18)
+  - Bisher waren dann alle Werte bis zur nächsten Abfrage nicht verfügbar
 - Eigener CO₂-Sensor für Anlagen ohne CO₂-Fühler: Einstellungen, Geräte & Dienste, Proxon Control, *Konfigurieren*, „CO₂-Sensor (nur Anzeige)“
   - Der Wert steht auf der Proxon-Seite und der Karte „Proxon“; die Anlage lüftet nicht danach
 - Editor der Karte „Proxon“: bietet nur noch an, was deine Anlage hat; bisher ließ sich CO₂ ohne Fühler anwählen, und nichts passierte

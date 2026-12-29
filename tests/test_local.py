@@ -203,6 +203,61 @@ def test_no_answer(unit: FakeUnit) -> None:
     assert not isinstance(err.value, L.LocalRejected)
 
 
+def lose(unit: FakeUnit, lost) -> list[int]:
+    """The unit's answers to these packets (0 = the first one it gets) go missing."""
+    answer, count = unit._answer, [0]
+
+    def some(data: bytes) -> bytes | None:
+        n, out = count[0], answer(data)
+        count[0] += 1
+        return None if lost(n) else out
+
+    unit._answer = some
+    return count
+
+
+@pytest.mark.parametrize("lost", [{0}, {1}, {4}, {0, 2, 5}])
+def test_a_lost_answer_is_asked_for_again(unit: FakeUnit, stored_cert, lost) -> None:
+    """One packet lost on the way used to fail the whole reading: every value unavailable until the next one (issue 18)."""
+    api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
+    whole, before = api.read(), unit.sessions
+    assert api.tasks == 1 and api.resent == 0
+    lose(unit, lost.__contains__)
+    with patch.object(L, "CONNECT_TIMEOUT", 0.2), patch.object(L, "RPC_TIMEOUT", 0.2):
+        again = api.read()
+    assert {k: v for k, v in again.items() if k != "Antwortzeit"} == {k: v for k, v in whole.items() if k != "Antwortzeit"}
+    assert api.tasks == 2 and api.resent == len(lost) and unit.sessions - before <= 2
+
+
+def test_the_scan_for_the_diagnostics_does_not_ask_twice(unit: FakeUnit, stored_cert) -> None:
+    lose(unit, {1}.__contains__)
+    api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
+    with patch.object(L, "RPC_TIMEOUT", 0.2), pytest.raises(A.ProxonError):
+        api.read_raw([[(1, 0)]])
+    assert api.resent == 0 and len(unit.queries) == 1
+
+
+def test_a_dropped_session_is_opened_again_once(unit: FakeUnit) -> None:
+    client = L.LocalClient("127.0.0.1", unit.port, DEVICE_ID, FP)
+    with patch.object(L, "CONNECT_TIMEOUT", 0.2), patch.object(L, "RPC_TIMEOUT", 0.2):
+        count = lose(unit, lambda n: 1 <= n <= 2)  # both tries of the first query
+        assert len(client.read_set_points([(1, 0)])) == 1 and unit.sessions == 2
+        count[0] = 1  # and again in the same task: now it is given up
+        with pytest.raises(L.NoAnswer):
+            client.read_set_points([(1, 0)])
+        client.close()
+    assert unit.sessions == 2
+
+
+def test_a_write_whose_answer_is_lost(unit: FakeUnit) -> None:
+    lose(unit, {1}.__contains__)
+    client = L.LocalClient("127.0.0.1", unit.port, DEVICE_ID, FP)
+    with patch.object(L, "RPC_TIMEOUT", 0.2):
+        assert R.write_and_verify(client, "SollWassertemperatur", 48)["SollWassertemperatur"] == 48.0
+        client.close()
+    assert unit.device.writes == [{"obj": 1, "address": 0, "value": 480}] * 2
+
+
 def test_discover(unit: FakeUnit) -> None:
     found = L.discover(unit.port, timeout=0.5, broadcast="127.0.0.1")
     assert [f.host for f in found] == ["127.0.0.1"]

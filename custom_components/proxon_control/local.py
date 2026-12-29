@@ -54,7 +54,10 @@ WRITE = "setpointWriteValue"
 MAX_RPCS_PER_SESSION = 150  # the unit allows 160 per session; a new session is opened before that
 MAX_POINTS_PER_QUERY = 40  # longer lists are split into several queries
 MIN_SEND_INTERVAL = 0.25  # the unit wants a short pause between packets
-CONNECT_TIMEOUT = 3.0
+# UDP loses a packet now and then: a request without an answer is sent once more (every request may be: reading, and writing the
+# same value again, do no harm); then the session is opened anew, once per task, and only after that the unit counts as silent
+SENDS = 2
+CONNECT_TIMEOUT = 2.0  # per packet sent
 RPC_TIMEOUT = 2.0
 
 
@@ -64,6 +67,10 @@ CERTIFICATE_REFUSALS = (0x8003, 0x8004, 0x8006, 0x800C, 0x800D)
 
 class LocalError(Exception):
     """The unit could not be reached in the home network, or answered unexpectedly."""
+
+
+class NoAnswer(LocalError):
+    """A packet was sent, and nothing came back in time."""
 
 
 class LocalRejected(LocalError):
@@ -190,6 +197,9 @@ class LocalClient:
         self._seq = 0
         self._rpcs = 0
         self._last_send = 0.0
+        self.sends = SENDS
+        self._reopened = False
+        self.resent = 0  # requests sent again because no answer came
         self.last_rtt: float | None = None  # seconds, quickest answer of the current task
 
     # -- sending / receiving --
@@ -213,7 +223,27 @@ class LocalClient:
             if seq is not None and struct.unpack("!H", data[12:14])[0] != seq:
                 continue
             return data
-        raise LocalError(f"no answer from {self.host}:{self.port}")
+        raise NoAnswer(f"no answer from {self.host}:{self.port}")
+
+    def _ask(self, pkt: bytes, timeout: float, want: bytes, seq: int | None) -> bytes:
+        """Sends a packet and waits for its answer; without one the same packet goes out again."""
+        assert self._sock is not None
+        for left in range(self.sends - 1, -1, -1):
+            self._pace()
+            start = time.monotonic()
+            self._sock.sendto(pkt, (self.host, self.port))
+            try:
+                data = self._recv(timeout, want, seq)
+            except NoAnswer:
+                if not left:
+                    raise
+                self.resent += 1
+                continue
+            if want == PKT_DATA and left == self.sends - 1:  # after a repeat nobody knows which of the two was answered
+                rtt = time.monotonic() - start
+                self.last_rtt = rtt if self.last_rtt is None else min(self.last_rtt, rtt)
+            return data
+        raise AssertionError  # not reached
 
     # -- session --
     @property
@@ -227,10 +257,8 @@ class LocalClient:
         self._client_id = secrets.token_bytes(4)
         self._server_id, self._seq, self._rpcs = b"", 0, 0
         try:
-            self._pace()
-            self._sock.sendto(packet(self._client_id, b"\x00" * 4, PKT_U_CONNECT, 1, _ipx() + _cp_id(self.email) + _fp(self.fp), False),
-                              (self.host, self.port))
-            data = self._recv(CONNECT_TIMEOUT, PKT_U_CONNECT, None)
+            data = self._ask(packet(self._client_id, b"\x00" * 4, PKT_U_CONNECT, 1, _ipx() + _cp_id(self.email) + _fp(self.fp), False),
+                             CONNECT_TIMEOUT, PKT_U_CONNECT, None)
         except (OSError, LocalError) as err:
             self.close()
             raise LocalError(f"the unit at {self.host} does not answer: {err}") from err
@@ -270,20 +298,24 @@ class LocalClient:
     def _rpc(self, query: bytes) -> bytes:
         if not self.connected or self._rpcs >= MAX_RPCS_PER_SESSION:
             self.connect()
-        assert self._sock is not None
+        try:
+            return unwrap_data(self._send(query))
+        except NoAnswer:
+            if self._reopened or self.sends < 2:
+                raise
+        self._reopened = True  # the unit may have dropped the session
+        self.resent += 1
+        self.connect()
+        return unwrap_data(self._send(query))
+
+    def _send(self, query: bytes) -> bytes:
         self._seq += 1
         self._rpcs += 1
-        self._pace()
-        start = time.monotonic()
         try:
-            self._sock.sendto(packet(self._client_id, self._server_id, PKT_DATA, self._seq, crypt_null(query), True), (self.host, self.port))
-            data = self._recv(RPC_TIMEOUT, PKT_DATA, self._seq)
+            return self._ask(packet(self._client_id, self._server_id, PKT_DATA, self._seq, crypt_null(query), True), RPC_TIMEOUT, PKT_DATA, self._seq)
         except OSError as err:
             self.close()
             raise LocalError(str(err)) from err
-        rtt = time.monotonic() - start
-        self.last_rtt = rtt if self.last_rtt is None else min(self.last_rtt, rtt)
-        return unwrap_data(data)
 
     # -- the three queries --
     def read_set_points(self, points: list[tuple[int, int]]) -> list[int]:
