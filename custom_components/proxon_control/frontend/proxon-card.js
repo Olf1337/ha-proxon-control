@@ -8,7 +8,7 @@ const CARD_TEXT = {
   de: {
     name: "Proxon", desc: "Anlage auf einen Blick: Betrieb, Temperaturen, Lüfterstufe und Warmwasser. Ein Tipp öffnet die Proxon-Seite.",
     out: "Außen", sup: "Zuluft", ext: "Abluft", cop: "COP heute", co2: "CO₂", hum: "Feuchte", power: "Leistung",
-    level: "Lüfterstufe", auto: "Stufe wählt die Anlage", boost: "Intensivlüftung", water: "Warmwasser", shower: "reicht für ca. {m} Min. Duschen",
+    level: "Lüfterstufe", mode: "Betriebsart", auto: "Stufe wählt die Anlage", boost: "Intensivlüftung", water: "Warmwasser", shower: "reicht für ca. {m} Min. Duschen",
     fault: "Störung an der Anlage", filter: "Filter bald wechseln", filterDue: "Filter wechseln: fällig", offline: "Keine Verbindung zur Anlage",
     noPage: "Die Proxon-Seite fehlt. Bitte die Integration Proxon Control einrichten.", levelN: "Stufe {n}", open: "Proxon-Seite öffnen",
     room: { name: "Proxon Raum", desc: "Ein Raum: Temperatur und Soll mit − und +, glüht beim Heizen.", target: "Soll", at: "um {t}", none: "Diesen Raum gibt es an der Anlage nicht.", colder: "kälter", warmer: "wärmer", pick: "Raum", title: "Name (leer: wie in Proxon)", el: "Wärmeelement", els: { off: "aus", ready: "ein, Raum warm genug", heating: "heizt" }, showEl: "Knopf für das Wärmeelement", hum: "Luftfeuchte (Sensor, nur bei Normal)", humidity: "Luftfeuchte" },
@@ -18,12 +18,12 @@ const CARD_TEXT = {
     energy: { name: "Proxon Energie", desc: "Strom und Wärme von heute, COP und die letzten sieben Tage.", head: "Energie heute", power: "Strom", hot: "davon Warmwasser {v}", heat: "Wärme", cop: "COP Wärmepumpe", days: "Strom der letzten sieben Tage", none: "Die Anlage meldet keinen Stromverbrauch.", title: "Name (leer: Energie heute)" },
     quick: { name: "Proxon Schnellaktionen", desc: "Deine Schnellaktionen als Knöpfe, mit Restzeit und +15 min.", head: "Schnellaktionen", none: "Noch keine Schnellaktion. Anlegen auf der Proxon-Seite unter Einstellungen, Schnellaktionen.", gone: "Diese Schnellaktionen gibt es nicht mehr. Bitte im Karten-Editor neu wählen.",
       left: "noch {n} min", on: "läuft", min: "{n} min", more: "+15 min", longer: "{a} 15 Minuten verlängern", end: "{a} beenden", start: "{a} starten", pick: "Aktionen (keine gewählt: alle)", title: "Name (leer: Schnellaktionen)" },
-    e: { unit: "Anlage", size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen" },
+    e: { unit: "Anlage", size: "Größe", normal: "Normal", compact: "Kompakt", show: "Werte", water: "Warmwasser zeigen", fan: "Lüfterstufen zeigen", mode: "Betriebsart zeigen" },
   },
   en: {
     name: "Proxon", desc: "The unit at a glance: operation, temperatures, fan level and hot water. A tap opens the Proxon page.",
     out: "Outdoor", sup: "Supply", ext: "Extract", cop: "COP today", co2: "CO₂", hum: "Humidity", power: "Power",
-    level: "Fan level", auto: "The unit chooses the level", boost: "Boost ventilation", water: "Hot water", shower: "enough for about {m} min of showering",
+    level: "Fan level", mode: "Operating mode", auto: "The unit chooses the level", boost: "Boost ventilation", water: "Hot water", shower: "enough for about {m} min of showering",
     fault: "Unit fault", filter: "Change the filters soon", filterDue: "Change the filters: due", offline: "No connection to the unit",
     noPage: "The Proxon page is missing. Set up the Proxon Control integration.", levelN: "Level {n}", open: "Open the Proxon page",
     room: { name: "Proxon room", desc: "One room: temperature and target with − and +, glows while heating.", target: "Target", at: "at {t}", none: "The unit has no such room.", colder: "colder", warmer: "warmer", pick: "Room", title: "Name (empty: as in Proxon)", el: "Heating panel", els: { off: "off", ready: "on, room warm enough", heating: "heating" }, showEl: "Button for the heating panel", hum: "Humidity (sensor, Normal only)", humidity: "Humidity" },
@@ -33,7 +33,7 @@ const CARD_TEXT = {
     energy: { name: "Proxon energy", desc: "Today's electricity and heat, COP and the last seven days.", head: "Energy today", power: "Electricity", hot: "hot water {v}", heat: "Heat", cop: "COP heat pump", days: "Electricity of the last seven days", none: "The unit reports no electricity use.", title: "Name (empty: Energy today)" },
     quick: { name: "Proxon quick actions", desc: "Your quick actions as buttons, with the time left and +15 min.", head: "Quick actions", none: "No quick action yet. Add one on the Proxon page under Settings, Quick actions.", gone: "These quick actions no longer exist. Choose again in the card's editor.",
       left: "{n} min left", on: "running", min: "{n} min", more: "+15 min", longer: "Extend {a} by 15 minutes", end: "End {a}", start: "Start {a}", pick: "Actions (none chosen: all)", title: "Name (empty: Quick actions)" },
-    e: { unit: "Unit", size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels" },
+    e: { unit: "Unit", size: "Size", normal: "Normal", compact: "Compact", show: "Values", water: "Show hot water", fan: "Show fan levels", mode: "Show operating mode" },
   },
 };
 
@@ -100,7 +100,7 @@ class ProxonCard extends HTMLElement {
   set hass(h) { this._hass = h; this._render(); }
   get t() { return CARD_TEXT[((this._hass && this._hass.language) || "en").startsWith("de") ? "de" : "en"]; }
   getCardSize() { return this._cfg.size === "compact" ? 2 : 5; }
-  getGridOptions() { return this._cfg.size === "compact" ? { columns: 6, rows: 2, min_columns: 4 } : { columns: 12, rows: 5, min_columns: 6 }; }
+  getGridOptions() { return this._cfg.size === "compact" ? { columns: 6, rows: "auto", min_columns: 4 } : { columns: 12, rows: "auto", min_columns: 6 }; }  // as high as its content
 
   get _page() { return cardPage(this._hass, this._cfg); }
   _id(k) { return (((this._page || {}).config || {}).entities || {})[k]; }
@@ -115,12 +115,15 @@ class ProxonCard extends HTMLElement {
     const show = (Array.isArray(c.show) ? c.show : CARD_DEFAULT_SHOW).filter(k => CARD_VALUES[k] && this._id(CARD_VALUES[k][0]));
     const hasFan = c.fan !== false && !compact && !!this._id("Luefterstufe");
     const hasWater = c.water !== false && !!this._st("WarmwasserIstTemperatur");
-    const sig = [this._page ? 1 : 0, compact, show.join(), hasFan, hasWater, this._hass.language].join("|");
-    if (sig !== this._sig) { this._sig = sig; this._build(show, hasFan, hasWater, compact); }
+    const modes = c.mode === true ? ((this._st("Betriebsart") || {}).attributes || {}).options || [] : [];  // the unit's own choices
+    const sig = [this._page ? 1 : 0, compact, show.join(), hasFan, hasWater, modes.join(), this._hass.language].join("|");
+    if (sig !== this._sig) { this._sig = sig; this._build(show, hasFan, hasWater, compact, modes); }
     if (this._page) this._update(show, hasFan, hasWater, compact);
   }
 
-  _build(show, hasFan, hasWater, compact) {
+  _modeName(o) { const s = this._st("Betriebsart"); return s && this._hass.formatEntityState ? this._hass.formatEntityState(s, o) : o; }
+
+  _build(show, hasFan, hasWater, compact, modes) {
     const t = this.t;
     const tiles = show.map(k => `<button class="tile" data-k="${CARD_VALUES[k][0]}"><span class="tl">${t[CARD_VALUES[k][1]]}</span><b class="tv" data-v="${k}">–</b></button>`).join("");
     const rows = show.map(k => `<button class="row" data-k="${CARD_VALUES[k][0]}"><span>${t[CARD_VALUES[k][1]]}</span><b data-v="${k}">–</b></button>`).join("");
@@ -128,8 +131,9 @@ class ProxonCard extends HTMLElement {
       <div class="head"><button class="name" id="open" aria-label="${t.open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg><span id="u-name"></span></button>
         <span class="chip" id="chip"><i id="dot"></i><span id="chip-t">–</span></span></div>
       <div class="notice" id="notice" hidden></div>
-      ${compact ? `<div class="rows">${rows}${hasWater ? `<button class="row" id="w-row"><span>${t.water}</span><b id="w-short">–</b></button>` : ""}</div>` : `
+      ${compact ? `<div class="rows">${rows}${modes.length ? `<button class="row" data-k="Betriebsart"><span>${t.mode}</span><b id="md-t">–</b></button>` : ""}${hasWater ? `<button class="row" id="w-row"><span>${t.water}</span><b id="w-short">–</b></button>` : ""}</div>` : `
       ${show.length ? `<div class="tiles" style="--n:${Math.min(show.length, 4)}">${tiles}</div>` : ""}
+      ${modes.length ? `<label class="md"><span>${t.mode}</span><span class="ms"><select id="md">${modes.map(() => "<option></option>").join("")}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></label>` : ""}
       ${hasFan ? `<div class="lvl"><div class="ll"><span>${t.level}</span><small id="lvl-note"></small></div>
         <div class="fan" role="group" aria-label="${t.level}">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div></div>` : ""}
       ${hasWater ? `<button class="water" id="water"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg>
@@ -139,6 +143,8 @@ class ProxonCard extends HTMLElement {
     const R = this.shadowRoot;
     R.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => this._more(b.dataset.k)));
     R.querySelectorAll(".fan button").forEach(b => b.addEventListener("click", () => this._level(+b.dataset.n)));
+    const md = R.getElementById("md");
+    if (md) { modes.forEach((o, i) => { md.options[i].value = o; md.options[i].textContent = this._modeName(o); }); md.addEventListener("change", () => this._setMode(md.value)); }
     ["open", "water", "w-row"].forEach(id => { const el = R.getElementById(id); if (el) el.addEventListener("click", () => this._go()); });
   }
 
@@ -172,8 +178,11 @@ class ProxonCard extends HTMLElement {
       const u = unit === null ? ((s || {}).attributes || {}).unit_of_measurement : unit;
       R.querySelectorAll(`[data-v="${k}"]`).forEach(el => cardRoll(el, v === null ? "–" : `${this._fmt(v, d)}${u === null || u === undefined ? "" : u.startsWith(" ") || u === "°" || u === "" ? u : ` ${u}`}`));
     });
+    const mode = this._mode(), md = $("md");
+    if (md) { cardSet(md, "value", mode); cardAttr(md, "disabled", offline); }
+    if ($("md-t")) cardSet($("md-t"), "textContent", mode && mode !== "unavailable" && mode !== "unknown" ? this._modeName(mode) : "–");
     if (hasFan) {
-      const fixed = (this._st("Betriebsart") || {}).state === "eco_comfort" || boost;
+      const fixed = mode === "eco_comfort" || boost;
       const set = this._pending && Date.now() - this._pending.at < 8000 && this._num("Luefterstufe") !== this._pending.n ? this._pending.n : this._num("Luefterstufe");
       if (this._pending && set !== this._pending.n) this._pending = null;
       R.querySelectorAll(".fan button").forEach(b => { cardAttr(b, "aria-pressed", !fixed && +b.dataset.n === set ? "true" : "false"); cardAttr(b, "disabled", fixed || offline); });
@@ -193,6 +202,17 @@ class ProxonCard extends HTMLElement {
 
   _more(key) { const id = this._id(key); if (id) this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true })); }
   _go() { history.pushState(null, "", `/${(this._page || {}).url_path || "proxon"}`); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }
+  // the operating mode: what was chosen is shown at once, for at most 8 s until the unit reports it; a failed change goes back
+  _mode() {
+    const now = (this._st("Betriebsart") || {}).state, w = this._wantMode;
+    if (w && (w.o === now || Date.now() - w.at > 8000)) this._wantMode = null;
+    return this._wantMode ? this._wantMode.o : now;
+  }
+  _setMode(o) {
+    if (o === this._mode()) return;
+    this._wantMode = { o, at: Date.now() }; this._render();
+    this._hass.callService("select", "select_option", { entity_id: this._id("Betriebsart"), option: o }).catch(() => { this._wantMode = null; this._render(); });
+  }
   _level(n) {
     if (n === this._num("Luefterstufe")) return;
     this._pending = { n, at: Date.now() }; this._render();
@@ -552,9 +572,17 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .tv { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lvl { display: grid; gap: 6px; }
 .ll { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; color: var(--px-fg2, var(--secondary-text-color)); }
+.md { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font-size: .75rem; color: var(--px-fg2, var(--secondary-text-color)); }
+.ms { position: relative; display: flex; align-items: center; min-width: 0; color: var(--px-fg, var(--primary-text-color)); }
+.ms select { appearance: none; -webkit-appearance: none; font: inherit; font-size: .875rem; font-weight: 600; color: inherit; min-width: 0; max-width: 100%; min-height: 44px; margin: 0; border: 0; border-radius: 12px; padding: 0 36px 0 14px; cursor: pointer; text-overflow: ellipsis;
+  background: var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.1))); transition: color .15s; }
+.ms select:focus-visible { outline: 2px solid var(--px-accent); outline-offset: 2px; } .ms select:disabled { cursor: default; opacity: .55; }
+.ms option { color: var(--primary-text-color, #111); background: var(--card-background-color, #fff); }
+.ms svg { position: absolute; right: 12px; width: 16px; height: 16px; pointer-events: none; }
+@media (hover: hover) { .ms:hover select:not(:disabled) { color: var(--px-accent); } }
 .fan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .fan button { text-align: center; padding: 8px 0; border-radius: 10px; font-weight: 600; background: var(--px-tile, var(--secondary-background-color, rgba(127,127,127,.1))); transition: background .15s, color .15s; }
-.fan button[aria-pressed="true"] { background: var(--px-accent); color: #fff; }
+.fan button[aria-pressed="true"] { background: var(--px-accent); color: var(--px-on, #fff); }
 .fan button:disabled { cursor: default; opacity: .55; }
 .water { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--px-line, var(--divider-color, rgba(127,127,127,.2))); width: 100%; }
 .water > svg:first-child { color: #d9822b; }
@@ -572,7 +600,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   .name:hover, .tile:hover .tv, .row:hover b, .water:hover .go, .water:hover b { color: var(--px-accent); }
   .fan button:not(:disabled):not([aria-pressed="true"]):hover { color: var(--px-accent); }
 }
-@media (prefers-reduced-motion: reduce) { .fan button, .bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fan button, .ms select, .bar i { transition: none; } }
 .roll { display: inline-block; clip-path: inset(0 -.08em); } .roll > span { display: inline-block; position: relative; }
 .roll > span::before { content: attr(data-o); position: absolute; left: 0; top: -100%; } .roll.down > span::before { top: 100%; }
 /* all rooms */
@@ -655,6 +683,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="soft"]) .tile, :host([look="soft"]) .fan { background: linear-gradient(145deg, var(--px-dn), var(--px-up)); border-radius: 16px; box-shadow: inset 3px 3px 8px var(--px-lo), inset -3px -3px 7px var(--px-hi); }
 :host([look="soft"]) .fan { padding: 5px; gap: 4px; }
 :host([look="soft"]) .fan button { background: none; border-radius: 12px; }
+:host([look="soft"]) .ms select { background: linear-gradient(145deg, var(--px-dn), var(--px-up)); border-radius: 999px; box-shadow: inset 3px 3px 8px var(--px-lo), inset -3px -3px 7px var(--px-hi); }
 :host([look="soft"]) .fan button[aria-pressed="true"] { background: var(--px-cap); color: var(--px-cap-ink); box-shadow: var(--px-lift); }
 :host([look="soft"]) .fan button:not(:disabled):active { box-shadow: inset 2px 2px 5px #0000004d; transform: scale(.96); }
 :host([look="soft"]) .bar { box-shadow: inset 1px 1px 2px var(--px-lo), inset -1px -1px 2px var(--px-hi); }
@@ -692,6 +721,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 :host([look="desk"]) .tv, :host([look="desk"]) .row b, :host([look="desk"]) #w-temp { font-family: var(--px-mono); font-weight: 600; }
 :host([look="desk"]) .tile, :host([look="desk"]) .fan button { border: 1px solid var(--px-line); border-radius: 4px; }
 :host([look="desk"]) .fan button { font-family: var(--px-mono); }
+:host([look="desk"]) .md { font-family: var(--px-mono); } :host([look="desk"]) .ms select { border: 1px solid var(--px-line); border-radius: 4px; font-family: var(--px-mono); }
 :host([look="desk"]) .chip, :host([look="desk"]) .notice { border-radius: 4px; font-family: var(--px-mono); font-size: .75rem; letter-spacing: .04em; }
 :host([look="desk"]) .bar, :host([look="desk"]) .bar i { border-radius: 0; }
 :host([look="tiles"]) { --px-fg: #12161c; --px-fg2: #3f4855; --px-tile: #eceef1; --px-line: rgba(18,22,28,.1); }
@@ -727,10 +757,10 @@ class ProxonCardEditor extends HTMLElement {
       ...u.schema,
       { name: "size", selector: { select: { mode: "box", options: [{ value: "normal", label: t.e.normal }, { value: "compact", label: t.e.compact }] } } },
       { name: "show", selector: { select: { multiple: true, mode: "list", options: opts } } },
-      { name: "fan", selector: { boolean: {} } }, { name: "water", selector: { boolean: {} } },
+      { name: "mode", selector: { boolean: {} } }, { name: "fan", selector: { boolean: {} } }, { name: "water", selector: { boolean: {} } },
     ];
     this._form.computeLabel = s => t.e[s.name] || s.name;
-    this._form.data = { fan: true, water: true, ...u.data, ...this._cfg };
+    this._form.data = { fan: true, water: true, mode: false, ...u.data, ...this._cfg };
   }
 }
 

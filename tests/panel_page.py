@@ -1283,6 +1283,21 @@ def check_card(page, data: dict) -> dict:
       const small = mk({ size: 'compact', show: ['zuluft'] });
       res.rows = [...small.shadowRoot.querySelectorAll('.row span')].map(x => x.textContent);
       res.smallFan = small.shadowRoot.querySelectorAll('.fan button').length;
+      // the operating mode: only when wanted, the unit's own choices; a choice shows at once, is sent once, a failed one goes back
+      { const id = config.entities.Betriebsart, s0 = hass.states[id], at = (o, more = {}) => ({ ...hass, ...more, states: { ...hass.states, [id]: { ...s0, state: o } } });
+        const m = mk({ mode: true, show: ['zuluft'] }), M = m.shadowRoot, sel = () => M.getElementById('md'), other = s0.attributes.options.find(o => o !== 'eco_comfort');
+        m.style.cssText = 'display:block;width:300px';
+        const pick = o => { sel().value = o; sel().dispatchEvent(new Event('change')); }, fixed = () => [...M.querySelectorAll('.fan button')].every(b => b.disabled);
+        m.hass = at('eco_comfort'); const md = res.mode = { grid: [big, small].map(e => e.getGridOptions().rows), plain: !R.getElementById('md'),
+          n: sel().options.length, options: s0.attributes.options.length, other,
+          eco: [sel().value === 'eco_comfort', fixed(), sel().options[0].textContent.length > 0], was: 'eco_comfort' };
+        window.calls = []; pick(other); md.call = window.calls[0]; m.hass = at('eco_comfort'); md.held = [sel().value, fixed()];
+        m.hass = at(other);
+        m.hass = at('eco_comfort', { callService: () => Promise.reject(new Error('no')) }); pick(other); await new Promise(z => setTimeout(z, 30)); md.failed = sel().value;
+        let q = 0; const mq = new MutationObserver(l => { q += l.length; }); mq.observe(M, { subtree: true, childList: true, characterData: true, attributes: true });
+        m.hass = at('eco_comfort'); await new Promise(z => setTimeout(z, 60)); mq.disconnect(); md.quiet = q;
+        const card = M.querySelector('ha-card'); md.wide = card.scrollWidth - card.clientWidth; m.remove();
+        const k = mk({ size: 'compact', mode: true, show: [] }); md.row = [k.shadowRoot.querySelector('.row span').textContent, k.shadowRoot.getElementById('md-t').textContent]; k.remove(); }
       const lost = document.createElement('proxon-card'); lost.setConfig({}); lost.hass = { ...window.hassFake, panels: {} }; document.body.appendChild(lost);
       res.missing = !!lost.shadowRoot.querySelector('.miss');
       res.stub = customElements.get('proxon-card').getStubConfig();
