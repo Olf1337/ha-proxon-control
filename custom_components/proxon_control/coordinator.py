@@ -843,6 +843,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 translation_domain=DOMAIN, translation_key="write_blocked_fault",
                 translation_placeholders={"name": key, "words": ", ".join(f"{k} = 0x{v:04X}" for k, v in faults.items())},
             )
+        self.change_log.wrote([key], dt_util.utcnow())  # already now: a reading that comes in meanwhile may show it
         try:
             got = await self.hass.async_add_executor_job(self.api.write, key, value)
         except WriteNotAccepted as err:

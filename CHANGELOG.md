@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- CO₂ sensor of your own for units without one: Settings, Devices & services, Proxon Control, *Configure*, "CO₂ sensor (display only)"
+  - The value is shown on the Proxon page and the card "Proxon"; the unit doesn't ventilate by it
+- Editor of the card "Proxon": offers only what your unit has; so far CO₂ could be ticked without a sensor and nothing happened
+- Activity: a change made in Home Assistant could be listed as made at the unit when the values were read at the same moment
+
 **New in 2.4.1b1 (beta):**
 - Dashboard card "Proxon": as high as its content; so far it always took five rows (compact: two), which left a gap or hid the lower part behind the next card
 - Dashboard card "Proxon": the operating mode can be shown and changed (edit the card, "Show operating mode"); compact shows it, a tap opens it
@@ -445,6 +451,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Eigener CO₂-Sensor für Anlagen ohne CO₂-Fühler: Einstellungen, Geräte & Dienste, Proxon Control, *Konfigurieren*, „CO₂-Sensor (nur Anzeige)“
+  - Der Wert steht auf der Proxon-Seite und der Karte „Proxon“; die Anlage lüftet nicht danach
+- Editor der Karte „Proxon“: bietet nur noch an, was deine Anlage hat; bisher ließ sich CO₂ ohne Fühler anwählen, und nichts passierte
+- Aktivität: Eine Änderung aus Home Assistant konnte als Änderung am Gerät erscheinen, wenn die Werte im selben Moment gelesen wurden
 
 ### Neu in Version 2.4.1b1 (Beta)
 

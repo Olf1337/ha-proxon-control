@@ -750,14 +750,15 @@ class ProxonCardEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const opts = Object.keys(CARD_VALUES).map(k => ({ value: k, label: t[CARD_VALUES[k][1]] }));
+    const ids = ((cardPage(this._hass, this._cfg) || {}).config || {}).entities, has = k => !ids || !!ids[k];  // offered: only what this unit has
+    const opts = Object.keys(CARD_VALUES).filter(k => has(CARD_VALUES[k][0])).map(k => ({ value: k, label: t[CARD_VALUES[k][1]] }));
     this._form.hass = this._hass;
     const u = cardUnitField(this._hass, this._cfg);
     this._form.schema = [
       ...u.schema,
       { name: "size", selector: { select: { mode: "box", options: [{ value: "normal", label: t.e.normal }, { value: "compact", label: t.e.compact }] } } },
       { name: "show", selector: { select: { multiple: true, mode: "list", options: opts } } },
-      { name: "mode", selector: { boolean: {} } }, { name: "fan", selector: { boolean: {} } }, { name: "water", selector: { boolean: {} } },
+      ...[["mode", "Betriebsart"], ["fan", "Luefterstufe"], ["water", "WarmwasserIstTemperatur"]].filter(([, k]) => has(k)).map(([name]) => ({ name, selector: { boolean: {} } })),
     ];
     this._form.computeLabel = s => t.e[s.name] || s.name;
     this._form.data = { fan: true, water: true, mode: false, ...u.data, ...this._cfg };

@@ -208,7 +208,7 @@ nach `/config/custom_components/` kopieren, neu starten.
 <img src="docs/setup-3-login.png" width="520" alt="Device ID, Passwort, Verbindung">
 
 Danach gibt es das Gerät „Proxon“, jeden Raum als eigenes Gerät und die Seite **„Proxon“** in der Seitenleiste.
-Strompreis, Abfrageintervall, Sensoren für PV und Strompreis: *Konfigurieren*. Passwort oder Verbindung: *⋮ → Neu konfigurieren*.
+Strompreis, Abfrageintervall, Sensoren für PV und Strompreis, eigener CO₂-Sensor (nur Anzeige, für Anlagen ohne CO₂-Fühler): *Konfigurieren*. Passwort oder Verbindung: *⋮ → Neu konfigurieren*.
 
 <img src="docs/setup-4-integration.png" width="640" alt="Integration mit Gerät Proxon und Räumen">
 

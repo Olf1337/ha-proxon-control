@@ -203,7 +203,7 @@ replaces them. Delete a dashboard made earlier under *Settings → Dashboards*.
 - **Bridge** – only for special cases (see below).
 
 Afterwards there is the device "Proxon", each room as its own device and the page **"Proxon"** in the sidebar.
-Electricity price, polling interval, sensors for solar and price: *Configure*. Password or connection: *⋮ → Reconfigure*.
+Electricity price, polling interval, sensors for solar and price, your own CO₂ sensor (display only, for units without one): *Configure*. Password or connection: *⋮ → Reconfigure*.
 
 ## Several units
 

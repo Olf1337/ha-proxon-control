@@ -31,6 +31,7 @@ from .check import render, report, run_check
 from .const import (
     AIRFLOW_OPTIONS,
     CONF_BASEMENT,
+    CONF_CO2_SENSOR,
     CONF_CONNECTION,
     CONF_DEVICE_ID,
     CONF_FEED_IN_NEGATIVE,
@@ -138,6 +139,8 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 data[CONF_WEEKLY_REPORT] = False
             if user_input.get(CONF_WEATHER_ENTITY):
                 data[CONF_WEATHER_ENTITY] = user_input[CONF_WEATHER_ENTITY]
+            if user_input.get(CONF_CO2_SENSOR):
+                data[CONF_CO2_SENSOR] = user_input[CONF_CO2_SENSOR]
             if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
                 data[CONF_REPORT_NOTIFY] = target.removeprefix("notify.")
             if self._login:  # kept only where it differs from the setup (an empty address: find the unit automatically)
@@ -169,6 +172,9 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                     options=[SelectOptionDict(value=i, label=name) for i, name in rooms.items()], multiple=True,
                     mode=SelectSelectorMode.LIST,
                 ))
+        # a CO₂ sensor of the house, only offered where the unit has none of its own
+        co2: dict[Any, Any] = {} if self._own_co2 else {
+            vol.Optional(CONF_CO2_SENSOR): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="carbon_dioxide"))}
         name: dict[Any, Any] = {vol.Optional(UNIT_TITLE): str} if self._renamable else {}
         schema = vol.Schema(
             {
@@ -203,6 +209,7 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 ),
                 # the weather forecast for the week ahead (empty: the first weather entity there is)
                 vol.Optional(CONF_WEATHER_ENTITY): EntitySelector(EntitySelectorConfig(domain="weather")),
+                **co2,
                 # the monthly report on the 1st, and a notify action to send it to as well
                 vol.Optional(CONF_MONTHLY_REPORT, default=True): BooleanSelector(),
                 vol.Optional(CONF_WEEKLY_REPORT, default=True): BooleanSelector(),
@@ -226,6 +233,11 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
     def _renamable(self) -> bool:
         """The only unit is simply "Proxon"; names matter with several (or once one was given at the setup)."""
         return several(self.hass) or bool(self.config_entry.data.get(CONF_UNIT_NAME))
+
+    @property
+    def _own_co2(self) -> bool:
+        """The unit measures CO₂ itself (without a sensor it reports 0 ppm)."""
+        return bool((getattr(getattr(self.config_entry, "runtime_data", None), "data", None) or {}).get("CurrentCO2"))
 
     def _rooms(self) -> dict[str, str]:
         """Room number -> name of the rooms with a thermostat (empty while the integration isn't loaded)."""

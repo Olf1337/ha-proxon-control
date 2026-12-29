@@ -77,6 +77,7 @@ AIRFLOW_OPTIONS = (*(CONF_AIRFLOW.format(n) for n in (1, 2, 3, 4)), CONF_HEAT_CO
 CONF_MONTHLY_REPORT = "monthly_report"
 # the weather entity for the week ahead (empty: the first one there is)
 CONF_WEATHER_ENTITY = "weather_entity"
+CONF_CO2_SENSOR = "co2_sensor"  # a CO₂ sensor of Home Assistant, shown where the unit has none of its own (display only)
 CONF_REPORT_NOTIFY = "report_notify"
 CONF_WEEKLY_REPORT = "weekly_report"  # a short report every Monday (on unless switched off), same notify target
 CONF_SHOWER_TEMP = "shower_temperature"

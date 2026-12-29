@@ -246,6 +246,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert tr_["night"] == [True, True, ["start_savings_test", {"kind": "night", "value": 1}], "Mit Nachtabsenkung etwa 0,8 kWh am Tag weniger",
                                 ["Nachtabsenkung an", "Nachtabsenkung aus"], ["Ohne", "Mit"]], f"{width}: savings test {tr_}"
         assert tr_["wide"], f"{width}: savings test wider than the page"
+        co = r["co2"]
+        assert co["own"][0] and co["own"][1:] == [True, True] and co["house"] == ["812 ppm", False, False], f"{width}: CO2 sensor {co}"
+        assert co["gone"][0] is None and co["back"], f"{width}: CO2 sensor {co}"
         wy = r["why"]
         assert wy["mold"][0] == "Warum gerade?Der Schimmel-Wächter lüftet eine Stufe höher" and "Danach zurück auf Stufe 2" in wy["mold"][1], f"{width}: why {wy}"
         assert "82 %" in wy["mold"][1] and wy["go"] == ["settings", "true", True], f"{width}: why {wy}"
@@ -271,7 +274,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -294,6 +297,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert c["look"] == "soft" and c["desk"] == ["desk", True, "6px", "#5cc8e8"], f"{width}: card looks {c}"
         assert c["stub"]["size"] == "normal" and c["picker"] == ["proxon-card", "proxon-control-room-card", "proxon-rooms-card", "proxon-water-card", "proxon-energy-card",
                                                                      "proxon-quick-card"], f"{width}: card picker {c}"
+        assert c["offers"] == [[True, True, True], [False, False, True]], f"{width}: card editor {c['offers']}"
         md = c["mode"]
         assert md["grid"] == ["auto", "auto"] and md["plain"] and md["n"] == md["options"] > 2 and md["eco"] == [True, True, True], f"{width}: operating mode on the card {md}"
         assert md["call"][:2] == ["select", "select_option"] and md["call"][2] == {"entity_id": eid(hass, "select", "Betriebsart"), "option": md["other"]}, f"{width}: {md}"

@@ -1434,7 +1434,8 @@
           "monthly_report": "Monatsbericht",
           "weekly_report": "Wochenbericht",
           "report_notify": "Zusätzlich senden an (Benachrichtigungs-Aktion)",
-          "weather_entity": "Wetter für den Wochen-Ausblick"
+          "weather_entity": "Wetter für den Wochen-Ausblick",
+          "co2_sensor": "CO₂-Sensor (nur Anzeige)"
         },
         "data_description": {
           "unit_title": "So heißt die Anlage in der Seitenleiste, in Meldungen und in Sprachbefehlen. Leer lassen für den ursprünglichen Namen. Adresse der Seite und Entitäten bleiben gleich.",
@@ -1455,7 +1456,8 @@
           "monthly_report": "Am 1. jedes Monats eine Benachrichtigung mit Wärme, Strom, COP und Kosten des Vormonats (alle Karten im Monatsrückblick auf der Proxon-Seite).",
           "weekly_report": "Jeden Montag eine kurze Benachrichtigung mit Wärme, Strom, COP, Heizstab und Auffälligem der Vorwoche.",
           "report_notify": "Optional: eine Benachrichtigungs-Aktion, z. B. mobile_app_dein_handy, um Monats- und Wochenbericht auch aufs Handy zu bekommen. Leer: nur unter Benachrichtigungen.",
-          "weather_entity": "Die Tagesvorhersage für Strom, Wärme und Kosten der nächsten 7 Tage. Leer: die erste Wetter-Entität, die es gibt."
+          "weather_entity": "Die Tagesvorhersage für Strom, Wärme und Kosten der nächsten 7 Tage. Leer: die erste Wetter-Entität, die es gibt.",
+          "co2_sensor": "Für Anlagen ohne eigenen CO₂-Fühler: Der Wert steht auf der Proxon-Seite und der Karte „Proxon“. Die Anlage kennt ihn nicht und lüftet deshalb nicht stärker. Zur Auswahl stehen Sensoren mit der Geräteklasse Kohlendioxid."
         }
       }
     },

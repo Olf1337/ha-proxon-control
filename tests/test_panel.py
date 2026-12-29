@@ -26,6 +26,37 @@ async def test_panel_config(hass: HomeAssistant, device) -> None:
     assert config["price"] is None  # no fixed tariff: costs from the cost sensors
 
 
+async def test_a_co2_sensor_of_the_house(hass: HomeAssistant, device) -> None:
+    """Chosen for a unit without a CO₂ sensor, it is shown in its place; a unit that measures CO₂ itself keeps its own value."""
+    async def fields() -> set[str]:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        hass.config_entries.options.async_abort(result["flow_id"])
+        return {str(k) for k in result["data_schema"].schema}
+
+    device.raw[(False, 0, 21)] = 0
+    entry = await setup(hass)
+    config = P.panel_config(hass, entry)
+    assert "CurrentCO2" not in config["entities"] and config["co2_sensor"] is None and "co2_sensor" in await fields()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 10, "co2_sensor": "sensor.flur_co2"})
+    await hass.async_block_till_done()
+    assert entry.options["co2_sensor"] == "sensor.flur_co2"
+    config = P.panel_config(hass, entry)
+    assert config["entities"]["CurrentCO2"] == config["co2_sensor"] == "sensor.flur_co2" and "GrenzwertCO2" not in config["entities"]
+
+    device.raw[(False, 0, 21)] = 650
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    config = P.panel_config(hass, entry)
+    assert config["entities"]["CurrentCO2"] == eid(hass, "sensor", "CurrentCO2") and config["co2_sensor"] is None
+    assert "co2_sensor" not in await fields()
+
+    device.raw[(False, 0, 21)] = 0  # the unit's sensor is gone, its old entity still registered: the house's one again
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert eid(hass, "sensor", "CurrentCO2") and P.panel_config(hass, entry)["entities"]["CurrentCO2"] == "sensor.flur_co2"
+
+
 async def test_panel_registered_and_removed(hass: HomeAssistant, device) -> None:
     hass.config.components.add("frontend")
     with patch("homeassistant.components.panel_custom.async_register_panel", new=AsyncMock()) as register, \

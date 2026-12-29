@@ -1434,7 +1434,8 @@
           "monthly_report": "Monthly report",
           "weekly_report": "Weekly report",
           "report_notify": "Also send it to (notify action)",
-          "weather_entity": "Weather for the week ahead"
+          "weather_entity": "Weather for the week ahead",
+          "co2_sensor": "CO₂ sensor (display only)"
         },
         "data_description": {
           "unit_title": "What the unit is called in the sidebar, in notices and in voice commands. Leave empty for the original name. The page's address and the entities stay the same.",
@@ -1455,7 +1456,8 @@
           "monthly_report": "On the 1st of each month a notification with last month's heat, power, COP and costs (the month in review on the Proxon page has all the cards).",
           "weekly_report": "Every Monday a short notification with last week's heat, power, COP, immersion heater and anything unusual.",
           "report_notify": "Optional: a notify action, e.g. mobile_app_your_phone, to get the monthly and weekly report on your phone too. Empty: only under Notifications.",
-          "weather_entity": "The daily forecast for the expected power, heat and cost of the next 7 days. Empty: the first weather entity there is."
+          "weather_entity": "The daily forecast for the expected power, heat and cost of the next 7 days. Empty: the first weather entity there is.",
+          "co2_sensor": "For units without a CO₂ sensor of their own: the value is shown on the Proxon page and the card \"Proxon\". The unit doesn't know it and so doesn't ventilate more. Only sensors with the device class carbon dioxide are listed."
         }
       }
     },

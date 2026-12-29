@@ -113,6 +113,7 @@ const TEXT = {
         roomrow: ["Raum-Karten: kompakt und mit Wärmeelement", "Die Karten „Proxon Raum“ und „Proxon Räume“ fürs Dashboard gibt es auch als eine Zeile je Raum. Ein Knopf schaltet das Wärmeelement, dazu auf Wunsch die Luftfeuchte. Umschalten: Karte bearbeiten, Größe."],
         roomsize: ["Räume auch als Zeilen", "Unter Darstellung lassen sich die Raumkacheln auf „Kompakt“ stellen: eine Zeile je Raum, mit − und + direkt daneben. Das gilt in allen drei Designs."],
         cardmode: ["Karte „Proxon“ mit Betriebsart", "Auf der Dashboard-Karte „Proxon“ lässt sich die Betriebsart anzeigen und umstellen: Karte bearbeiten, „Betriebsart zeigen“. Ihre Höhe richtet sich jetzt nach dem Inhalt."],
+        co2own: ["Eigener CO₂-Sensor", "Deine Anlage hat keinen CO₂-Fühler? Wähle einen Sensor aus Home Assistant: Einstellungen, Geräte & Dienste, Proxon Control, Konfigurieren. Der Wert steht dann hier und auf der Karte „Proxon“. Die Lüftung richtet sich nicht danach."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -417,6 +418,7 @@ const TEXT = {
         roomrow: ["Room cards: compact and with the heating panel", "The dashboard cards \"Proxon room\" and \"Proxon rooms\" also come as one line per room. A button switches the heating panel, humidity is optional. To change: edit the card, Size."],
         roomsize: ["Rooms as lines, too", "Under Look the room tiles can be set to \"Compact\": one line per room, with − and + right beside it. It works in all three looks."],
         cardmode: ["Card \"Proxon\" with the operating mode", "The dashboard card \"Proxon\" can show and change the operating mode: edit the card, \"Show operating mode\". It is now as high as its content."],
+        co2own: ["Your own CO₂ sensor", "Your unit has no CO₂ sensor? Choose one from Home Assistant: Settings, Devices & services, Proxon Control, Configure. The value is then shown here and on the card \"Proxon\". The ventilation does not follow it."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -2339,7 +2341,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -4918,7 +4920,8 @@ class ProxonPanel extends HTMLElement {
       seen = [];
     }
     this._newsIds = seen;
-    const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several));
+    const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several)
+      && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0)));  // only where the unit has no CO₂ sensor
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
   }
@@ -5512,7 +5515,7 @@ class ProxonPanel extends HTMLElement {
     if (id === "conn") { const f = k => { const st = this.st(k); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : null; };
       return [f("Antwortzeit_path"), f("Antwortzeit")].filter(Boolean).join(GAP); }
     if (id === "vent") {
-      const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel"), parts = [];
+      const co2 = this._config.co2_sensor ? null : this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel"), parts = [];  // only what the unit itself measures
       if (co2 !== null && co2 > 0) parts.push(`CO₂ ${this.fmt(co2, 0)} ppm`);
       if (hum !== null) parts.push(`${t.humidity} ${this.fmt(hum, 0)} %`);
       return parts.length ? `${t.nowLabel}: ${parts.join(", ")}` : "";
@@ -6920,7 +6923,7 @@ class ProxonPanel extends HTMLElement {
   _sheetAll(kind, from) {
     const t = this.t, ents = (this._config || {}).entities || {};
     const skip = /^(NBE\d|ZP\d|Zeitprogramm|Urlaub|Waermeelemente|Saison|Nachtkuehl|Kuehl|Nachtabsenkung|Stromkosten|Energie|Leistung)/;
-    const keys = Object.keys(ents).filter(k => !skip.test(k) && (kind === "water" ? WATER_KEYS.test(k) : !WATER_KEYS.test(k)) && this._hass.states[ents[k]]);
+    const keys = Object.keys(ents).filter(k => !skip.test(k) && ents[k] !== (this._config || {}).co2_sensor && (kind === "water" ? WATER_KEYS.test(k) : !WATER_KEYS.test(k)) && this._hass.states[ents[k]]);
     const domain = k => ents[k].split(".")[0];
     const group = k => {
       const st = this._hass.states[ents[k]], d = domain(k);

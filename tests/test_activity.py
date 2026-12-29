@@ -1,6 +1,7 @@
 """Entries in Home Assistant's "Activity": one event for each thing that happened, made into a sentence when it is shown."""
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 
 from homeassistant.core import Event, HomeAssistant
@@ -121,6 +122,21 @@ async def test_the_mould_watch_is_told_once_a_day(hass: HomeAssistant, device, m
         await c._mold_boost(True)
         await c._mold_boost(False)
     assert [e.data["kind"] for e in seen] == ["mold", "mold"] and seen[0].data["rooms"] == [A.room(c.data, 0)]
+
+
+async def test_a_reading_during_our_own_change(hass: HomeAssistant, device, monkeypatch) -> None:
+    """The unit is read while a change of ours is still being confirmed: it isn't told as a change at the unit."""
+    c, seen = (await setup(hass)).runtime_data, async_capture_events(hass, A.EVENT_ACTIVITY)
+    write = c.api.write
+
+    def slow(key, value):
+        got = write(key, value)
+        asyncio.run_coroutine_threadsafe(c.async_refresh(), hass.loop).result(10)
+        return got
+
+    monkeypatch.setattr(c.api, "write", slow)
+    await c.async_write("Intensivlueftung", 1)
+    assert c.data["Intensivlueftung"] == 1 and not [e for e in seen if e.data["kind"] == "changed"]
 
 
 async def test_shown_under_the_units_name(hass: HomeAssistant, device) -> None:

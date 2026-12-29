@@ -441,6 +441,7 @@
  "options": [
   "airflow_level_{}",
   "basement_rooms",
+  "co2_sensor",
   "connection",
   "device_id",
   "feed_in_negative",

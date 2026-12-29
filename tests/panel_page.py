@@ -1133,6 +1133,18 @@ def check(page, data: dict) -> dict:
       put('WarumKuehlung', 'set', {{ at: new Date().toISOString(), source: 'ha' }}); p._sheetHeatPump(null); await wait(400); const none = box().hidden;
       put('WarumKuehlung', 'dew_point', {{ until: new Date().toISOString(), margin: 0.6 }}); res.cool = [none, box().textContent];
       h.states = was; p.hass = {{ ...h }}; p._closeSheet(); await wait(1200); res.closed = R.getElementById('sheet').hidden; return res; }}""")
+    # a CO2 sensor of the house in place of the unit's: shown on the page, but not counted among what the unit measures
+    r["co2"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, was = h.states, c = p._config, id = 'sensor.flur_co2',
+        wait = ms => new Promise(z => setTimeout(z, ms)), own = p.id('CurrentCO2');
+      const look = async () => {{ p.hass = {{ ...h }}; p._sheetAll('unit'); await wait(100);
+        const listed = !!R.querySelector(`#sheet-body [data-e="${{p.id('CurrentCO2')}}"]`); p._closeSheet(); await wait(700);
+        return [R.getElementById('air-wrap').hidden ||
+          R.getElementById('co2-part').hidden ? null : R.getElementById('co2').textContent.replace(/\\s/g, ' '), p._secSummary('vent').includes('CO₂'), listed]; }};
+      const res = {{ own: await look() }};
+      h.states = {{ ...h.states, [id]: {{ entity_id: id, state: '812', attributes: {{ unit_of_measurement: 'ppm', friendly_name: 'Flur CO2' }} }} }};
+      p._config = {{ ...c, co2_sensor: id, entities: {{ ...c.entities, CurrentCO2: id }} }}; res.house = await look();
+      h.states = {{ ...h.states, [id]: {{ ...h.states[id], state: 'unavailable' }} }}; res.gone = await look();
+      h.states = was; p._config = c; p.hass = {{ ...h }}; res.back = p.id('CurrentCO2') === own; return res; }}""")
     # the hot water log in the review tab and how the heat pump runs by outdoor temperature in its sheet
     r["runs"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, res = {{}}, wait = ms => new Promise(z => setTimeout(z, ms)), q = id => R.getElementById(id);
       const was = h.states, put = (k, state, attributes) => {{ const e = p.id(k); h.states = {{ ...h.states, [e]: {{ entity_id: e, state, attributes }} }}; p.hass = {{ ...h }}; }};
@@ -1298,6 +1310,13 @@ def check_card(page, data: dict) -> dict:
         m.hass = at('eco_comfort'); await new Promise(z => setTimeout(z, 60)); mq.disconnect(); md.quiet = q;
         const card = M.querySelector('ha-card'); md.wide = card.scrollWidth - card.clientWidth; m.remove();
         const k = mk({ size: 'compact', mode: true, show: [] }); md.row = [k.shadowRoot.querySelector('.row span').textContent, k.shadowRoot.getElementById('md-t').textContent]; k.remove(); }
+      // the editor offers only what the unit has: no CO2 without a sensor
+      { const { CurrentCO2, Betriebsart, ...few } = config.entities, ed = document.createElement('proxon-card-editor'), P0 = hass.panels.proxon;
+        const offers = entities => { ed.setConfig({ show: ['co2'] }); ed.hass = { ...hass, panels: { ...hass.panels,
+          proxon: { ...P0, config: { ...P0.config, entities } } } };
+          const s = ed.firstChild.schema, vals = s.find(x => x.name === 'show').selector.select.options.map(o => o.value);
+          return [vals.includes('co2'), s.some(x => x.name === 'mode'), s.some(x => x.name === 'water')]; };
+        document.body.appendChild(ed); res.offers = [offers(config.entities), offers(few)]; ed.remove(); }
       const lost = document.createElement('proxon-card'); lost.setConfig({}); lost.hass = { ...window.hassFake, panels: {} }; document.body.appendChild(lost);
       res.missing = !!lost.shadowRoot.querySelector('.miss');
       res.stub = customElements.get('proxon-card').getStubConfig();

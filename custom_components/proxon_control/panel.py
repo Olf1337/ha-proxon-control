@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import (
+    CONF_CO2_SENSOR,
     CONF_CONNECTION,
     CONF_FIXED_PRICE,
     CONF_PANEL_LOOK,
@@ -69,13 +70,21 @@ def panel_config(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
     data: dict = getattr(coordinator, "data", None) or {}
     rooms = house_rooms(data)
     floors = room_floors(entry.options, data, rooms)
+    entities = entity_ids(hass, entry)
+    # a unit without a CO₂ sensor (it reports 0 ppm): the house's own one, if chosen, stands in its place on the page and the cards
+    if data and not data.get("CurrentCO2"):
+        entities.pop("CurrentCO2", None)  # left over from a sensor the unit once had
+    co2 = None if "CurrentCO2" in entities else entry.options.get(CONF_CO2_SENSOR)
+    if co2:
+        entities["CurrentCO2"] = co2
     return {
         "entry_id": entry.entry_id,  # which unit the page's actions and the cards mean
         "unit": unit_title(hass, entry),
         "name": unit_name(entry),  # what the names of its entities start with (or the device's name given by hand)
         "device_name": renamed_device(hass, entry),
         "demo": entry.data.get(CONF_CONNECTION) == CONNECTION_DEMO,  # the simulated unit: the page says so
-        "entities": entity_ids(hass, entry),
+        "entities": entities,
+        "co2_sensor": co2,  # not the unit's: the page only shows it
         "rooms": [{"n": i, "floor": f} for i, f in zip(rooms, floors)],
         "device_id": getattr(coordinator, "device_id", None),  # for "open the device in Home Assistant"
         # a fixed tariff (ct/kWh): the costs of every period are worked out from the consumption (the cost sensors only count
