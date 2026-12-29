@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.1b2 (beta):**
 - CO₂ sensor of your own for units without one: Settings, Devices & services, Proxon Control, *Configure*, "CO₂ sensor (display only)"
   - The value is shown on the Proxon page and the card "Proxon"; the unit doesn't ventilate by it
 - Editor of the card "Proxon": offers only what your unit has; so far CO₂ could be ticked without a sensor and nothing happened
@@ -452,7 +452,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.1b2 (Beta)
 
 - Eigener CO₂-Sensor für Anlagen ohne CO₂-Fühler: Einstellungen, Geräte & Dienste, Proxon Control, *Konfigurieren*, „CO₂-Sensor (nur Anzeige)“
   - Der Wert steht auf der Proxon-Seite und der Karte „Proxon“; die Anlage lüftet nicht danach
