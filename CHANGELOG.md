@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.1b1 (beta):**
 - Dashboard card "Proxon": as high as its content; so far it always took five rows (compact: two), which left a gap or hid the lower part behind the next card
 - Dashboard card "Proxon": the operating mode can be shown and changed (edit the card, "Show operating mode"); compact shows it, a tap opens it
 - Dashboard card "Proxon", dark: the chosen fan level is easier to read in Control desk and Tile wall
@@ -446,7 +446,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.1b1 (Beta)
 
 - Dashboard-Karte „Proxon“: so hoch wie ihr Inhalt; bisher nahm sie immer fünf Zeilen ein (kompakt: zwei), darunter blieb eine Lücke oder die nächste Karte verdeckte den unteren Teil
 - Dashboard-Karte „Proxon“: Betriebsart anzeigen und umstellen (Karte bearbeiten, „Betriebsart zeigen“); in Kompakt steht sie als Zeile, ein Tipp öffnet sie
