@@ -5,6 +5,19 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.4.1:** contains everything from 2.4.1b0 to 2.4.1b3:
+- Compact rooms: one line per room instead of tiles
+  - Proxon page: Settings, Look, Room tiles
+  - Dashboard cards "Proxon room" and "Proxon rooms": edit the card, Size
+- Room cards: button for the room's heating panel (grey is off, coloured is on, orange is heating); "Proxon room" also shows the humidity, with a sensor of your choice
+- Card "Proxon": the operating mode can be shown and changed; the card is as high as its content; the editor offers only what your unit has
+- CO₂ sensor of your own for units without one: Settings, Devices & services, Proxon Control, *Configure*; display only, the unit doesn't ventilate by it
+- Home network: a single lost packet no longer fails the whole reading, the request is sent again (#18)
+- Switching: an older reading no longer brings the old value back for a moment; party mode and quick actions end and start the boost ventilation reliably
+- Activity: a change made in Home Assistant is no longer listed as made at the unit
+- Together with the integration "HA Proxon FWT 2.0 Modbus": our room card is now `custom:proxon-control-room-card`, so both work side by side
+  - Existing dashboards keep working; only with both integrations change the type in the card's YAML
+
 **New in 2.4.1b3 (beta):**
 - Switching: a reading that had begun before could show the old value again until the next one
   - Party mode and quick actions could then leave the boost ventilation on or not start it again
@@ -457,6 +470,22 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.4.1
+
+Enthält alles aus 2.4.1b0 bis 2.4.1b3:
+
+- Räume kompakt: eine Zeile je Raum statt Kacheln
+  - Proxon-Seite: Einstellungen, Darstellung, Raumkacheln
+  - Dashboard-Karten „Proxon Raum“ und „Proxon Räume“: Karte bearbeiten, Größe
+- Raum-Karten: Knopf für das Wärmeelement des Raums (grau ist aus, farbig ist ein, orange heizt); „Proxon Raum“ zeigt auch die Luftfeuchte, mit einem Sensor deiner Wahl
+- Karte „Proxon“: Betriebsart anzeigen und umstellen; die Karte ist so hoch wie ihr Inhalt; der Editor bietet nur noch an, was deine Anlage hat
+- Eigener CO₂-Sensor für Anlagen ohne CO₂-Fühler: Einstellungen, Geräte & Dienste, Proxon Control, *Konfigurieren*; nur Anzeige, die Anlage lüftet nicht danach
+- Heimnetz: Ein einzelnes verlorenes Paket lässt nicht mehr die ganze Abfrage scheitern, die Anfrage geht noch einmal raus (#18)
+- Schalten: Eine ältere Abfrage holt nicht mehr kurz den alten Wert zurück; Partymodus und Schnellaktionen beenden und starten die Intensivlüftung zuverlässig
+- Aktivität: Eine Änderung aus Home Assistant erscheint nicht mehr als Änderung am Gerät
+- Zusammen mit der Integration „HA Proxon FWT 2.0 Modbus“: Unsere Raum-Karte heißt jetzt `custom:proxon-control-room-card`, damit laufen beide nebeneinander
+  - Bestehende Dashboards laufen weiter; nur mit beiden Integrationen den Typ im YAML der Karte ändern
 
 ### Neu in Version 2.4.1b3 (Beta)
 
