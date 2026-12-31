@@ -67,6 +67,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
     for width, r in result.items():
         assert r["errors"] == [], f"{width}: errors in the page"
         assert r["overflow_home"] <= 0, f"{width}: the home page runs out sideways"
+        hd = r["heads"]
+        assert hd["grew"] == 0 and hd["fits"], f"{width}: a long status line widens the page {hd}"
+        assert hd["opens"] and all(o == ["opens", True, False] for o in hd["opens"]) and hd["switches"] and all(hd["switches"]), f"{width}: links and switches {hd}"
         assert r["sliders"] == 0, f"{width}: a slider is back"
         grid, temps, in_picture = r["unit_temps"]
         assert all(v.endswith("°") for v in temps) and len(temps) == 4, f"{width}: {r['unit_temps']}"
@@ -187,6 +190,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert kl["shown"] >= 1 and kl["lit"] == 1 and kl["line"] == "An" and not kl["switch"], kl
         assert r["quiet_home"] == 0, f"{width}: home {r['quiet_home']} {r.get('seen_home')}"
         si = r["simple"]
+        assert si.pop("set") == [True, "home", "true", "false"], f"{width}: the simple view from the settings {si}"
         assert not si["before"], f"{width}: the simple view's parts show in the normal view {si}"
         assert si["on"] and si["tabs"] == "none" and not si["unit"] and si["fan"] and si["saved"] is True and si["off"], f"{width}: simple view {si}"
         assert si.get("call") is None or si["call"][:2] == ["number", "set_value"], f"{width}: simple fan level {si}"
@@ -264,17 +268,17 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 36" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 37" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"

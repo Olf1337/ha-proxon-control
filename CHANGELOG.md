@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Cards "Ventilation unit" and "Hot water": what opens a window (Ventilation, Heat pump, T300) is a link with a symbol and an arrow; only what switches something is a button, always with its switch, on a phone too
+- Control desk: likewise arrows on "T300" and "History", switches on "Boost ventilation" and "Immersion heater"
+- Simple view (rooms, hot water and fan level only): can now be switched on in Settings under Look as well (switch at the top), by every user
+- Phone: several open windows made the start page wider than the screen
+
 **New in 2.4.1:** contains everything from 2.4.1b0 to 2.4.1b3:
 - Compact rooms: one line per room instead of tiles
   - Proxon page: Settings, Look, Room tiles
@@ -470,6 +476,13 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+
+- Karten „Lüftungsanlage“ und „Warmwasser“: Was ein Fenster öffnet (Lüftung, Wärmepumpe, T300), ist ein Link mit Symbol und Pfeil; nur was schaltet, ist eine Taste, immer mit Schalter, auch am Handy
+- Leitstand: ebenso Pfeile an „T300“ und „Verlauf“, Schalter an „Intensivlüftung“ und „Heizstab“
+- Einfache Ansicht (nur Räume, Warmwasser und Lüftungsstufe): lässt sich jetzt auch in den Einstellungen unter Darstellung einschalten (Schalter ganz oben), von jedem Benutzer
+- Handy: Mehrere offene Fenster machten die Startseite breiter als den Bildschirm
 
 ### Neu in Version 2.4.1
 

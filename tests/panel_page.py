@@ -74,6 +74,15 @@ def check(page, data: dict) -> dict:
     js = lambda code, arg=None: page.evaluate(code, arg)  # noqa: E731
     root = "window.panel.shadowRoot"
     r["overflow_home"] = js("() => Math.max(document.documentElement.scrollWidth, window.panel.scrollWidth) - innerWidth")
+    # a long line in the status row (three open windows) must not widen the cards; what opens is a link, what switches shows its switch
+    r["heads"] = js(f"""() => {{ const R = {root}, card = R.getElementById('unit-card'), before = card.getBoundingClientRect().width;
+      const chip = document.createElement('button'); chip.className = 'fchip run';
+      chip.innerHTML = '<span class="fi"></span><b>Fenster offen: Heizen sperren</b><span class="ft">Wohnzimmer, Küche, Badezimmer, Schlafzimmer offen</span>';
+      R.getElementById('status').append(chip); const after = card.getBoundingClientRect().width, fits = chip.getBoundingClientRect().right <= innerWidth; chip.remove();
+      const seen = e => !!e && e.getBoundingClientRect().width > 0;
+      return {{ grew: after - before, fits, opens: ['vent-open', 'hp-open', 't3-open'].map(i => R.getElementById(i)).filter(seen).map(e =>
+          [e.className, seen(e.querySelector('.chev-s')), !!e.querySelector('.switch')]),
+        switches: ['boost', 'rod'].map(i => R.getElementById(i)).filter(seen).map(e => seen(e.querySelector('.switch'))) }}; }}""")
     r["sliders"] = js(f"() => {root}.querySelectorAll('.slider, input[type=range]').length")
     # the four air temperatures: in the picture on wide screens, large below it on a phone
     r["unit_temps"] = js(f"""() => [getComputedStyle({root}.querySelector('.unit-temps')).display,
@@ -891,7 +900,11 @@ def check(page, data: dict) -> dict:
       window.calls = []; const b = [...R.querySelectorAll('.sf-lv button')].find(x => x.getAttribute('aria-pressed') === 'false' && !x.disabled);
       if (b) {{ b.click(); res.call = window.calls[0]; }}
       R.getElementById('simple-exit').click(); await new Promise(z => setTimeout(z, 200));
-      res.off = !p.hasAttribute('simple') && shown('unit-card') && !shown('simple-fan') && !shown('simple-exit'); return res; }}""")
+      res.off = !p.hasAttribute('simple') && shown('unit-card') && !shown('simple-fan') && !shown('simple-exit');
+      p._tab('settings'); p._showSection('look', true); await new Promise(z => setTimeout(z, 200)); R.getElementById('simple-go').click(); await new Promise(z => setTimeout(z, 200));
+      const sw = R.getElementById('simple-go');
+      res.set = [p.hasAttribute('simple'), p._current || 'home', sw.getAttribute('aria-checked')]; R.getElementById('simple-exit').click(); await new Promise(z => setTimeout(z, 200));
+      res.set.push(sw.getAttribute('aria-checked')); return res; }}""")
     r["milestones"] = js(f"""() => {{ const R = {root}; return [R.getElementById('e-ms-card').hidden, [...R.querySelectorAll('#ms-grid .ms-tile b')].map(b => b.textContent),
       R.getElementById('ms-next').textContent.replace(/\\s+/g, ' ').trim()]; }}""")
     # the energy tab's order: live values first, the setup hints at the end; past five milestones a "show all"

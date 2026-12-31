@@ -11,7 +11,7 @@ const TEXT = {
     unit: "Lüftungsanlage", boost: "Intensivlüftung", left: "noch {m} min", leftSoon: "endet gleich", level: "Stufe", levelBoost: "4 (Intensiv)",
     lookL: { look: "Design", tiles_layout: "Räume", tiles_size: "Kachelgröße", tiles_accent: "Akzentfarbe", relief_accent: "Farbe", rooms_size: "Raumkacheln" },
     lookO: { soft: "Relief", desk: "Leitstand", tiles: "Kachelwand", row: "Reihe", grid: "Raster", small: "Klein", medium: "Mittel", large: "Groß", amber: "Bernstein", blue: "Blau", green: "Grün", rose: "Rosé", normal: "Normal", compact: "Kompakt" }, reliefO: { amber: "Kupfer", rose: "Himbeere" },
-    lookHint: "Gilt für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
+    lookHint: "Design, Farbe und Raumkacheln gelten für alle, die die Seite öffnen.", lookTiles: "Kachelwand",
     ev: { title: "Was an dem Tag war", from: "{s} von {a} auf {b}", to: "{s} auf {b}", is: "{s} {b}", charge: "Warmwasser geladen, {a} auf {b} °C", fault: "Störung: {f}", filter: "Filter gewechselt", until: "bis {t}", on: "läuft", many: "{a} bis {b}, {n} Einträge" },
     hist: { today: "Heute", yesterday: "Gestern", earlier: "früherer Tag", later: "späterer Tag", min: "Min", max: "Max", avg: "Ø", on: "an", times: "{n}-mal",
       none: "Für diesen Tag ist kein Verlauf aufgezeichnet.", ha: "In Home Assistant öffnen", load: "Verlauf wird geladen …" },
@@ -66,7 +66,7 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt). Danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt). Danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet. Bis dahin rechnet „voll um“ mit dem wärmeren.",
-    simple: { on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
+    simple: { text: "Nur Räume, Warmwasser und Lüftungsstufe. Gilt nur für dich.", on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
@@ -114,6 +114,7 @@ const TEXT = {
         roomsize: ["Räume auch als Zeilen", "Unter Darstellung lassen sich die Raumkacheln auf „Kompakt“ stellen: eine Zeile je Raum, mit − und + direkt daneben. Das gilt in allen drei Designs."],
         cardmode: ["Karte „Proxon“ mit Betriebsart", "Auf der Dashboard-Karte „Proxon“ lässt sich die Betriebsart anzeigen und umstellen: Karte bearbeiten, „Betriebsart zeigen“. Ihre Höhe richtet sich jetzt nach dem Inhalt."],
         co2own: ["Eigener CO₂-Sensor", "Deine Anlage hat keinen CO₂-Fühler? Wähle einen Sensor aus Home Assistant: Einstellungen, Geräte & Dienste, Proxon Control, Konfigurieren. Der Wert steht dann hier und auf der Karte „Proxon“. Die Lüftung richtet sich nicht danach."],
+        simpleset: ["Lieber weniger auf der Seite?", "Unter Darstellung schaltest du die „Einfache Ansicht“ ein: nur Räume, Warmwasser und Lüftungsstufe. Sie gilt nur für dich, zurück geht es unten auf der Seite."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -316,7 +317,7 @@ const TEXT = {
     unit: "Ventilation unit", boost: "Boost ventilation", left: "{m} min left", leftSoon: "ending now", level: "Level", levelBoost: "4 (boost)",
     lookL: { look: "Design", tiles_layout: "Rooms", tiles_size: "Tile size", tiles_accent: "Accent colour", relief_accent: "Colour", rooms_size: "Room tiles" },
     lookO: { soft: "Relief", desk: "Control desk", tiles: "Tile wall", row: "Row", grid: "Grid", small: "Small", medium: "Medium", large: "Large", amber: "Amber", blue: "Blue", green: "Green", rose: "Rose", normal: "Normal", compact: "Compact" }, reliefO: { amber: "Copper", rose: "Raspberry" },
-    lookHint: "Applies to everyone who opens the page.", lookTiles: "Tile wall",
+    lookHint: "Design, colour and room tiles apply to everyone who opens the page.", lookTiles: "Tile wall",
     ev: { title: "What happened that day", from: "{s} from {a} to {b}", to: "{s} to {b}", is: "{s} {b}", charge: "Hot water heated, {a} to {b} °C", fault: "Fault: {f}", filter: "Filters changed", until: "until {t}", on: "ongoing", many: "{a} to {b}, {n} entries" },
     hist: { today: "Today", yesterday: "Yesterday", earlier: "earlier day", later: "later day", min: "Min", max: "Max", avg: "Avg", on: "on", times: "{n} times",
       none: "No history recorded for this day.", ha: "Open in Home Assistant", load: "Loading history …" },
@@ -371,7 +372,7 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned), and \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned), and \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump, until then \"full at\" uses the warmer one.",
-    simple: { on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
+    simple: { text: "Only rooms, hot water and the fan level. For your user only.", on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     find: { ph: "Search settings", none: "Nothing found. Try another word.", count: "{n} {n|result|results}", room: "Home, then tap the room", opts: "Options of the integration in Home Assistant",
@@ -419,6 +420,7 @@ const TEXT = {
         roomsize: ["Rooms as lines, too", "Under Look the room tiles can be set to \"Compact\": one line per room, with − and + right beside it. It works in all three looks."],
         cardmode: ["Card \"Proxon\" with the operating mode", "The dashboard card \"Proxon\" can show and change the operating mode: edit the card, \"Show operating mode\". It is now as high as its content."],
         co2own: ["Your own CO₂ sensor", "Your unit has no CO₂ sensor? Choose one from Home Assistant: Settings, Devices & services, Proxon Control, Configure. The value is then shown here and on the card \"Proxon\". The ventilation does not follow it."],
+        simpleset: ["Rather less on the page?", "Under Look you switch on the \"Simple view\": only rooms, hot water and the fan level. It is for your user only, the way back is at the bottom of the page."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -1212,6 +1214,7 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 :host(:not([tiles])) .unit-temps span { font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
 :host(:not([tiles])) .unit-temps b { font: 600 var(--fs-m)/1.3 var(--font); letter-spacing: 0; color: var(--fg); }
 .view { display: grid; gap: 20px; }
+.view > * { min-width: 0; }  /* a long line (three open windows in the status row) must not widen the page */
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .group { display: grid; gap: 6px; }
 .group h2 { font: 600 var(--fs-xs)/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--fg-2); margin: 0 4px; }
@@ -1331,13 +1334,19 @@ button.card:active { transform: scale(.985); }
 .head-acts .chip .switch { width: 52px; height: 32px; }
 .head-acts .chip .switch::after { width: 26px; height: 26px; }
 .head-acts .chip .switch[aria-checked="true"]::after { transform: translateX(20px); }
-/* on a phone each takes the full width, the boost's switch at the right end */
-@media (max-width: 600px) { .head-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; gap: 8px; }
-  .head-acts .chip.soft { flex-direction: column; justify-content: center; width: 100%; min-height: 66px; padding: 10px 6px; gap: 5px; border-radius: 16px;
-    font-size: var(--fs-xs); text-align: center; line-height: 1.15; }
-  .head-acts .chip .pill-text { flex: none; display: grid; gap: 2px; } .head-acts .chip small { font-size: var(--fs-xs); font-weight: 500; color: var(--fg-2); }
-  .head-acts .chip svg.chev-s, .head-acts .chip .switch { display: none; }
-  .head-acts .chip[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
+/* what opens a window: symbol and text with an arrow, beside the title; only what switches something is a raised key, always with its switch */
+.head-open { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.opens { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 10px; border: 0; border-radius: 12px; background: none; color: var(--accent); font-size: var(--fs-m); font-weight: 600;
+  cursor: pointer; touch-action: manipulation; transition: transform 100ms ease-out, background 160ms ease; }
+.opens:active { transform: scale(.96); } .opens[hidden] { display: none; }
+.opens svg.chev-s { width: 16px; height: 16px; flex: none; } .opens svg.oi { width: 20px; height: 20px; flex: none; margin-right: 3px; }
+@media (hover: hover) { :host .opens:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); } }
+/* on a phone the switch has a line of its own */
+@media (max-width: 600px) { .head-acts { width: 100%; } .card-head:has(> .head-open) { gap: 4px 8px; }
+  .opens { font-size: var(--fs-s); padding: 0 2px 0 8px; gap: 2px; } .opens svg.oi { width: 17px; height: 17px; }
+  .head-acts .chip.soft { width: 100%; min-height: 44px; padding: 4px 8px 4px 12px; border-radius: 14px; }
+  .head-acts .chip .switch { margin-left: auto; width: 44px; height: 26px; } .head-acts .chip .switch::after { width: 20px; height: 20px; }
+  .head-acts .chip .switch[aria-checked="true"]::after { transform: translateX(18px); } }
 @media (hover: hover) { .pill-btn:hover { color: var(--accent); } }
 .pill-switch .switch { width: 44px; height: 26px; pointer-events: none; }
 .pill-switch .switch::after { width: 20px; height: 20px; }
@@ -1638,7 +1647,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .floor-head .rooms-hist { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
 /* hover like "Ventilation" and "Heat pump": text and a tint in the accent */
 /* the hot water card: its own controls in the head, the T300's values as tiles under the target, its fan in the tank */
-.w-acts { flex: 1 1 100%; }
 .w-chips { margin-top: 14px; }
 .w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
 .w-hp-today { font-size: var(--fs-xs); color: var(--fg-2); }
@@ -1656,8 +1664,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 }
 @media (hover: hover) { .w-t3-line:hover b, .w-t3-line:hover .chev { color: var(--accent); } }
 /* buttons that open a sheet: a small arrow (a switch keeps its switch) */
-.pill-btn svg.chev-s, .head-acts .chip svg.chev-s { width: 16px; height: 16px; color: var(--fg-3); margin-left: -4px; transition: color 160ms ease; }
-@media (hover: hover) { .pill-btn:hover svg.chev-s { color: var(--accent); } }
 /* the diagnostic values: in the heat pump's sheet (and as favourites), not as tiles; the compressor's speed and load stand in the picture */
 #ch-hot, #ch-suc, #ch-pw { display: none !important; }
 @media (min-width: 601px) { :host(:not([tiles])) #ch-comp { display: none !important; } }
@@ -2060,7 +2066,13 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .dk-btn { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; font-size: 12px; }
 .dk-btn[aria-pressed="true"] { border-color: var(--dk-air); color: var(--dk-air); }
 #dk-vent { border-color: color-mix(in srgb, var(--dk-air) 55%, transparent); color: var(--dk-ink); background: color-mix(in srgb, var(--dk-air) 10%, transparent); }
-#dk-vent span { color: var(--dk-air); }
+.dk-btn[aria-haspopup] > span { color: var(--dk-air); } .dk-btn.dk-hist { gap: 8px; }
+/* what switches shows its switch, what opens a window an arrow */
+.dk-btn > span:has(.dk-sw) { display: inline-flex; align-items: center; gap: 8px; }
+.dk-sw { position: relative; width: 30px; height: 16px; box-sizing: border-box; border: 1px solid var(--dk-rule-hi); border-radius: 4px; flex: none; }
+.dk-sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 2px; background: var(--dk-ink-2); transition: transform 160ms ease-out; }
+.dk-btn[aria-pressed="true"] .dk-sw { border-color: var(--dk-air); } .dk-btn[aria-pressed="true"] .dk-sw::after { background: var(--dk-air); transform: translateX(14px); }
+@media (prefers-reduced-motion: reduce) { .dk-sw::after { transition: none; } }
 .dk-bars { display: grid; gap: 9px; }
 .dk-hbar { display: grid; grid-template-columns: 72px 1fr 70px; align-items: center; gap: 10px; font: 12px var(--mono); color: var(--dk-ink-2); }
 .dk-hbar > span { display: block; height: 6px; background: var(--dk-rule); position: relative; overflow: hidden; }
@@ -2328,7 +2340,6 @@ const EYE = ICON('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><c
 const EYE_OFF = ICON('<path d="M3 3l18 18"/><path d="M10.6 5.1Q11.3 5 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
 const ARROW_UP = ICON('<path d="M12 19V5M6 11l6-6 6 6"/>'), ARROW_DOWN = ICON('<path d="M12 5v14M6 13l6 6 6-6"/>');
 const ARROW_LEFT = ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>'), ARROW_RIGHT = ICON('<path d="M5 12h14M13 6l6 6-6 6"/>');
-const T300_ICON = ICON('<rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/>');
 const ROD_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 3 10 3-10 3 10 2-5h2"/></svg>';
 const CHECK = ICON('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), ALERT = ICON('<path d="M12 5v8M12 18.5v.01"/>');
 const PIN = ICON('<path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3z"/>');
@@ -2341,7 +2352,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2536,7 +2547,7 @@ class ProxonPanel extends HTMLElement {
               ${[["T7Abluft", "extract"], ["T1Zuluft", "supply"], ["T3Frischluft", "fresh"], ["T4Fortluft", "exhaust"]].map(([k, n]) =>
                 `<button class="dk-read" data-k="${k}"><span class="dk-k">${t.dk[n]}</span><span class="v" id="dk-v-${k}">–</span><span class="dk-scale"><i id="dk-s-${k}"></i></span></button>`).join("")}
               <div><div class="dk-k" style="margin-bottom: 8px">${t.dk.level}</div><div class="dk-levels" id="dk-levels">${[1, 2, 3, 4].map(n => `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("")}</div></div>
-              <button class="dk-btn" id="dk-boost" aria-pressed="false">${t.dk.boost}<span><small class="dk-n" id="dk-boost-left"></small> <i class="led" id="dk-boost-led"></i></span></button>
+              <button class="dk-btn" id="dk-boost" aria-pressed="false">${t.dk.boost}<span><small class="dk-n" id="dk-boost-left"></small> <i class="led" id="dk-boost-led"></i><i class="dk-sw"></i></span></button>
               <button class="dk-btn" id="dk-vent" aria-haspopup="dialog">${t.ventilation}<span aria-hidden="true">›</span></button>
               <div class="dk-bars">
                 <div class="dk-hbar" id="dk-co2-wrap">CO₂<span><i id="dk-co2-bar"></i></span><b class="dk-n" id="dk-co2">–</b></div>
@@ -2555,7 +2566,7 @@ class ProxonPanel extends HTMLElement {
               </div>
             </section>
             <section class="dk-f dk-water" id="dk-water" aria-label="${t.dk.water}">
-              <div class="dk-head"><span class="dk-k">${t.dk.water}</span><span class="dk-k" id="dk-w-state" style="display: inline-flex; gap: 6px; align-items: center"><i class="led" id="dk-w-led"></i><span id="dk-w-st"></span></span><button class="dk-btn dk-hist" id="dk-t3" aria-haspopup="dialog" hidden>${t.t3.open}</button></div>
+              <div class="dk-head"><span class="dk-k">${t.dk.water}</span><span class="dk-k" id="dk-w-state" style="display: inline-flex; gap: 6px; align-items: center"><i class="led" id="dk-w-led"></i><span id="dk-w-st"></span></span><button class="dk-btn dk-hist" id="dk-t3" aria-haspopup="dialog" hidden>${t.t3.open}<span aria-hidden="true">›</span></button></div>
               <div class="dk-gauge">
                 <button class="dk-tube" data-k="WarmwasserIstTemperatur" aria-label="${t.dk.mid}">
                   ${[20, 40, 60, 80].map(b => `<span class="tick" style="bottom: ${b}%"></span>`).join("")}<span class="fill" id="dk-w-fill"></span><span class="tgt" id="dk-w-tgt"></span></button>
@@ -2572,12 +2583,12 @@ class ProxonPanel extends HTMLElement {
                   </div>
                   <div id="dk-w-set-wrap"><div class="dk-k" style="margin-bottom: 6px" id="dk-w-set-t">${t.dk.target}</div>
                     <div class="dk-step"><button id="dk-w-dn" aria-label="${t.colder}">−</button><output class="dk-n" id="dk-w-out">–</output><button id="dk-w-up" aria-label="${t.warmer}">+</button></div></div>
-                  <button class="dk-btn" id="dk-rod" aria-pressed="false" hidden>${t.heater}<span><small class="dk-n" id="dk-rod-left"></small> <i class="led" id="dk-rod-led"></i></span></button>
+                  <button class="dk-btn" id="dk-rod" aria-pressed="false" hidden>${t.heater}<span><small class="dk-n" id="dk-rod-left"></small> <i class="led" id="dk-rod-led"></i><i class="dk-sw"></i></span></button>
                 </div>
               </div>
             </section>
             <section class="dk-f dk-rooms" id="dk-rooms" aria-label="${t.rooms}">
-              <div class="dk-head"><span class="dk-k">${t.dk.rooms}</span><span class="dk-k" id="dk-els"></span><button class="dk-btn dk-hist" id="dk-rooms-hist" aria-haspopup="dialog">${t.roomsHist}</button></div>
+              <div class="dk-head"><span class="dk-k">${t.dk.rooms}</span><span class="dk-k" id="dk-els"></span><button class="dk-btn dk-hist" id="dk-rooms-hist" aria-haspopup="dialog">${t.roomsHist}<span aria-hidden="true">›</span></button></div>
               <div class="dk-chan" id="dk-chan"></div>
             </section>
           </div>
@@ -2585,9 +2596,9 @@ class ProxonPanel extends HTMLElement {
         <section class="top">
           <section class="card" id="unit-card" aria-label="${t.unit}">
             <div class="card-head"><span class="label">${t.unit}</span>
-              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="vent-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-              <button class="pill-switch pill-btn chip soft" id="hp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M9 8.5v1.5M9 14v1.5M5.5 12H7M11 12h1.5M15.5 9h2.5M15.5 12h2.5M15.5 15h2.5"/></svg>${t.heatPump}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-              <button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
+              <span class="head-open"><button class="opens" id="vent-open" aria-haspopup="dialog"><svg class="oi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>${t.ventilation}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button class="opens" id="hp-open" aria-haspopup="dialog" hidden><svg class="oi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="12" r="3.5"/><path d="M9 8.5v1.5M9 14v1.5M5.5 12H7M11 12h1.5M15.5 9h2.5M15.5 12h2.5M15.5 15h2.5"/></svg>${t.heatPump}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>
+              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="boost"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h7"/></svg><span class="pill-text">${t.boost}<small id="boost-left" hidden></small></span><span class="switch" id="boost-sw" aria-hidden="true" aria-checked="false"></span></button></span></div>
             <button class="unit-tap" id="unit"><span class="sr" id="unit-sr"></span>
               <div class="hint" style="margin-top:4px">${t.level} <b class="num" id="u-level">–</b>. ${t.tapValues}</div>
               <div class="dg-wrap">
@@ -2665,8 +2676,8 @@ class ProxonPanel extends HTMLElement {
           </section>
           <div class="card tap" id="water" role="button" tabindex="0" aria-label="${t.water}">
             <div class="card-head"><span class="label">${t.water}</span>
-              <span class="head-acts w-acts"><button class="pill-switch pill-btn chip soft" id="t3-open" aria-haspopup="dialog" hidden>${T300_ICON}${t.t3.open}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-              <button class="pill-switch pill-btn chip soft" id="rod" hidden>${ROD_ICON}<span class="pill-text">${t.heater}<small id="rod-left" hidden></small></span><span class="switch" id="rod-sw" aria-hidden="true" aria-checked="false"></span></button></span>
+              <span class="head-open"><button class="opens" id="t3-open" aria-haspopup="dialog" hidden><svg class="oi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="6" rx="2"/><rect x="7" y="8" width="10" height="14" rx="3"/><path d="M9 17h6M9 14h6"/></svg>${t.t3.open}<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></span>
+              <span class="head-acts"><button class="pill-switch pill-btn chip soft" id="rod" hidden>${ROD_ICON}<span class="pill-text">${t.heater}<small id="rod-left" hidden></small></span><span class="switch" id="rod-sw" aria-hidden="true" aria-checked="false"></span></button></span>
               <span class="working" id="w-working" hidden><svg width="14" height="14" viewBox="0 0 28 37" aria-hidden="true">${FLAME}</svg><span id="w-who"></span></span>
               <span class="hint" id="w-hint">${t.tapUnit}</span></div>
             <div class="w-lay"><div class="a-body">
@@ -2908,7 +2919,7 @@ class ProxonPanel extends HTMLElement {
     this.$("edit-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-empty-btn").addEventListener("click", () => this._edit(true));
     this.$("ed-done").addEventListener("click", () => this._edit(false));
-    this.$("ed-simple").addEventListener("click", () => { this._edit(false); this._setLayout({ ...this._layout, simple: true }); this._tab("home", true); });
+    this.$("ed-simple").addEventListener("click", () => this._simpleOn());
     this.$("simple-exit").addEventListener("click", () => this._setLayout({ ...this._layout, simple: false }));
     // the wall tablet view (/proxon?kiosk): a clock, the state in two lines and the main buttons; dimmed at night
     this.toggleAttribute("kiosk", this.kiosk === true || new URLSearchParams(location.search).has("kiosk"));  // the property: for tests
@@ -3027,6 +3038,7 @@ class ProxonPanel extends HTMLElement {
     } catch (_) { /* no connection: this browser's copy */ }
   }
   _cacheLayout() { try { localStorage.setItem(this._layoutCache(), JSON.stringify(this._layout)); } catch (_) { /* no storage */ } }
+  _simpleOn() { this._edit(false); this._setLayout({ ...this._layout, simple: true }); this._tab("home", true); }
   _setLayout(L) {
     this._layout = normLayout(L); this._applyLayout(); this._cacheLayout();
     Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: this._layoutKey, value: this._layout })).catch(() => {});
@@ -3131,6 +3143,7 @@ class ProxonPanel extends HTMLElement {
     if (!this._layout || !this._edBars) return;
     if (this.hasAttribute("simple") !== !!this._layout.simple) {
       this.toggleAttribute("simple", !!this._layout.simple);
+      const go = this.$("simple-go"); if (go) setAttr(go, "aria-checked", String(!!this._layout.simple));
       if (this._layout.simple && (this._current || "home") !== "home") this._tab("home", true);
       if (this._hass) this._update();
     }
@@ -5293,11 +5306,12 @@ class ProxonPanel extends HTMLElement {
     const auto = pages.find(p => p.id === "auto");
     if (auto) auto.html = `${has("AutomatikPause") ? `<div class="card" id="ps-card"><h3 class="auto-group">${t.ps.title}</h3><p class="hint">${t.ps.text}</p>
       <div class="data-acts" id="ps-acts">${["h2", "tomorrow", "open"].map(k => `<button class="chip soft" data-ps="${k}">${t.ps[k]}</button>`).join("")}<button class="chip soft" data-ps="end" id="ps-end">${t.ps.go}</button></div><p class="hint" id="ps-leg" hidden>${t.ps.leg}</p></div>` : ""}<div class="card">${autos.join("")}</div>`;
+    const simple = `<div class="card">${this._sw("simple-go", t.simple.on, t.simple.text)}</div>`;
     // the page's look (it applies to everyone, so admins choose it - like the integration's options before)
     if (this._hass.user && this._hass.user.is_admin) {
       const seg = (key, opts) => `<div class="row"><span class="row-label">${t.lookL[key]}</span><div class="seg" id="look-${key}">${opts.map(o =>
         `<button data-o="${o}" aria-pressed="false">${(key === "relief_accent" && t.reliefO[o]) || t.lookO[o]}</button>`).join("")}</div></div>`;
-      pages.push({ id: "look", color: "#8a6fd1", html: `<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}${seg("rooms_size", ["normal", "compact"])}</div>
+      pages.push({ id: "look", color: "#8a6fd1", html: `${simple}<div class="card">${seg("look", LOOKS)}${seg("relief_accent", ["green", "blue", "amber", "rose"])}${seg("rooms_size", ["normal", "compact"])}</div>
         <div class="card" id="look-tiles"><h3 class="auto-group">${t.lookTiles}</h3>${seg("tiles_layout", ["row", "grid"])}${seg("tiles_size", ["small", "medium", "large"])}${seg("tiles_accent", ["amber", "blue", "green", "rose"])}</div>
         <div class="card"><div class="row"><span class="row-label">${t.kiosk.link}<small class="k-link-sub">${t.kiosk.linkSub}</small></span>
           <a class="chip soft k-open" id="k-open" href="${location.pathname}?kiosk" target="_blank" rel="noopener">${t.kiosk.open} ↗</a></div></div>
@@ -5309,7 +5323,7 @@ class ProxonPanel extends HTMLElement {
         <div class="card"><h3 class="auto-group">${t.snap.dataTitle}</h3><p class="hint">${t.data.text}</p><div class="data-acts">
         <button class="chip soft" id="data-save">${t.data.save}</button><button class="chip soft" id="data-load">${t.data.load}</button>
         <input type="file" id="data-file" accept="application/json,.json" hidden></div></div><p class="foot">${t.data.auto}</p>` });
-    }
+    } else pages.push({ id: "look", color: "#8a6fd1", html: simple });  // the simple view is each user's own
     const ver = (this._config || {}).version;
     this.$("v-settings").innerHTML = `<div class="sa" id="sa">
         <nav class="card sa-list" id="sa-list" aria-label="${t.sections}"><input class="sa-q" id="sa-q" type="search" placeholder="${t.find.ph}" aria-label="${t.find.ph}" autocomplete="off" spellcheck="false" enterkeyhint="search">
@@ -5400,6 +5414,7 @@ class ProxonPanel extends HTMLElement {
       head.addEventListener("keydown", e => { if (e.target === head && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(); } });
     }
     v.querySelectorAll(".sa-item").forEach(b => b.addEventListener("click", () => this._showSection(b.dataset.p, true)));
+    this.$("simple-go").addEventListener("click", () => this._simpleOn());
     this.$("sa-q").addEventListener("input", () => this._find());
     this.$("sa-q").addEventListener("keydown", e => {
       if (e.key === "Enter") { const b = this.$("sa-hits").querySelector("button"); if (b) b.click(); }
