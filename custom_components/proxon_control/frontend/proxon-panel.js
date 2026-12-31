@@ -66,6 +66,7 @@ const TEXT = {
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt). Danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt). Danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet. Bis dahin rechnet „voll um“ mit dem wärmeren.",
+    fold: { less: "Weniger zeigen", more: "Mehr zeigen" },
     simple: { text: "Nur Räume, Warmwasser und Lüftungsstufe. Gilt nur für dich.", on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
@@ -115,6 +116,7 @@ const TEXT = {
         cardmode: ["Karte „Proxon“ mit Betriebsart", "Auf der Dashboard-Karte „Proxon“ lässt sich die Betriebsart anzeigen und umstellen: Karte bearbeiten, „Betriebsart zeigen“. Ihre Höhe richtet sich jetzt nach dem Inhalt."],
         co2own: ["Eigener CO₂-Sensor", "Deine Anlage hat keinen CO₂-Fühler? Wähle einen Sensor aus Home Assistant: Einstellungen, Geräte & Dienste, Proxon Control, Konfigurieren. Der Wert steht dann hier und auf der Karte „Proxon“. Die Lüftung richtet sich nicht danach."],
         simpleset: ["Lieber weniger auf der Seite?", "Unter Darstellung schaltest du die „Einfache Ansicht“ ein: nur Räume, Warmwasser und Lüftungsstufe. Sie gilt nur für dich, zurück geht es unten auf der Seite."],
+        fold: ["Karten einklappen", "Mit „Weniger zeigen“ werden die Karten „Lüftungsanlage“ und „Warmwasser“ kurz: nur noch das Wichtigste und der Schalter. Das gilt nur für dich, „Mehr zeigen“ klappt sie wieder auf."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -372,6 +374,7 @@ const TEXT = {
     stopBottom: "The heat pump stops when the bottom reaches the target (learned), and \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned), and \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump, until then \"full at\" uses the warmer one.",
+    fold: { less: "Show less", more: "Show more" },
     simple: { text: "Only rooms, hot water and the fan level. For your user only.", on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
@@ -421,6 +424,7 @@ const TEXT = {
         cardmode: ["Card \"Proxon\" with the operating mode", "The dashboard card \"Proxon\" can show and change the operating mode: edit the card, \"Show operating mode\". It is now as high as its content."],
         co2own: ["Your own CO₂ sensor", "Your unit has no CO₂ sensor? Choose one from Home Assistant: Settings, Devices & services, Proxon Control, Configure. The value is then shown here and on the card \"Proxon\". The ventilation does not follow it."],
         simpleset: ["Rather less on the page?", "Under Look you switch on the \"Simple view\": only rooms, hot water and the fan level. It is for your user only, the way back is at the bottom of the page."],
+        fold: ["Fold the cards", "\"Show less\" makes the cards \"Ventilation unit\" and \"Hot water\" short: only what matters most and the switch. It is for your user only, \"Show more\" opens them again."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -1644,7 +1648,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hps-sum .rleg i { width: 12px; height: 3px; border-radius: 2px; flex: none; }
 @media (hover: hover) { .hps-sum .rleg:hover, .hps-sum .rleg:hover b { color: var(--accent); } }
 .floor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.floor-head .rooms-hist { transition: transform 100ms ease-out, color 160ms ease, background 160ms ease; }
 /* hover like "Ventilation" and "Heat pump": text and a tint in the accent */
 /* the hot water card: its own controls in the head, the T300's values as tiles under the target, its fan in the tank */
 .w-chips { margin-top: 14px; }
@@ -1732,7 +1735,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .val-row .row-val { color: var(--fg-2); transition: color 160ms ease; }
 @media (hover: hover) { .t3v:hover .t3n, .t3row:hover b, .val-row:hover .row-val { fill: var(--accent); color: var(--accent); }
   :host .card-head .chip.soft.w-hp:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
-@media (hover: hover) { :host .floor-head .chip.soft#allel-btn:hover, :host .floor-head .chip.soft.rooms-hist:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
+@media (hover: hover) { :host .floor-head .chip.soft#allel-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)) !important; } }
 :host .dk-head .dk-hist { margin-left: auto; height: 28px; min-height: 0; padding: 0 10px; align-self: center; }
 /* the edit mode ("Customise"): each section shows a bar with its name, ↑ ↓ and an eye; a hidden one shrinks to its bar */
 :host(:not([editing])) .lay-off, .lay-gone { display: none !important; }
@@ -2282,6 +2285,27 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   #water .water-set { grid-column: 3; grid-row: 1; align-self: center; border-top: 0; padding-top: 0; }
   :host(:not([x])) #water .w-chips { grid-column: 2 / -1; }
 }
+/* folded by the user ("Show less"): the values that matter and the switch; the picture, the tank and the T300's values go */
+.opens.fold { display: flex; width: fit-content; margin: 6px auto -10px; color: var(--fg-2); font-size: var(--fs-s); }
+.fold svg.chev-s { transform: rotate(90deg); } .fold[aria-expanded="true"] svg.chev-s { transform: rotate(-90deg); }
+@media (hover: hover) { :host .opens.fold:hover { color: var(--accent); } }
+:host([editing]) .opens.fold { display: none; }
+#unit-card.folded svg.diagram, #water.folded .tankA, #water.folded #w-chips, #water.folded #w-t3-line { display: none; }
+#water.folded:has(:is(#w-liters-wrap, #w-shower-wrap):not([hidden])) .fact:nth-child(3) { display: none; }  /* without litres and minutes the temperature stays */
+:host(:not([x])) #water.folded #w-temp { display: block; }
+#water.folded .a-body { display: block; margin-top: 14px; }
+:host(:not([x])) #water.folded .a-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 0 6px; }
+@container (min-width: 660px) {  /* alone in its row: the target beside the numbers */
+  #water.folded .w-lay { grid-template-columns: minmax(0, 1fr) auto; }
+  :host(:not([x])) #water.folded .a-body { display: contents; } :host(:not([x])) #water.folded .a-facts { grid-column: 1; align-self: center; }
+  :host(:not([x])) #water.folded .water-set { grid-column: 2; grid-row: 1; align-self: center; border-top: 0; padding-top: 0; }
+}
+@media (max-width: 600px) { #unit-card.folded .unit-chips, #unit-card.folded .unit-temps div:nth-child(1), #unit-card.folded .unit-temps div:nth-child(4) { display: none; } }
+@media (min-width: 601px) {
+  :host(:not([tiles]):not([desk])) #unit-card.folded .unit-temps { position: static; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  :host(:not([tiles]):not([desk])) #unit-card.folded .unit-temps div { position: static; text-align: left; }
+  :host([tiles]) #unit-card.folded .unit-temps { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+}
 .e-tbl .nar { display: none; }
 /* phones: the whole table of months fits (the defrosts' energy only where there is room), and no label is cut off */
 @media (max-width: 600px) {
@@ -2314,14 +2338,14 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 }
 /* fingers: small buttons and links take a tap 44px high, without looking bigger */
 @media (pointer: coarse), (max-width: 600px) {
-  .link, .edit-btn, .c-chip, .rooms-hist, #demo-link, .ch-back, #e-cost-link { position: relative; }
-  .link::after, .edit-btn::after, .c-chip::after, .rooms-hist::after, #demo-link::after, .ch-back::after, #e-cost-link::after {
+  .link, .edit-btn, .c-chip, #demo-link, .ch-back, #e-cost-link { position: relative; }
+  .link::after, .edit-btn::after, .c-chip::after, #demo-link::after, .ch-back::after, #e-cost-link::after {
     content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
   .hs-nav button, .e-nav button { position: relative; }
   .close::after, .hs-nav button::after, .e-nav button::after, .row > .switch::before { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .hs-nav button::after, .e-nav button::after { width: calc(100% + 2px); }  /* neighbours: only higher */
-  .seg button, .rleg, .sv-one .stepper button, button.chip:not(.c-chip):not(.rooms-hist) { position: relative; }
-  .seg button::after, .rleg::after, .sv-one .stepper button::after, button.chip:not(.c-chip):not(.rooms-hist)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  .seg button, .rleg, .sv-one .stepper button, button.chip:not(.c-chip) { position: relative; }
+  .seg button::after, .rleg::after, .sv-one .stepper button::after, button.chip:not(.c-chip)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   .sv-one .stepper button::after { left: -5px; right: -5px; }
   .yr-dots { gap: 0; } .yr-dots button { width: 26px; height: 44px; }
   input[type="date"], input[type="time"], input[type="datetime-local"] { min-height: 44px; }
@@ -2332,6 +2356,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 const FAN_BLADES = '<path d="M0-12C4-12 5-4 0 0-5-4-4-12 0-12ZM12 0C12 4 4 5 0 0 4-5 12-4 12 0ZM0 12C-4 12-5 4 0 0 5 4 4 12 0 12ZM-12 0C-12-4-4-5 0 0-4 5-12 4-12 0Z" fill="var(--fg-2)"/>';
 const FAN = '<circle r="12" fill="var(--surface-solid)" stroke="var(--line)"/><path d="M0-8C3-8 4-3 0 0 -4-3-3-8 0-8ZM8 0C8 3 3 4 0 0 3-4 8-3 8 0ZM0 8C-3 8-4 3 0 0 4 3 3 8 0 8ZM-8 0C-8-3-3-4 0 0-3 4-8 3-8 0Z" fill="var(--fg-2)"/>';
 const FLAME = '<path d="M14 0C20 12 28 16 26 28 24 37 4 37 2 28 0 19 8 14 14 0Z" fill="var(--flame)"/><path d="M14 13C16 19 21 22 19 28 18 32 10 32 9 28 8 23 13 20 14 13Z" fill="#ffd166"/>';
+const CHEV_S = '<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const CHART = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>';
 // the edit mode: which sections of the start page show, and in which order
 const ICON = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -2352,7 +2377,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -2384,6 +2409,7 @@ const normLayout = v => {
     roomOrder: [...new Set(list(o.roomOrder).filter(Number.isInteger))],
     favs: [...new Set(list(o.favs).filter(k => typeof k === "string"))],
     energy: list(o.energy).filter(b => E_BLOCKS.includes(b)),
+    fold: list(o.fold).filter(b => ["unit", "water"].includes(b)),  // cards shown short
     simple: !!o.simple,  // the simple view: rooms, hot water and the fan level only
   };
 };
@@ -2673,6 +2699,7 @@ class ProxonPanel extends HTMLElement {
                 <span class="chip soft" id="air-wrap"><span class="cl" id="air-l">${t.airq}</span><b class="num"><span data-k="CurrentCO2" id="co2-part"><span id="co2">–</span></span><span id="air-sep" aria-hidden="true">${GAP}</span><span data-k="LuftfeuchteRel" id="hum-part"><span id="hum">–</span></span></b></span>
               </div>
             </button>
+            <button class="opens fold" id="unit-fold" aria-expanded="true"><span></span>${CHEV_S}</button>
           </section>
           <div class="card tap" id="water" role="button" tabindex="0" aria-label="${t.water}">
             <div class="card-head"><span class="label">${t.water}</span>
@@ -2713,6 +2740,7 @@ class ProxonPanel extends HTMLElement {
               <span class="chip soft" id="w-ch-evap" data-k="T300Verdampfer"><span class="cl">${t.t3.evap}</span><b class="num" id="w-evap">–</b></span>
             </div>
             <button class="w-t3-line" id="w-t3-line" aria-haspopup="dialog" aria-label="${t.t3.head}" hidden><i class="cdot" id="w-line-dot"></i><b>${t.t3.open}</b><span class="num" id="w-line-v"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+            <button class="opens fold" id="water-fold" aria-expanded="true"><span></span>${CHEV_S}</button>
           </div>
         </section>
         <div id="floors"></div>
@@ -2757,6 +2785,12 @@ class ProxonPanel extends HTMLElement {
     this.$("alerts").addEventListener("click", e => { const b = e.target.closest(".alert"), a = b && (this._alerts || [])[+b.dataset.i]; if (a) a.go(b); });
     // the hot water module's own heat pump: its sheet with a drawing of the T300 and its values
     this.$("t3-open").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("t3-open")); });
+    for (const b of ["unit", "water"]) {
+      this.$(`${b}-fold`).addEventListener("click", e => { e.stopPropagation(); this._toggleFold(b); });
+      this.$(`${b}-fold`).addEventListener("keydown", e => e.stopPropagation());  // the hot water card opens its sheet with Enter
+    }
+    this._foldRo = new ResizeObserver(() => { if (this._layout) this._applyFold(); });
+    this._foldRo.observe(this.shadowRoot.querySelector(".top"));
     this.$("rod").addEventListener("click", e => { e.stopPropagation(); this._rodToggle(); });  // the heating rod, like boost ventilation
     this.$("dk-t3").addEventListener("click", e => { e.stopPropagation(); this._sheetT300(this.$("dk-t3")); });
     this.$("dk-rooms-hist").addEventListener("click", () => this._sheetRooms(this.$("dk-rooms-hist")));
@@ -3048,6 +3082,23 @@ class ProxonPanel extends HTMLElement {
     L[list] = L[list].includes(v) ? L[list].filter(x => x !== v) : [...L[list], v];
     this._setLayout(L);
   }
+  // unit and hot water side by side: they fold together (one short card beside a tall one would leave a gap)
+  _foldPair() {
+    const top = this.shadowRoot.querySelector(".top"), w = this.$("water");
+    return !w.hidden && w.offsetWidth > 0 && this.$("unit-card").offsetWidth > 0 && !top.classList.contains("split") && getComputedStyle(top).gridTemplateColumns.split(" ").length > 1;
+  }
+  _applyFold() {
+    const F = (this._layout || {}).fold || [], pair = this._foldPair(), t = this.t;
+    for (const [b, id, name] of [["unit", "unit-card", t.unit], ["water", "water", t.water]]) {
+      const on = pair ? F.length === 2 : F.includes(b), el = this.$(id), btn = this.$(`${b}-fold`), say = on ? t.fold.more : t.fold.less;
+      if (el.classList.contains("folded") !== on) el.classList.toggle("folded", on);
+      setText(btn.firstElementChild, say); setAttr(btn, "aria-expanded", String(!on)); setAttr(btn, "aria-label", `${say}: ${name}`);
+    }
+  }
+  _toggleFold(b) {
+    const on = !this.$(b === "unit" ? "unit-card" : "water").classList.contains("folded"), which = this._foldPair() ? ["unit", "water"] : [b];
+    this._setLayout({ ...this._layout, fold: [...this._layout.fold.filter(x => !which.includes(x)), ...(on ? which : [])] });
+  }
   _order() { const L = this._layout; return L.moved ? L.order : PHONE.matches ? [...PHONE_ORDER] : this.hasAttribute("desk") ? [...BLOCKS] : [...WIDE_ORDER]; }  // the control desk shows everything at once
   _hasBlock(b) { return b === "water" ? !this.$("water").hidden : b === "rooms" ? this._rooms.size > 0 : true; }
   _moveBlock(b, d) {  // past the neighbour that shows here (without a T300 the hot water isn't one)
@@ -3175,6 +3226,7 @@ class ProxonPanel extends HTMLElement {
     tog(top, "split", !pair); tog(top, "swap", pair && iw < iu);
     top.style.order = pair ? String(Math.min(+pos("unit"), +pos("water"))) : "";
     $("unit-card").style.order = pos("unit"); $("water").style.order = pos("water"); $("floors").style.order = pos("rooms");
+    this._applyFold();
     // the control desk: its grid areas follow the order (wide and medium width); on a phone its pages
     const W = [], M = [], hw = [], hm = [];
     if (ed || !off("status")) { W.push('"bar bar bar"'); M.push('"bar bar"'); hw.push("auto"); hm.push("auto"); }
@@ -3661,7 +3713,7 @@ class ProxonPanel extends HTMLElement {
           <span class="switch" id="allel-sw" aria-hidden="true" aria-checked="false"></span></button><button class="ed-btn ed-eye" data-allel="1"></button></span>` : "";
       for (const f of floors) {
         const sec = document.createElement("section"), first = f === floors[0]; sec.className = "floor";
-        sec.innerHTML = `<div class="floor-head"><h2>${several ? this.t.floors[String(f)] : this.t.rooms}</h2>${first ? `<span class="floor-acts">${allel}<button class="chip soft pill-btn rooms-hist" id="rooms-hist" aria-haspopup="dialog">${CHART}${this.t.roomsHist}</button></span>` : ""}</div><div class="rooms"></div>`;
+        sec.innerHTML = `<div class="floor-head"><h2>${several ? this.t.floors[String(f)] : this.t.rooms}</h2>${first ? `<span class="floor-acts">${allel}<button class="opens" id="rooms-hist" aria-haspopup="dialog">${CHART.replace("<svg ", '<svg class="oi" ')}${this.t.roomsHist}${CHEV_S}</button></span>` : ""}</div><div class="rooms"></div>`;
         box.appendChild(sec);
         if (first && allel) sec.querySelector("#allel-btn").addEventListener("click", () => this._allElements());
         if (first) sec.querySelector("#rooms-hist").addEventListener("click", e => this._sheetRooms(e.currentTarget));
@@ -4934,7 +4986,8 @@ class ProxonPanel extends HTMLElement {
     }
     this._newsIds = seen;
     const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several)
-      && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0)));  // only where the unit has no CO₂ sensor
+      && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0))  // only where the unit has no CO₂ sensor
+      && (n[0] !== "fold" || !this.hasAttribute("desk")));  // the control desk has no cards to fold
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
   }

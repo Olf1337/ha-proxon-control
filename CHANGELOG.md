@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
+  - What stays: the values that matter and the switch; what goes: the unit's picture, the tank and the T300's values
+  - For your user only; side by side on a wide screen both fold together; not in the control desk
+- Rooms: "History" is a link with a symbol and an arrow, like "Ventilation" and "T300"
+
 **New in 2.4.2b0 (beta):**
 - Cards "Ventilation unit" and "Hot water": what opens a window (Ventilation, Heat pump, T300) is a link with a symbol and an arrow; only what switches something is a button, always with its switch, on a phone too
 - Control desk: likewise arrows on "T300" and "History", switches on "Boost ventilation" and "Immersion heater"
@@ -476,6 +482,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+- Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ klappt sie wieder auf
+  - Es bleiben die wichtigsten Werte und der Schalter; weg sind das Anlagenbild, der Speicher und die Werte der T300
+  - Gilt nur für deinen Benutzer; nebeneinander auf breiten Bildschirmen klappen beide zusammen; nicht im Leitstand
+- Räume: „Verlauf“ ist ein Link mit Symbol und Pfeil, wie „Lüftung“ und „T300“
 
 ### Neu in Version 2.4.2b0 (Beta)
 

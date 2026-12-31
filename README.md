@@ -83,6 +83,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Automatiken pausieren** – alle Automatiken für 2 Stunden, bis morgen oder bis zum Beenden anhalten, z. B. für den Kundendienst.
 - **Mehrere Anlagen** – z. B. Haupthaus und Einliegerwohnung in einem Home Assistant, jede mit eigener Seite, im Tab „Energie“ im Vergleich ([mehr](#mehrere-anlagen)).
 - **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“ oder in den Einstellungen unter „Darstellung“).
+- **Karten einklappen** – „Lüftungsanlage“ und „Warmwasser“ kurz oder ausführlich, je Benutzer.
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
   Anlage offline, Wärmeelement ohne Wirkung, sinkende Wärmerückgewinnung.

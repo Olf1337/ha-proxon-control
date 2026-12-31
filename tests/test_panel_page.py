@@ -70,6 +70,14 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         hd = r["heads"]
         assert hd["grew"] == 0 and hd["fits"], f"{width}: a long status line widens the page {hd}"
         assert hd["opens"] and all(o == ["opens", True, False] for o in hd["opens"]) and hd["switches"] and all(hd["switches"]), f"{width}: links and switches {hd}"
+        fo, phone = r["fold"], width == "phone"
+        assert fo["start"] == [False, False] and fo["say"] == "Weniger zeigen" and fo["say2"] == ["Mehr zeigen", "false"], f"{width}: fold {fo}"
+        assert not fo["pair"] and fo["one"] == [False, True] and fo["saved"] == ["water"], f"{width}: fold {fo}"
+        assert fo["shorter"] and not fo["sheet"] and not fo["gone"] and fo["stay"] and fo["wide"] <= 0, f"{width}: fold {fo}"
+        assert fo["both"] == [True, True] and not fo["picture"] and (fo["temps"], fo["chips"]) == ((2, False) if phone else (4, True)), f"{width}: fold {fo}"
+        assert fo["end"] == [[False, False], []], f"{width}: fold {fo}"
+        if not phone:
+            assert r["fold_pair"] == [True, [False, False], [True, True], [False, False]], f"{width}: fold side by side {r['fold_pair']}"
         assert r["sliders"] == 0, f"{width}: a slider is back"
         grid, temps, in_picture = r["unit_temps"]
         assert all(v.endswith("°") for v in temps) and len(temps) == 4, f"{width}: {r['unit_temps']}"
@@ -268,17 +276,17 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 37" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 38" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset", "fold"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset", "fold"]], f"{width}: news for a new user {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"

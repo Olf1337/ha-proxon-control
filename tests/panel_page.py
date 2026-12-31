@@ -80,9 +80,38 @@ def check(page, data: dict) -> dict:
       chip.innerHTML = '<span class="fi"></span><b>Fenster offen: Heizen sperren</b><span class="ft">Wohnzimmer, Küche, Badezimmer, Schlafzimmer offen</span>';
       R.getElementById('status').append(chip); const after = card.getBoundingClientRect().width, fits = chip.getBoundingClientRect().right <= innerWidth; chip.remove();
       const seen = e => !!e && e.getBoundingClientRect().width > 0;
-      return {{ grew: after - before, fits, opens: ['vent-open', 'hp-open', 't3-open'].map(i => R.getElementById(i)).filter(seen).map(e =>
+      return {{ grew: after - before, fits, opens: ['vent-open', 'hp-open', 't3-open', 'rooms-hist'].map(i => R.getElementById(i)).filter(seen).map(e =>
           [e.className, seen(e.querySelector('.chev-s')), !!e.querySelector('.switch')]),
         switches: ['boost', 'rod'].map(i => R.getElementById(i)).filter(seen).map(e => seen(e.querySelector('.switch'))) }}; }}""")
+    # "Show less": the cards become short, saved for the user, no sheet opens; one alone on a phone, both while side by side
+    r["fold"] = js(f"""async () => {{ const R = {root}, $ = i => R.getElementById(i), seen = e => e.getBoundingClientRect().height > 0, wait = () => new Promise(z => setTimeout(z, 150));
+      const state = () => ['unit-card', 'water'].map(i => $(i).classList.contains('folded'));
+      const saved = () => (window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === 'proxon_control_layout').pop() || {{ value: {{}} }}).value.fold;
+      const tall = $('water').getBoundingClientRect().height, res = {{ start: state(), say: $('water-fold').textContent, pair: window.panel._foldPair() }};
+      $('water-fold').click(); await wait();
+      res.one = state(); res.saved = saved(); res.shorter = $('water').getBoundingClientRect().height < tall - 80; res.sheet = !$('sheet').hidden;
+      res.say2 = [$('water-fold').textContent, $('water-fold').getAttribute('aria-expanded')];
+      res.gone = [R.querySelector('.tankA'), $('w-chips'), $('w-t3-line')].some(seen); res.stay = [$('w-shower'), $('w-target')].every(seen);
+      res.wide = document.documentElement.scrollWidth - innerWidth;
+      if (!state()[0]) {{ $('unit-fold').click(); await wait(); }}
+      res.both = state(); res.picture = seen(R.querySelector('#unit-card svg.diagram')); res.temps = [...R.querySelectorAll('#unit-card .unit-temps > div')].filter(seen).length;
+      res.chips = seen(R.querySelector('#unit-card .unit-chips'));
+      $('unit-fold').click(); await wait(); if (state()[1]) {{ $('water-fold').click(); await wait(); }}
+      res.end = [state(), saved()]; return res; }}""")
+    # side by side both fold together; one folded alone on a phone leaves both open there
+    size = page.viewport_size
+    fold = f"""() => ['unit-card', 'water'].map(i => {root}.getElementById(i).classList.contains('folded'))"""
+    if size["width"] > 600:
+        js(f"() => {root}.getElementById('water-fold').click()")
+        page.set_viewport_size({"width": 1500, "height": 900})
+        page.wait_for_timeout(300)
+        r["fold_pair"] = [js("() => window.panel._foldPair()"), js(fold)]
+        js(f"() => {root}.getElementById('unit-fold').click()")
+        r["fold_pair"].append(js(fold))
+        js(f"() => {root}.getElementById('water-fold').click()")
+        r["fold_pair"].append(js(fold))
+        page.set_viewport_size(size)
+        page.wait_for_timeout(300)
     r["sliders"] = js(f"() => {root}.querySelectorAll('.slider, input[type=range]').length")
     # the four air temperatures: in the picture on wide screens, large below it on a phone
     r["unit_temps"] = js(f"""() => [getComputedStyle({root}.querySelector('.unit-temps')).display,
