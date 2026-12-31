@@ -100,23 +100,25 @@ def check(page, data: dict) -> dict:
       res.end = [state(), saved()]; return res; }}""")
     # side by side both fold together; one folded alone on a phone leaves both open there
     size = page.viewport_size
-    # narrow phones: no value under − or + of its tile, in the tiles side by side and in the tile wall's grid; the tabs stay on the screen
+    # narrow phones: no value under − or + of its tile, in the tiles side by side and in the tile wall's grid; the tabs stay on the screen;
+    # also with a wide font, as phones other than Apple's have one
     if size["width"] < 600:
         r["narrow"] = {}
-        for w in (320, 340, 360, 375):
+        for w in (320, 340, 360, 375, 390):
             page.set_viewport_size({"width": w, "height": 812})
             page.wait_for_timeout(150)
             r["narrow"][w] = js(f"""() => {{ const p = window.panel, R = {root}, c = p._config, out = [], n = [];
               const look = l => {{ p._config = {{ ...c, look: l, tiles: {{ layout: 'grid', size: 'small' }} }}; p._update(); }};
-              for (const l of ['soft', 'tiles']) {{ look(l); const rooms = [...R.querySelectorAll('#floors .room')];
+              for (const [l, font] of [['soft', ''], ['soft', 'Verdana, "DejaVu Sans", sans-serif'], ['tiles', '']]) {{
+                look(l); p.style.setProperty('--font', font); const rooms = [...R.querySelectorAll('#floors .room')];
                 rooms.forEach(e => {{ const was = e.classList.contains('open'); if (l === 'tiles') e.classList.add('open');
                   const v = e.querySelector('.tv'), s = e.querySelector('.rs-v small'), old = [v.textContent, s.textContent];
                   v.textContent = '21,5°'; s.textContent = w <= 350 ? '15:48' : 'um 15:48';
                   const [a, b] = [...e.querySelectorAll('.rs-btn')].map(x => x.getBoundingClientRect());
                   for (const x of [v, s]) {{ const g = document.createRange(); g.selectNodeContents(x); const q = g.getBoundingClientRect(); n.push(1);
-                    if (q.left < a.right || q.right > b.left) out.push([l, x.textContent, Math.round(q.left - a.right), Math.round(b.left - q.right)]); }}
+                    if (q.left < a.right || q.right > b.left) out.push([l + (font && ' wide'), x.textContent, Math.round(q.left - a.right), Math.round(b.left - q.right)]); }}
                   [v.textContent, s.textContent] = old; e.classList.toggle('open', was); }}); }}
-              p._config = c; p._update(); const t = R.querySelector('.tabs').getBoundingClientRect();
+              p.style.removeProperty('--font'); p._config = c; p._update(); const t = R.querySelector('.tabs').getBoundingClientRect();
               return [n.length > 0, out, t.left >= 0 && t.right <= innerWidth, document.documentElement.scrollWidth - innerWidth]; }}""".replace("w <= 350", f"{w} <= 350"))
         page.set_viewport_size(size)
         page.wait_for_timeout(200)

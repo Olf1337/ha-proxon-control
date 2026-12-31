@@ -1654,13 +1654,15 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
 .w-hp-today { font-size: var(--fs-xs); color: var(--fg-2); }
 /* narrow phones: two tiles side by side leave little room between − and +, so the edges give way, not the value */
-@media (max-width: 374px) {
+@media (max-width: 389px) {
   :host(:not([tiles]):not([rm-small])) .rooms { gap: 8px; } :host(:not([tiles]):not([rm-small])) .room { padding-inline: 10px; }
   :host(:not([tiles]):not([rm-small])) .room-step { gap: 0; } :host(:not([tiles]):not([rm-small])) .rs-v small { letter-spacing: -.02em; }
+}
+@media (max-width: 374px) {
   .floor-acts { width: 100%; justify-content: flex-start; }
   .tabs { max-width: calc(100% - 16px); } .tabs button { min-width: 0; padding-inline: 8px; }
 }
-@media (max-width: 330px) { :host(:not([tiles]):not([rm-small])) .rs-btn { width: 36px; height: 36px; } }
+@media (max-width: 330px) { :host(:not([tiles]):not([rm-small])) .rs-btn { width: 36px; height: 36px; } :host(:not([tiles]):not([rm-small])) .rs-v .tv { letter-spacing: -.04em; } }
 .room .tv { white-space: nowrap; }  /* "21,5 °C" in one line between − and + */
 @container (min-width: 430px) { #water .w-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* a phone: the T300 in one line (opens its sheet) instead of four tiles */
