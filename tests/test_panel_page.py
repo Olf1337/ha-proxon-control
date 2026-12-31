@@ -76,6 +76,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fo["shorter"] and not fo["sheet"] and not fo["gone"] and fo["stay"] and fo["wide"] <= 0, f"{width}: fold {fo}"
         assert fo["both"] == [True, True] and not fo["picture"] and (fo["temps"], fo["chips"]) == ((2, False) if phone else (4, True)), f"{width}: fold {fo}"
         assert fo["end"] == [[False, False], []], f"{width}: fold {fo}"
+        if phone:
+            assert all(v[0] and v[1] == [] and v[2] and v[3] <= 0 for v in r["narrow"].values()), f"{width}: narrow phones {r['narrow']}"
         if not phone:
             assert r["fold_pair"] == [True, [False, False], [True, True], [False, False]], f"{width}: fold side by side {r['fold_pair']}"
         assert r["sliders"] == 0, f"{width}: a slider is back"

@@ -1653,6 +1653,14 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .w-chips { margin-top: 14px; }
 .w-chips #w-ch-hp { position: relative; padding-right: 32px; cursor: pointer; }
 .w-hp-today { font-size: var(--fs-xs); color: var(--fg-2); }
+/* narrow phones: two tiles side by side leave little room between − and +, so the edges give way, not the value */
+@media (max-width: 374px) {
+  :host(:not([tiles]):not([rm-small])) .rooms { gap: 8px; } :host(:not([tiles]):not([rm-small])) .room { padding-inline: 10px; }
+  :host(:not([tiles]):not([rm-small])) .room-step { gap: 0; } :host(:not([tiles]):not([rm-small])) .rs-v small { letter-spacing: -.02em; }
+  .floor-acts { width: 100%; justify-content: flex-start; }
+  .tabs { max-width: calc(100% - 16px); } .tabs button { min-width: 0; padding-inline: 8px; }
+}
+@media (max-width: 330px) { :host(:not([tiles]):not([rm-small])) .rs-btn { width: 36px; height: 36px; } }
 .room .tv { white-space: nowrap; }  /* "21,5 °C" in one line between − and + */
 @container (min-width: 430px) { #water .w-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* a phone: the T300 in one line (opens its sheet) instead of four tiles */
@@ -2233,6 +2241,11 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([tiles][dark][tl-accent="rose"]) { --accent: #e58ba6; }
 /* all rooms in a grid instead of a row to swipe; an opened room takes two columns where there are two */
 :host([tiles][tl-layout="grid"]) .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-w)), 1fr)); overflow: visible; }
+/* two in a row on a phone: the opened tile keeps its width, so its − and + are the size of the other looks' */
+@media (max-width: 420px) {
+  :host([tiles][tl-layout="grid"]:not([rm-small])) .room.open { padding-inline: 8px; } :host([tiles][tl-layout="grid"]:not([rm-small])) .room.open .room-step { gap: 0; }
+  :host([tiles][tl-layout="grid"]:not([rm-small])) .room.open .rs-btn { width: 38px; height: 38px; } :host([tiles][tl-layout="grid"]:not([rm-small])) .room.open .rs-v small { letter-spacing: -.02em; }
+}
 @media (min-width: 601px) { :host([tiles][tl-layout="grid"]) .rooms > .room.open { grid-column: span 2; } }
 /* one line for every row of a list: when, what and how much each in a column of their own */
 @supports (grid-template-columns: subgrid) {
@@ -2385,7 +2398,7 @@ const TOUR = [["home", "status"], ["home", "floors"], ["home", "unit-card"], ["h
 const LAYOUT_KEY = "proxon_control_layout";  // saved per Home Assistant user (frontend/set_user_data)
 // what leans towards the mouse: tiles and buttons, not the two large cards (unit, hot water), lists, text links and switches
 const TILT = ".room, .k-room, .chip, .fchip, .e-card, .yr-teaser, .hpg > button, .stepper button, .close, .tour-next, .sf-lv button, .sf-boost, .dk-btn, .dk-read, .dk-levels button, #e-cmp, #e-csv, #e-prev, #e-next, #hs-prev, #hs-next, #sv-dn, #sv-up";
-const PHONE = matchMedia("(max-width: 600px)");
+const PHONE = matchMedia("(max-width: 600px)"), NARROW = matchMedia("(max-width: 350px)");
 // what happened on a day, as marks in its history: the picture of each kind; the settings and values that belong to the hot water
 const EV_ICONS = {
   temp: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>', vent: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 17h7"/>',
@@ -3788,7 +3801,7 @@ class ProxonPanel extends HTMLElement {
       el.style.setProperty("--rt", tempTint(r.temp, this.hasAttribute("dark")));
       rollText($(".tv"), `${this.fmt(r.target, digits())}°`);
       const wa = this._warmAt(n);  // below the target and warming up: when it will be there
-      setText($(".rs-v small"), wa ? (wa.length > 5 ? wa : fill(t.targetAt, { t: wa })) : t.target);  // "7:27 PM" fills the space alone
+      setText($(".rs-v small"), wa ? (wa.length > 5 || NARROW.matches ? wa : fill(t.targetAt, { t: wa })) : t.target);  // "7:27 PM" fills the space alone, on a narrow phone "15:48" too
       setAttr($(".rs-v"), "title", wa ? fill(t.warmAt, { t: wa }) : "");  // a value set with − / +: ° like the large numbers (°C is too wide between the keys)
       const dOff = !r.available || r.target <= r.min, uOff = !r.available || r.target >= r.max;
       if (dn.disabled !== dOff) dn.disabled = dOff; if (up.disabled !== uOff) up.disabled = uOff;

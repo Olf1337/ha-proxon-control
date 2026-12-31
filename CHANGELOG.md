@@ -10,6 +10,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
   - What stays: the values that matter and the switch; what goes: the unit's picture, the tank and the T300's values
   - For your user only; side by side on a wide screen both fold together; not in the control desk
 - Rooms: "History" is a link with a symbol and an arrow, like "Ventilation" and "T300"
+- Narrow phones: the + of a room tile no longer covers the target or the time; the bar at the bottom fits the screen
 
 **New in 2.4.2b0 (beta):**
 - Cards "Ventilation unit" and "Hot water": what opens a window (Ventilation, Heat pump, T300) is a link with a symbol and an arrow; only what switches something is a button, always with its switch, on a phone too
@@ -488,6 +489,7 @@ nobody home).
   - Es bleiben die wichtigsten Werte und der Schalter; weg sind das Anlagenbild, der Speicher und die Werte der T300
   - Gilt nur für deinen Benutzer; nebeneinander auf breiten Bildschirmen klappen beide zusammen; nicht im Leitstand
 - Räume: „Verlauf“ ist ein Link mit Symbol und Pfeil, wie „Lüftung“ und „T300“
+- Schmale Handys: Das + einer Raumkachel verdeckt nicht mehr den Sollwert oder die Uhrzeit; die Leiste unten passt auf den Bildschirm
 
 ### Neu in Version 2.4.2b0 (Beta)
 
