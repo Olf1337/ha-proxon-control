@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.2b1 (beta):**
 - Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
   - What stays: the values that matter and the switch; what goes: the unit's picture, the tank and the T300's values
   - For your user only; side by side on a wide screen both fold together; not in the control desk
@@ -484,7 +484,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.2b1 (Beta)
 - Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ klappt sie wieder auf
   - Es bleiben die wichtigsten Werte und der Schalter; weg sind das Anlagenbild, der Speicher und die Werte der T300
   - Gilt nur für deinen Benutzer; nebeneinander auf breiten Bildschirmen klappen beide zusammen; nicht im Leitstand
