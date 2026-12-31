@@ -245,6 +245,9 @@
       "filter_changed": {
         "name": "Filters last changed"
       },
+      "link_quality": {
+        "name": "Requests sent again"
+      },
       "last_reading": {
         "name": "Last successful reading"
       },

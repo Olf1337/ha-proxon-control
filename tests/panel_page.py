@@ -29,7 +29,9 @@ BOOT = """([config, states, narrow]) => {
     },
     formatEntityState: (st, s) => s ?? st.state,
     config: { currency: "EUR" },
-    callWS: async msg => { window.ws.push(msg); return window.wsAnswer ? window.wsAnswer(msg) : {}; },
+    // a user who knows the page and has seen everything new (else the choice of the view opens)
+    callWS: async msg => { window.ws.push(msg); return window.wsAnswer ? window.wsAnswer(msg)
+      : msg.type === 'frontend/get_user_data' && msg.key === 'proxon_control_news' ? { value: Object.assign([], { includes: () => true }) } : {}; },
   };
   window.ws = [];
   window.hassFake = hass;
@@ -1095,6 +1097,14 @@ def check(page, data: dict) -> dict:
       const out = {{ rodShown, rodCalls, rodSheet, tiles, fan,
         shown, title: s.querySelector('#sheet-body h3').textContent, sub: s.getElementById('t3-sub').textContent, vals, today: s.getElementById('t3-today-hp').textContent }};
       p._closeSheet(); p._tab('settings'); p._showSection('conn', true); await new Promise(r => setTimeout(r, 300));
+      const lk = p.id('HeimnetzWiederholt') || 'sensor.link_q', h0 = p._hass, e0 = p._config; out.link = [];
+      p._config = {{ ...e0, entities: {{ ...e0.entities, HeimnetzWiederholt: lk }} }};
+      for (const [level, sent_again] of [[null, 0], ['good', 12], ['some', 120], ['many', 900]]) {{
+        p.hass = {{ ...h0, states: {{ ...h0.states, [lk]: {{ entity_id: lk, state: '1', attributes: {{ level, requests: 5700, sent_again }} }} }} }}; await new Promise(r => setTimeout(r, 60));
+        const m = s.getElementById('link-more'), text = id => s.getElementById(id).textContent;
+        out.link.push(m ? [text('link-val'), m.hidden, m.querySelectorAll('li').length, text('navsum-conn')] : null); }}
+      out.linkWide = s.getElementById('page-conn').scrollWidth <= s.getElementById('page-conn').clientWidth + 1;
+      p._config = e0; p.hass = h0; await new Promise(r => setTimeout(r, 60));
       out.conn = [...s.querySelectorAll('.val-row')].map(b => [b.querySelector('.row-label').textContent, b.querySelector('.row-val').textContent]);
       p._tab('home'); await new Promise(r => setTimeout(r, 600)); return out;
     }}""")
@@ -1153,7 +1163,8 @@ def check(page, data: dict) -> dict:
       window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: '2.0' }} : {{}};
       await p._whatsNew(); res.again = !R.getElementById('sheet').hidden;
       window.wsAnswer = null; p._config = {{ ...conf, version: '2.0.0', demo: true }};
-      await p._whatsNew(); await new Promise(z => setTimeout(z, 300)); res.demo = !R.getElementById('sheet').hidden;
+      await p._whatsNew(); await new Promise(z => setTimeout(z, 300)); res.demo = !!R.getElementById('fv');  // first the choice of the view
+      R.querySelector('.fv-pick[data-v=all]').click(); await new Promise(z => setTimeout(z, 1300));
       // the demo: the tour instead, through all its stops (switching tabs), back home at the end, remembered
       const tour = R.getElementById('tour'), seen = []; res.tour = !tour.hidden;
       for (let k = 0; k < 9 && !tour.hidden; k++) {{ seen.push([p._current || 'home', R.getElementById('tour-h').textContent]); R.getElementById('tour-next').click();
@@ -1265,7 +1276,18 @@ def check(page, data: dict) -> dict:
       res.end = [tour.hidden, p._current || 'home', saved()];
       kept = saved(); window.ws = []; await p._newsFirst(); await wait(100); res.again = !tour.hidden;
       window.ws = []; p._newsIds = []; window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: null }} : {{}};
-      await p._newsFirst(); await wait(100); res.fresh = [tour.hidden, saved()];
+      await p._newsFirst(); await wait(400); res.fresh = [tour.hidden, saved()];
+      // a new user chooses the view once: only what matters most (no tour), or everything with the tour; closed: as it is
+      const sheet = R.getElementById('sheet'), pick = k => R.querySelector(`.fv-pick[data-v=${{k}}]`), lay = p._layout;
+      const sv = k => window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === k).length;
+      res.view = [!sheet.hidden, [...R.querySelectorAll('.fv-pick b')].map(b => b.textContent), sv('proxon_control_tour'), sheet.scrollWidth <= sheet.clientWidth + 1,
+        [...R.querySelectorAll('.fv-pick')].every(b => b.scrollWidth <= b.clientWidth + 1)];
+      pick('simple').click(); await wait(900); res.viewSimple = [sheet.hidden, tour.hidden, p.hasAttribute('simple')]; p._setLayout({{ ...lay, simple: false }});
+      await p._newsFirst(); await wait(400); pick('all').click(); await wait(1300); res.viewAll = [sheet.hidden, !tour.hidden, p.hasAttribute('simple')]; p._tourEnd(); await wait(100);
+      await p._newsFirst(); await wait(400); p._closeSheet(); await wait(900); res.viewShut = [sheet.hidden, tour.hidden, p.hasAttribute('simple')];
+      p.toggleAttribute('kiosk', true); window.ws = []; await p._newsFirst(); await wait(200); res.viewKiosk = [sheet.hidden, sv('proxon_control_news')]; p.toggleAttribute('kiosk', false);
+      window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key.startsWith('proxon_control_layout') ? {{ favs: [] }} : null }} : {{}};
+      await p._newsFirst(); await wait(300); res.viewOwn = [sheet.hidden, sv('proxon_control_news')]; p._setLayout(lay);
       p._config = conf; window.wsAnswer = null; return res; }}""")
     # a heating panel without effect: a notice that opens the room; the room's limits (admins) as two number fields
     r["limits"] = js(f"""async () => {{ const p = window.panel, R = {root}, h = window.hassFake, wait = ms => new Promise(z => setTimeout(z, ms));

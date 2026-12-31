@@ -46,7 +46,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonC
             "last_exception": repr(coordinator.last_exception) if coordinator.last_exception else None,
         },
         # how often a request had to be sent again since the start: many of them mean packets get lost on the way (issue 18)
-        "home_network": {"tasks": home.tasks, "sent_again": home.resent} if (home := getattr(coordinator.api, "local", None)) is not None else None,
+        "home_network": {"tasks": home.tasks, "requests": home.asked, "sent_again": home.resent, "last_24_hours": coordinator.link.dump()}
+        if (home := getattr(coordinator.api, "local", None)) is not None else None,
         "values": dict(sorted(values.items())),
         # every change of compressor, valves, status words and hour counters, with the temperatures then (oldest first)
         "recording": coordinator.trace.dump(),

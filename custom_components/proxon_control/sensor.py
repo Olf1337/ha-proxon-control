@@ -28,6 +28,7 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
@@ -59,9 +60,9 @@ from .comfort import (
     S_SUMMER,
     S_WINTER,
 )
-from .const import CONF_FIXED_PRICE, CONF_PRICE_SENSOR, PPM
+from .const import CONF_FIXED_PRICE, CONF_PRICE_SENSOR, DOMAIN, PPM
 from .energy import BLOCKED, HEATING_PRICE, HEATING_SOLAR, NO_SOURCE, OFF, PAUSED, STARTING, WAITING
-from .entity import ProxonEnergyEntity, ProxonEntity, add_with_schedule, room_device, watch_new_rooms
+from .entity import ProxonEnergyEntity, ProxonEntity, add_with_schedule, base_id, room_device, watch_new_rooms
 from .registers import (
     HOUR_COUNTERS,
     OPERATION_KEYS,
@@ -470,6 +471,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                                             [S_OFF, S_COLLECTING, S_SUMMER, S_WINTER, S_MANUAL, S_BLOCKED]))
     if "Antwortzeit" in data:
         entities += [ProxonResponseTime(coordinator), ProxonConnectionPath(coordinator)]
+    if coordinator.link_counts is not None:
+        entities.append(ProxonLinkQuality(coordinator))
+    else:  # no longer in the home network: its entity goes
+        reg = er.async_get(hass)
+        if old := reg.async_get_entity_id("sensor", DOMAIN, f"{base_id(coordinator)}_{LINK_KEY}"):
+            reg.async_remove(old)
     entities.append(ProxonLastReading(coordinator))
     entities.append(ProxonLastChange(coordinator))
     entities.append(ProxonSettingsSaved(coordinator))
@@ -1181,6 +1188,35 @@ class ProxonFeatureStatus(ProxonEnergyEntity, SensorEntity):
         if saved is not None:
             attrs["previous_level"] = saved
         return attrs
+
+
+LINK_KEY = "HeimnetzWiederholt"
+
+
+class ProxonLinkQuality(ProxonEntity, SensorEntity):
+    """Requests in the home network that had to be sent again in the last 24 hours (%), because an answer got lost (link_quality.py)."""
+
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_suggested_display_precision = 1
+    _unrecorded_attributes = frozenset({"requests", "sent_again"})
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, LINK_KEY, "link_quality")
+
+    @property
+    def available(self) -> bool:
+        return True  # most of all while readings fail
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.link.share
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        link = self.coordinator.link
+        return {"level": link.level, "requests": link.requests, "sent_again": link.resent}
 
 
 class ProxonLastReading(_Moving, ProxonEntity, SensorEntity):

@@ -82,7 +82,7 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 - **Aktivität** – Home Assistant zeigt in ganzen Sätzen, was passiert ist: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät.
 - **Automatiken pausieren** – alle Automatiken für 2 Stunden, bis morgen oder bis zum Beenden anhalten, z. B. für den Kundendienst.
 - **Mehrere Anlagen** – z. B. Haupthaus und Einliegerwohnung in einem Home Assistant, jede mit eigener Seite, im Tab „Energie“ im Vergleich ([mehr](#mehrere-anlagen)).
-- **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, unter „Anpassen“ oder in den Einstellungen unter „Darstellung“).
+- **Einfache Ansicht** – für Mitbewohner oder Kinder: nur Räume, Warmwasser und Lüftungsstufe (je Benutzer, beim ersten Besuch wählbar, sonst unter „Anpassen“ oder in den Einstellungen unter „Darstellung“).
 - **Karten einklappen** – „Lüftungsanlage“ und „Warmwasser“ kurz oder ausführlich, je Benutzer.
 - **Tour und Neuigkeiten** – geführte Tour durch die Seite; nach einem Update zeigt sie jede Neuerung einmal an ihrer Stelle.
 - **Meldungen** – Filterwechsel (mit Tagen bis zur Abschaltung), Störung, falsch gehende Uhr, fehlender Legionellenschutz,
@@ -272,6 +272,7 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
 - **Verbindung prüfen:** *Proxon Control → ⋮ → Neu konfigurieren → Verbindung prüfen* testet Suche im Heimnetz, Zertifikat,
   Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet. Nach einer Stunde ohne Antwort
   steht ein Hinweis unter *Reparaturen*.
+- **Einzelne Abfragen fallen aus:** Auf der Proxon-Seite unter *Einstellungen → Verbindung* steht, wie viele Anfragen im Heimnetz wiederholt werden mussten, mit Tipps, wenn es zu viele sind.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
 - **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen. Beide nutzen: [Mehrere Anlagen](#mehrere-anlagen).
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.

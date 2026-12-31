@@ -373,12 +373,19 @@ class DemoApi:
     def __init__(self, now: Callable[[], datetime]) -> None:
         self.unit = DemoUnit(now)
         self._names = R.NameCache()
+        self._asked = 0
 
     def test(self) -> dict[str, Any]:
         return self.read()
 
     def read(self) -> dict[str, Any]:
+        self._asked += DEMO_REQUESTS
         return {**self._names.read(self.unit), PATH_KEY: PATH_DEMO}
+
+    @property
+    def link_counts(self) -> tuple[int, int]:
+        """Like a unit in a home network that loses a packet now and then."""
+        return self._asked, self._asked // 500
 
     def read_schedule(self) -> dict[str, Any]:
         return R.read_schedule(self.unit)
@@ -394,6 +401,7 @@ class DemoApi:
         pass
 
 
+DEMO_REQUESTS = 9  # of a reading
 DEMO_PRICE_CT = 31  # what a kWh cost on the finished days
 
 
@@ -490,6 +498,12 @@ def demo_changes(now) -> dict:
 def demo_filters(now) -> dict:
     """Three past filter changes for the demo's review (times in UTC, relative to now)."""
     return {"events": [{"t": (now - timedelta(days=d)).isoformat(), "hours": h} for d, h in ((440, 4180.0), (262, 4300.0), (84, 4010.0))]}
+
+
+def demo_link_hours(now) -> list[dict]:
+    """The past day of the simulated home network (UTC)."""
+    hour = now.replace(minute=0, second=0, microsecond=0)
+    return [{"t": (hour - timedelta(hours=i)).isoformat(), "n": 60 * DEMO_REQUESTS, "r": 2 if i % 5 == 0 else 0} for i in range(23, 0, -1)]
 
 
 def demo_outdoor_hours(now) -> list[dict]:

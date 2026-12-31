@@ -67,6 +67,11 @@ const TEXT = {
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt). Danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet. Bis dahin rechnet „voll um“ mit dem wärmeren.",
     fold: { less: "Weniger zeigen", more: "Mehr zeigen" },
+    link: { label: "Wiederholte Anfragen", day: "In den letzten 24 Stunden", val: "{r} von {n}, {l}", good: "gut", some: "erhöht", many: "zu viele", wait: "wird noch gezählt", short: "viele Anfragen wiederholt",
+      why: { some: "Ab und zu geht im Heimnetz eine Antwort der Anlage verloren. Die Anfrage wird dann wiederholt, du merkst davon nichts.", many: "Im Heimnetz gehen viele Antworten der Anlage verloren. Einzelne Abfragen können deshalb ausfallen." },
+      tips: ["Läuft noch etwas, das mit der Anlage spricht, zum Beispiel eine zweite Proxon-Integration? Zum Test abschalten.", "Anderes LAN-Kabel und anderen Anschluss am Switch probieren.", "Hängt die Anlage über WLAN oder Powerline am Netz? Ein Kabel ist zuverlässiger."] },
+    first: { title: "Wie viel möchtest du sehen?", sub: "Gilt nur für dich. Ändern kannst du das jederzeit in den Einstellungen unter „Darstellung“.",
+      simple: ["Nur das Wichtigste", "Räume, Warmwasser und Lüftungsstufe"], all: ["Alles zeigen", "Auch Anlage, Energie, Rückblick und Einstellungen"] },
     simple: { text: "Nur Räume, Warmwasser und Lüftungsstufe. Gilt nur für dich.", on: "Einfache Ansicht", off: "Alle Bereiche anzeigen", fan: "Lüftung", boost: "Intensiv", auto: "Die Anlage wählt die Stufe gerade selbst." },
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
@@ -117,6 +122,7 @@ const TEXT = {
         co2own: ["Eigener CO₂-Sensor", "Deine Anlage hat keinen CO₂-Fühler? Wähle einen Sensor aus Home Assistant: Einstellungen, Geräte & Dienste, Proxon Control, Konfigurieren. Der Wert steht dann hier und auf der Karte „Proxon“. Die Lüftung richtet sich nicht danach."],
         simpleset: ["Lieber weniger auf der Seite?", "Unter Darstellung schaltest du die „Einfache Ansicht“ ein: nur Räume, Warmwasser und Lüftungsstufe. Sie gilt nur für dich, zurück geht es unten auf der Seite."],
         fold: ["Karten einklappen", "Mit „Weniger zeigen“ werden die Karten „Lüftungsanlage“ und „Warmwasser“ kurz: nur noch das Wichtigste und der Schalter. Das gilt nur für dich, „Mehr zeigen“ klappt sie wieder auf."],
+        linkq: ["Wie gut ist die Verbindung?", "Geht im Heimnetz eine Antwort der Anlage verloren, wird noch einmal gefragt. Hier steht, wie oft das vorkommt, und was du prüfen kannst, wenn es zu viel wird."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -375,6 +381,11 @@ const TEXT = {
     stopMid: "The heat pump stops when the middle reaches the target (learned), and \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump, until then \"full at\" uses the warmer one.",
     fold: { less: "Show less", more: "Show more" },
+    link: { label: "Requests sent again", day: "In the last 24 hours", val: "{r} of {n}, {l}", good: "good", some: "raised", many: "too many", wait: "still counting", short: "many requests sent again",
+      why: { some: "Now and then an answer of the unit gets lost in the home network. The request is then sent again, you don't notice it.", many: "Many answers of the unit get lost in the home network. Single readings may fail because of it." },
+      tips: ["Is something else talking to the unit, a second Proxon integration for example? Switch it off for a test.", "Try another network cable and another port on the switch.", "Is the unit connected over Wi-Fi or powerline? A cable is more reliable."] },
+    first: { title: "How much would you like to see?", sub: "For your user only. You can change it at any time in the settings under \"Look\".",
+      simple: ["Only what matters most", "Rooms, hot water and fan level"], all: ["Show everything", "Also the unit, energy, review and settings"] },
     simple: { text: "Only rooms, hot water and the fan level. For your user only.", on: "Simple view", off: "Show all sections", fan: "Ventilation", boost: "Boost", auto: "The unit chooses the level itself right now." },
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
@@ -425,6 +436,7 @@ const TEXT = {
         co2own: ["Your own CO₂ sensor", "Your unit has no CO₂ sensor? Choose one from Home Assistant: Settings, Devices & services, Proxon Control, Configure. The value is then shown here and on the card \"Proxon\". The ventilation does not follow it."],
         simpleset: ["Rather less on the page?", "Under Look you switch on the \"Simple view\": only rooms, hot water and the fan level. It is for your user only, the way back is at the bottom of the page."],
         fold: ["Fold the cards", "\"Show less\" makes the cards \"Ventilation unit\" and \"Hot water\" short: only what matters most and the switch. It is for your user only, \"Show more\" opens them again."],
+        linkq: ["How good is the connection?", "When an answer of the unit gets lost in the home network, it is asked again. Here you see how often that happens, and what to check when it gets too much."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -739,7 +751,7 @@ const SETTINGS = [
   { id: "coolrel", color: "#3b82d6", rows: [["switch", "GlobalKuehlungFreigabe"], ["jump", "PVKuehlung", "pvcool"], ["jump", "Nachtkuehlung", "cooling"]] },
   { id: "night", color: "#6e6ad6", rows: [["switch", "NachtabsenkungAktiv"], ["num", "NachtabsenkungTemperatur"], ["time", "NachtabsenkungStart"], ["time", "NachtabsenkungEnde"]] },
   // read only: how the page reaches the unit, how fast it answers, its last answer and its clock
-  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"]] },
+  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["link", "HeimnetzWiederholt"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"]] },
 ];
 const AUTO_COLOR = "#187566";
 const icon = (id, color) => `<span class="ico" style="background:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg></span>`;
@@ -1106,6 +1118,13 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .nw-list li { display: grid; grid-template-columns: 10px 1fr; gap: 2px 12px; }
 .nw-list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; grid-row: span 2; }
 .nw-list b { font-weight: 600; } .nw-list span { color: var(--fg-2); font-size: var(--fs-s); line-height: 1.45; }
+.fv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.fv-pick { display: grid; gap: 4px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: border-color 160ms ease, color 160ms ease; }
+.fv-pick svg { width: 100%; margin-bottom: 6px; } .fv-pick b { font-weight: 600; overflow-wrap: anywhere; } .fv-pick span { color: var(--fg-2); font-size: var(--fs-s); line-height: 1.4; }
+.fv-pick .a { fill: var(--fg); opacity: .16; } .fv-pick .l { fill: var(--fg); opacity: .3; } .fv-pick .u { fill: var(--accent); opacity: .75; } .fv-pick .w { fill: var(--warm); opacity: .7; }
+.fv-pick:active { transform: scale(.985); }
+@media (hover: hover) { :host .fv-pick:hover { color: var(--accent); border-color: var(--accent); } }
+.link-tips { margin: 6px 0 12px; padding-left: 18px; display: grid; gap: 6px; color: var(--fg-2); font-size: var(--fs-s); line-height: 1.45; }
 .nw-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 :host .nw-acts .chip:hover, :host .nw-link:hover { color: var(--accent); border-color: var(--accent); }
 :host .data-acts .chip:hover { color: var(--accent); border-color: var(--accent); }
@@ -2392,7 +2411,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -4903,7 +4922,25 @@ class ProxonPanel extends HTMLElement {
   // the tour: a dimmed page with a hole around one section at a time and a card that says what it is; switches tabs itself
   async _tourFirst() {
     try { const r = await this._hass.callWS({ type: "frontend/get_user_data", key: TOUR_KEY }); if (r && r.value) return; } catch (_) { return; }
-    if (this.$("sheet").hidden) this._tourStart();
+    if (!this.hasAttribute("kiosk")) this._firstView();
+  }
+  // a new user's first visit: only what matters most, or everything (then the tour). Asked once: closed without a choice it
+  // stays as it is. Who has arranged the page already isn't asked
+  async _firstView() {
+    let own; try { own = await this._hass.callWS({ type: "frontend/get_user_data", key: this._layoutKey }); } catch (_) { return; }
+    if (!this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
+    const once = () => { if (!(this._config || {}).demo) this._newsSeen(NEWS.map(n => n[0]));  // a new user starts with all of them seen
+      Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: TOUR_KEY, value: true })).catch(() => {}); };
+    if (own && own.value) { once(); return; }
+    const F = this.t.first, bar = (x, y, w, h, c = "a") => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
+    const pic = { simple: [0, 1, 2].map(i => bar(12, 10 + i * 17, 96, 13)).join("") + bar(12, 61, 46, 17, "w") + bar(62, 61, 46, 17, "u"),
+      all: [0, 1, 2, 3].map(i => bar(12 + i * 25, 6, 21, 5, i ? "l" : "u")).join("") + bar(12, 16, 46, 26, "u") + bar(62, 16, 46, 26, "w") + [0, 1, 2, 3, 4, 5, 6, 7].map(i => bar(12 + (i % 4) * 25, 47 + (i > 3 ? 17 : 0), 21, 13)).join("") };
+    this._openSheet(`<h3>${F.title}</h3><p class="sub">${F.sub}</p><div class="fv" id="fv">${["simple", "all"].map(k =>
+      `<button class="fv-pick" data-v="${k}"><svg viewBox="0 0 120 86" aria-hidden="true">${pic[k]}</svg><b>${F[k][0]}</b><span>${F[k][1]}</span></button>`).join("")}</div>`, null, () => {
+      once();
+      this.$("fv").addEventListener("click", e => { const b = e.target.closest(".fv-pick"); if (!b) return; this._closeSheet();
+        if (b.dataset.v === "simple") this._simpleOn(); else setTimeout(() => this._tourStart(), 400); });
+    });
   }
   // the page's tour, or (news) the new things a user hasn't seen
   _tourStart(news) {
@@ -4987,7 +5024,7 @@ class ProxonPanel extends HTMLElement {
     return Promise.resolve(this._hass.callWS({ type: "frontend/set_user_data", key: NEWS_KEY, value: this._newsIds })).catch(() => {});
   }
   // the new things once, as a short tour: for a user who knew the page before (took the tour or saw "new in"); a new user
-  // starts with all of them seen. Not in the demo, and never over a sheet
+  // chooses the view instead (_firstView). Not in the demo, and never over a sheet
   async _newsFirst() {
     if ((this._config || {}).demo) return;
     const get = key => this._hass.callWS({ type: "frontend/get_user_data", key });
@@ -4996,12 +5033,13 @@ class ProxonPanel extends HTMLElement {
     if (seen === null) {
       let known = false;
       try { const [a, b] = await Promise.all([get(TOUR_KEY), get(SEEN_KEY)]); known = !!((a && a.value) || (b && b.value)); } catch (_) { return; }
-      if (!known) { this._newsSeen(NEWS.map(n => n[0])); return; }
+      if (!known) { if (!this.hasAttribute("kiosk")) this._firstView(); return; }
       seen = [];
     }
     this._newsIds = seen;
     const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several)
       && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0))  // only where the unit has no CO₂ sensor
+      && (n[0] !== "linkq" || this.id("HeimnetzWiederholt"))  // only in the home network
       && (n[0] !== "fold" || !this.hasAttribute("desk")));  // the control desk has no cards to fold
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
@@ -5345,6 +5383,7 @@ class ProxonPanel extends HTMLElement {
       if (kind === "datetime") return `<div class="row"><span class="row-label">${this._label(key)}</span><input class="tin num" type="datetime-local" id="dt-${key}" aria-label="${this._label(key)}"></div>`;
       if (kind === "button") return `<button class="textbtn warn" id="btn-${key}">${this._label(key)}</button>`;
       if (kind === "val") return `<button class="row val-row" data-k="${key}"><span class="row-label">${this._label(key)}</span><span class="num row-val" id="val-${key}"></span></button>`;
+      if (kind === "link") return `<button class="row val-row" id="link-row" data-link data-k="${key}"><span class="row-label">${t.link.label}<small>${t.link.day}</small></span><span class="num row-val" id="link-val"></span></button><div id="link-more" hidden></div>`;
       if (kind === "rplan") return `<div class="rp" id="rplan"></div><p class="hint">${t.rp.hint}</p>`;
       if (kind === "jump") return `<button class="day jump" data-open="${arg}"><span>${t.s[arg]}</span><span class="num" id="jump-${arg}"></span></button>`;
       return t.days.map((name, d) => `<button class="day sched" id="day-${d}"><span>${name}</span><span class="num" id="day-sum-${d}"></span></button>`).join("");
@@ -5590,13 +5629,22 @@ class ProxonPanel extends HTMLElement {
     this._slideIn(sa.querySelector(".sa-list"), -1);
     const item = sa.querySelector(`.sa-item[data-p="${this._section}"]`); if (item) item.focus();
   }
+  // requests in the home network that had to be sent again: how many of how many, and what to check when it is too much
+  _linkDraw() {
+    const row = this.$("link-row"); if (!row) return;
+    const L = this.t.link, st = this.st("HeimnetzWiederholt"), a = (st && st.attributes) || {}, more = this.$("link-more"), why = L.why[a.level];
+    setText(this.$("link-val"), a.level ? fill(L.val, { r: this.fmt(a.sent_again, 0), n: this.fmt(a.requests, 0), l: L[a.level] }) : L.wait);
+    more.pxHtml = why ? `<p class="hint">${why}</p>${a.level === "many" ? `<ul class="link-tips">${L.tips.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}` : "";
+    setHidden(more, !why);
+  }
   // the line under a section in the list: what matters at a glance
   _secSummary(id) {
     const t = this.t, on = k => this.swOn(k), yn = k => (on(k) ? t.yes : t.no), deg = k => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, 0)}°`; };
     const lang = this._hass.language || undefined;
     if (id === "look") return t.lookO[this._lookNow().look] || "";
     if (id === "conn") { const f = k => { const st = this.st(k); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : null; };
-      return [f("Antwortzeit_path"), f("Antwortzeit")].filter(Boolean).join(GAP); }
+      const link = this.st("HeimnetzWiederholt");
+      return [f("Antwortzeit_path"), link && link.attributes.level === "many" ? t.link.short : f("Antwortzeit")].filter(Boolean).join(GAP); }
     if (id === "vent") {
       const co2 = this._config.co2_sensor ? null : this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel"), parts = [];  // only what the unit itself measures
       if (co2 !== null && co2 > 0) parts.push(`CO₂ ${this.fmt(co2, 0)} ppm`);
@@ -5762,7 +5810,8 @@ class ProxonPanel extends HTMLElement {
     if (this.$("ps-card")) {
       setHidden(this.$("ps-end"), !held); setHidden(this.$("ps-leg"), !this.swOn("LegionellenSonne") && !this.swOn("LegionellenGeplant"));
     }
-    v.querySelectorAll(".val-row").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st ? this._said(st) : "–"); });
+    this._linkDraw();
+    v.querySelectorAll(".val-row:not([data-link])").forEach(b => { const st = this.st(b.dataset.k); setText(b.querySelector(".row-val"), st ? this._said(st) : "–"); });
     const focused = this.shadowRoot.activeElement;
     for (const sec of SETTINGS) {
       for (const [kind, key] of sec.rows) {

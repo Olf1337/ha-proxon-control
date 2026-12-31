@@ -131,7 +131,8 @@ class LocalApi:
         self._fp: bytes | None = None
         self._accepted: str | None = None  # the address that let the certificate in
         self._lock = threading.Lock()
-        self.tasks = self.resent = 0  # for the diagnostics: tasks done or tried, requests that had to be sent again
+        self.tasks = 0  # done or tried, for the diagnostics
+        self.asked = self.resent = 0  # requests, and how many of them had to be sent again (link_quality.py)
         self._names = registers.NameCache()
 
     def _certificate(self) -> bytes:
@@ -235,7 +236,9 @@ class LocalApi:
             finally:
                 if client is not None:
                     client.close()
-                    self.resent += client.resent
+                    if client.sends > 1:  # not the scan for the diagnostics: it asks only once
+                        self.asked += client.asked
+                        self.resent += client.resent
 
     def test(self) -> dict[str, float]:
         return self.read()
@@ -278,6 +281,11 @@ class HybridApi:
         self._local_failed_at: float | None = None
         # reading and writing can run at the same time (in different worker threads): the shared state is guarded
         self._state = threading.Lock()
+
+    @property
+    def link_counts(self) -> tuple[int, int] | None:
+        """Requests in the home network and how many were sent again (None: only over the Proxon server)."""
+        return (self.local.asked, self.local.resent) if self.local is not None and self.mode != MODE_CLOUD else None
 
     def _ways(self) -> list:
         if self.mode == MODE_LOCAL or self.cloud is None:

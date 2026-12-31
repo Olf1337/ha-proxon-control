@@ -157,6 +157,8 @@ async def test_demo_setup_names_everything_demo(hass: HomeAssistant) -> None:
     assert supply == "sensor.proxon_demo_supply_air_temperature" and float(hass.states.get(supply).state) > 10
     path = reg.async_get_entity_id("sensor", DOMAIN, "demo_Antwortzeit_path")
     assert hass.states.get(path).state == "demo"
+    link = hass.states.get(reg.async_get_entity_id("sensor", DOMAIN, "demo_HeimnetzWiederholt"))
+    assert link.attributes["level"] == "good" and link.attributes["requests"] > 1000 and 0 < float(link.state) < 1
     assert panel_config(hass, entry)["demo"] is True
     # changing something works as with a real unit
     level = reg.async_get_entity_id("number", DOMAIN, "demo_Luefterstufe")

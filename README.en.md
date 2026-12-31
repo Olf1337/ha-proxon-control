@@ -81,7 +81,7 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
 - **Activity** – Home Assistant shows in whole sentences what happened: quick action started, hot water heated, filter changed, fault, change made at the unit.
 - **Pause automations** – hold all automatic functions for 2 hours, until tomorrow or until you end it, e.g. for a service visit.
 - **Several units** – e.g. main house and granny flat in one Home Assistant, each with a page of its own, compared in the tab "Energy" ([more](#several-units)).
-- **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, under "Customise" or in the settings under "Look").
+- **Simple view** – for housemates or kids: only rooms, hot water and the fan level (per user, offered on the first visit, otherwise under "Customise" or in the settings under "Look").
 - **Fold the cards** – "Ventilation unit" and "Hot water" short or in full, per user.
 - **Tour and what's new** – a guided tour of the page; after an update it shows each new thing once at its place.
 - **Notices** – filter change (with the days until the unit switches off), fault, clock off, missing legionella protection,
@@ -265,6 +265,7 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
 - **Check the connection:** *Proxon Control → ⋮ → Reconfigure → Check the connection* tests the home network search, certificate,
   home network and Proxon server one by one, with tips – also while the integration doesn't start. After an hour without an
   answer, a notice shows under *Repairs*.
+- **Single readings fail:** on the Proxon page, *Settings → Connection* shows how many requests in the home network had to be sent again, with tips when there are too many.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
 - **Several Proxon units in one network:** the search uses the one that accepts your login. If that doesn't work, enter the IP address of your own unit. To use both: [Several units](#several-units).
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.

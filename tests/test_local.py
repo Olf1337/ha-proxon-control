@@ -221,12 +221,13 @@ def test_a_lost_answer_is_asked_for_again(unit: FakeUnit, stored_cert, lost) -> 
     """One packet lost on the way used to fail the whole reading: every value unavailable until the next one (issue 18)."""
     api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
     whole, before = api.read(), unit.sessions
-    assert api.tasks == 1 and api.resent == 0
+    assert api.tasks == 1 and api.resent == 0 and (asked := api.asked) > 1
     lose(unit, lost.__contains__)
     with patch.object(L, "CONNECT_TIMEOUT", 0.2), patch.object(L, "RPC_TIMEOUT", 0.2):
         again = api.read()
     assert {k: v for k, v in again.items() if k != "Antwortzeit"} == {k: v for k, v in whole.items() if k != "Antwortzeit"}
     assert api.tasks == 2 and api.resent == len(lost) and unit.sessions - before <= 2
+    assert api.asked == 2 * asked  # a repeat is no new request
 
 
 def test_the_scan_for_the_diagnostics_does_not_ask_twice(unit: FakeUnit, stored_cert) -> None:
@@ -234,7 +235,7 @@ def test_the_scan_for_the_diagnostics_does_not_ask_twice(unit: FakeUnit, stored_
     api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
     with patch.object(L, "RPC_TIMEOUT", 0.2), pytest.raises(A.ProxonError):
         api.read_raw([[(1, 0)]])
-    assert api.resent == 0 and len(unit.queries) == 1
+    assert api.resent == api.asked == 0 and len(unit.queries) == 1
 
 
 def test_a_dropped_session_is_opened_again_once(unit: FakeUnit) -> None:

@@ -245,6 +245,9 @@
       "filter_changed": {
         "name": "Filter zuletzt gewechselt"
       },
+      "link_quality": {
+        "name": "Wiederholte Anfragen"
+      },
       "last_reading": {
         "name": "Letzte erfolgreiche Abfrage"
       },

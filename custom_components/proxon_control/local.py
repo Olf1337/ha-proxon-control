@@ -199,7 +199,7 @@ class LocalClient:
         self._last_send = 0.0
         self.sends = SENDS
         self._reopened = False
-        self.resent = 0  # requests sent again because no answer came
+        self.asked = self.resent = 0  # requests, and how many were sent again because no answer came
         self.last_rtt: float | None = None  # seconds, quickest answer of the current task
 
     # -- sending / receiving --
@@ -228,6 +228,7 @@ class LocalClient:
     def _ask(self, pkt: bytes, timeout: float, want: bytes, seq: int | None) -> bytes:
         """Sends a packet and waits for its answer; without one the same packet goes out again."""
         assert self._sock is not None
+        self.asked += 1
         for left in range(self.sends - 1, -1, -1):
             self._pace()
             start = time.monotonic()

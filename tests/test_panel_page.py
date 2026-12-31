@@ -278,17 +278,21 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 38" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 39" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
-                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset", "fold"]] \
+                                                  "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset",
+                                                  "fold", "linkq"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset", "fold"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset", "fold", "linkq"]], f"{width}: news for a new user {nw_}"
+        assert nw_["view"] == [True, ["Nur das Wichtigste", "Alles zeigen"], 1, True, True], f"{width}: first view {nw_['view']}"
+        assert nw_["viewSimple"] == [True, True, True] and nw_["viewAll"] == [True, True, False], f"{width}: first view {nw_}"
+        assert nw_["viewShut"] == [True, True, False] and nw_["viewKiosk"] == [True, 0] and nw_["viewOwn"] == [True, 1], f"{width}: first view {nw_}"
         lm = r["limits"]
         assert lm["sensor"] and "heizt seit über 3 h" in (lm["alert"] or "") and lm["sheet"], f"{width}: panel check {lm}"
         assert lm["warm"] and lm["warmTile"] and lm["warmSheet"] and lm["warmGone"], f"{width}: warm at {lm}"
@@ -298,7 +302,7 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert r["reload"] == [0, 1, "b2"], f"{width}: reload after an update {r['reload']}"
         nw = r["whats_new"]
         tour = (nw.pop("tour"), nw.pop("tourSeen"), nw.pop("tourEnd"))
-        assert nw == {"open": True, "items": 4, "saved": "2.0", "closed": True, "again": False, "demo": False}, f"{width}: what's new {nw}"
+        assert nw == {"open": True, "items": 4, "saved": "2.0", "closed": True, "again": False, "demo": True}, f"{width}: what's new {nw}"
         assert tour[0] and [t for t, _ in tour[1]][:6] == ["home", "home", "home", "home", "energy", "review"] and tour[1][-1][1] == "Anpassen", f"{width}: tour {tour}"
         assert [h for _, h in tour[1]][4:6] == ["Energie", "Rückblick"], f"{width}: tour texts {tour}"
         assert tour[2] == [True, "home", True], f"{width}: tour end {tour}"
@@ -439,6 +443,9 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert len(t3["tiles"]) >= 3 and all(v and v != "–" for v in t3["tiles"]) and "U/min" in t3["fan"], f"{width}: T300 tiles and fan {t3}"
         assert t3["shown"] and t3["title"] == "Warmwasser-Wärmepumpe (T300)" and t3["sub"], f"{width}: T300 sheet {t3}"
         assert len(t3["vals"]) >= 6 and all(v != "–" for v in t3["vals"]), f"{width}: the T300's values in the drawing {t3}"
+        assert t3["link"][0][1:3] == [True, 0] and t3["link"][1][:3] == ["12 von 5.700, gut", True, 0], f"{width}: requests sent again {t3['link']}"
+        assert t3["link"][2][:3] == ["120 von 5.700, erhöht", False, 0] and t3["link"][3][:3] == ["900 von 5.700, zu viele", False, 3], f"{width}: requests sent again {t3['link']}"
+        assert "viele Anfragen wiederholt" in t3["link"][3][3] and t3["linkWide"], f"{width}: requests sent again {t3['link']}"
         assert t3["conn"] and t3["conn"][0][0] == "Verbindungsweg" and all(v for _, v in t3["conn"]), f"{width}: connection section {t3}"
         for sec, s in r["settings"].items():
             assert s["shown"] and s["rows"], f"{width}/{sec}: the section is empty"

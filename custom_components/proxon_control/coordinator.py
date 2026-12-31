@@ -49,6 +49,8 @@ from .cool_dew import CoolDew
 from .fault_log import FaultLog
 from .filter_log import FilterLog
 from .heat import DEFAULT_AIRFLOW, LEVELS, HeatTracker, heat_now
+from .link_quality import NEED as LINK_NEED
+from .link_quality import LinkQuality
 from .mold import MoldWatch
 from .mold_air import MoldAir
 from .outage import OutageCheck
@@ -178,6 +180,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._demo_outage = False
         # the fresh air sensor against the weather service's temperature (kept across restarts)
         self.outdoor_check = OutdoorCheck()
+        self.link = LinkQuality()  # requests in the home network that had to be sent again
         self.cool_guard = False
         self.cool_paused_at: datetime | None = None
         self._cool_busy = False
@@ -242,6 +245,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.run_profile.load(stored.get(RUN_PROFILE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outage.load(stored.get(OUTAGE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
+        self.link.load(stored.get(LINK_STORE_KEY) if isinstance(stored, dict) else None)
         cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
         if isinstance(cool, str):
             self.cool_paused_at = dt_util.parse_datetime(cool)
@@ -257,13 +261,15 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.change_log.load(demo_changes(dt_util.utcnow()))
             if not self.filter_log.events:
                 self.filter_log.load(demo_filters(dt_util.utcnow()))
-            from .demo import demo_charges, demo_outdoor_hours, demo_run_days
+            from .demo import demo_charges, demo_link_hours, demo_outdoor_hours, demo_run_days
 
             if not self.water_log.events:
                 self.water_log.load(demo_charges(dt_util.utcnow()))
             if len(self.run_profile.days) < 14:
                 self.run_profile.load(demo_run_days(self.heat.days))
 
+            if self.link.requests < LINK_NEED:
+                self.link.load(demo_link_hours(dt_util.utcnow()))
             if not self.outdoor_check.hours:
                 self.outdoor_check.load(demo_outdoor_hours(dt_util.now()))
             # the demo shows a break with changed settings once (the first reading compares with altered settings)
@@ -293,13 +299,18 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._runtime_store.async_save(self._runtime_dump())
         await self._trace_store.async_save(self.trace.dump())
 
+    @property
+    def link_counts(self) -> tuple[int, int] | None:
+        """The connection's counters in the home network, or None when it isn't used."""
+        return getattr(self.api, "link_counts", None)
+
     def _runtime_dump(self) -> dict:
         return {**self.runtime.dump(), WATER_STORE_KEY: dict(self.water_learned), HEAT_STORE_KEY: self.heat.dump(),
                 COMFORT_STORE_KEY: self.comfort_days.dump(), ROOM_ETA_STORE_KEY: self.room_eta.dump(),
                 FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
                 FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
                 OUTDOOR_STORE_KEY: self.outdoor_check.dump(), WATER_LOG_STORE_KEY: self.water_log.dump(),
-                RUN_PROFILE_STORE_KEY: self.run_profile.dump(),
+                RUN_PROFILE_STORE_KEY: self.run_profile.dump(), LINK_STORE_KEY: self.link.dump(),
                 COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None}
 
     @property
@@ -536,6 +547,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             elif backup is not None:
                 data.update(self._outage(data, rooms, interval))
             data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
+            if (counts := self.link_counts) is not None:
+                self.link.update(*counts, dt_util.utcnow())
             faulty = fault_open(self.fault_log.events)
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             if faulty != (now_faulty := fault_open(self.fault_log.events)):
@@ -916,6 +929,7 @@ COOL_STORE_KEY = "_cool_paused"  # since when the dew point protection pauses th
 FILTER_LOG_STORE_KEY = "_filters"  # every filter change
 WATER_LOG_STORE_KEY = "_water_log"  # every heating of the hot-water tank
 RUN_PROFILE_STORE_KEY = "_run_profile"  # how the heat pump runs by outdoor temperature
+LINK_STORE_KEY = "_link"  # requests in the home network per hour
 OUTAGE_STORE_KEY = "_outage"  # the settings of the last reading and a break found after it
 OUTDOOR_STORE_KEY = "_outdoor"  # the outdoor sensor's hourly differences to the weather
 WEATHER_MAX_AGE = timedelta(hours=3)  # an older weather value is not compared

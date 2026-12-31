@@ -10,6 +10,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
   - Home network: the unit is first tried at its last address, it is searched for only when it doesn't answer there
   - Weekly schedule: read right after the start; its entities have their values a few seconds later
 - Weekly schedule: if reading it failed at the start, its entities were missing until the integration was reloaded
+- Home network: Settings, Connection shows how many requests of the last 24 hours had to be sent again, rated good, raised or too many
+  - From 5 % on with tips on what to check; also a sensor "Requests sent again" and in the diagnostics
+- First visit of a new user: choice between "Only what matters most" (simple view) and "Show everything" (with the tour)
 
 **New in 2.4.2b1 (beta):**
 - Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
@@ -495,6 +498,9 @@ nobody home).
   - Heimnetz: Die Anlage wird zuerst unter ihrer letzten Adresse angesprochen, gesucht wird nur, wenn sie dort nicht antwortet
   - Wochenprogramm: wird gleich nach dem Start gelesen; seine Entitäten haben ihre Werte ein paar Sekunden später
 - Wochenprogramm: Klappte das Lesen beim Start nicht, fehlten seine Entitäten, bis die Integration neu geladen wurde
+- Heimnetz: Einstellungen, Verbindung zeigt, wie viele Anfragen der letzten 24 Stunden wiederholt werden mussten, bewertet mit gut, erhöht oder zu viele
+  - Ab 5 % mit Tipps, was man prüfen kann; dazu ein Sensor „Wiederholte Anfragen“ und die Zahlen in der Diagnose
+- Erster Besuch eines neuen Benutzers: Auswahl zwischen „Nur das Wichtigste“ (Einfache Ansicht) und „Alles zeigen“ (mit Rundgang)
 
 ### Neu in Version 2.4.2b1 (Beta)
 - Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ klappt sie wieder auf

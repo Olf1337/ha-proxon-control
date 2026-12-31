@@ -321,6 +321,9 @@
       "filter_changed": {
         "default": "mdi:air-filter"
       },
+      "link_quality": {
+        "default": "mdi:lan-pending"
+      },
       "last_reading": {
         "default": "mdi:clock-check-outline"
       },
