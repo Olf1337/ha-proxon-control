@@ -157,12 +157,27 @@ class LocalApi:
                     raise self._refused({self.host: err}) from err
                 self.host = None  # another unit may have this address now: search again
         home = local_cert.home(self._dir, self.device_id)
-        hosts = sorted((f.host for f in local.discover(self.port)), key=lambda h: h != home)  # the one that let us in before comes first
-        if not hosts:
-            raise ProxonError("Die Anlage wurde im Heimnetz nicht gefunden (UDP-Port 5570).")
         refused: dict[str, local.LocalRejected] = {}
+        if home:  # where it let us in before (kept across restarts): the search always takes its full 3 seconds
+            client = local.LocalClient(home, self.port, self.device_id, self._certificate())
+            client.sends = 1  # no answer: the search finds it, also at a new address
+            try:
+                client.connect()
+            except local.LocalRejected as err:
+                refused[home] = err
+            except local.LocalError as err:
+                _LOGGER.debug("Nothing at the unit's last address, searching: %s", err)
+            else:
+                client.sends = local.SENDS
+                self.host = home
+                return client
+        hosts = sorted((f.host for f in local.discover(self.port)), key=lambda h: h != home)  # the one that let us in before comes first
+        if not hosts and not refused:
+            raise ProxonError("Die Anlage wurde im Heimnetz nicht gefunden (UDP-Port 5570).")
         silent: local.LocalError | None = None
         for host in hosts:
+            if host in refused:
+                continue
             client = local.LocalClient(host, self.port, self.device_id, self._certificate())
             try:
                 client.connect()
@@ -175,7 +190,7 @@ class LocalApi:
                 _LOGGER.info("Proxon unit found in the home network at %s (%s answered the search)", host, len(hosts))
                 return client
         if refused:
-            raise self._refused(refused, len(hosts)) from next(iter(refused.values()))
+            raise self._refused(refused, len({*hosts, *refused})) from next(iter(refused.values()))
         raise ProxonError(str(silent)) from silent
 
     def _refused(self, refused: dict[str, local.LocalRejected], found: int = 1) -> RefusedError:
@@ -251,6 +266,8 @@ class LocalApi:
 
 class HybridApi:
     """Home network first, the cloud as fallback (mode "auto"), or only one of them."""
+
+    SCHEDULE_LATER = True  # a real unit takes 1 to 2 seconds for the weekly schedule: at a restart it is read after the start
 
     def __init__(self, mode: str, local_api: LocalApi | None, cloud_api: DirectApi | None) -> None:
         self.mode = mode

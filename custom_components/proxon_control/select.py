@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ProxonConfigEntry
-from .entity import ProxonEnergyEntity, ProxonEntity
+from .entity import ProxonEnergyEntity, ProxonEntity, add_with_schedule
 from .registers import MODE_CHOICES, MODE_HOLIDAY, MODE_KEYS, SCHEDULE_PHASES
 from .schedule import read_day
 from .services import async_set_phase, schedule_day_device
@@ -26,9 +26,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     entities: list[SelectEntity] = [ProxonModeSelect(coordinator)]
     if coordinator.energy.legionella.supported:
         entities.append(ProxonLegionellaDay(coordinator))
-    if read_day(coordinator.data or {}, 0) is not None:
-        entities += [ProxonPhaseLevel(hass, coordinator, day, phase) for day in range(7) for phase in range(SCHEDULE_PHASES)]
     async_add_entities(entities)
+    add_with_schedule(entry, coordinator, async_add_entities, lambda: [
+        ProxonPhaseLevel(hass, coordinator, day, phase) for day in range(7) for phase in range(SCHEDULE_PHASES)])
 
 
 class ProxonModeSelect(ProxonEntity, SelectEntity):

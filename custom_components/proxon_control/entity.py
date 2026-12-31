@@ -25,6 +25,7 @@ from .const import (
 )
 from .coordinator import ProxonCoordinator
 from .registers import ROOM_COUNT, room_connected, room_name_from_unit, room_target
+from .schedule import read_day
 from .units import unit_name
 
 # room names that usually lie upstairs (the default until the floors are chosen in the options)
@@ -182,6 +183,23 @@ def watch_new_rooms(
                 new += entities
         if new:
             add(new)
+
+    entry.async_on_unload(coordinator.async_add_listener(check))
+
+
+def add_with_schedule(entry: ConfigEntry, coordinator: ProxonCoordinator, add: Callable[[list], None], make: Callable[[], list[Entity]]) -> None:
+    """The entities of the weekly schedule: now, or as soon as it has been read (after the start, or when reading it failed at first)."""
+    if read_day(coordinator.data or {}, 0) is not None:
+        add(make())
+        return
+    added = False
+
+    @callback
+    def check() -> None:
+        nonlocal added
+        if not added and read_day(coordinator.data or {}, 0) is not None:
+            added = True
+            add(make())
 
     entry.async_on_unload(coordinator.async_add_listener(check))
 

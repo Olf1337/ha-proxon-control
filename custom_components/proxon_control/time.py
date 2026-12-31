@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ProxonConfigEntry
-from .entity import ProxonEnergyEntity, ProxonEntity
+from .entity import ProxonEnergyEntity, ProxonEntity, add_with_schedule
 from .registers import SCHEDULE_PHASES
 from .schedule import read_day
 from .services import async_set_phase, schedule_day_device
@@ -31,12 +31,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         entities += [ProxonNightTime(coordinator, end) for end in (False, True)]
     if coordinator.energy.legionella.supported:
         entities += [ProxonLegionellaTime(coordinator), ProxonLegionellaPlanTime(coordinator)]
-    if read_day(data, 0) is not None:
-        entities += [
-            ProxonPhaseTime(hass, coordinator, day, phase, end)
-            for day in range(7) for phase in range(SCHEDULE_PHASES) for end in (False, True)
-        ]
     async_add_entities(entities)
+    add_with_schedule(entry, coordinator, async_add_entities, lambda: [
+        ProxonPhaseTime(hass, coordinator, day, phase, end)
+        for day in range(7) for phase in range(SCHEDULE_PHASES) for end in (False, True)
+    ])
 
 
 # night setback: start and end (hour, minute)

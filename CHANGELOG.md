@@ -5,6 +5,12 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Faster restart: about 2 instead of 6 seconds (measured with a simulated unit)
+  - Home network: the unit is first tried at its last address, it is searched for only when it doesn't answer there
+  - Weekly schedule: read right after the start; its entities have their values a few seconds later
+- Weekly schedule: if reading it failed at the start, its entities were missing until the integration was reloaded
+
 **New in 2.4.2b1 (beta):**
 - Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
   - What stays: the values that matter and the switch; what goes: the unit's picture, the tank and the T300's values
@@ -483,6 +489,12 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+- Schnellerer Neustart: etwa 2 statt 6 Sekunden (gemessen mit einer simulierten Anlage)
+  - Heimnetz: Die Anlage wird zuerst unter ihrer letzten Adresse angesprochen, gesucht wird nur, wenn sie dort nicht antwortet
+  - Wochenprogramm: wird gleich nach dem Start gelesen; seine Entitäten haben ihre Werte ein paar Sekunden später
+- Wochenprogramm: Klappte das Lesen beim Start nicht, fehlten seine Entitäten, bis die Integration neu geladen wurde
 
 ### Neu in Version 2.4.2b1 (Beta)
 - Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ klappt sie wieder auf

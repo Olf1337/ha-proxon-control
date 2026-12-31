@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import async_capture_events
@@ -186,3 +187,31 @@ async def test_moving_times_stay_out_of_the_list(hass: HomeAssistant, device) ->
         entity = eid(hass, "sensor", key)
         assert is_sensor_continuous(hass, er.async_get(hass), entity) and not hass.states.get(entity).attributes["state_class"]
     assert not is_sensor_continuous(hass, er.async_get(hass), eid(hass, "sensor", "LetzteAenderung"))
+
+
+async def test_the_schedule_is_read_after_a_restart(hass: HomeAssistant, device, monkeypatch) -> None:
+    """The first start reads it at once; a restart starts without it, and nothing is told or saved from the reading without it."""
+    entry = await setup(hass)
+    level = eid(hass, "sensor", "Zeitprogramm0")
+    before, c = hass.states.get(level).state, entry.runtime_data
+    count = len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id))
+    c.settings_backup.snapshots.clear()  # the weekly copy is due
+    await c.settings_backup._store.async_save({"snapshots": []})
+    seen, late, real = async_capture_events(hass, A.EVENT_ACTIVITY), [], type(entry).async_create_background_task
+
+    def background(self, h, coro, name, *args):
+        return late.append(coro) if name == "proxon_control weekly schedule" else real(self, h, coro, name, *args)
+
+    monkeypatch.setattr(type(entry), "async_create_background_task", background)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    c = entry.runtime_data
+    [reading] = late
+    assert not c._schedule and c.data["EinstellungenNachAusfall"] == 0.0 and not c.settings_backup.snapshots
+    assert hass.states.get(level).state == "unavailable" and c.data["SollWassertemperatur"]
+    await reading
+    await hass.async_block_till_done()
+    assert hass.states.get(level).state == before and c.settings_backup.snapshots[-1]["schedule"]
+    assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == count and not seen
+    await c.async_refresh()  # they are added only once
+    await hass.async_block_till_done()

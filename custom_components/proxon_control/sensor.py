@@ -61,7 +61,7 @@ from .comfort import (
 )
 from .const import CONF_FIXED_PRICE, CONF_PRICE_SENSOR, PPM
 from .energy import BLOCKED, HEATING_PRICE, HEATING_SOLAR, NO_SOURCE, OFF, PAUSED, STARTING, WAITING
-from .entity import ProxonEnergyEntity, ProxonEntity, room_device, watch_new_rooms
+from .entity import ProxonEnergyEntity, ProxonEntity, add_with_schedule, room_device, watch_new_rooms
 from .registers import (
     HOUR_COUNTERS,
     OPERATION_KEYS,
@@ -438,8 +438,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
     # every room's heating element: not released / ready / heating
     entities += [ProxonHeatingElement(coordinator, i) for i in range(ROOM_COUNT) if room_connected(data, i) and element_state(data, i) is not None]
     # weekly ventilation schedule: one sensor per day, and the unit's clock (the schedule follows it)
-    if read_day(data, 0) is not None:
-        entities += [ProxonScheduleDay(coordinator, day) for day in range(7)]
+    add_with_schedule(entry, coordinator, async_add_entities, lambda: [ProxonScheduleDay(coordinator, day) for day in range(7)])
     if unit_clock(data) is not None:
         entities.append(ProxonClock(coordinator))
     if coordinator.energy.supported:

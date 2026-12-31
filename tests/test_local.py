@@ -374,6 +374,28 @@ def test_of_two_units_the_own_one_is_used(unit: FakeUnit, stored_cert, neighbour
     assert neighbours.tried == [OTHER, OWN, OWN, OWN]
 
 
+def test_after_a_restart_the_last_address_is_tried_first(unit: FakeUnit, stored_cert, neighbours) -> None:
+    """No search (it always takes 3 seconds) while the unit still answers where it was."""
+    A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port).read()
+    neighbours.tried.clear()
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    with patch.object(L, "discover", side_effect=AssertionError("searched")):
+        api.read()
+    assert api.host == OWN and neighbours.tried == [OWN]
+
+
+@pytest.mark.parametrize("last", ["127.0.0.2", OTHER])
+def test_after_a_restart_the_unit_has_a_new_address(unit: FakeUnit, stored_cert, neighbours, last) -> None:
+    """Nobody at the last address any more, or another unit that refuses: it is searched for, and the new address kept."""
+    C.ensure(str(stored_cert), DEVICE_ID, "secret")
+    C.set_accepted(str(stored_cert), DEVICE_ID, last)
+    api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
+    with patch.object(L, "CONNECT_TIMEOUT", 0.1):
+        api.read()
+    assert api.host == OWN and C.home(str(stored_cert), DEVICE_ID) == OWN
+    assert neighbours.tried == ([OTHER, OWN] if last == OTHER else [last, OTHER, OWN])  # the one that refused isn't asked twice
+
+
 def test_the_own_units_address_now_belongs_to_the_other(unit: FakeUnit, stored_cert, neighbours) -> None:
     api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
     api.host = OTHER
@@ -386,11 +408,11 @@ def test_another_unit_costs_no_certificate(unit: FakeUnit, stored_cert, neighbou
     api = A.LocalApi(DEVICE_ID, "secret", str(stored_cert), None, unit.port)
     api.read()
     _old(stored_cert)
-    neighbours.found, api.host = [OTHER], None
+    neighbours.found, api.host, unit.silent = [OTHER], None, True
     with pytest.raises(A.RefusedError, match=f"zuletzt unter {OWN}"):
         api.read()
     assert C.load(str(stored_cert), DEVICE_ID) == CERT
-    neighbours.found = [OTHER, OWN]
+    neighbours.found, unit.silent = [OTHER, OWN], False
     api.read()
 
 

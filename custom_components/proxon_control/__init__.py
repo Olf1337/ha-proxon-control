@@ -181,6 +181,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     coordinator.milestones = Milestones(hass, coordinator, entry)
     await coordinator.milestones.async_load()
     coordinator.backup = AutoBackup(hass, coordinator, entry.entry_id)
+    # a restart: the schedule's entities are known already, their values may follow a moment later
+    coordinator.schedule_later = later = getattr(coordinator.api, "SCHEDULE_LATER", False) is True and er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{entry.unique_id or entry.entry_id}_Zeitprogramm0") is not None
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     # notices under Settings -> Repairs (filter change soon, fault of the unit)
@@ -230,6 +233,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     entry.async_on_unload(async_setup_assist(hass, entry))
     # the "Proxon" page in the sidebar (our own interface)
     await async_register_panel(hass, entry)
+    if later:
+        entry.async_create_background_task(hass, coordinator.async_refresh(), "proxon_control weekly schedule")
     return True
 
 

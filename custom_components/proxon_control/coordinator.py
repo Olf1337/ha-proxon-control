@@ -134,6 +134,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._rooms_logged = False
         self._schedule: dict[str, float] = {}
         self._schedule_read_at: float | None = None
+        self.schedule_later = False  # the first reading leaves the weekly schedule out, a second one right after the start brings it
         # the last write the unit didn't take (shown by the sensor "Last write error")
         self.last_write_error: dict | None = None
         self.write_errors = 0
@@ -467,9 +468,10 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         since = self._writes
+        later, self.schedule_later = self.schedule_later, False
         try:
             data: dict[str, Any] = await self.hass.async_add_executor_job(self.api.read)
-            if self._schedule_read_at is None or time.monotonic() - self._schedule_read_at >= SCHEDULE_SECONDS:
+            if not later and (self._schedule_read_at is None or time.monotonic() - self._schedule_read_at >= SCHEDULE_SECONDS):
                 try:
                     self._schedule.update(await self.hass.async_add_executor_job(self.api.read_schedule))
                     self._schedule_read_at = time.monotonic()
@@ -527,9 +529,11 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # the unit's settings once a week by themselves - not while holiday or party mode or a savings test have changed them
             backup = getattr(self, "settings_backup", None)
             holiday, party, trial = getattr(self, "holiday", None), getattr(self, "party", None), getattr(self, "trial", None)
-            if backup is not None and not (trial is not None and trial.holds) and not (holiday is not None and holiday.active) and not (party is not None and party.active):
+            if backup is not None and not later and not (trial is not None and trial.holds) and not (holiday is not None and holiday.active) and not (party is not None and party.active):
                 backup.maybe_auto(data, rooms, dt_util.utcnow())
-            if backup is not None:
+            if later:  # compared with the settings from before a break only once the schedule is there too
+                data["EinstellungenNachAusfall"] = 1.0 if self.outage.found else 0.0
+            elif backup is not None:
                 data.update(self._outage(data, rooms, interval))
             data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
             faulty = fault_open(self.fault_log.events)
