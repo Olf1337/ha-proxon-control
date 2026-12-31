@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.2b0 (beta):**
 - Cards "Ventilation unit" and "Hot water": what opens a window (Ventilation, Heat pump, T300) is a link with a symbol and an arrow; only what switches something is a button, always with its switch, on a phone too
 - Control desk: likewise arrows on "T300" and "History", switches on "Boost ventilation" and "Immersion heater"
 - Simple view (rooms, hot water and fan level only): can now be switched on in Settings under Look as well (switch at the top), by every user
@@ -477,7 +477,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.2b0 (Beta)
 
 - Karten „Lüftungsanlage“ und „Warmwasser“: Was ein Fenster öffnet (Lüftung, Wärmepumpe, T300), ist ein Link mit Symbol und Pfeil; nur was schaltet, ist eine Taste, immer mit Schalter, auch am Handy
 - Leitstand: ebenso Pfeile an „T300“ und „Verlauf“, Schalter an „Intensivlüftung“ und „Heizstab“
