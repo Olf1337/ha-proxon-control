@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.2b3 (beta):**
 - Settings, Connection: "Copy report" copies a short text for GitHub or the forum
   - Versions, connection, requests sent again, operating mode, faults, notices and what the health check finds
   - Without the Device ID, the login and the names of rooms; the text is shown too
@@ -502,7 +502,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.2b3 (Beta)
 - Einstellungen, Verbindung: „Bericht kopieren“ kopiert einen kurzen Text für GitHub oder das Forum
   - Versionen, Verbindung, wiederholte Anfragen, Betriebsart, Störungen, Hinweise und Auffälliges aus dem Gesundheitscheck
   - Ohne Geräte-ID, Zugangsdaten und Raumnamen; der Text wird auch angezeigt
