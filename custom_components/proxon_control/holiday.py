@@ -190,10 +190,13 @@ class HolidayMode:
         # read only: refused before anything is saved, so holiday mode isn't marked active without having written anything
         if self.coordinator.read_only:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="holiday_read_only")
+        if not self.active:  # they end first, with their own values put back: otherwise these would be the ones from after the holiday
+            await self.coordinator.quick.async_stop()
+            await self.coordinator.party.async_turn_off()
         async with self._lock:
             if self.active:
                 return
-            data = self.coordinator.data or {}
+            data = self.coordinator.usual(self.coordinator.data or {})
             keys = [k for k, _ in self._profile()] + [k for k in (HEAT_PUMP_KEY, HEATER_KEY) if k in data]
             # keep the values saved by an earlier attempt that failed half-way
             saved = self.saved or {k: data[k] for k in keys if isinstance(data.get(k), (int, float))}

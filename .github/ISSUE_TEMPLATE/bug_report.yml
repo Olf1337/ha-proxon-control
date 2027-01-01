@@ -42,6 +42,12 @@ body:
     validations:
       required: true
   - type: textarea
+    id: report
+    attributes:
+      label: Bericht / Report
+      description: Optional – Seite „Proxon“, Einstellungen, Verbindung, „Bericht kopieren“ (ab 2.5.0), dann hier einfügen. / Proxon page, Settings, Connection, "Copy report" (from 2.5.0 on), then paste it here.
+      render: text
+  - type: textarea
     id: logs
     attributes:
       label: Log-Auszug / Log excerpt

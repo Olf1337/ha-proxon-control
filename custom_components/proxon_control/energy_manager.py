@@ -35,6 +35,7 @@ HEATER_TARGET_KEY = "Soll-E-Heizstab-Temperatur"
 WATER_KEY = "WarmwasserIstTemperatur"
 UNIT_LEGIONELLA_KEY = "Legionellenfunktion"
 CHECK_EVERY = timedelta(minutes=1)
+RETRY = timedelta(minutes=5)  # after a write that failed
 
 
 class EnergyManager:
@@ -51,6 +52,7 @@ class EnergyManager:
         self._listeners: list[CALLBACK_TYPE] = []
         self._entity_updates: list[CALLBACK_TYPE] = []
         self._pending = False
+        self._again_at: datetime | None = None  # a write failed: not tried again before
         self.legionella = LegionellaFeature(self)
 
     # ---- setup ----
@@ -177,7 +179,7 @@ class EnergyManager:
         if not self.hass.is_running:  # starting up, shutting down or stopped
             return
         # one check at a time: while one runs (e.g. waiting for the slow hot-water module), further ones are left out
-        if self._lock.locked() or self._pending:
+        if self._lock.locked() or self._pending or (self._again_at is not None and dt_util.utcnow() < self._again_at):
             return
         self._pending = True
         self.entry.async_create_background_task(self.hass, self._background_evaluate(), "proxon hot water energy manager")
@@ -194,6 +196,13 @@ class EnergyManager:
             return
         async with self._lock:
             now = now or dt_util.now()
+            self._again_at = None
+            if not self.coordinator.last_update_success:  # no answer: what is going on stays as it is until the unit is back
+                self.state.want_since = self.state.bad_since = self.legionella.state.want_since = None
+                self.status = E.BLOCKED if self.settings.solar_on or self.settings.price_on else E.OFF
+                self.legionella.status = L.BLOCKED if self.legionella.state.on or self.legionella.state.plan_on else L.OFF
+                self._notify()
+                return
             held = self.coordinator.held  # all automatic functions held (pause.py): decided as if they were switched off
             settings = replace(self.settings, solar_on=False, price_on=False) if held else self.settings
             d = E.decide(now, settings, self.state, self._surplus(), self._price(), self._unit_ok())
@@ -204,10 +213,12 @@ class EnergyManager:
                 elif d.action == "stop":
                     await self._stop(now)
             except HomeAssistantError as err:
+                self._again_at = dt_util.utcnow() + RETRY
                 _LOGGER.warning("Hot-water energy manager: %s", err)
             try:
                 await self.legionella.async_evaluate(now)
             except HomeAssistantError as err:
+                self._again_at = dt_util.utcnow() + RETRY
                 _LOGGER.warning("Legionella protection: %s", err)
             self._notify()
 
@@ -225,13 +236,14 @@ class EnergyManager:
     async def _stop(self, now: datetime) -> None:
         saved = self.state.saved_target
         data = self.coordinator.data or {}
-        E.stopped(self.state, now)
-        await self._save()
-        # write the old target back only if nobody changed the target in the meantime
+        # write the old target back only if nobody changed the target in the meantime; a write that fails raises: it goes on
+        # as heating then and is tried again
         current = data.get(TARGET_KEY)
         if saved is not None and isinstance(current, (int, float)) and abs(current - self.settings.store_temp) < 0.05:
             _LOGGER.info("Hot water: back to %s °C", saved)
             await self.coordinator.async_write(TARGET_KEY, saved)
+        E.stopped(self.state, now)
+        await self._save()
 
 
 class LegionellaFeature:
@@ -298,6 +310,8 @@ class LegionellaFeature:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="legionella_needs_sensor")
         data, now = m.coordinator.data or {}, dt_util.now()
         was_any, any_now = st.on or st.plan_on, want_on or want_plan
+        if was_any and not any_now and st.unit_function_was_on and UNIT_LEGIONELLA_KEY in data:
+            await m.coordinator.async_write(UNIT_LEGIONELLA_KEY, 1)  # first: when that fails, this stays on, not both off
         if want_on and not st.on:
             st.reference = now
         if want_plan and not st.plan_on:
@@ -310,10 +324,8 @@ class LegionellaFeature:
                 _LOGGER.info("Legionella protection on: the unit's own legionella function off")
                 await m.coordinator.async_write(UNIT_LEGIONELLA_KEY, 0)
         elif was_any and not any_now:
-            was_on, st.unit_function_was_on = st.unit_function_was_on, False
+            st.unit_function_was_on = False
             await m._save()
-            if was_on and UNIT_LEGIONELLA_KEY in data:
-                await m.coordinator.async_write(UNIT_LEGIONELLA_KEY, 1)
         else:
             await m._save()
         await m.async_evaluate()
@@ -400,12 +412,12 @@ class LegionellaFeature:
     async def _stop(self, now: datetime, reached: bool) -> None:
         m = self._manager
         saved_target, saved_on = self.state.saved_heater_target, self.state.saved_heater_on
-        L.stopped(self.state, now, reached)
-        await m._save()
-        _LOGGER.info("Legionella protection: %s", "done" if reached else "stopped")
         target = self._num(HEATER_TARGET_KEY)
         # put back only what nobody changed in the meantime
         if saved_target is not None and saved_target < L.TEMP and target is not None and abs(target - L.TEMP) < 0.05:
             await m.coordinator.async_write(HEATER_TARGET_KEY, saved_target)
         if not saved_on and not self.boost_running:
             await m.coordinator.async_write(HEATER_KEY, 0)
+        L.stopped(self.state, now, reached)  # only now: a write that failed is tried again
+        await m._save()
+        _LOGGER.info("Legionella protection: %s", "done" if reached else "stopped")

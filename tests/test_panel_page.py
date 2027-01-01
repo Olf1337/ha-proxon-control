@@ -447,10 +447,18 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert t3["link"][0][1:3] == [True, 0] and t3["link"][1][:3] == ["12 von 5.700, gut", True, 0], f"{width}: requests sent again {t3['link']}"
         assert t3["link"][2][:3] == ["120 von 5.700, erhöht", False, 0] and t3["link"][3][:3] == ["900 von 5.700, zu viele", False, 3], f"{width}: requests sent again {t3['link']}"
         assert t3["linkOff"] == ["ausgeschaltet", True, False, True], f"{width}: sending again switched off {t3['linkOff']}"
+        rv = r["checked"]
+        assert rv["room"] == [rv["room0"] + .5, rv["room0"]] and rv["roomSame"] == [], f"{width}: a room up and quickly back {rv}"
+        assert len(rv["water"]) == 2 and rv["water"][1] == rv["water0"] != rv["water"][0], f"{width}: hot water up and quickly back {rv}"
+        assert rv["level"] == [rv["lv"][1], rv["lv"][0]], f"{width}: a level and quickly back {rv}"
+        assert rv["rod"] == [["turn_on", "turn_off"], False], f"{width}: the heating rod's undo at once {rv}"
+        assert isinstance(rv["noCharge"], list) and not rv["noCharge"][1], f"{width}: the page without the tank's charge {rv}"
+        assert rv["zone"] == "2026-11-30T10:00:00.000Z" and rv["again"] == [1, 2, True], f"{width}: statistics {rv}"
         rp = t3["report"]
         for line in ("Proxon Control 9.9.9, Home Assistant 2026.12.3", "Wiederholte Anfragen (24 h): 12 von 5.700, gut", "Störungen: fault_2 0x0010",
-                     "Letzte Störung: 2026-12-30 08:15 fault_2 0x0010", "Hinweise:", "Gesundheitscheck:"):
+                     f"{rp['when']}, 24 min, Anlage, Code 0:49 0x0004", "Hinweise:", "Gesundheitscheck:"):
             assert line in rp["text"], f"{width}: report without {line}: {rp['text']}"
+        assert rp["text"].count("Letzte Störung: 30. Dez. 2026") == 1 and "0:50" not in rp["text"], f"{width}: last fault in the report {rp['text']}"
         assert "Verbindung: " in rp["text"] and rp["text"].count("Raum ") >= 2, f"{width}: report {rp['text']}"
         assert rp["n"] and rp["names"] == [] and "Haus Muster" not in rp["text"], f"{width}: names in the report {rp}"
         assert rp["before"] and rp["shown"] and rp["old"] and rp["left"] == 0 and rp["wide"], f"{width}: report {rp}"

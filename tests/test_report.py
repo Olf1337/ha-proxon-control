@@ -92,6 +92,7 @@ async def test_report_options(hass: HomeAssistant, device) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 10, "report_notify": "notify.persistent_notification"})
     assert entry.options == {"scan_interval": 10}
+    await hass.async_block_till_done(wait_background_tasks=True)  # the integration loads again
 
 
 @pytest.mark.parametrize("target", ["persistent_notification", "notify.persistent_notification"])

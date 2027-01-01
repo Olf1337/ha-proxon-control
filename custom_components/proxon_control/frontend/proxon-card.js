@@ -214,7 +214,7 @@ class ProxonCard extends HTMLElement {
     this._hass.callService("select", "select_option", { entity_id: this._id("Betriebsart"), option: o }).catch(() => { this._wantMode = null; this._render(); });
   }
   _level(n) {
-    if (n === this._num("Luefterstufe")) return;
+    if (n === (this._pending ? this._pending.n : this._num("Luefterstufe"))) return;  // a quick change back counts
     this._pending = { n, at: Date.now() }; this._render();
     this._hass.callService("number", "set_value", { entity_id: this._id("Luefterstufe"), value: n }).catch(() => { this._pending = null; this._render(); });
   }

@@ -96,7 +96,7 @@ const TEXT = {
         flow: ["Energiefluss", "Wohin der Strom geht und wie viel Wärme daraus wird, mit dem, was die Wärmerückgewinnung gratis zurückholt. Heute, Woche oder Monat."],
         changes: ["Änderungen im Rückblick", "Wer wann was an der Anlage verstellt hat: Home Assistant oder jemand am Raumpanel, am Bedienteil oder in der App. Eine Änderung von außen lässt sich mit einem Tipp zurückstellen."],
         rpcopy: ["Raumplan übertragen", "Den Wochenplan eines Raums mit einem Tipp für andere Räume übernehmen."],
-        quick: ["Schnellaktionen", "Eigene Knöpfe, z. B. „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Unter Einstellungen → Schnellaktionen anlegen."],
+        quick: ["Schnellaktionen", "Eigene Knöpfe, z. B. „Kochen“: setzen ein paar Werte und stellen sie nach der Zeit von selbst zurück. Anlegen in den Einstellungen unter Schnellaktionen."],
         snap: ["Einstellungen sichern", "Raum-Sollwerte, Wochenplan, Warmwasser und mehr, jede Woche von selbst gesichert. Nach einem Service-Besuch mit einem Tipp zurückholen."],
         fx: ["Wirkung einer Änderung", "Eine Woche nach einer Änderung steht darunter, wie viel Strom am Tag danach gebraucht wurde, im Vergleich zur Woche davor, mit dem Wetter."],
         fwlog: ["Filterwechsel", "Jeder Filterwechsel mit Datum und Laufzeit, dazu wie oft im Schnitt gewechselt wird."],
@@ -281,13 +281,13 @@ const TEXT = {
       DuschDurchfluss: "Wie viel Wasser der Duschkopf gibt: ein Sparduschkopf etwa 6 l/min, ein normaler 8, eine Regendusche 10–12.",
       PreisSchwelle: "Heizt bis zur Temperatur, die bei „Warmwasser mit PV-Überschuss“ unter „Speichern bis“ steht.",
       GlobalKuehlungFreigabe: "Die Wärmepumpe kühlt nur im ECO-Komfort- und im Sommerbetrieb; in den anderen Betriebsarten bleibt die Freigabe ohne Wirkung.",
-      AnfragenWiederholen: "Kommt im Heimnetz keine Antwort, fragt die Integration noch einmal. Aus heißt: Geht eine Antwort verloren, fällt diese Abfrage aus oder läuft über den Proxon-Server, und es wird nichts gezählt.",
+      AnfragenWiederholen: "Kommt im Heimnetz keine Antwort, fragt die Integration noch einmal. Aus heißt: Geht eine Antwort verloren, fällt diese Abfrage aus. Ist der Proxon-Server als Ersatz eingerichtet, läuft danach alles 10 Minuten lang über ihn. Gezählt wird solange nichts.",
       FensterHeizsperre: "Fällt die Temperatur in einem Raum schnell (ca. 1 K in 10 Minuten), gilt das Fenster als offen: das Wärmeelement des Raums wird gesperrt und danach wieder freigegeben. Ohne Fensterkontakt. Erkannt am Bedienteil des Raums.",
       HeizenSperren: "Wie die globale Heizfreigabe der Anlage: Solange es an ist, heizt kein Raum elektrisch. Wer am Bedienteil die Freigabe einschaltet, dem schaltet die Integration sie binnen einer Minute wieder aus. Beim Ausschalten werden die Freigaben von vorher wiederhergestellt.",
       PVKuehlSchwelle: "Gibt die Kühlung frei, solange so viel PV-Überschuss da ist und es innen (Abluft) wärmer als gewünscht ist; mindestens 20 Minuten, nach 10 Minuten ohne Überschuss wieder aus. Eine von Hand gesetzte Freigabe bleibt unberührt. Braucht den Überschuss-Sensor unter Konfigurieren.",
     },
     copyWeekdays: "Montag → Dienstag bis Freitag", copyAll: "Montag → alle Tage", span: "{a} bis {b}", sure: "Wirklich? Nochmal tippen", empty: "keine Phase",
-    failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} – {b}", onUntil: "An bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
+    failed: "Das hat nicht geklappt ({a}).", yes: "An", no: "Aus", noPlan: "Kein Plan", planned: "Geplant: {a} bis {b}", onUntil: "An bis {d}", nOn: "{a} von {b} an", sections: "Bereiche",
     s: {
       auto: "Automatiken", quick: "Schnellaktionen", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", legcheck: "Legionellen-Prüfung", LegionellenPruefung: "Prüfen und melden", cooling: "Sommer-Nachtkühlung",
@@ -416,7 +416,7 @@ const TEXT = {
         flow: ["Energy flow", "Where the power goes and how much heat it becomes, with what the heat recovery takes back for free. Today, week or month."],
         changes: ["Changes in the review", "Who changed what at the unit, and when: Home Assistant or somebody at a room panel, the control panel or in the app. A change from outside can be put back with one tap."],
         rpcopy: ["Copy a room plan", "Use one room's weekly plan for other rooms with one tap."],
-        quick: ["Quick actions", "Buttons of your own, e.g. “Cooking”: they set a few values and put them back after their time. Set them up under Settings → Quick actions."],
+        quick: ["Quick actions", "Buttons of your own, e.g. “Cooking”: they set a few values and put them back after their time. Set them up in the settings under Quick actions."],
         snap: ["Save settings", "Room targets, weekly schedule, hot water and more, saved by itself every week. Put back with one tap after a service visit."],
         fx: ["Effect of a change", "A week after a change it shows how much power a day was used afterwards, against the week before, with the weather."],
         fwlog: ["Filter changes", "Every filter change with date and running time, and how often they are changed on average."],
@@ -600,13 +600,13 @@ const TEXT = {
       DuschDurchfluss: "How much water the shower head gives - a saving head about 6 l/min, an ordinary one 8, a rain shower 10–12.",
       PreisSchwelle: "Heats up to the temperature set as “Store up to” under “Hot water with solar surplus”.",
       GlobalKuehlungFreigabe: "The heat pump cools only in ECO comfort and summer; in the other modes the release has no effect.",
-      AnfragenWiederholen: "When no answer comes in the home network, the integration asks once more. Off means: when an answer gets lost, that reading fails or goes over the Proxon server, and nothing is counted.",
+      AnfragenWiederholen: "When no answer comes in the home network, the integration asks once more. Off means: when an answer gets lost, that reading fails. If the Proxon server is set up as the fallback, everything then goes over it for 10 minutes. Nothing is counted meanwhile.",
       FensterHeizsperre: "When a room cools down fast (about 1 K in 10 minutes) its window counts as open: the room's heating panel is locked and released again afterwards. No window contact needed - seen at the room's panel.",
       HeizenSperren: "Like the unit's global heating release: while on, no room heats electrically - a release switched on at a room panel is switched off again within a minute. Switching it off restores the releases from before.",
       PVKuehlSchwelle: "Releases the cooling while there is this much solar surplus and it is warmer inside (extract air) than wished; at least 20 minutes, off again after 10 minutes without surplus. A release set by hand is left alone. Needs the surplus sensor under Configure.",
     },
     copyWeekdays: "Monday → Tuesday to Friday", copyAll: "Monday → every day", span: "{a} to {b}", sure: "Sure? Tap again", empty: "no phase",
-    failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} – {b}", onUntil: "On until {d}", nOn: "{a} of {b} on", sections: "Sections",
+    failed: "That did not work ({a}).", yes: "On", no: "Off", noPlan: "No plan", planned: "Planned: {a} to {b}", onUntil: "On until {d}", nOn: "{a} of {b} on", sections: "Sections",
     s: {
       auto: "Automations", quick: "Quick actions", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", legcheck: "Legionella check", LegionellenPruefung: "Check and tell", cooling: "Summer night cooling",
@@ -932,7 +932,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-box { transition: none; } }
 .sv-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sv-u { color: var(--fg-2); font-weight: 600; }
 .sv-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; } .sv-row[hidden] { display: none; }
-.sv-row output { min-width: 58px; text-align: center; font-weight: 650; } .sv-w { color: var(--fg-2); }
+.sv-row output { min-width: 58px; text-align: center; font-weight: 650; }
 .sv-one .stepper button { width: 34px; height: 34px; } .sv-one .hint { margin: 2px 0 0; font-size: var(--fs-xs); }
 .rp-copy { justify-self: start; margin: 6px 0 2px; font-size: var(--fs-xs); } :host .rp-copy:hover { color: var(--accent); }
 .rp-pick { display: grid; gap: 8px; padding: 10px 0 6px; } .rp-to { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1001,7 +1001,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .snap-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; }
 .snap { border-top: 1px solid var(--line); } .snap:first-child { border-top: 0; }
 .snap-row { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; text-align: left; padding: 10px 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
-.snap-row small { color: var(--fg-2); font-size: var(--fs-xs); } .snap-n { font-size: var(--fs-xs); color: var(--warm); font-weight: 600; } .snap-n.same { color: var(--fg-2); font-weight: 400; }
+.snap-row small { color: var(--fg-2); font-size: var(--fs-xs); } .snap-n { font-size: var(--fs-xs); color: var(--warm-ink); font-weight: 600; } .snap-n.same { color: var(--fg-2); font-weight: 400; }
 @media (hover: hover) { :host .snap-row:hover, :host .snap-row:hover .snap-n { color: var(--accent); } }
 .snap-ch { margin: 0 0 6px; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-s); }
 .snap-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 2px 0 10px; }
@@ -1112,9 +1112,9 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .yr-track::-webkit-scrollbar { display: none; }
 .yr-slide { margin: 0; scroll-snap-align: center; }
 .yr-slide svg { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 10px 30px var(--shade-18); }
-.yr-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 12px 0 4px; }
-.yr-dots { display: flex; gap: 2px; }
-.yr-dots button { width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.yr-bar { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 8px; margin: 12px 0 4px; }
+.yr-dots { display: flex; gap: 2px; min-width: 0; }
+.yr-dots button { flex: 0 1 auto; min-width: 0; width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .yr-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fg-3); opacity: .45; transition: opacity .15s, transform .15s, background .15s; }
 .yr-dots button[aria-current="true"]::before { opacity: 1; background: var(--fg); transform: scale(1.25); }
 .yr-dots button:hover::before { background: var(--accent); opacity: 1; }
@@ -1125,7 +1125,8 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 :host .yr-pdf { justify-self: start; }
 :host .yr-pdf:hover { color: var(--accent); border-color: var(--accent); }
 .yr-pdf svg, .yr-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.yr-navs { display: flex; align-items: center; gap: 12px; }
+.yr-navs { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; } .yr-navs .yr-nav { flex: none; }
+@media (max-width: 400px) { .yr-navs { gap: 4px; } }
 .nw-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
 .nw-list li { display: grid; grid-template-columns: 10px 1fr; gap: 2px 12px; }
 .nw-list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 7px; grid-row: span 2; }
@@ -1318,6 +1319,8 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 .day > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day span:last-child { margin-left: auto; color: var(--fg-2); font-size: var(--fs-s); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .day::after { content: "›"; color: var(--fg-3); font-size: var(--fs-l); margin-left: 4px; }
+/* the list of all values: a long name wraps, a value is never cut off */
+.day.val > span { white-space: normal; overflow: visible; } .day.val > span:first-child { flex: 0 1 auto; } .day.val > span:last-child { flex: 0 0 auto; max-width: 50%; }
 .textbtn { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 14px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 .textbtn.warn { color: var(--danger); }
 #report-copy { padding-bottom: 2px; } #report-copy + .hint { margin-top: 0; }
@@ -1412,7 +1415,6 @@ svg.diagram { display: block; width: 100%; max-width: 980px; margin: 6px auto 0;
 .offline svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .filters rect { fill: var(--surface-solid); stroke: var(--fg-3); stroke-width: 1.2; }
 .filters path { stroke: var(--fg-3); stroke-width: 1.2; opacity: .7; fill: none; }
-.hp-state { font-weight: 600; fill: var(--fg-2); }
 .f-cls { font: 600 11px var(--font); fill: var(--fg-2); }
 .filters .due { fill: var(--warm); font-weight: 700; }
 .filters.soon rect { fill: var(--warm); stroke: var(--surface-solid); } .filters.soon path { stroke: var(--on-accent); } .filters.soon .f-cls { fill: var(--warm); }
@@ -1501,8 +1503,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 #ch-hp .chev { position: absolute; right: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--fg-3); transition: color .2s ease; }
 @media (hover: hover) { .unit-chips #ch-hp:hover .chev { color: var(--accent); } }
 @media (hover: hover) { .unit-chips .chip[data-k]:hover b, .unit-chips #ch-hp:hover b { color: var(--accent); } }
-.t-name { font: 600 12px var(--font); letter-spacing: 0; text-transform: none; fill: var(--fg-2); }
-.t-val { font: 700 30px var(--font-display); letter-spacing: -.03em; fill: var(--fg); }
 .t-small { font: 500 12px var(--font); fill: var(--fg-3); }
 .box { fill: var(--surface-solid); stroke: var(--line); stroke-width: 1.5; }
 .hx { fill: none; stroke: var(--fg-3); stroke-width: 1.2; opacity: .55; }
@@ -1576,11 +1576,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .fchip.run .ft { color: var(--fg); }
 .live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tint); animation: live 1.8s ease-out infinite; }
 @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tint) 55%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
-.fn-icon { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
-.fn-icon svg { width: 20px; height: 20px; }
-.fn-text { flex: 1; min-width: 0; }
-.fn-title { font-weight: 600; font-size: var(--fs-s); }
-.fn-detail { font-size: var(--fs-xs); color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #floors { display: grid; gap: 20px; }
 .floor-acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 6px; }
 .allel { display: inline-flex; align-items: center; gap: 6px; }
@@ -1615,8 +1610,6 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
   :host(:not([editing])) .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp, :host(:not([editing])) .room.tap:hover:not(:has(.rs-btn:hover)) .room-temp small { color: var(--accent); }
   :host .rs-btn:not(:disabled):hover, :host .stepper button:not(:disabled):hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--glass-strong)); }
 }
-.room-target { position: relative; margin-top: 4px; font-size: var(--fs-s); color: var(--fg-2); min-height: 1.3em; white-space: nowrap; }
-.room-target b { color: var(--fg); font-weight: 600; }
 .saved { position: absolute; right: 0; top: 0; color: var(--fine); font-weight: 600; opacity: 0; transition: opacity 200ms ease; }
 .saved.show { opacity: 1; }
 .elem { width: 20px; height: 20px; flex: none; }
@@ -1651,7 +1644,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hpg .v { display: block; font: 700 var(--fs-xl)/1.1 var(--font-display); font-variant-numeric: tabular-nums; margin-top: 2px; }
 .hpg .v small { font-size: var(--fs-xs); font-weight: 500; color: var(--fg-2); }
 .hpg .n { display: block; font-size: var(--fs-xs); font-weight: 600; margin-top: 4px; }
-.hpg .s { display: block; font-size: var(--fs-xs); color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hpg .s { display: block; font-size: var(--fs-xs); color: var(--fg-2); overflow-wrap: break-word; }
 .hpd { width: 100%; height: auto; display: block; margin-top: 4px; overflow: visible; }
 .hpd .bar { fill: var(--water-hot); opacity: .8; }
 .hpd .thaw { fill: var(--cold); }
@@ -2064,6 +2057,8 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 :host([desk]) .tabs button { border-radius: 0; font: 600 var(--fs-xs) var(--mono); padding: 9px 14px; }
 @media (max-width: 600px) { :host([desk]) .tabs { background: var(--dk-panel); box-shadow: var(--sheet-shadow); overflow: hidden; }
   :host([desk]) .tabs button:focus-visible { outline-offset: -3px; } }  /* the bar lies over the page; it cuts off what stands out, so the focus ring is inside */
+@media (max-width: 430px) { :host([desk]) .tabs button { padding-inline: 8px; min-width: 0; } }  /* the wide letters: the last tab stays whole */
+@media (max-width: 350px) { :host([desk]) .tabs button { padding-inline: 4px; letter-spacing: -.03em; } }
 :host([desk]) .tabs button[aria-selected="true"] { background: var(--dk-ink); color: var(--dk-bg); box-shadow: none; }
 :host([desk]) .card, :host([desk]) .chip, :host([desk]) .fchip, :host([desk]) .toast, :host([desk]) .sheet { background: var(--dk-panel) !important;
   box-shadow: none; border: 1px solid var(--dk-rule) !important; border-radius: 6px !important; }
@@ -2359,7 +2354,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 /* phones: the whole table of months fits (the defrosts' energy only where there is room), and no label is cut off */
 @media (max-width: 600px) {
   #e-mon .e-tbl th, #e-mon .e-tbl td { padding-inline: 5px 0; } #e-mon .e-tbl th { vertical-align: top; } #e-mon .e-tbl th:first-child, #e-mon .e-tbl td:first-child { padding-left: 0; } #e-mon .wide { display: none; } #e-mon .nar { display: block; }
-  .unit-chips .chip { padding-inline: 12px; } .unit-chips .cl { letter-spacing: -.01em; }
+  .unit-chips .chip { padding-inline: 12px; } .unit-chips .cl { letter-spacing: -.01em; } :host([tiles]) .unit-chips .cl { letter-spacing: -.035em; }
   .unit-chips #ch-hp { padding-right: 28px; } .unit-chips #ch-hp .chev { right: 6px; } .unit-chips .hp-comp { white-space: nowrap; letter-spacing: -.02em; }
 }
 @media (max-width: 374px) { #e-mon .e-tbl th, #e-mon .e-tbl td { padding-left: 4px; letter-spacing: -.01em; } .unit-chips .chip { padding-inline: 10px; } .unit-chips .cl { letter-spacing: -.035em; overflow: visible; } .hp-ice-row { gap: 4px; letter-spacing: -.03em; white-space: nowrap; } }
@@ -2372,7 +2367,7 @@ svg.diagram .dg-ice-t { fill: var(--cold); font-weight: 600; cursor: pointer; }
 .hps-more .hps-h:first-of-type { margin-top: 6px; }
 @media (hover: hover) { .hps-more summary:hover span { color: var(--accent); } }
 @media (prefers-reduced-motion: reduce) { .hps-more summary::after { transition: none; } }
-@media (min-width: 521px) { .hpg .v { font-size: var(--fs-l); } .hpg .s { white-space: normal; } .hpg button { align-self: stretch; align-content: start; display: grid; justify-items: center; } }
+@media (min-width: 521px) { .hpg .v { font-size: var(--fs-l); } .hpg button { align-self: stretch; align-content: start; display: grid; justify-items: center; } }
 /* the forecast: on a phone "COP" once above its row, not in each of the seven columns */
 .ol-days { grid-template-rows: repeat(7, auto); row-gap: 0; } .ol-day { grid-row: 1 / -1; grid-template-rows: subgrid; } .ol-day > * { margin-top: 3px; }
 .ol-day:nth-child(1) { grid-column: 1; } .ol-day:nth-child(2) { grid-column: 2; } .ol-day:nth-child(3) { grid-column: 3; } .ol-day:nth-child(4) { grid-column: 4; } .ol-day:nth-child(5) { grid-column: 5; } .ol-day:nth-child(6) { grid-column: 6; } .ol-day:nth-child(7) { grid-column: 7; }
@@ -2904,7 +2899,7 @@ class ProxonPanel extends HTMLElement {
     this.$("dk-boost").addEventListener("click", () => this._toggle("Intensivlueftung"));
     this.$("dk-rod").addEventListener("click", () => this._rodToggle());
     this.$("dk-levels").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-      const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
+      const n = +b.dataset.n; if (n === (this._dkLevel || {}).n || (!this._dkLevel && n === this.num("Luefterstufe"))) return;
       this._dkLevel = { n, at: Date.now() }; this._updateDesk();
       this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => { this._dkLevel = null; this._updateDesk(); });
     }));
@@ -3028,7 +3023,7 @@ class ProxonPanel extends HTMLElement {
       this._kTimer = setInterval(() => this._updateKiosk(), 15000);
     }
     this.$("simple-fan").querySelectorAll(".sf-lv button").forEach(b => b.addEventListener("click", () => {
-      const n = +b.dataset.n; if (n === this.num("Luefterstufe")) return;
+      const n = +b.dataset.n; if (n === (this._sfLevel || {}).n || (!this._sfLevel && n === this.num("Luefterstufe"))) return;
       this._sfLevel = { n, at: Date.now() }; this._updateSimple();
       this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => { this._sfLevel = null; this._updateSimple(); });
     }));
@@ -3373,7 +3368,7 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("v-airflow"), flowTx); setText(this.$("m-airflow"), flowTx);  // diagram, and the phone's air tiles
     const rs = this.num("DrehzahlZuluft"), re = this.num("DrehzahlAbluft");
     const rpm = v => v === null ? "–" : Math.round(v).toLocaleString(this._hass.language || undefined);
-    setText(this.$("rpm-s-t"), rs === null ? "–" : `${rpm(rs)} U/min`); setText(this.$("rpm-e-t"), re === null ? "–" : `${rpm(re)} U/min`);
+    setText(this.$("rpm-s-t"), rs === null ? "–" : `${rpm(rs)} ${t.dk.rpm}`); setText(this.$("rpm-e-t"), re === null ? "–" : `${rpm(re)} ${t.dk.rpm}`);
     this._rpm = rs || 0; this._rpmS = rs || 0; this._rpmE = re || 0;
     setText(this.$("by-v"), by ? t.bypassOn : t.bypassOff);
     // the filters as a chip: days left, coloured once a change is coming up
@@ -3422,15 +3417,15 @@ class ProxonPanel extends HTMLElement {
     const fDue = (this.$("filters").classList.contains("now") && t.filterDue) || (this.$("filters").classList.contains("soon") && t.filterSoon) || t.filterOk;
     setText(this.$("unit-sr"), fill(t.unitSay, {
       a: deg("T7Abluft"), z: deg("T1Zuluft"), r: deg("T3Frischluft"), o: deg("T4Fortluft"),
-      h: runs ? `${thaw ? t.hpDefrosts : cooling ? t.hpCools : t.hpHeats}, ${t.compressor} ${rpm(comp)} U/min` : t.hpIdle,
+      h: runs ? `${thaw ? t.hpDefrosts : cooling ? t.hpCools : t.hpHeats}, ${t.compressor} ${rpm(comp)} ${t.dk.rpm}` : t.hpIdle,
       b: `${t.bypass} ${by ? t.bypassOn : t.bypassOff}`, f: fDue }));
     const ld = this.num("KompressorLeistung");  // its load in %
-    setText(this.$("hp-c-v"), runs ? `${rpm(comp)} U/min${ld !== null && ld > 0 ? `${GAP}${this.fmt(ld, 0)} %` : ""}` : "");
+    setText(this.$("hp-c-v"), runs ? `${rpm(comp)} ${t.dk.rpm}${ld !== null && ld > 0 ? `${GAP}${this.fmt(ld, 0)} %` : ""}` : "");
     setHidden(this.$("ch-comp"), comp === null || !runs);  // off: the heat pump's tile says so
     const load = this.num("KompressorLeistung");  // its load in % of its power
     // on a phone the compressor's speed stands in the heat pump tile (no tile of its own: the row stays even)
-    setHidden(this.$("hp-crpm"), !runs || comp === null); setText(this.$("hp-crpm"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? `${GAP}${this.fmt(load, 0)}\u00a0%` : ""}` : "");
-    setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0U/min${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
+    setHidden(this.$("hp-crpm"), !runs || comp === null); setText(this.$("hp-crpm"), runs ? `${rpm(comp)}\u00a0${t.dk.rpm}${load !== null && load > 0 ? `${GAP}${this.fmt(load, 0)}\u00a0%` : ""}` : "");
+    setText(this.$("comp"), runs ? `${rpm(comp)}\u00a0${t.dk.rpm}${load !== null && load > 0 ? ` (${this.fmt(load, 0)}\u00a0%)` : ""}` : t.compOff);  // breaks only before the load
     const co2 = this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel");
     // CO₂ and humidity in one tile ("air quality"); with only one of them it is named after that one
     setHidden(this.$("air-wrap"), !co2 && hum === null); setHidden(this.$("co2-part"), !co2); setHidden(this.$("hum-part"), hum === null);
@@ -3479,7 +3474,8 @@ class ProxonPanel extends HTMLElement {
       const liters = typeof hl === "number" ? hl : ch === null ? null : Math.round(TANK_L * ch / 100 / 10) * 10;
       setHidden(this.$("w-liters-wrap"), liters === null); rollText(this.$("w-liters"), `≈ ${this.fmt(liters, 0)} l`);
       setText(this.$("w-liters-sub"), typeof hl === "number" ? t.litersHot : t.litersSub);
-      const level = ch !== null ? ch / 100 : w !== null && wt ? clamp((w - 20) / Math.max(1, wt - 20), 0, 1) : 0;
+      const goal = this.num("SollWassertemperatur");  // without the charge: how far the water is on its way to its target
+      const level = ch !== null ? ch / 100 : w !== null && goal ? clamp((w - 20) / Math.max(1, goal - 20), 0, 1) : 0;
       if (Math.abs((this._fill.target || 0) - level) > 0.001) this._fill.to(level, { damping: 1, response: 0.8 });
     }
     this._updateFunctions();
@@ -3550,7 +3546,7 @@ class ProxonPanel extends HTMLElement {
     // hot water
     const hasWater = !!this.st("WarmwasserIstTemperatur"); hide($("dk-water"), !hasWater);
     if (hasWater) {
-      const mid = this.num("WarmwasserIstTemperatur"), target = this.num(this._showerMode() ? "SollWassertemperatur" : "SollWassertemperatur");
+      const mid = this.num("WarmwasserIstTemperatur"), target = this.num("SollWassertemperatur");
       html($("dk-w-mid"), deg("WarmwasserIstTemperatur"));
       setAttr($("dk-w-fill"), "style", `transform: scaleY(${parseFloat(pos(mid, 10, 60)) / 100})`); setAttr($("dk-w-tgt"), "style", `transform: translateY(-${pos(target, 10, 60)})`);
       setText($("dk-w-bottom"), this.num("WarmwasserUntenTemperatur") === null ? "–" : `${this.fmt(this.num("WarmwasserUntenTemperatur"))} °C`);
@@ -3923,10 +3919,13 @@ class ProxonPanel extends HTMLElement {
     clearTimeout(timers.get(n));
     timers.set(n, setTimeout(() => {
       timers.delete(n);
-      const cur = this._room(n), p = this._pending.get(n);
-      if (!cur || !p) return;  // back where it was: nothing to send
-      this._pending.set(n, { v: p.v, at: Date.now() });
-      this.call("climate", "set_temperature", { entity_id: cur.entity, temperature: p.v }).then(() => done && done(), () => { this._pending.delete(n); this._update(); });
+      const c = this.st(`NBE${n}Thermostat`); if (!c) return;
+      const sent = this._roomSent || (this._roomSent = new Map()), last = sent.get(n);
+      const has = last && Date.now() - last.at < 8000 ? last.v : c.attributes.temperature;
+      if (Math.abs(v - has) < 0.01) return;  // back where it was: nothing to send
+      const mine = { v, at: Date.now() }; sent.set(n, mine); this._pending.set(n, { ...mine });
+      this.call("climate", "set_temperature", { entity_id: c.entity_id, temperature: v }).then(() => done && done(), () => {
+        if (sent.get(n) === mine) { sent.delete(n); this._pending.delete(n); } this._update(); });
     }, 600));
   }
 
@@ -4163,10 +4162,14 @@ class ProxonPanel extends HTMLElement {
   // finished days of it change only then), a failed query is tried again after half a minute.
   _eFetch(tag, start, end, gran) {
     const old = this._eStats[tag];
-    if (old && !(old.failed && Date.now() > old.retryAt)) return old.done ? old : null;
-    const entry = this._eStats[tag] = { done: false, failed: false, rows: {} };
+    // a running month or year: again after an hour, for a page that stays open for days; the old values stay until then
+    const again = old && old.done && !old.failed && end > new Date() && Date.now() - old.at > 3600000;
+    if (old && !again && !(old.failed && Date.now() > old.retryAt)) return old.done ? old : null;
+    const entry = again ? old : this._eStats[tag] = { done: false, failed: false, rows: {} };
+    entry.at = Date.now();
     const keys = [...this._eParts().flatMap(p => p.keys), "EnergieGesamt", "Stromkosten"].filter(k => this.id(k));
     const finish = (res, failed) => {
+      if (again && failed) return;  // keeps what it has until the next hour
       keys.forEach(k => { entry.rows[k] = ((res || {})[this.id(k)] || []).map(r => ({ start: new Date(r.start), change: Number.isFinite(r.change) ? r.change : 0 })); });
       entry.done = true; entry.failed = !!failed; entry.retryAt = Date.now() + 30000;
       if (this._eTab()) this._updateEnergy();
@@ -4184,17 +4187,17 @@ class ProxonPanel extends HTMLElement {
     const box = this.$("e-mon"); if (!box) return;
     const e = this.t.e, attrs = (this.st("COPWaermepumpeHeute") || {}).attributes || {};
     const days = [...(Array.isArray(attrs.days) ? attrs.days : []), ...(attrs.today ? [attrs.today] : [])].filter(p => p && typeof p.d === "string");
-    const now = new Date(), start = new Date(now.getFullYear(), now.getMonth() - 11, 1), end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const stats = this._eFetch(`mon|${start.getFullYear()}-${start.getMonth()}`, start, end, "month");
+    const now = this._civil(new Date()).day, first = i => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));  // in Home Assistant's time zone
+    const stats = this._eFetch(`mon|${first(-11).toISOString().slice(0, 7)}`, this._midnight(first(-11)), this._midnight(first(1)), "month");
     const rows = [];
     for (let i = 0; i < 12; i++) {
-      const m = new Date(now.getFullYear(), now.getMonth() - i, 1), key = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`;
+      const m = first(-i), key = m.toISOString().slice(0, 7);
       const ds = days.filter(p => p.d.startsWith(key)), mean = (k, w) => { const v = ds.filter(p => Number.isFinite(p[k])); return v.length ? v.reduce((a, p) => a + p[k], 0) / v.length : null; };
       const sum = k => ds.reduce((a, p) => a + (Number.isFinite(p[k]) ? p[k] : 0), 0);
-      const st = k => { const r = ((stats && stats.rows[k]) || []).find(x => x.start.getFullYear() === m.getFullYear() && x.start.getMonth() === m.getMonth()); return r ? r.change : null; };
+      const st = k => { const r = ((stats && stats.rows[k]) || []).find(x => this._civil(x.start).day.toISOString().startsWith(key)); return r ? r.change : null; };
       const kwh = st("EnergieGesamt"), cost = st("Stromkosten");
       if (!ds.length && kwh === null) continue;
-      rows.push([m.toLocaleDateString(this._hass.language || undefined, { month: "short", year: "2-digit" }),
+      rows.push([m.toLocaleDateString(this._hass.language || undefined, { month: "short", year: "2-digit", timeZone: "UTC" }),
         mean("t") === null ? "–" : `${this.fmt(mean("t"), 1)}°`, ds.length ? `${this._kwh(sum("kwh"))} kWh` : "–",
         mean("cop") === null ? "–" : this.fmt(mean("cop"), 1), kwh === null ? "–" : `${this._kwh(kwh)} kWh`, cost === null ? "–" : this._money(cost),
         ds.length ? `${this.fmt(sum("thaw"), 0)} (${this._kwh(sum("thaw_kwh"))} kWh)` : "–", mean("rec") === null ? "–" : `${this.fmt(mean("rec"), 0)} %`]);
@@ -4259,16 +4262,18 @@ class ProxonPanel extends HTMLElement {
     D.weeks = [];  // the heat recovery week by week (a month: day by day), for its little line
     const step = sel ? 1 : 7;
     for (let i = 0; i < ds.length; i += step) { const w = ds.slice(i, i + step).filter(p => Number.isFinite(p.rec)); D.weeks.push(w.length ? sum(w, "rec") / w.length : null); }
-    const stats = this._energyBuilt && (sel ? this._eFetch(`mo|${sel.y}-${sel.m}`, new Date(sel.y, sel.m, 1), new Date(sel.y, sel.m + 1, 1), "day")
-      : this._eFetch(`yr|${y}`, new Date(y, 0, 1), new Date(y + 1, 0, 1), "month"));
+    const from = (yy, mm) => this._midnight(new Date(Date.UTC(yy, mm, 1)));
+    const stats = this._energyBuilt && (sel ? this._eFetch(`mo|${sel.y}-${sel.m}`, from(sel.y, sel.m), from(sel.y, sel.m + 1), "day")
+      : this._eFetch(`yr|${y}`, from(y, 0), from(y + 1, 0), "month"));
     const total = k => { const r = stats && stats.rows[k]; return r && r.length ? r.reduce((s, x) => s + x.change, 0) : null; };
     D.power = total("EnergieGesamt"); D.cost = total("Stromkosten"); D.statsDone = !!stats;
     const firstRow = ((stats && stats.rows.EnergieGesamt) || []).find(r => r.change > 0);  // the statistics may start later than January
-    D.statsFrom = !firstRow ? null : sel ? (firstRow.start.getDate() > 1 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { day: "numeric", month: "long" }) : null)
-      : firstRow.start.getMonth() > 0 ? firstRow.start.toLocaleDateString(this._hass.language || undefined, { month: "long" }) : null;
+    const firstDay = firstRow ? this._civil(firstRow.start).day : null, named = o => firstDay.toLocaleDateString(this._hass.language || undefined, { ...o, timeZone: "UTC" });
+    D.statsFrom = !firstRow ? null : sel ? (firstDay.getUTCDate() > 1 ? named({ day: "numeric", month: "long" }) : null)
+      : firstDay.getUTCMonth() > 0 ? named({ month: "long" }) : null;
     // no statistics (yet), or statistics that start more than a week after the first day (the days came from elsewhere): the
     // unit's power worked out from the days' heat and COP, its cost with a fixed tariff
-    const late = !!(firstRow && D.first && firstRow.start - new Date(`${D.first}T00:00:00`) > 7 * 864e5);
+    const late = !!(firstRow && D.first && firstDay - new Date(`${D.first}T00:00:00Z`) > 7 * 864e5);
     D.powerEst = (D.power === null || late) && elec > 0;
     if (D.powerEst) { D.power = elec; D.statsFrom = null; const pr = (this._config || {}).price; D.cost = pr ? elec * pr / 100 : null; }
     const cmp = this.num("VergleichspreisWaerme"); D.cmp = cmp && cmp > 0 ? cmp : null;
@@ -4394,8 +4399,8 @@ class ProxonPanel extends HTMLElement {
     const st = this.st("HeizstabMonat"), a = (st || {}).attributes || {}, R = this.t.rodb;
     const off = !st || st.state === "unavailable" || st.state === "unknown";  // no hot-water module, or no day with the heater's values yet
     setHidden(card, off); if (off) return;
-    const kwh = Number(st.state), now = new Date(), lang = this._hass.language || undefined, pre = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
-    setText(this.$("rod-title"), fill(R.month, { m: now.toLocaleDateString(lang, { month: "long" }) }));
+    const kwh = Number(st.state), lang = this._hass.language || undefined, pre = this._civil(new Date()).day.toISOString().slice(0, 8);
+    setText(this.$("rod-title"), fill(R.month, { m: this._civil(new Date()).day.toLocaleDateString(lang, { month: "long", timeZone: "UTC" }) }));
     setText(this.$("rod-kwh"), `${this._kwh(Number.isFinite(kwh) ? kwh : 0)} kWh`);
     const h = Number(a.hours) || 0;
     setText(this.$("rod-sub"), h <= 0 ? R.none : [a.cost != null ? this._money(a.cost) : null, fill(R.sub, { h: this.fmt(h, 1), n: a.starts ?? 0 }),
@@ -4810,6 +4815,12 @@ class ProxonPanel extends HTMLElement {
     const F = this.t.fl, names = ((this._config || {}).t300_faults || {})[this.t === TEXT.de ? "de" : "en"] || {};
     return [...(e.t300_keys || e.t300 || []).map((k, i) => `${F.t300}: ${names[k] || (e.t300 || [])[i] || k}`), ...((e.unit || []).length ? [fill(F.unit, { c: e.unit.join(", ") })] : [])].join(", ") || F.unit0;
   }
+  // how long it stood, or that it still does
+  _faultDur(e) {
+    const F = this.t.fl; if (!e.end) return F.open;
+    const m = Math.max(1, Math.round((new Date(e.end) - new Date(e.start)) / 60000));
+    return m < 90 ? fill(F.min, { n: m }) : m < 2880 ? fill(F.h, { n: this.fmt(m / 60, m < 600 ? 1 : 0) }) : fill(F.d, { n: Math.round(m / 1440) });
+  }
   // the unit's faults over time (the fault sensor's history): when, how long, what; the newest first
   _updateFaults() {
     const card = this.$("e-fl-card"); if (!card) return;
@@ -4818,9 +4829,7 @@ class ProxonPanel extends HTMLElement {
     const lang = this._hass.language || undefined, since = a.history_since ? new Date(a.history_since).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) : "";
     setText(this.$("fl-sub"), list.length ? fill(F.count, { n: list.length, d: since }) : fill(F.none, { d: since }));
     const when = iso => new Date(iso).toLocaleString(lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const dur = e => { if (!e.end) return F.open; const m = Math.max(1, Math.round((new Date(e.end) - new Date(e.start)) / 60000));
-      return m < 90 ? fill(F.min, { n: m }) : m < 2880 ? fill(F.h, { n: this.fmt(m / 60, m < 600 ? 1 : 0) }) : fill(F.d, { n: Math.round(m / 1440) }); };
-    this.$("fl-list").pxHtml = list.map(e => `<li class="${e.end ? "" : "on"}"><span class="num fl-when">${esc(when(e.start))}</span><span class="fl-what">${esc(this._faultName(e))}</span><span class="num fl-dur">${esc(dur(e))}</span></li>`).join("");
+    this.$("fl-list").pxHtml = list.map(e => `<li class="${e.end ? "" : "on"}"><span class="num fl-when">${esc(when(e.start))}</span><span class="fl-what">${esc(this._faultName(e))}</span><span class="num fl-dur">${esc(this._faultDur(e))}</span></li>`).join("");
     const all = this.$("fl-all"), many = list.length > FL_SHOWN;
     setHidden(all, !many); setAttr(this.$("fl-list"), "data-all", many && this._flAll ? "1" : "0");
     setText(all, this._flAll ? this.t.ms.fewer : fill(this.t.ms.all, { n: list.length }));
@@ -5673,7 +5682,8 @@ class ProxonPanel extends HTMLElement {
     const fs = this.st("Stoerung"), fa = (fs && fs.attributes) || {}, words = o => Object.entries(o || {}).filter(([, v]) => /^0x/.test(v) && parseInt(v, 16)).map(([k, v]) => `${k} ${v}`);
     const faults = fs && fs.state === "on" ? [...(Array.isArray(fa.hot_water_module) ? fa.hot_water_module : []), ...words(fa)] : [];
     out.push(`${R.faults}: ${fs ? faults.join(", ") || (fs.state === "on" ? R.yes : R.none) : t.unavailable}`);
-    if (fa.last_fault) out.push(`${R.last}: ${String(fa.last_fault.time).slice(0, 16).replace("T", " ")} ${words(fa.last_fault).join(", ")}`.trim());
+    const last = Array.isArray(fa.history) ? fa.history[0] : null;  // the newest of the review's faults; the attribute last_fault is gone after 15 minutes
+    if (last) out.push(`${R.last}: ${new Date(last.start).toLocaleString(this._hass.language || undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}, ${this._faultDur(last)}, ${this._faultName(last)}`);
     const rooms = k => (c.rooms || []).filter(r => this.swOn(`NBE${r.n}${k}`)).map(r => `${R.room} ${r.n}`).join(", ");
     const named = { panel: () => fill(A.panel, { r: rooms("HeiztNicht") }), mold: () => fill(A.mold, { r: rooms("Schimmelgefahr") }) };
     const list = (title, rows) => out.push(...(rows.length ? [`${title}:`, ...rows.map(x => `- ${x}`)] : [`${title}: ${R.none}`]));
@@ -5768,9 +5778,9 @@ class ProxonPanel extends HTMLElement {
       clearTimeout(timer);
       timer = setTimeout(() => {
         const v = want; want = null;
-        if (v === this.num(key())) { show(); return; }
-        sent = { v, at: Date.now() }; show();
-        this.call("number", "set_value", { entity_id: this.id(key()), value: v }).then(() => done && done(), () => { sent = null; show(); });
+        if (v === value()) { show(); return; }  // against what was sent last, not only what the unit reports: a quick change back counts
+        const mine = sent = { v, at: Date.now() }; show();
+        this.call("number", "set_value", { entity_id: this.id(key()), value: v }).then(() => done && done(), () => { if (sent === mine) sent = null; show(); });
       }, 600);
     };
     let hold = 0, held = false;
@@ -6181,8 +6191,8 @@ class ProxonPanel extends HTMLElement {
     let chosen = null;
     const mark = n => buttons.forEach(b => setAttr(b, "aria-pressed", +b.dataset.n === n));
     buttons.forEach(b => b.addEventListener("click", () => {
-      const n = +b.dataset.n; chosen = n; mark(n);
-      if (n !== this.num("Luefterstufe")) this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => {
+      const n = +b.dataset.n, back = chosen !== null && chosen !== n; chosen = n; mark(n);
+      if (back || n !== this.num("Luefterstufe")) this.call("number", "set_value", { entity_id: this.id("Luefterstufe"), value: n }).catch(() => {
         chosen = null; mark(shownLevel());  // back to what the unit has
       });
     }));
@@ -6200,7 +6210,7 @@ class ProxonPanel extends HTMLElement {
     const h = this.t.hps, t12 = this.num("T12VorKondensator"), t1 = this.num("T1Zuluft"), cooling = (this.st("AktuellerBetrieb") || {}).state === "cooling";
     const step = t12 !== null && t1 !== null ? t1 - t12 : null, load = this.num("KompressorLeistung"), out = this.num("T4Fortluft");
     return [
-      { k: "DrehzahlKompressor", n: h.comp, u: "U/min", lo: 0, hi: 6500, a: 2000, b: 6000, d: 0, v: this.num("DrehzahlKompressor"), s: load === null ? "" : fill(h.load, { n: this.fmt(load, 0) }) },
+      { k: "DrehzahlKompressor", n: h.comp, u: this.t.dk.rpm, lo: 0, hi: 6500, a: 2000, b: 6000, d: 0, v: this.num("DrehzahlKompressor"), s: load === null ? "" : fill(h.load, { n: this.fmt(load, 0) }) },
       { k: "LeistungKompressor", n: h.power, u: "W", lo: 0, hi: 1200, a: 250, b: 900, d: 0, v: this.num("LeistungKompressor"), s: h.powerSub },
       { k: "T1Zuluft", n: cooling ? h.cooler : h.warmer, u: "K", lo: 0, hi: 35, a: 8, b: 30, d: 1, v: step === null ? null : Math.abs(step),
         s: step === null ? "" : `${this.fmt(t12)} → ${this.fmt(t1)} °C` },
@@ -6751,7 +6761,7 @@ class ProxonPanel extends HTMLElement {
     const bands = [
       { n: g.air, u: "°C", least: 4, keys: [["T7Abluft", t.extract], ["T1Zuluft", t.supply], ["T3Frischluft", t.fresh], ["T4Fortluft", t.exhaust]] },
       { n: g.circ, u: "°C", least: 6, keys: [["T13Kompressor", s.hot], ["T12VorKondensator", s.pre], ["T11Sauggas", s.suc], ["T6Verdampfer", s.evap]] },
-      { n: g.drive, u: "U/min", least: 300, keys: [["DrehzahlZuluft", s.sup], ["DrehzahlAbluft", s.ext], ["DrehzahlKompressor", s.comp]] },
+      { n: g.drive, u: this.t.dk.rpm, least: 300, keys: [["DrehzahlZuluft", s.sup], ["DrehzahlAbluft", s.ext], ["DrehzahlKompressor", s.comp]] },
       { n: g.power, u: "W", least: 50, keys: [["LeistungGesamt", s.all], ["LeistungKompressor", s.comp], ["LeistungLueftung", s.vent]] },
     ].map(b => ({ ...b, series: b.keys.map(([k, name], c) => ({ k, name, c, id: this.id(k) })).filter(x => x.id) })).filter(b => b.series.length);
     this._hs = { id: "timeline", rooms: bands.flatMap(b => b.series), bands, binary: false, day: 0, data: null };
@@ -6950,9 +6960,13 @@ class ProxonPanel extends HTMLElement {
   }
   // the heating rod costs power: allowing it says so, with undo (switching it off needs no notice)
   _rodToggle() {
-    const on = !this.swOn("E-Heizstab");
-    this._toggle("E-Heizstab");
-    if (on) this._toast(this.t.t3.rodOnDone, () => { if (this.swOn("E-Heizstab")) this._toggle("E-Heizstab"); });
+    const k = "E-Heizstab", e = this.id(k); if (!e || this.swBusy(k)) return;
+    const on = !this.swOn(k);
+    this._toggle(k);
+    if (on) this._toast(this.t.t3.rodOnDone, () => {  // also while the unit has not reported it yet
+      this._swPending.set(k, { want: false, at: Date.now() }); this._update();
+      return this.call("switch", "turn_off", { entity_id: e }).catch(() => { this._swPending.delete(k); this._update(); });
+    });
   }
   // the hot water card: the heating rod's switch, the T300's values as tiles and its fan in the tank picture
   _updateT300Card() {
@@ -6966,7 +6980,7 @@ class ProxonPanel extends HTMLElement {
     }
     const has = !!this.st("T300Verdampfer"); hide(this.$("w-chips"), !has); hide(this.$("w-t3-line"), !has);
     const deg = k => { const v = this.num(k); return v === null ? "–" : `${this.fmt(v, 1)} °C`; };
-    const rpm = this.num("T300LuefterDrehzahl"), rpmTx = rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} U/min`;
+    const rpm = this.num("T300LuefterDrehzahl"), rpmTx = rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} ${this.t.dk.rpm}`;
     if (has) {
       setText(this.$("w-hp-st"), hp ? T.on : T.idle);
       setText(this.$("w-line-v"), [hp ? T.on : T.idle, this.st("T300Kompressor") ? deg("T300Kompressor") : null, rpm === null ? null : rpmTx].filter(Boolean).join(GAP));
@@ -7044,7 +7058,7 @@ class ProxonPanel extends HTMLElement {
       }
       const rpm = this.num("T300LuefterDrehzahl"), ch = this.num("WarmwasserLadezustand");
       this.$("t3g-T300LuefterDrehzahl").style.display = rpm === null ? "none" : "";
-      setText(this.$("t3-T300LuefterDrehzahl"), rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} U/min`);
+      setText(this.$("t3-T300LuefterDrehzahl"), rpm === null ? "–" : `${Math.round(rpm).toLocaleString(this._hass.language || undefined)} ${this.t.dk.rpm}`);
       this.$("t3g-WarmwasserLadezustand").style.display = ch === null ? "none" : "";
       setText(this.$("t3-WarmwasserLadezustand"), ch === null ? "–" : `${this.fmt(ch, 0)} %`);
       setText(this.$("t3-rod-st"), rod ? T.on : T.off);
@@ -7131,7 +7145,7 @@ class ProxonPanel extends HTMLElement {
     const device = (this._config || {}).device_id;
     this._openSheet(`<h3>${kind === "water" ? t.water : t.unit}</h3><p class="sub">${t.more}</p>
       ${groups.map(([g, list]) => `<div class="label" style="margin-top:14px">${t.groups[g]}</div>
-        ${list.map(k => `<button class="day" data-e="${esc(ents[k])}"><span>${esc(name(k))}</span><span class="num" data-v="${esc(ents[k])}"></span></button>`).join("")}`).join("")}
+        ${list.map(k => `<button class="day val" data-e="${esc(ents[k])}"><span>${esc(name(k))}</span><span class="num" data-v="${esc(ents[k])}"></span></button>`).join("")}`).join("")}
       ${device ? `<button class="link" id="all-device">${t.device}</button>` : ""}`, from, () => {
       this.shadowRoot.querySelectorAll("#sheet-body [data-e]").forEach(b => b.addEventListener("click", () => this.moreInfo(b.dataset.e)));
       const dev = this.$("all-device");
@@ -7152,7 +7166,7 @@ class ProxonPanel extends HTMLElement {
   _buildToast() {
     const el = this.$("toast");
     this._toastY = new Spring(1.6, v => { el.style.transform = `translate(-50%, ${(v * 100).toFixed(1)}%)`; });
-    this.$("toast-undo").addEventListener("click", () => { const u = this._undo; this._hideToast(); if (u) u().catch(() => {}); });
+    this.$("toast-undo").addEventListener("click", () => { const u = this._undo; this._hideToast(); if (u) Promise.resolve(u()).catch(() => {}); });
   }
   _toast(text, undo) {
     setText(this.$("toast-text"), text); this._undo = undo; setHidden(this.$("toast-undo"), !undo); setHidden(this.$("toast"), false);

@@ -5,6 +5,21 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.5.0b0 (beta):** contains everything from 2.4.2b0 to 2.4.2b3, plus a review of the whole code and all views:
+- Automatic functions: if the unit doesn't answer while a value is put back, they try again every 5 minutes; so far the raised value could stay
+  - Concerns the hot water target, immersion heater, fan level, cooling and heating panel releases, quick actions, party, mould watch and window watch
+  - The unit's own legionella protection is switched on again reliably
+  - Holiday mode and the settings backup keep the usual values, not ones an automatic function has raised for a while
+- Switching: a reading already under way no longer brings the old value back
+- Changing a value and quickly back (room, hot water, fan level): the second change got lost
+- Immersion heater: "Undo" works right after switching it on too
+- Hot water card: the page stood still when the T300 reports no charge
+- Energy and review: the running month and year stood still while the page stayed open for days; months now follow Home Assistant's time zone
+- Copied report: the last fault was missing 15 minutes after it ended; now with its duration and in local time, also for the T300
+- Switch for sending lost requests again: the hint now says that with the Proxon server as the fallback everything goes over it for 10 minutes after a lost answer
+- Phone: the buttons in the year and month review, the bar at the bottom in the control desk and the list of all values fit narrow screens
+- English page: fan and compressor speeds in rpm
+
 **New in 2.4.2b3 (beta):**
 - Settings, Connection: "Copy report" copies a short text for GitHub or the forum
   - Versions, connection, requests sent again, operating mode, faults, notices and what the health check finds
@@ -501,6 +516,22 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.5.0b0 (Beta)
+Enthält alles aus 2.4.2b0 bis 2.4.2b3, dazu eine Durchsicht des ganzen Codes und aller Ansichten:
+- Automatiken: Antwortet die Anlage beim Zurückstellen eines Werts nicht, versuchen sie es alle 5 Minuten erneut; bisher konnte der erhöhte Wert stehen bleiben
+  - Betrifft Warmwasser-Soll, Heizstab, Lüfterstufe, Freigaben für Kühlung und Heizpanels, Schnellaktionen, Party, Schimmel- und Fensterwächter
+  - Der Legionellenschutz der Anlage wird zuverlässig wieder eingeschaltet
+  - Urlaubsmodus und Einstellungs-Sicherung merken sich die üblichen Werte, nicht die von einer Automatik vorübergehend erhöhten
+- Schalten: Eine schon laufende Abfrage holt den alten Wert nicht mehr zurück
+- Wert ändern und schnell wieder zurück (Raum, Warmwasser, Lüfterstufe): Die zweite Änderung ging verloren
+- Heizstab: „Rückgängig“ wirkt auch direkt nach dem Einschalten
+- Warmwasser-Karte: Die Seite blieb stehen, wenn die T300 keinen Ladezustand meldet
+- Energie und Rückblick: Der laufende Monat und das laufende Jahr blieben stehen, wenn die Seite tagelang offen war; Monate richten sich jetzt nach der Zeitzone von Home Assistant
+- Kopierter Bericht: Die letzte Störung fehlte 15 Minuten nach ihrem Ende; jetzt mit Dauer und in Ortszeit, auch für die T300
+- Schalter für das Wiederholen verlorener Anfragen: Der Hinweis sagt jetzt, dass mit dem Proxon-Server als Ersatz nach einer verlorenen Antwort alles 10 Minuten lang über ihn läuft
+- Handy: Die Tasten im Jahres- und Monatsrückblick, die Leiste unten im Leitstand und die Liste aller Werte passen auf schmale Bildschirme
+- Englische Seite: Drehzahlen in rpm
 
 ### Neu in Version 2.4.2b3 (Beta)
 - Einstellungen, Verbindung: „Bericht kopieren“ kopiert einen kurzen Text für GitHub oder das Forum

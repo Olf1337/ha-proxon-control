@@ -40,6 +40,7 @@ MAX_ACTIONS = 8
 MAX_STEPS = 6
 MAX_MINUTES = 24 * 60
 LEVEL = "Luefterstufe"
+RETRY = timedelta(minutes=5)  # a value that could not be put back
 BOOST_LEVEL = 4  # what the boost ventilation runs at
 # what a step may set, and its range
 ITEMS: dict[str, tuple[float, float]] = {
@@ -127,6 +128,9 @@ class QuickActions:
         self._unlisten: CALLBACK_TYPE | None = None
         self._unphone: CALLBACK_TYPE | None = None
         self._timer = BoostTimer()
+        self._back: dict[str, dict[str, float]] = {}  # item -> set, to: values of an ended action the unit hasn't taken back yet
+        self._back_at: datetime | None = None  # not tried again before
+        self._back_busy = False
 
     @property
     def actions(self) -> list[dict[str, Any]]:
@@ -170,8 +174,38 @@ class QuickActions:
         if isinstance(run, dict) and isinstance(run.get("set"), dict):
             self.running = run
             self._schedule()
-        self._unlisten = self.coordinator.async_add_listener(self._keep_boost)
+        back = stored.get("back") if isinstance(stored, dict) else None
+        if isinstance(back, dict):
+            self._back = {k: v for k, v in back.items() if isinstance(v, dict) and all(isinstance(v.get(x), (int, float)) for x in ("set", "to"))}
+        self._unlisten = self.coordinator.async_add_listener(self._updated)
         self._unphone = self.hass.bus.async_listen(PHONE_EVENT, self._tapped)
+
+    @callback
+    def _updated(self) -> None:
+        self._keep_boost()
+        if self._back and not self._back_busy and self.coordinator.last_update_success and not self.coordinator.read_only \
+                and (self._back_at is None or dt_util.utcnow() >= self._back_at):
+            self._back_busy = True
+            self.hass.async_create_task(self._put_back())
+
+    async def _put_back(self) -> None:
+        """What an ended action changed goes back to what it was, unless it was changed meanwhile; what fails is kept for later."""
+        self._back_busy = True
+        try:
+            for item, b in list(self._back.items()):
+                now = current(dict(self.coordinator.data or {}), item)
+                if now is not None and not differs(now, float(b["set"])):
+                    try:
+                        await self._write(item, float(b["to"]))
+                    except (KeyError, HomeAssistantError) as err:
+                        self._back_at = dt_util.utcnow() + RETRY if self.coordinator.last_update_success else None
+                        _LOGGER.warning("Quick action: putting %s back failed, trying again: %s", item, err)
+                        continue
+                if self._back.get(item) is b:
+                    del self._back[item]
+        finally:
+            self._back_busy = False
+            self._save()
 
     @callback
     def _keep_boost(self) -> None:
@@ -195,7 +229,7 @@ class QuickActions:
             _LOGGER.warning("Quick action %s: boost ventilation could not be started again: %s", (self.running or {}).get("name"), err)
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"running": self.running}, 1)
+        self._store.async_delay_save(lambda: {"running": self.running, "back": self._back}, 1)
 
     def _cancel(self) -> None:
         if self._unsub:
@@ -306,6 +340,9 @@ class QuickActions:
             await self.async_stop()
         values = dict(self.coordinator.data or {})
         before = {st["item"]: current(values, st["item"]) for st in steps}
+        for item in before:  # still waiting to go back: the value from before the other action
+            if (b := self._back.pop(item, None)) is not None and before[item] is not None and not differs(before[item], float(b["set"])):
+                before[item] = float(b["to"])
         if BOOST in before and self.coordinator.mold_air.started:
             before[BOOST] = 0.0  # only on for a short burst against mould: off afterwards
         self.running = {"id": action["id"], "name": action["name"], "index": index, "before": before, "set": {},
@@ -357,15 +394,10 @@ class QuickActions:
             return
         if run.get("noted"):
             async_note(self.hass, self.coordinator, "quick_off", name=run["name"])
-        values = dict(self.coordinator.data or {})
-        for item, was_set in run["set"].items():
-            old, now = run["before"].get(item), current(values, item)
-            if old is None or now is None or differs(now, float(was_set)):
-                continue  # gone or changed meanwhile: stays
-            try:
-                await self._write(item, float(old))
-            except HomeAssistantError as err:
-                _LOGGER.warning("Quick action %s: putting %s back failed: %s", run.get("name"), item, err)
+        self._back.update({item: {"set": float(was_set), "to": float(run["before"][item])} for item, was_set in run["set"].items()
+                           if run["before"].get(item) is not None})
+        self._save()
+        await self._put_back()
 
     def unload(self) -> None:
         self._cancel()

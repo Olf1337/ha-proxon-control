@@ -754,6 +754,34 @@ def check(page, data: dict) -> dict:
       const out = [{root}.getElementById('hint-DuschvorratSoll').textContent, {root}.getElementById('rng-DuschvorratSoll').textContent];
       h.states = {{ ...h.states, [te]: was[0], [so]: was[1] }}; window.panel.hass = {{ ...h }};
       return out; }}""")
+    # the review for 2.5.0: a change and quickly back is sent both times, the heating rod's undo works before the unit answers,
+    # the page is complete without the tank's charge, English says rpm, a running month is asked for again after an hour
+    r["checked"] = js(f"""async () => {{ const p = window.panel, s = {root}, h0 = p._hass, wait = ms => new Promise(z => setTimeout(z, ms)), out = {{}};
+      const sent = [], e = p._config.entities, base = {{ ...h0, callService: (d, sv, x) => {{ sent.push([sv, x.entity_id, x.value ?? x.temperature ?? null]); return Promise.resolve(); }} }};
+      p.hass = base; const tab = s.querySelector('[role=tab][aria-selected=true]').id; s.getElementById('tab-home').click();
+      const take = () => sent.splice(0).map(x => x[2] ?? x[0]);
+      const r0 = p._room(0), T = r0.target; out.room0 = T;
+      p._roomStep(0, 1); await wait(700); p._roomStep(0, -1); await wait(700); out.room = take();
+      p._roomStep(0, 1); p._roomStep(0, -1); await wait(700); out.roomSame = take();
+      const up = s.getElementById('w-up'), dn = s.getElementById('w-dn'); out.water0 = p.num(p._showerMode() ? 'DuschvorratSoll' : 'SollWassertemperatur');
+      up.click(); await wait(700); dn.click(); await wait(700); out.water = take();
+      const lv = p.num('Luefterstufe'), other = lv === 2 ? 3 : 2; out.lv = [lv, other];
+      const press = n => s.querySelector(`#simple-fan .sf-lv [data-n="${{n}}"]`).click();
+      press(other); press(other); press(lv); out.level = take();
+      const rod = h0.states[e['E-Heizstab']];
+      p.hass = {{ ...base, states: {{ ...h0.states, [e['E-Heizstab']]: {{ ...rod, state: 'off' }} }} }};
+      p._rodToggle(); p._rodToggle(); s.getElementById('toast-undo').click(); await wait(20); out.rod = [take(), p.swOn('E-Heizstab')];
+      p._undo = () => undefined; s.getElementById('toast-undo').click();
+      const less = {{ ...h0.states }}; delete less[e.WarmwasserLadezustand];
+      try {{ p.hass = {{ ...base, states: less }}; out.noCharge = [p._fill.target, !s.getElementById('w-charge-wrap').hidden]; }} catch (x) {{ out.noCharge = String(x); }}
+      const asked = [], ws = x => {{ asked.push(x.start_time); return Promise.resolve({{}}); }}, now = Date.now;
+      p.hass = {{ ...base, config: {{ ...base.config, time_zone: 'Pacific/Kiritimati' }}, callWS: ws }};
+      const a = p._midnight(new Date(Date.UTC(2026, 11, 1))), b = new Date(now() + 864e5); out.zone = a.toISOString();
+      const ask = () => !!p._eFetch('test|run', a, b, 'month'); const old = p._eStats, built = p._energyBuilt; p._eStats = {{}};
+      ask(); await wait(10); ask(); const once = asked.length; Date.now = () => now() + 3700000; const kept = ask(); await wait(10); ask(); Date.now = now; out.again = [once, asked.length, kept];
+      p._eStats = old; p._energyBuilt = built;
+      p.hass = h0; s.getElementById(tab).click(); await wait(250);
+      return out; }}""")
     # an update with the same values changes nothing in the settings (iOS resets the scroll position on every relayout)
     page.wait_for_timeout(800)  # the section's slide-in has ended
     r["quiet_update"] = js(f"""() => new Promise(done => {{ const v = {root}.getElementById('v-settings'); let n = 0;
@@ -1117,13 +1145,16 @@ def check(page, data: dict) -> dict:
       const on = (id, attributes = {{}}) => ({{ [id]: {{ entity_id: id, state: 'on', attributes }} }});
       p._config = {{ ...e0, unit: 'Haus Muster', version: '9.9.9', entities: {{ ...e0.entities, ...ids }} }};
       p.hass = {{ ...h0, config: {{ ...h0.config, version: '2026.12.3' }}, states: {{ ...h0.states, ...on('binary_sensor.rep_panel'), ...on('binary_sensor.rep_mold'),
-        ...on('binary_sensor.rep_fault', {{ fault_1: '0x0000', fault_2: '0x0010', hot_water_module: [], last_fault: {{ time: '2026-12-30T08:15:00+00:00', fault_2: '0x0010' }} }}),
+        ...on('binary_sensor.rep_fault', {{ fault_1: '0x0000', fault_2: '0x0010', hot_water_module: [], last_fault: null,
+          history: [{{ start: '2026-12-30T08:15:00+00:00', end: '2026-12-30T08:39:00+00:00', t300: [], t300_keys: [], unit: ['0:49 0x0004'] }},
+            {{ start: '2026-11-02T08:15:00+00:00', end: '2026-11-02T08:39:00+00:00', t300: [], t300_keys: [], unit: ['0:50 0x0001'] }}] }}),
         [lk]: {{ entity_id: lk, state: '1', attributes: {{ level: 'good', requests: 5700, sent_again: 12 }} }} }} }};
       await new Promise(r => setTimeout(r, 60));
       const names = e0.rooms.map(x => (p._room(x.n) || {{}}).name).filter(Boolean), go = s.getElementById('report-copy'), said = () => s.getElementById('toast-text').textContent;
       rep.before = s.getElementById('report-text').hidden; let got = null;
       Object.defineProperty(navigator, 'clipboard', {{ configurable: true, value: {{ writeText: async x => {{ got = x; }} }} }});
       go.click(); await new Promise(r => setTimeout(r, 60));
+      rep.when = new Date('2026-12-30T08:15:00+00:00').toLocaleTimeString('de', {{ hour: '2-digit', minute: '2-digit' }});
       rep.text = got; rep.shown = !s.getElementById('report-text').hidden && s.getElementById('report-text').textContent === got;
       rep.names = names.filter(x => got.includes(x)); rep.n = names.length; rep.said = [said()];
       Object.defineProperty(navigator, 'clipboard', {{ configurable: true, value: undefined }});

@@ -265,12 +265,13 @@ In the integration then choose "Through the Proxon Bridge add-on" with address, 
 - **Check the connection:** *Proxon Control → ⋮ → Reconfigure → Check the connection* tests the home network search, certificate,
   home network and Proxon server one by one, with tips – also while the integration doesn't start. After an hour without an
   answer, a notice shows under *Repairs*.
-- **Single readings fail:** on the Proxon page, *Settings → Connection* shows how many requests in the home network had to be sent again, with tips when there are too many.
+- **Single readings fail:** on the Proxon page, *Settings → Connection* shows how many requests in the home network had to be sent again, with tips when there are too many. Sending them again can be switched off there too.
 - **Unit not found in the home network:** give it a fixed IP address in the router and enter it under *Configure*; don't block UDP 5570.
 - **Several Proxon units in one network:** the search uses the one that accepts your login. If that doesn't work, enter the IP address of your own unit. To use both: [Several units](#several-units).
 - **Docker Desktop (Windows/macOS):** broadcasts don't get through – enter the unit's IP address.
 - **Login fails:** the dialog shows what works and what doesn't, with a text to copy. More is under *Settings → System → Logs* and in `/config/proxon_control/helper.log`.
-- **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
+- **Give feedback:** on the Proxon page, *Settings → Connection → Copy report* copies a short text with versions, connection, faults and notices, without the Device ID and the names of rooms.
+- **Report a problem:** an [issue](https://github.com/Olf1337/ha-proxon-control/issues) with this report and the diagnostics (*Proxon Control → ⋮ → Download diagnostics*;
   without password and IP address). While the integration doesn't start there are no diagnostics – use the report from *Check the connection* and the debug log
   (*⋮ → Logs → Enable debug logging*, *Reload*, switch it off after 1–2 minutes).
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timedelta
 import logging
@@ -25,6 +26,7 @@ from .registers import ROOM_COUNT as C_ROOMS
 
 _LOGGER = logging.getLogger(__name__)
 CHECK_EVERY = timedelta(minutes=1)
+RETRY = timedelta(minutes=5)  # after a write that failed
 
 
 class Feature:
@@ -78,6 +80,7 @@ class ComfortManager:
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.comfort")
         self._lock = asyncio.Lock()
         self._pending = False
+        self._again_at: datetime | None = None  # a write failed: not tried again before
         self._listeners: list[Callable[[], None]] = []
 
     async def async_load(self) -> None:
@@ -130,7 +133,7 @@ class ComfortManager:
 
     @callback
     def _schedule(self) -> None:
-        if not self.hass.is_running or self._lock.locked() or self._pending:
+        if not self.hass.is_running or self._lock.locked() or self._pending or (self._again_at is not None and dt_util.utcnow() < self._again_at):
             return
         self._pending = True
         self.entry.async_create_background_task(self.hass, self._background(), "proxon night cooling / hot-water boost")
@@ -151,17 +154,23 @@ class ComfortManager:
             return
         async with self._lock:
             now = now or dt_util.now()
+            self._again_at = None
+            if not self.coordinator.last_update_success:  # no answer: what is going on stays as it is until the unit is back
+                for feature, off, blocked in ((self.cooling, C.C_OFF, C.C_BLOCKED), (self.boost, C.B_OFF, C.B_BLOCKED),
+                                              (self.season, C.S_OFF, C.S_BLOCKED), (self.pvcool, C.PV_OFF, C.PV_BLOCKED)):
+                    feature.status = blocked if feature.settings.on else off
+                    feature.notify()
+                return
             data = self.coordinator.data or {}
-            ok = self.coordinator.last_update_success
 
             def num(key: str) -> float | None:
                 v = data.get(key)
-                return float(v) if ok and isinstance(v, (int, float)) else None
+                return float(v) if isinstance(v, (int, float)) else None
 
             held = self.coordinator.held  # all automatic functions held (pause.py): decided as if they were switched off
             changed = False
             if self.cooling.supported:
-                mode = num("Betriebsart")
+                mode, kept = num("Betriebsart"), deepcopy(self.cooling.state)
                 d = C.decide_cooling(
                     now, replace(self.cooling.settings, on=False) if held else self.cooling.settings, self.cooling.state, mode=None if mode is None else int(mode),
                     inside=num("T7Abluft"), outside=num("T3Frischluft"), level_now=num("Luefterstufe"),
@@ -170,7 +179,8 @@ class ComfortManager:
                 self.cooling.status, self.cooling.details = C.C_BLOCKED if held and self.cooling.settings.on else d.status, d.details
                 if d.level is not None:
                     changed = True
-                    await self._write("Luefterstufe", d.level, f"night cooling: ventilation level {d.level}")
+                    if not await self._write("Luefterstufe", d.level, f"night cooling: ventilation level {d.level}"):
+                        self.cooling.state = kept  # as before the decision: it is made again
             if self.boost.supported:
                 heater = num("E-Heizstab")
                 action, status = C.decide_boost(
@@ -190,21 +200,23 @@ class ComfortManager:
                         await self._write(key, value, f"hot-water boost: {key} {value:g} °C")
                     await self._write("E-Heizstab", 1, "hot-water boost: immersion heater on")
                 elif action == "off":
+                    kept, changed = deepcopy(self.boost.state), True
                     self.boost.state.active, self.boost.state.since, self.boost.state.last_stop = False, None, now
-                    changed = True
-                    back = C.boost_restore(self.boost.state, targets)
-                    await self.async_save()
-                    for key, value in back.items():
-                        await self._write(key, value, f"hot-water boost: {key} back to {value:g} °C")
+                    done = True
+                    for key, value in C.boost_restore(self.boost.state, targets).items():
+                        done = await self._write(key, value, f"hot-water boost: {key} back to {value:g} °C") and done
                     energy = getattr(self.coordinator, "energy", None)
                     if energy and energy.legionella.state.active:  # legionella protection heats on: it switches off itself
                         _LOGGER.debug("Hot-water boost done; the immersion heater stays on for the legionella protection")
                     else:
-                        await self._write("E-Heizstab", 0, "hot-water boost: immersion heater off")
+                        done = await self._write("E-Heizstab", 0, "hot-water boost: immersion heater off") and done
+                    if not done:
+                        self.boost.state = kept  # still to be put back
             if self.season.supported and held:
                 self.season.status = C.S_BLOCKED if self.season.settings.on else C.S_OFF
             elif self.season.supported:
                 mode = num("Betriebsart")
+                kept = deepcopy(self.season.state)
                 before = (len(self.season.state.samples), self.season.state.last_switch, self.season.state.last_mode)
                 write, status, details = C.decide_season(
                     now, self.season.settings, self.season.state, mode=None if mode is None else int(mode),
@@ -214,13 +226,15 @@ class ComfortManager:
                 if write is not None:
                     changed = True
                     await self.async_save()  # saved first: after a restart it knows when it last switched
-                    await self._write("Betriebsart", write, f"automatic summer/winter: mode {'Summer' if write == C.MODE_SUMMER else 'Winter'}")
+                    if not await self._write("Betriebsart", write, f"automatic summer/winter: mode {'Summer' if write == C.MODE_SUMMER else 'Winter'}"):
+                        self.season.state = kept
                 elif (len(self.season.state.samples), self.season.state.last_switch, self.season.state.last_mode) != before:
                     changed = True  # a new outdoor temperature or a mode set by hand: keep it across restarts
             if self.pvcool.supported:
                 mode, released = num("Betriebsart"), num("GlobalKuehlungFreigabe")
                 energy = getattr(self.coordinator, "energy", None)
                 surplus = energy.surplus_w() if energy is not None else None
+                kept = deepcopy(self.pvcool.state)
                 action, status = C.decide_pv_cooling(
                     now, replace(self.pvcool.settings, on=False) if held else self.pvcool.settings, self.pvcool.state,
                     mode=None if mode is None else int(mode), inside=num("T7Abluft"),
@@ -231,17 +245,21 @@ class ComfortManager:
                 if action is not None:
                     changed = True
                     await self.async_save()  # saved first: after a restart it still knows it released the cooling
-                    await self._write("GlobalKuehlungFreigabe", 1 if action == "on" else 0, f"cooling with solar surplus: release {action}")
-            if self.heatlock.supported and ok:
+                    if not await self._write("GlobalKuehlungFreigabe", 1 if action == "on" else 0, f"cooling with solar surplus: release {action}"):
+                        self.pvcool.state = kept
+            if self.heatlock.supported:
                 room_on = {n: bool(data[f"NBE{n}PTC"]) for n in range(C_ROOMS) if isinstance(data.get(f"NBE{n}PTC"), (int, float))}
-                was = (self.heatlock.state.active, list(self.heatlock.state.saved))
+                was, kept = (self.heatlock.state.active, list(self.heatlock.state.saved)), deepcopy(self.heatlock.state)
                 writes, self.heatlock.status = C.decide_heat_lock(self.heatlock.settings, self.heatlock.state, room_on)
                 self.heatlock.details = {"rooms_restored_later": list(self.heatlock.state.saved)}
                 if writes or (self.heatlock.state.active, self.heatlock.state.saved) != was:
                     changed = True
                     await self.async_save()  # saved first: after a restart it knows which releases to restore
+                done = True
                 for n, v in writes.items():
-                    await self._write(f"NBE{n}PTC", v, f"no electric heating: room {n} release {'on' if v else 'off'}")
+                    done = await self._write(f"NBE{n}PTC", v, f"no electric heating: room {n} release {'on' if v else 'off'}") and done
+                if not done and not self.heatlock.settings.on:
+                    self.heatlock.state = kept  # releases still to be given back
             if changed:
                 await self.async_save()
             self.heatlock.notify()
@@ -250,9 +268,13 @@ class ComfortManager:
             self.boost.notify()
             self.season.notify()
 
-    async def _write(self, key: str, value: float, what: str) -> None:
+    async def _write(self, key: str, value: float, what: str) -> bool:
+        """False when it failed: tried again after RETRY."""
         _LOGGER.info("Proxon %s", what)
         try:
             await self.coordinator.async_write(key, value)
         except HomeAssistantError as err:
+            self._again_at = dt_util.utcnow() + RETRY
             _LOGGER.warning("Proxon %s failed: %s", what, err)
+            return False
+        return True

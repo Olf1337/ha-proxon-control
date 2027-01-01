@@ -154,6 +154,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.windows = WindowWatch()
         self.window_lock = False
         self._window_locked: set[int] = set()
+        self._retry_at: datetime | None = None  # the mould or window watch couldn't write: not tried again before
         self._window_busy = False
         # a heating panel that heats for hours without the room getting warmer
         self.panel_check = PanelCheck()
@@ -246,6 +247,13 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.outage.load(stored.get(OUTAGE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
         self.link.load(stored.get(LINK_STORE_KEY) if isinstance(stored, dict) else None)
+        auto = stored.get(AUTO_STORE_KEY) if isinstance(stored, dict) else None  # changed by the mould and the window watch, still to go back
+        if isinstance(auto, dict):
+            raised, locked = auto.get("raised"), auto.get("locked")
+            if isinstance(raised, list) and len(raised) == 2 and all(isinstance(v, int) for v in raised):
+                self.mold_raised = (raised[0], raised[1])
+            if isinstance(locked, list):
+                self._window_locked = {n for n in locked if isinstance(n, int)}
         cool = stored.get(COOL_STORE_KEY) if isinstance(stored, dict) else None  # a cooling paused before the restart
         if isinstance(cool, str):
             self.cool_paused_at = dt_util.parse_datetime(cool)
@@ -311,7 +319,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
                 OUTDOOR_STORE_KEY: self.outdoor_check.dump(), WATER_LOG_STORE_KEY: self.water_log.dump(),
                 RUN_PROFILE_STORE_KEY: self.run_profile.dump(), LINK_STORE_KEY: self.link.dump(),
-                COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None}
+                COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None,
+                AUTO_STORE_KEY: {"raised": list(self.mold_raised) if self.mold_raised else None, "locked": sorted(self._window_locked)}}
 
     @property
     def heat_compare_price(self) -> float | None:
@@ -517,7 +526,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             rooms = [n for n in range(ROOM_COUNT) if isinstance(data.get(f"NBE{n}Temperatur"), (int, float))]
             self.comfort_days.update(data, rooms, {n for n in rooms if self.windows.is_open(n)}, dt_util.now(),
                                      max(MAX_GAP_SECONDS, 3 * interval))
-            if ((self.window_lock and not self.held) or self._window_locked) and not self._window_busy:
+            if ((self.window_lock and not self.held) or self._window_locked) and not self._window_busy and self._may_retry:
                 self.hass.async_create_task(self._window_heaters(dict(data)))
             data.update(self.panel_check.update(data, dt_util.now(), {n for n in rooms if self.windows.is_open(n)}))
             data.update(self.mold.update(data, dt_util.now()))
@@ -540,8 +549,9 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # the unit's settings once a week by themselves - not while holiday or party mode or a savings test have changed them
             backup = getattr(self, "settings_backup", None)
             holiday, party, trial = getattr(self, "holiday", None), getattr(self, "party", None), getattr(self, "trial", None)
-            if backup is not None and not later and not (trial is not None and trial.holds) and not (holiday is not None and holiday.active) and not (party is not None and party.active):
-                backup.maybe_auto(data, rooms, dt_util.utcnow())
+            if backup is not None and not later and not (trial is not None and trial.holds) and not (holiday is not None and holiday.active) and not (party is not None and party.active) \
+                    and not (self.quick.running if hasattr(self, "quick") else None):
+                backup.maybe_auto(self.usual(data), rooms, dt_util.utcnow())
             if later:  # compared with the settings from before a break only once the schedule is there too
                 data["EinstellungenNachAusfall"] = 1.0 if self.outage.found else 0.0
             elif backup is not None:
@@ -554,7 +564,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if faulty != (now_faulty := fault_open(self.fault_log.events)):
                 async_note(self.hass, self, "fault_on" if now_faulty else "fault_off")
             risk = self.mold_vent and not self.held and bool(self.mold.at_risk())
-            if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only:
+            if risk != (self.mold_raised is not None) and not self._mold_busy and not self.read_only and self._may_retry:
                 self.hass.async_create_task(self._mold_fans(dict(data), risk))
             if not self.read_only and "Intensivlueftung" in data:
                 quick = getattr(self, "quick", None)
@@ -580,7 +590,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.last_success = dt_util.utcnow()
             if self.config_entry is not None:
                 note_reachable(self.hass, self.config_entry, self.last_success)
-            return data
+            return {**data, **self._written_since(since)}  # the watches above may have written already
         except AuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except ProxonError as err:
@@ -766,6 +776,48 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         pause = getattr(self, "pause", None)
         return bool(pause is not None and pause.active)
 
+    @property
+    def _may_retry(self) -> bool:
+        return self._retry_at is None or dt_util.utcnow() >= self._retry_at
+
+    def _keep_auto(self) -> None:
+        """What the mould or the window watch has changed is kept on disk right away: after a restart it still goes back."""
+        self._runtime_store.async_delay_save(self._runtime_dump, 1)
+
+    def usual(self, data: dict[str, Any]) -> dict[str, Any]:
+        """A reading with the values from before, where an automatic function has changed them for the moment (heater on for the
+        boost, fans up for night cooling ...): these are the household's own settings."""
+        out = dict(data)
+
+        def put(key: str, was_set: float | None, before: float | None) -> None:
+            now = out.get(key)
+            if before is not None and isinstance(now, (int, float)) and (was_set is None or abs(float(now) - was_set) < 0.05):
+                out[key] = before
+        if (comfort := getattr(self, "comfort", None)) is not None:
+            boost, cooling = comfort.boost.state, comfort.cooling.state
+            for key, was_set in boost.raised.items():
+                put(key, was_set, boost.saved.get(key))
+            if boost.active:
+                put("E-Heizstab", 1, 0)
+            if self.mold_raised:
+                put("Luefterstufe", self.mold_raised[1], self.mold_raised[0])
+            if cooling.mode:
+                put("Luefterstufe", None, cooling.saved_level)
+            if comfort.pvcool.state.active:
+                put("GlobalKuehlungFreigabe", 1, 0)
+        if (energy := getattr(self, "energy", None)) is not None:
+            if energy.state.active:
+                put("SollWassertemperatur", float(energy.settings.store_temp), energy.state.saved_target)
+            if (legionella := energy.legionella.state).active:
+                put("Soll-E-Heizstab-Temperatur", 60.0, legionella.saved_heater_target)
+                if not legionella.saved_heater_on:
+                    put("E-Heizstab", 1, 0)
+        for n in self._window_locked:
+            put(f"NBE{n}PTC", 0, 1)
+        if self.cool_paused_at is not None:
+            put("GlobalKuehlungFreigabe", 0, 1)
+        return out
+
     async def _cool_protect(self, data: dict) -> None:
         """Cooling near the dew point and the protection on: the cooling off; back on after COOL_PAUSE (it pauses again if it
         is still too close then). Switched on meanwhile by somebody, or the protection off: not paused any more."""
@@ -799,13 +851,16 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         and not data.get("Intensivlueftung"):
                     await self.async_write("Luefterstufe", float(level) + 1)
                     self.mold_raised = (int(level), int(level) + 1)
+                    self._keep_auto()
                     self._note_mold()
             elif not risk and self.mold_raised is not None:
                 before, raised = self.mold_raised
-                self.mold_raised = None
                 if level == raised:
                     await self.async_write("Luefterstufe", float(before))
+                self.mold_raised = None
+                self._keep_auto()
         except HomeAssistantError as err:
+            self._retry_at = dt_util.utcnow() + RETRY
             _LOGGER.warning("Mould watch: fan level not changed: %s", err)
         finally:
             self._mold_busy = False
@@ -840,11 +895,14 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if open_now and data.get(key) and n not in self._window_locked:
                     await self.async_write(key, 0.0)
                     self._window_locked.add(n)
+                    self._keep_auto()
                 elif not open_now and n in self._window_locked:
-                    self._window_locked.discard(n)
-                    if not data.get(key):
+                    if not data.get(key) and not self.holiday.active:  # holiday mode releases it at its end
                         await self.async_write(key, 1.0)
+                    self._window_locked.discard(n)
+                    self._keep_auto()
         except HomeAssistantError as err:
+            self._retry_at = dt_util.utcnow() + RETRY
             _LOGGER.warning("Window: heating panel not switched: %s", err)
         finally:
             self._window_busy = False
@@ -926,6 +984,8 @@ WATER_AT_TARGET = 0.3  # K: this close below the target counts as there when the
 WATER_STORE_KEY = "_water"  # kept with the runtime counters
 COMFORT_STORE_KEY = "_comfort"  # comfort per room and day
 COOL_STORE_KEY = "_cool_paused"  # since when the dew point protection pauses the cooling
+AUTO_STORE_KEY = "auto_changed"  # level raised, panels locked
+RETRY = timedelta(minutes=5)  # after a write of the mould or the window watch that failed
 FILTER_LOG_STORE_KEY = "_filters"  # every filter change
 WATER_LOG_STORE_KEY = "_water_log"  # every heating of the hot-water tank
 RUN_PROFILE_STORE_KEY = "_run_profile"  # how the heat pump runs by outdoor temperature

@@ -75,7 +75,10 @@ class PartyMode:
         if not self.active:
             return
         if (end := self.until) and (now or dt_util.utcnow()) >= end:
-            await self.async_turn_off()
+            try:
+                await self.async_turn_off()
+            except HomeAssistantError as err:  # it stays on and is tried again in a minute
+                _LOGGER.warning("Party mode could not be ended, trying again: %s", err)
             return
         data = self.coordinator.data or {}
         # the unit ends boost ventilation after its own duration: started again while the party goes on
@@ -87,7 +90,10 @@ class PartyMode:
         elif off and self._state.get("boost") and BOOST_KEY in data:
             async with self._lock:
                 if self.active and not (self.coordinator.data or {}).get(BOOST_KEY):  # not ended or started while waiting
-                    await self.coordinator.async_write(BOOST_KEY, 1)
+                    try:
+                        await self.coordinator.async_write(BOOST_KEY, 1)
+                    except HomeAssistantError as err:
+                        _LOGGER.warning("Party mode: boost ventilation could not be started again: %s", err)
 
     def _warmer(self) -> dict[str, float]:
         """The room values party mode writes: each 1 °C warmer, within the unit's limits."""

@@ -204,6 +204,7 @@ async def test_sensors_are_chosen_in_the_options(hass: HomeAssistant, device) ->
         result["flow_id"], {"scan_interval": 10, "surplus_sensor": "sensor.netz", "feed_in_negative": True, "price_sensor": "sensor.preis"}
     )
     assert entry.options == {"scan_interval": 10, "surplus_sensor": "sensor.netz", "price_sensor": "sensor.preis", "feed_in_negative": True}
+    await hass.async_block_till_done(wait_background_tasks=True)  # the integration loads again
 
 
 async def test_checks_every_minute_on_its_own(hass: HomeAssistant, device) -> None:
