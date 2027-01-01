@@ -1061,6 +1061,9 @@
       "all_heating_elements": {
         "name": "Wärmeelemente aller Räume"
       },
+      "resend_requests": {
+        "name": "Verlorene Anfragen wiederholen"
+      },
       "legionella_check": {
         "name": "Legionellen-Prüfung"
       },

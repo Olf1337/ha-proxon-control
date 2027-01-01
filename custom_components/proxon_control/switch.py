@@ -14,7 +14,9 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
 from . import ProxonConfigEntry
+from .api import HybridApi
 from .const import CONF_SURPLUS_SENSOR, DOMAIN
+from .demo import DemoApi
 from .entity import ProxonEnergyEntity, ProxonEntity, base_id, has_shower_target, house_rooms, room_name
 
 SWITCHES: list[tuple[str, str, int | None]] = [
@@ -77,6 +79,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
                                         coordinator.energy.legionella),
                      ProxonEnergySwitch(coordinator, "check", "LegionellenPruefung", "legionella_check",
                                         coordinator.energy.legionella)]
+    if coordinator.link_counts is not None:
+        entities.append(ProxonResendSwitch(coordinator))
+    else:  # no longer in the home network: its entity goes
+        reg = er.async_get(hass)
+        if old := reg.async_get_entity_id("switch", DOMAIN, f"{base_id(coordinator)}_{RESEND_KEY}"):
+            reg.async_remove(old)
     async_add_entities(entities)
     _watch_quick_actions(hass, entry, async_add_entities)
 
@@ -337,6 +345,41 @@ class ProxonWindowLockSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         self._attr_is_on = self.coordinator.window_lock = False
+        self.async_write_ha_state()
+
+
+RESEND_KEY = "AnfragenWiederholen"
+
+
+class ProxonResendSwitch(ProxonEntity, SwitchEntity, RestoreEntity):
+    """Whether a request in the home network goes out once more when no answer comes (local.py). On unless switched off."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, RESEND_KEY, "resend_requests")
+        self._attr_is_on = True
+
+    @property
+    def available(self) -> bool:
+        return True  # also while the unit doesn't answer: a choice of the integration, not of the unit
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        self._set(last is None or last.state != "off")
+
+    def _set(self, on: bool) -> None:
+        self._attr_is_on = on
+        if isinstance(api := self.coordinator.api, (HybridApi, DemoApi)):  # the others don't use the home network
+            api.resend = on
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._set(True)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._set(False)
         self.async_write_ha_state()
 
 

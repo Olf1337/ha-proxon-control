@@ -1103,6 +1103,12 @@ def check(page, data: dict) -> dict:
         p.hass = {{ ...h0, states: {{ ...h0.states, [lk]: {{ entity_id: lk, state: '1', attributes: {{ level, requests: 5700, sent_again }} }} }} }}; await new Promise(r => setTimeout(r, 60));
         const m = s.getElementById('link-more'), text = id => s.getElementById(id).textContent;
         out.link.push(m ? [text('link-val'), m.hidden, m.querySelectorAll('li').length, text('navsum-conn')] : null); }}
+      // sending again switched off: says so instead of the share, no tips
+      const sw = 'switch.link_again', most = {{ entity_id: lk, state: '16', attributes: {{ level: 'many', requests: 5700, sent_again: 900 }} }};
+      p._config = {{ ...p._config, entities: {{ ...p._config.entities, AnfragenWiederholen: sw }} }};
+      p.hass = {{ ...h0, states: {{ ...h0.states, [lk]: most, [sw]: {{ entity_id: sw, state: 'off', attributes: {{}} }} }} }}; await new Promise(r => setTimeout(r, 60));
+      out.linkOff = [s.getElementById('link-val').textContent, s.getElementById('link-more').hidden, s.getElementById('navsum-conn').textContent.includes('wiederholt'),
+        p._report().includes('Wiederholte Anfragen: ausgeschaltet')];
       out.linkWide = s.getElementById('page-conn').scrollWidth <= s.getElementById('page-conn').clientWidth + 1;
       p._config = e0; p.hass = h0; await new Promise(r => setTimeout(r, 60));
       // the report to copy: with the clipboard, by the old way without it, and by hand; rooms by number, never by name

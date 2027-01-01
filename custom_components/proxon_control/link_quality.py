@@ -20,14 +20,15 @@ class LinkQuality:
         self.hours: list[dict[str, Any]] = []  # {"t": iso hour (UTC), "n": requests, "r": sent again}
         self._last = (0, 0)  # the connection's counters at the last update (they start at 0 with the integration)
 
-    def update(self, asked: int, resent: int, now: datetime) -> None:
-        """asked, resent: the connection's counters since the start. now: UTC."""
+    def update(self, asked: int, resent: int, now: datetime, count: bool = True) -> None:
+        """asked, resent: the connection's counters since the start. now: UTC. count: False while nothing is sent
+        again (switched off): those requests would only make the share look better than the connection is."""
         n, r = asked - self._last[0], resent - self._last[1]
         if n < 0 or r < 0:  # a new connection counts from 0
             n, r = asked, resent
         self._last = (asked, resent)
         hour = now.replace(minute=0, second=0, microsecond=0)
-        if n or r:
+        if count and (n or r):
             if not self.hours or self.hours[-1]["t"] != hour.isoformat():
                 self.hours.append({"t": hour.isoformat(), "n": 0, "r": 0})
             self.hours[-1]["n"] += n

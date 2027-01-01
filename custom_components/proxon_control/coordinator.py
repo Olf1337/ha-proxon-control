@@ -548,7 +548,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data.update(self._outage(data, rooms, interval))
             data.update(self.outdoor_check.update(data, self.weather_temperature(data), dt_util.now()))
             if (counts := self.link_counts) is not None:
-                self.link.update(*counts, dt_util.utcnow())
+                self.link.update(*counts, dt_util.utcnow(), count=getattr(self.api, "resend", True))
             faulty = fault_open(self.fault_log.events)
             self.fault_log.update(dt_util.utcnow(), self.faults(data), active_faults(data), [n for n in t300_faults(data) if n != "filter"])
             if faulty != (now_faulty := fault_open(self.fault_log.events)):

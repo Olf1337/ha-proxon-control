@@ -374,6 +374,7 @@ class DemoApi:
         self.unit = DemoUnit(now)
         self._names = R.NameCache()
         self._asked = 0
+        self.resend = True  # nothing is lost here; for the switch only
 
     def test(self) -> dict[str, Any]:
         return self.read()

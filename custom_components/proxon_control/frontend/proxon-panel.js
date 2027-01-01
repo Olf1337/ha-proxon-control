@@ -70,7 +70,7 @@ const TEXT = {
     report: { go: "Bericht kopieren", label: "Bericht", hint: "Kurzer Text für GitHub oder das Forum: Versionen, Verbindung, Störungen und Hinweise. Ohne Geräte-ID, Zugangsdaten und Raumnamen.",
       done: "Bericht kopiert. Du kannst ihn jetzt einfügen.", byHand: "Kopieren ging hier nicht. Bitte den Text markieren und kopieren.",
       way: "Verbindung", ways: { local: "Heimnetz", cloud: "Proxon-Server", demo: "Demo-Anlage", bridge: "Bridge-Add-on" }, mode: "Betriebsart", faults: "Störungen", last: "Letzte Störung", notes: "Hinweise", none: "keine", yes: "ja", room: "Raum" },
-    link: { label: "Wiederholte Anfragen", day: "In den letzten 24 Stunden", val: "{r} von {n}, {l}", good: "gut", some: "erhöht", many: "zu viele", wait: "wird noch gezählt", short: "viele Anfragen wiederholt",
+    link: { label: "Wiederholte Anfragen", day: "In den letzten 24 Stunden", val: "{r} von {n}, {l}", good: "gut", some: "erhöht", many: "zu viele", wait: "wird noch gezählt", off: "ausgeschaltet", short: "viele Anfragen wiederholt",
       why: { some: "Ab und zu geht im Heimnetz eine Antwort der Anlage verloren. Die Anfrage wird dann wiederholt, du merkst davon nichts.", many: "Im Heimnetz gehen viele Antworten der Anlage verloren. Einzelne Abfragen können deshalb ausfallen." },
       tips: ["Läuft noch etwas, das mit der Anlage spricht, zum Beispiel eine zweite Proxon-Integration? Zum Test abschalten.", "Anderes LAN-Kabel und anderen Anschluss am Switch probieren.", "Hängt die Anlage über WLAN oder Powerline am Netz? Ein Kabel ist zuverlässiger."] },
     first: { title: "Wie viel möchtest du sehen?", sub: "Gilt nur für dich. Ändern kannst du das jederzeit in den Einstellungen unter „Darstellung“.",
@@ -127,6 +127,7 @@ const TEXT = {
         fold: ["Karten einklappen", "Mit „Weniger zeigen“ werden die Karten „Lüftungsanlage“ und „Warmwasser“ kurz: nur noch das Wichtigste und der Schalter. Das gilt nur für dich, „Mehr zeigen“ klappt sie wieder auf."],
         linkq: ["Wie gut ist die Verbindung?", "Geht im Heimnetz eine Antwort der Anlage verloren, wird noch einmal gefragt. Hier steht, wie oft das vorkommt, und was du prüfen kannst, wenn es zu viel wird."],
         report: ["Bericht kopieren", "Für eine Rückmeldung auf GitHub oder im Forum: ein kurzer Text mit Versionen, Verbindung, Störungen und Hinweisen. Ohne Geräte-ID, Zugangsdaten und Raumnamen."],
+        resend: ["Anfragen wiederholen: an oder aus", "Kommt im Heimnetz keine Antwort, fragt die Integration noch einmal. Hier kannst du das ausschalten, zum Beispiel um dein Netz zu testen."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -280,6 +281,7 @@ const TEXT = {
       DuschDurchfluss: "Wie viel Wasser der Duschkopf gibt: ein Sparduschkopf etwa 6 l/min, ein normaler 8, eine Regendusche 10–12.",
       PreisSchwelle: "Heizt bis zur Temperatur, die bei „Warmwasser mit PV-Überschuss“ unter „Speichern bis“ steht.",
       GlobalKuehlungFreigabe: "Die Wärmepumpe kühlt nur im ECO-Komfort- und im Sommerbetrieb; in den anderen Betriebsarten bleibt die Freigabe ohne Wirkung.",
+      AnfragenWiederholen: "Kommt im Heimnetz keine Antwort, fragt die Integration noch einmal. Aus heißt: Geht eine Antwort verloren, fällt diese Abfrage aus oder läuft über den Proxon-Server, und es wird nichts gezählt.",
       FensterHeizsperre: "Fällt die Temperatur in einem Raum schnell (ca. 1 K in 10 Minuten), gilt das Fenster als offen: das Wärmeelement des Raums wird gesperrt und danach wieder freigegeben. Ohne Fensterkontakt. Erkannt am Bedienteil des Raums.",
       HeizenSperren: "Wie die globale Heizfreigabe der Anlage: Solange es an ist, heizt kein Raum elektrisch. Wer am Bedienteil die Freigabe einschaltet, dem schaltet die Integration sie binnen einer Minute wieder aus. Beim Ausschalten werden die Freigaben von vorher wiederhergestellt.",
       PVKuehlSchwelle: "Gibt die Kühlung frei, solange so viel PV-Überschuss da ist und es innen (Abluft) wärmer als gewünscht ist; mindestens 20 Minuten, nach 10 Minuten ohne Überschuss wieder aus. Eine von Hand gesetzte Freigabe bleibt unberührt. Braucht den Überschuss-Sensor unter Konfigurieren.",
@@ -289,7 +291,7 @@ const TEXT = {
     s: {
       auto: "Automatiken", quick: "Schnellaktionen", data: "Daten sichern", look: "Darstellung", vent: "Lüftung", schedule: "Wochenprogramm Lüftung", holiday: "Urlaub", water: "Warmwasser", boost: "Warmwasser-Boost",
       solar: "Warmwasser mit PV-Überschuss", price: "Warmwasser mit günstigem Strom", legsun: "Legionellenschutz mit Sonne", legplan: "Legionellenschutz geplant", legcheck: "Legionellen-Prüfung", LegionellenPruefung: "Prüfen und melden", cooling: "Sommer-Nachtkühlung",
-      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", mold: "Schimmel-Wächter: mehr lüften", cooldew: "Kühlung: Taupunkt-Schutz", KuehlTaupunktSchutz: "Kühlung pausieren, wenn es zu feucht wird", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
+      season: "Sommer/Winter automatisch", night: "Nachtabsenkung", conn: "Verbindung", Antwortzeit_path: "Verbindungsweg", AnfragenWiederholen: "Verlorene Anfragen wiederholen", Antwortzeit: "Antwortzeit", LetzteAbfrage: "Letzte Abfrage", Uhr: "Uhr der Anlage", UhrAbweichung: "Abweichung der Uhr", BypassMinFrischluft: "Bypass: Mindest-Frischluft", BypassHysterese: "Bypass-Hysterese", heating: "Heizen", shower: "Duschvorrat statt Temperatur", coolrel: "Kühlen", pvcool: "Kühlen mit PV-Überschuss", party: "Partymodus", Partymodus: "Partymodus an", rplan: "Raum-Wochenplan", RaumWochenplan: "Raum-Wochenplan an", heatlock: "Elektrisches Heizen sperren", HeizenSperren: "Elektrisches Heizen sperren", window: "Fenster offen: Heizen sperren", mold: "Schimmel-Wächter: mehr lüften", cooldew: "Kühlung: Taupunkt-Schutz", KuehlTaupunktSchutz: "Kühlung pausieren, wenn es zu feucht wird", FensterHeizsperre: "Wärmeelement bei offenem Fenster sperren",
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
       IntensivlueftungsDauer: "Dauer der Intensivlüftung", VergleichspreisWaerme: "Vergleichspreis Wärme", LuftmengeStufe1: "Luftmenge Stufe 1", LuftmengeStufe2: "Luftmenge Stufe 2", LuftmengeStufe3: "Luftmenge Stufe 3", LuftmengeStufe4: "Luftmenge Stufe 4", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
@@ -388,7 +390,7 @@ const TEXT = {
     report: { go: "Copy report", label: "Report", hint: "A short text for GitHub or the forum: versions, connection, faults and notices. Without the Device ID, the login and the names of rooms.",
       done: "Report copied. You can paste it now.", byHand: "Copying didn't work here. Please select the text and copy it.",
       way: "Connection", ways: { local: "home network", cloud: "Proxon server", demo: "demo unit", bridge: "bridge add-on" }, mode: "Operating mode", faults: "Faults", last: "Last fault", notes: "Notices", none: "none", yes: "yes", room: "Room" },
-    link: { label: "Requests sent again", day: "In the last 24 hours", val: "{r} of {n}, {l}", good: "good", some: "raised", many: "too many", wait: "still counting", short: "many requests sent again",
+    link: { label: "Requests sent again", day: "In the last 24 hours", val: "{r} of {n}, {l}", good: "good", some: "raised", many: "too many", wait: "still counting", off: "switched off", short: "many requests sent again",
       why: { some: "Now and then an answer of the unit gets lost in the home network. The request is then sent again, you don't notice it.", many: "Many answers of the unit get lost in the home network. Single readings may fail because of it." },
       tips: ["Is something else talking to the unit, a second Proxon integration for example? Switch it off for a test.", "Try another network cable and another port on the switch.", "Is the unit connected over Wi-Fi or powerline? A cable is more reliable."] },
     first: { title: "How much would you like to see?", sub: "For your user only. You can change it at any time in the settings under \"Look\".",
@@ -445,6 +447,7 @@ const TEXT = {
         fold: ["Fold the cards", "\"Show less\" makes the cards \"Ventilation unit\" and \"Hot water\" short: only what matters most and the switch. It is for your user only, \"Show more\" opens them again."],
         linkq: ["How good is the connection?", "When an answer of the unit gets lost in the home network, it is asked again. Here you see how often that happens, and what to check when it gets too much."],
         report: ["Copy report", "For feedback on GitHub or in the forum: a short text with versions, connection, faults and notices. Without the Device ID, the login and the names of rooms."],
+        resend: ["Send requests again: on or off", "When no answer comes in the home network, the integration asks once more. Here you can switch that off, for example to test your network."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -597,6 +600,7 @@ const TEXT = {
       DuschDurchfluss: "How much water the shower head gives - a saving head about 6 l/min, an ordinary one 8, a rain shower 10–12.",
       PreisSchwelle: "Heats up to the temperature set as “Store up to” under “Hot water with solar surplus”.",
       GlobalKuehlungFreigabe: "The heat pump cools only in ECO comfort and summer; in the other modes the release has no effect.",
+      AnfragenWiederholen: "When no answer comes in the home network, the integration asks once more. Off means: when an answer gets lost, that reading fails or goes over the Proxon server, and nothing is counted.",
       FensterHeizsperre: "When a room cools down fast (about 1 K in 10 minutes) its window counts as open: the room's heating panel is locked and released again afterwards. No window contact needed - seen at the room's panel.",
       HeizenSperren: "Like the unit's global heating release: while on, no room heats electrically - a release switched on at a room panel is switched off again within a minute. Switching it off restores the releases from before.",
       PVKuehlSchwelle: "Releases the cooling while there is this much solar surplus and it is warmer inside (extract air) than wished; at least 20 minutes, off again after 10 minutes without surplus. A release set by hand is left alone. Needs the surplus sensor under Configure.",
@@ -606,7 +610,7 @@ const TEXT = {
     s: {
       auto: "Automations", quick: "Quick actions", data: "Back up data", look: "Look", vent: "Ventilation", schedule: "Weekly ventilation schedule", holiday: "Holiday", water: "Hot water", boost: "Hot-water boost",
       solar: "Hot water with solar surplus", price: "Hot water with cheap power", legsun: "Legionella protection with solar", legplan: "Legionella protection planned", legcheck: "Legionella check", LegionellenPruefung: "Check and tell", cooling: "Summer night cooling",
-      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", mold: "Mould watch: more ventilation", cooldew: "Cooling: dew point protection", KuehlTaupunktSchutz: "Pause the cooling when it gets too damp", FensterHeizsperre: "Lock the heating panel while a window is open",
+      season: "Summer/winter automatic", night: "Night setback", conn: "Connection", Antwortzeit_path: "Connection path", AnfragenWiederholen: "Send lost requests again", Antwortzeit: "Response time", LetzteAbfrage: "Last reading", Uhr: "Unit clock", UhrAbweichung: "Clock deviation", BypassMinFrischluft: "Bypass: minimum fresh air", BypassHysterese: "Bypass hysteresis", heating: "Heating", coolrel: "Cooling", pvcool: "Cooling with solar surplus", party: "Party mode", Partymodus: "Party mode on", rplan: "Room schedule", RaumWochenplan: "Room schedule on", heatlock: "No electric heating", HeizenSperren: "No electric heating", window: "Window open: no heating", mold: "Mould watch: more ventilation", cooldew: "Cooling: dew point protection", KuehlTaupunktSchutz: "Pause the cooling when it gets too damp", FensterHeizsperre: "Lock the heating panel while a window is open",
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
       IntensivlueftungsDauer: "Boost duration", VergleichspreisWaerme: "Heat price to compare", LuftmengeStufe1: "Air volume level 1", LuftmengeStufe2: "Air volume level 2", LuftmengeStufe3: "Air volume level 3", LuftmengeStufe4: "Air volume level 4", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
@@ -759,7 +763,7 @@ const SETTINGS = [
   { id: "coolrel", color: "#3b82d6", rows: [["switch", "GlobalKuehlungFreigabe"], ["jump", "PVKuehlung", "pvcool"], ["jump", "Nachtkuehlung", "cooling"]] },
   { id: "night", color: "#6e6ad6", rows: [["switch", "NachtabsenkungAktiv"], ["num", "NachtabsenkungTemperatur"], ["time", "NachtabsenkungStart"], ["time", "NachtabsenkungEnde"]] },
   // read only: how the page reaches the unit, how fast it answers, its last answer and its clock
-  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["link", "HeimnetzWiederholt"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"], ["report", "Antwortzeit_path"]] },
+  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["link", "HeimnetzWiederholt"], ["switch", "AnfragenWiederholen"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"], ["report", "Antwortzeit_path"]] },
 ];
 const AUTO_COLOR = "#187566";
 const icon = (id, color) => `<span class="ico" style="background:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg></span>`;
@@ -2422,7 +2426,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"], ["report", "settings", "report-copy", "conn"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"], ["report", "settings", "report-copy", "conn"], ["resend", "settings", "set-AnfragenWiederholen", "conn"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -5051,6 +5055,7 @@ class ProxonPanel extends HTMLElement {
     const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several)
       && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0))  // only where the unit has no CO₂ sensor
       && (n[0] !== "linkq" || this.id("HeimnetzWiederholt"))  // only in the home network
+      && (n[0] !== "resend" || this.id("AnfragenWiederholen"))
       && (n[0] !== "report" || this.id("Antwortzeit_path"))
       && (n[0] !== "fold" || !this.hasAttribute("desk")));  // the control desk has no cards to fold
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
@@ -5646,11 +5651,12 @@ class ProxonPanel extends HTMLElement {
   // requests in the home network that had to be sent again: how many of how many, and what to check when it is too much
   _linkDraw() {
     const row = this.$("link-row"); if (!row) return;
-    const L = this.t.link, st = this.st("HeimnetzWiederholt"), a = (st && st.attributes) || {}, more = this.$("link-more"), why = L.why[a.level];
-    setText(this.$("link-val"), a.level ? fill(L.val, { r: this.fmt(a.sent_again, 0), n: this.fmt(a.requests, 0), l: L[a.level] }) : L.wait);
+    const L = this.t.link, st = this.st("HeimnetzWiederholt"), a = (st && st.attributes) || {}, more = this.$("link-more"), off = this._resendOff(), why = off ? "" : L.why[a.level];
+    setText(this.$("link-val"), off ? L.off : a.level ? fill(L.val, { r: this.fmt(a.sent_again, 0), n: this.fmt(a.requests, 0), l: L[a.level] }) : L.wait);
     more.pxHtml = why ? `<p class="hint">${why}</p>${a.level === "many" ? `<ul class="link-tips">${L.tips.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}` : "";
     setHidden(more, !why);
   }
+  _resendOff() { return (this.st("AnfragenWiederholen") || {}).state === "off"; }
   // the state of the unit as a short text for an issue or the forum. Without the Device ID, the unit's name and the rooms' names:
   // rooms by their number, and only what is listed here
   _report() {
@@ -5660,7 +5666,8 @@ class ProxonPanel extends HTMLElement {
     const lk = this.st("HeimnetzWiederholt"), la = (lk && lk.attributes) || {}, mode = this.st("Betriebsart");
     const out = [`Proxon Control ${c.version || "?"}, Home Assistant ${(this._hass.config || {}).version || "?"}`,
       `${R.way}: ${off ? t.unavailable : R.ways[wa.via] || R.ways.bridge}${!off && ms !== null ? `, ${f(ms)} ms` : ""}`];
-    if (la.requests) out.push(`${t.link.label} (24 h): ${fill(t.link.val, { r: f(la.sent_again), n: f(la.requests), l: t.link[la.level] || t.link.wait })}`);
+    if (this._resendOff()) out.push(`${t.link.label}: ${t.link.off}`);
+    else if (la.requests) out.push(`${t.link.label} (24 h): ${fill(t.link.val, { r: f(la.sent_again), n: f(la.requests), l: t.link[la.level] || t.link.wait })}`);
     if (mode) out.push(`${R.mode}: ${this._hass.formatEntityState ? this._hass.formatEntityState(mode) : mode.state}`);
     // faults: the hot water module's by name, the unit's by their words
     const fs = this.st("Stoerung"), fa = (fs && fs.attributes) || {}, words = o => Object.entries(o || {}).filter(([, v]) => /^0x/.test(v) && parseInt(v, 16)).map(([k, v]) => `${k} ${v}`);
@@ -5695,7 +5702,7 @@ class ProxonPanel extends HTMLElement {
     if (id === "look") return t.lookO[this._lookNow().look] || "";
     if (id === "conn") { const f = k => { const st = this.st(k); return st && this._hass.formatEntityState ? this._hass.formatEntityState(st) : null; };
       const link = this.st("HeimnetzWiederholt");
-      return [f("Antwortzeit_path"), link && link.attributes.level === "many" ? t.link.short : f("Antwortzeit")].filter(Boolean).join(GAP); }
+      return [f("Antwortzeit_path"), link && link.attributes.level === "many" && !this._resendOff() ? t.link.short : f("Antwortzeit")].filter(Boolean).join(GAP); }
     if (id === "vent") {
       const co2 = this._config.co2_sensor ? null : this.num("CurrentCO2"), hum = this.num("LuftfeuchteRel"), parts = [];  // only what the unit itself measures
       if (co2 !== null && co2 > 0) parts.push(`CO₂ ${this.fmt(co2, 0)} ppm`);

@@ -133,7 +133,17 @@ class LocalApi:
         self._lock = threading.Lock()
         self.tasks = 0  # done or tried, for the diagnostics
         self.asked = self.resent = 0  # requests, and how many of them had to be sent again (link_quality.py)
+        self.resend = True  # a request without an answer goes out once more (switch AnfragenWiederholen)
         self._names = registers.NameCache()
+
+    def _client(self, host: str, sends: int | None = None) -> local.LocalClient:
+        client = local.LocalClient(host, self.port, self.device_id, self._certificate())
+        client.sends = sends or self._sends
+        return client
+
+    @property
+    def _sends(self) -> int:
+        return local.SENDS if self.resend else 1
 
     def _certificate(self) -> bytes:
         if self._fp is None:
@@ -149,7 +159,7 @@ class LocalApi:
         """A connected client. Without a fixed address every unit that answers the search is tried until one lets the certificate in:
         a second home in the building may have a unit of its own (issue 17). A unit refuses before anything is read or written."""
         if self.host:
-            client = local.LocalClient(self.host, self.port, self.device_id, self._certificate())
+            client = self._client(self.host)
             try:
                 client.connect()
                 return client
@@ -160,8 +170,7 @@ class LocalApi:
         home = local_cert.home(self._dir, self.device_id)
         refused: dict[str, local.LocalRejected] = {}
         if home:  # where it let us in before (kept across restarts): the search always takes its full 3 seconds
-            client = local.LocalClient(home, self.port, self.device_id, self._certificate())
-            client.sends = 1  # no answer: the search finds it, also at a new address
+            client = self._client(home, 1)  # no answer: the search finds it, also at a new address
             try:
                 client.connect()
             except local.LocalRejected as err:
@@ -169,7 +178,7 @@ class LocalApi:
             except local.LocalError as err:
                 _LOGGER.debug("Nothing at the unit's last address, searching: %s", err)
             else:
-                client.sends = local.SENDS
+                client.sends = self._sends
                 self.host = home
                 return client
         hosts = sorted((f.host for f in local.discover(self.port)), key=lambda h: h != home)  # the one that let us in before comes first
@@ -179,7 +188,7 @@ class LocalApi:
         for host in hosts:
             if host in refused:
                 continue
-            client = local.LocalClient(host, self.port, self.device_id, self._certificate())
+            client = self._client(host)
             try:
                 client.connect()
             except local.LocalRejected as err:
@@ -286,6 +295,16 @@ class HybridApi:
     def link_counts(self) -> tuple[int, int] | None:
         """Requests in the home network and how many were sent again (None: only over the Proxon server)."""
         return (self.local.asked, self.local.resent) if self.local is not None and self.mode != MODE_CLOUD else None
+
+    @property
+    def resend(self) -> bool:
+        """Whether a request in the home network goes out once more when no answer comes."""
+        return self.local is None or self.local.resend
+
+    @resend.setter
+    def resend(self, on: bool) -> None:
+        if self.local is not None:
+            self.local.resend = on
 
     def _ways(self) -> list:
         if self.mode == MODE_LOCAL or self.cloud is None:

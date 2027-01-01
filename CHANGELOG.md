@@ -9,6 +9,8 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Settings, Connection: "Copy report" copies a short text for GitHub or the forum
   - Versions, connection, requests sent again, operating mode, faults, notices and what the health check finds
   - Without the Device ID, the login and the names of rooms; the text is shown too
+- Home network: Settings, Connection has a switch for sending lost requests again (on by default)
+  - Off: a lost answer means this reading fails or goes over the Proxon server; nothing is counted meanwhile
 
 **New in 2.4.2b2 (beta):**
 - Faster restart: about 2 instead of 6 seconds (measured with a simulated unit)
@@ -504,6 +506,8 @@ nobody home).
 - Einstellungen, Verbindung: „Bericht kopieren“ kopiert einen kurzen Text für GitHub oder das Forum
   - Versionen, Verbindung, wiederholte Anfragen, Betriebsart, Störungen, Hinweise und Auffälliges aus dem Gesundheitscheck
   - Ohne Geräte-ID, Zugangsdaten und Raumnamen; der Text wird auch angezeigt
+- Heimnetz: Einstellungen, Verbindung hat einen Schalter für das Wiederholen verlorener Anfragen (ab Werk an)
+  - Aus: Geht eine Antwort verloren, fällt diese Abfrage aus oder läuft über den Proxon-Server; gezählt wird solange nichts
 
 ### Neu in Version 2.4.2b2 (Beta)
 - Schnellerer Neustart: etwa 2 statt 6 Sekunden (gemessen mit einer simulierten Anlage)

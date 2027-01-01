@@ -230,6 +230,22 @@ def test_a_lost_answer_is_asked_for_again(unit: FakeUnit, stored_cert, lost) -> 
     assert api.asked == 2 * asked  # a repeat is no new request
 
 
+@pytest.mark.parametrize("lost", [0, 1, 4])
+def test_switched_off_a_lost_answer_is_not_asked_for_again(unit: FakeUnit, stored_cert, lost) -> None:
+    api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
+    both = A.HybridApi(A.MODE_LOCAL, api, None)
+    assert both.resend is True
+    both.resend = False
+    assert "SollWassertemperatur" in both.read()  # nothing lost: as always
+    count = lose(unit, {lost}.__contains__)
+    with patch.object(L, "CONNECT_TIMEOUT", 0.2), patch.object(L, "RPC_TIMEOUT", 0.2):
+        with pytest.raises(A.ProxonError):
+            both.read()
+        assert api.resent == 0 and count[0] <= lost + 2  # at most the packet that ends the session follows
+        both.resend, count[0] = True, 0
+        assert "SollWassertemperatur" in both.read() and api.resent == 1
+
+
 def test_the_scan_for_the_diagnostics_does_not_ask_twice(unit: FakeUnit, stored_cert) -> None:
     lose(unit, {1}.__contains__)
     api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)

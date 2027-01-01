@@ -611,6 +611,9 @@
       "legionella": {
         "default": "mdi:bacteria-outline"
       },
+      "resend_requests": {
+        "default": "mdi:repeat"
+      },
       "legionella_check": {
         "default": "mdi:shield-check-outline"
       },

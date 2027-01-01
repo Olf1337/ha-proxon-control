@@ -282,6 +282,7 @@
   "sensor.ZuluftStufe2",
   "sensor.ZuluftStufe3",
   "sensor.ZuluftStufe4",
+  "switch.AnfragenWiederholen",
   "switch.AutomatikPause",
   "switch.DuschvorratModus",
   "switch.E-Heizstab",

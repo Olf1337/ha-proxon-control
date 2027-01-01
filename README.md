@@ -272,7 +272,7 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
 - **Verbindung prüfen:** *Proxon Control → ⋮ → Neu konfigurieren → Verbindung prüfen* testet Suche im Heimnetz, Zertifikat,
   Heimnetz und Proxon-Server einzeln, mit Tipps – auch wenn die Integration nicht startet. Nach einer Stunde ohne Antwort
   steht ein Hinweis unter *Reparaturen*.
-- **Einzelne Abfragen fallen aus:** Auf der Proxon-Seite unter *Einstellungen → Verbindung* steht, wie viele Anfragen im Heimnetz wiederholt werden mussten, mit Tipps, wenn es zu viele sind.
+- **Einzelne Abfragen fallen aus:** Auf der Proxon-Seite unter *Einstellungen → Verbindung* steht, wie viele Anfragen im Heimnetz wiederholt werden mussten, mit Tipps, wenn es zu viele sind. Das Wiederholen lässt sich dort auch ausschalten.
 - **Anlage im Heimnetz nicht gefunden:** feste IP-Adresse im Router vergeben und unter *Konfigurieren* eintragen; UDP 5570 nicht blockieren.
 - **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen. Beide nutzen: [Mehrere Anlagen](#mehrere-anlagen).
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.

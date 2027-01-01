@@ -1061,6 +1061,9 @@
       "all_heating_elements": {
         "name": "Heating elements of all rooms"
       },
+      "resend_requests": {
+        "name": "Send lost requests again"
+      },
       "legionella_check": {
         "name": "Legionella check"
       },
