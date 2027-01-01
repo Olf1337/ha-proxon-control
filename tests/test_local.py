@@ -246,6 +246,26 @@ def test_switched_off_a_lost_answer_is_not_asked_for_again(unit: FakeUnit, store
         assert "SollWassertemperatur" in both.read() and api.resent == 1
 
 
+@pytest.mark.parametrize("minutes", [1, 20])
+def test_a_connection_nobody_answers_counts_too(unit: FakeUnit, stored_cert, minutes) -> None:
+    """Silent for a moment: it counts as sent again, and the reading is listed. Silent for long (switched off): only listed."""
+    api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
+    api.read()
+    asked, unit.silent = api.asked, True
+    with patch.object(L, "CONNECT_TIMEOUT", 0.1):
+        for _ in range(2):
+            with pytest.raises(A.ProxonError):
+                api.read()
+    assert api.resent == 0 and [(e["n"], e["to"]) for e in api.drops.events] == [(2, None)] and "no answer" in api.drops.events[0]["why"]
+    unit.silent = False
+    api._unheard_at -= minutes * 60
+    api.read()
+    more = 2 if minutes == 1 else 0
+    assert (api.asked, api.resent) == (2 * asked + more, more) and api.drops.events[0]["to"]
+    api.read()
+    assert api.resent == more and len(api.drops.events) == 1
+
+
 def test_the_scan_for_the_diagnostics_does_not_ask_twice(unit: FakeUnit, stored_cert) -> None:
     lose(unit, {1}.__contains__)
     api = A.LocalApi(DEVICE_ID, "pw", str(stored_cert), host="127.0.0.1", port=unit.port)
@@ -510,6 +530,29 @@ def test_auto_falls_back_and_tries_again_later() -> None:
     local.error = None
     with patch.object(A.time, "monotonic", return_value=A.time.monotonic() + A.LOCAL_RETRY + 1):
         assert api.read()[A.PATH_KEY] == "local" and local.calls == 2
+
+
+def test_auto_waits_longer_while_the_home_network_keeps_failing() -> None:
+    local, cloud = Way("local", A.ProxonError("not found")), Way("cloud")
+    api = A.HybridApi(A.MODE_AUTO, local, cloud)
+    now = 1000.0
+    with patch.object(A.time, "monotonic", side_effect=lambda: now):
+        api.read()
+        for tries, pause in enumerate((60, 120, 300, 600, 600), start=1):
+            now += pause - 1
+            api.read()
+            assert local.calls == tries  # still paused
+            now += 2
+            api.read()
+            assert local.calls == tries + 1
+        local.error = None
+        now += 601
+        assert api.read()[A.PATH_KEY] == "local"
+        local.error = A.ProxonError("lost")  # one lost answer after that: back after a minute
+        assert api.read()[A.PATH_KEY] == "cloud"
+        local.error = None
+        now += 61
+        assert api.read()[A.PATH_KEY] == "local"
 
 
 def test_auto_certificate_refused_but_cloud_works() -> None:

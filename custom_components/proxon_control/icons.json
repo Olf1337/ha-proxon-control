@@ -602,6 +602,9 @@
       "holiday": {
         "default": "mdi:bag-suitcase"
       },
+      "holiday_planned": {
+        "default": "mdi:calendar-clock"
+      },
       "hot_water_boost": {
         "default": "mdi:heating-coil"
       },

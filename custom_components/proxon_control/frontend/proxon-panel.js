@@ -29,7 +29,7 @@ const TEXT = {
     compressor: "Kompressor", compOff: "aus", humidity: "Feuchte",
     water: "Warmwasser", shower: "Reicht für ca. {m} min Duschen", middle: "Mitte", min: "min",
     litersSub: "warmes Wasser im Speicher", litersHot: "warm genug zum Duschen", showerSub: "Duschen bei {t} °C", bottom: "Unten", target: "Soll", showerTarget: "Duschvorrat", charge: "Ladezustand",
-    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", allElShort: "Alle Wärmeelemente", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben, gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden, gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} %. Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage: Details", filter: "Filter wechseln: fällig", clock: "Uhr der Anlage weicht um {n} min ab. Am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter seiner Abtau-Grenze von {g} °C, er könnte vereisen", rod: "Heizstab heizt, braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", bypassClosed: "Bypass bleibt zu, obwohl das Haus warm und die Luft draußen kühler ist. Klappe prüfen oder „Bypass: Mindest-Frischluft“ ansehen", bypassOpen: "Bypass steht bei kalter Frischluft offen. Klappe prüfen", coolDew: "Zuluft nur {m} K über dem Taupunkt: Kondenswasser möglich. Kühlung etwas zurücknehmen oder den Taupunkt-Schutz einschalten", coolDewPaused: "Zuluft zu nah am Taupunkt: Kühlung für eine Stunde pausiert", mold: "Schimmelgefahr {r}: an kalten Ecken über 80 % Feuchte. Stoßlüften oder etwas wärmer stellen", panel: "Wärmeelement {r}: heizt seit über 3 h, der Raum wird nicht wärmer", outage: "Nach der Unterbrechung am {d} {n|ist|sind} {n} {n|Einstellung|Einstellungen} anders als vorher. Ansehen", outdoorSun: "Außenfühler tagsüber {k} K wärmer als der Wetterdienst. Bekommt er Sonne?", outdoorOff: "Außenfühler misst seit Tagen {k} K {w} als der Wetterdienst. Fühler prüfen", warmer: "mehr", colder: "weniger", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben, heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter {g} °C: Ab hier taut der T300 ab. Bleibt es lange so, kann der Verdampfer vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite, ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag, ein Name öffnet den Raum", panelPower: "Leistung des Wärmeelements", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild, für die Energie", warmAt: "warm ca. {t}", targetAt: "um {t}", limits: "Grenzen", limitsSub: "niedrigstes und höchstes Soll, für alle, leer: keine", limLow: "von", limHigh: "bis", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
+    floors: { "0": "Erdgeschoss", "1": "Obergeschoss", "-1": "Keller" }, rooms: "Räume", sent: "✓ gesendet", allEl: "Wärmeelemente aller Räume", allElShort: "Alle Wärmeelemente", roomsHist: "Verlauf", edit: "Anpassen", editDone: "Fertig", editHint: "Bereiche ein- und ausblenden, mit ↑ ↓ verschieben, gilt für deinen Benutzer", editReset: "Zurücksetzen", editResetDone: "Ansicht zurückgesetzt", editOff: "ausgeblendet", editShow: "Einblenden", editHide: "Ausblenden", editUp: "Nach oben", editDown: "Nach unten", editEmpty: "Alle Bereiche sind ausgeblendet.", blocks: { status: "Statuszeile", unit: "Gerät", water: "Warmwasser", rooms: "Räume", favs: "Lieblingswerte", chart: "Verbrauch" }, editHintE: "Bereiche ein- und ausblenden, gilt für deinen Benutzer", editLeft: "Nach links", editRight: "Nach rechts", al: { rec: "Wärmerückgewinnung gesunken: 7 Tage Ø {a} % statt {b} %. Filter und Wärmetauscher prüfen", t300: "Störung am Warmwasser-Modul: {t}", unit: "Störung an der Anlage: Details", filter: "Filter wechseln: fällig", clock: "Uhr der Anlage weicht um {n} min ab. Am Bedienpanel stellen", ice: "Verdampfer des T300 seit {n} min unter seiner Abtau-Grenze von {g} °C, er könnte vereisen", rod: "Heizstab heizt, braucht mehr Strom", cycling: "Kompressor startet oft: {n} Starts heute", bypassClosed: "Bypass bleibt zu, obwohl das Haus warm und die Luft draußen kühler ist. Klappe prüfen oder „Bypass: Mindest-Frischluft“ ansehen", bypassOpen: "Bypass steht bei kalter Frischluft offen. Klappe prüfen", coolDew: "Zuluft nur {m} K über dem Taupunkt: Kondenswasser möglich. Kühlung etwas zurücknehmen oder den Taupunkt-Schutz einschalten", holiday: "Urlaubsmodus: {n} {n|Wert ist|Werte sind} noch nicht an der Anlage angekommen, wird weiter versucht", coolDewPaused: "Zuluft zu nah am Taupunkt: Kühlung für eine Stunde pausiert", mold: "Schimmelgefahr {r}: an kalten Ecken über 80 % Feuchte. Stoßlüften oder etwas wärmer stellen", panel: "Wärmeelement {r}: heizt seit über 3 h, der Raum wird nicht wärmer", outage: "Nach der Unterbrechung am {d} {n|ist|sind} {n} {n|Einstellung|Einstellungen} anders als vorher. Ansehen", outdoorSun: "Außenfühler tagsüber {k} K wärmer als der Wetterdienst. Bekommt er Sonne?", outdoorOff: "Außenfühler misst seit Tagen {k} K {w} als der Wetterdienst. Fühler prüfen", warmer: "mehr", colder: "weniger", label: "Hinweise" }, favPick: "Werte wählen", t3: { title: "Warmwasser-Wärmepumpe (T300)", open: "T300", head: "T300-Wärmepumpe", run: "Betrieb", rodAllowed: "freigegeben", rodOnDone: "Heizstab freigegeben, heizt bei Bedarf, braucht mehr Strom", airIn: "Luft ein", airOut: "Luft aus", fan: "Lüfter", pre: "vor Verdampfer", evap: "Verdampfer", suction: "Saugleitung", comp: "Kompressor", middle: "Mitte", bottom: "unten", charge: "Ladung", rod: "Heizstab", hot: "Warmwasser", cold: "Kaltwasser", coil: "Kondensator", hpRuns: "Wärmepumpe heizt", rodRuns: "Heizstab heizt", both: "Wärmepumpe und Heizstab heizen", idle: "steht", today: "Heute", hp: "Wärmepumpe", on: "heizt", off: "aus", ice: "Verdampfer unter {g} °C: Ab hier taut der T300 ab. Bleibt es lange so, kann der Verdampfer vereisen.", note: "Eigene Zeichnung nach dem Aufbauschema der Anleitung. Ein Wert öffnet seinen Verlauf.", all: "Alle Werte" }, favSub: "erscheinen oben auf der Startseite, ein Tipp auf einen Wert dort öffnet seinen Verlauf", favNone: "Noch keine Lieblingswerte. Mit „Werte wählen“ heftest du Werte hier an.", favK: { T3Frischluft: "Außenluft", T1Zuluft: "Zuluft", T7Abluft: "Abluft", T4Fortluft: "Fortluft", CurrentCO2: "CO₂", LuftfeuchteRel: "Luftfeuchte", Waermerueckgewinnung: "Wärmerückgewinnung", LuftmengeAktuell: "Luftmenge", IstLuefterstufe: "Lüfterstufe", FilterRestStunden: "Filter-Restzeit", DrehzahlKompressor: "Kompressor", LeistungGesamt: "Leistung gesamt", LeistungKompressor: "Leistung Kompressor", T13Kompressor: "Druckgas", T11Sauggas: "Sauggas", DruckVerdampfer: "Sauggasdruck", Vereisung: "Vereisung", T10Kondensator: "Kondensator", COPWaermepumpe: "COP Wärmepumpe", COPWaermepumpeHeute: "COP heute", EnergieGesamtHeute: "Strom heute", WaermeWaermepumpeHeute: "Wärme der Wärmepumpe heute", KompressorLaufzeitHeute: "Kompressor-Laufzeit heute", WarmwasserIstTemperatur: "Warmwasser Mitte", WarmwasserUntenTemperatur: "Warmwasser unten", WarmwasserDuschminuten: "Duschminuten", WarmwasserLadezustand: "Speicher-Ladung" }, roomsHistTitle: "Raumtemperaturen", roomsHistSub: "alle Räume über den Tag, ein Name öffnet den Raum", panelPower: "Leistung des Wärmeelements", tempCorr: "Temperaturkorrektur", tempCorrSub: "Einstellung des Bedienteils: wird zur gemessenen Temperatur addiert", panelPowerSub: "vom Typenschild, für die Energie", warmAt: "warm ca. {t}", targetAt: "um {t}", limits: "Grenzen", limitsSub: "niedrigstes und höchstes Soll, für alle, leer: keine", limLow: "von", limHigh: "bis", notSet: "nicht eingetragen", allOn: "{a} von {b} Räumen an",
     allOff: "Wärmeelemente aller Räume aus", allOnDone: "Wärmeelemente aller Räume an",
     element: { off: "Wärmeelement aus", ready: "Wärmeelement bereit", heating: "Wärmeelement heizt" },
     ventilation: "Lüftung", mode: "Betriebsart", boostSub: "läuft {m} Minuten, dann zurück", waterTarget: "Solltemperatur",
@@ -59,9 +59,9 @@ const TEXT = {
     filterStop: "Abschaltung in {n} {n|Tag|Tagen}", levelHours: "Laufzeit je Stufe", fanSet: "Lüfterleistung je Stufe, Zuluft / Abluft (Einstellung der Anlage)", levelShare: "Stufe {l}", preOn: "Vorwärmung an", preOff: "Vorwärmung aus", preT8: "nach Vorwärmung {v}",
     close: "Schließen", warmer: "Wärmer", colder: "Kälter", more: "Mehr", less: "Weniger", undo: "Rückgängig",
     unavailable: "nicht erreichbar", nowLabel: "Jetzt", switchingOn: "wird eingeschaltet …", switchingOff: "wird ausgeschaltet …",
-    holidayEco: "Urlaubsmodus an: Räume kühler, Warmwasser aus. Die Lüftung regelt die Anlage im ECO-Komfortbetrieb weiter selbst.",
-    holidayNeedsPlan: "Bitte zuerst Abreise und Rückkehr eintragen, dann lässt sich der Urlaubsmodus einschalten.",
-    holidayReturnPast: "Die Rückkehr liegt in der Vergangenheit. Bitte eine neue Rückkehr eintragen.",
+    holidayNow: "Urlaubsmodus läuft ab sofort",
+    holidayDates: "Bitte Abreise und Rückkehr eintragen.", holidayWaits: "Beginnt am {a} und endet am {b} von selbst.", holidayRuns: "Läuft und endet am {b} von selbst.",
+    holidayShort: "Die Reise ist kürzer als die Aufwärmzeit. So startet der Urlaubsmodus nicht.",
     holidayOrder: "Die Rückkehr liegt vor der Abreise. Bitte die Daten prüfen.", home: "Zuhause", energy: "Energie", review: "Rückblick", settings: "Einstellungen", status: "Status",
     stopBottom: "Die Wärmepumpe schaltet ab, wenn unten das Soll erreicht ist (gelernt). Danach richtet sich „voll um“.",
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt). Danach richtet sich „voll um“.",
@@ -71,7 +71,8 @@ const TEXT = {
       done: "Bericht kopiert. Du kannst ihn jetzt einfügen.", byHand: "Kopieren ging hier nicht. Bitte den Text markieren und kopieren.",
       way: "Verbindung", ways: { local: "Heimnetz", cloud: "Proxon-Server", demo: "Demo-Anlage", bridge: "Bridge-Add-on" }, mode: "Betriebsart", faults: "Störungen", last: "Letzte Störung", notes: "Hinweise", none: "keine", yes: "ja", room: "Raum" },
     link: { label: "Wiederholte Anfragen", day: "In den letzten 24 Stunden", val: "{r} von {n}, {l}", good: "gut", some: "erhöht", many: "zu viele", wait: "wird noch gezählt", off: "ausgeschaltet", short: "viele Anfragen wiederholt",
-      why: { some: "Ab und zu geht im Heimnetz eine Antwort der Anlage verloren. Die Anfrage wird dann wiederholt, du merkst davon nichts.", many: "Im Heimnetz gehen viele Antworten der Anlage verloren. Einzelne Abfragen können deshalb ausfallen." },
+      why: { some: "Ab und zu geht im Heimnetz eine Antwort der Anlage verloren. Die Anfrage wird dann wiederholt.", many: "Im Heimnetz gehen viele Antworten der Anlage verloren. Einzelne Abfragen können deshalb ausfallen." },
+      failed: ["1 Abfrage blieb ganz ohne Antwort", "{n} Abfragen blieben ganz ohne Antwort"], failedShort: "ohne Antwort: {n}",
       tips: ["Läuft noch etwas, das mit der Anlage spricht, zum Beispiel eine zweite Proxon-Integration? Zum Test abschalten.", "Anderes LAN-Kabel und anderen Anschluss am Switch probieren.", "Hängt die Anlage über WLAN oder Powerline am Netz? Ein Kabel ist zuverlässiger."] },
     first: { title: "Wie viel möchtest du sehen?", sub: "Gilt nur für dich. Ändern kannst du das jederzeit in den Einstellungen unter „Darstellung“.",
       simple: ["Nur das Wichtigste", "Räume, Warmwasser und Lüftungsstufe"], all: ["Alles zeigen", "Auch Anlage, Energie, Rückblick und Einstellungen"] },
@@ -128,6 +129,7 @@ const TEXT = {
         linkq: ["Wie gut ist die Verbindung?", "Geht im Heimnetz eine Antwort der Anlage verloren, wird noch einmal gefragt. Hier steht, wie oft das vorkommt, und was du prüfen kannst, wenn es zu viel wird."],
         report: ["Bericht kopieren", "Für eine Rückmeldung auf GitHub oder im Forum: ein kurzer Text mit Versionen, Verbindung, Störungen und Hinweisen. Ohne Geräte-ID, Zugangsdaten und Raumnamen."],
         resend: ["Anfragen wiederholen: an oder aus", "Kommt im Heimnetz keine Antwort, fragt die Integration noch einmal. Hier kannst du das ausschalten, zum Beispiel um dein Netz zu testen."],
+        trip: ["Urlaub: sofort oder geplant", "„Urlaubsmodus“ startet sofort. „Urlaubsmodus geplant“ startet zur Abreise und endet vor der Rückkehr von selbst."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -267,7 +269,8 @@ const TEXT = {
     daysShort: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
     hint: {
       SchimmelLueften: "Im Sommer- und Winterbetrieb eine Stufe höher. Im ECO-Komfortbetrieb wählt die Anlage die Stufe selbst, deshalb dort von 7 bis 22 Uhr stündlich bis zu 15 min Intensivlüftung.",
-      Urlaubsmodus: "Lüftung auf Stufe 1, Räume kühler, Warmwasser aus. Im ECO-Komfortbetrieb regelt die Anlage die Lüftung weiter selbst.",
+      Urlaubsmodus: "Startet sofort, ohne Datum. Lüftung auf Stufe 1, Räume kühler, Warmwasser aus. Im ECO-Komfortbetrieb regelt die Anlage die Lüftung weiter selbst.",
+      UrlaubGeplant: "Startet zur Abreise und endet vor der Rückkehr von selbst.",
       GrenzwertCO2: "Darüber lüftet die Anlage im ECO-Komfortbetrieb stärker (nur mit CO₂-Fühler).",
       VergleichspreisWaerme: "Was eine kWh Wärme anders kosten würde, z. B. Gas oder Fernwärme. Das Wärmepumpen-Blatt stellt den Wärmepreis daneben. 0 = kein Vergleich.",
       LuftmengeStufe1: "Die Luftmengen aller vier Stufen stehen im Einregulierungsprotokoll vom Einbau. Ohne Eintrag geschätzt; Wärmeleistung und COP rechnen damit.",
@@ -295,7 +298,7 @@ const TEXT = {
       GlobalKuehlungFreigabe: "Kühlung freigegeben", PVKuehlung: "Kühlen mit PV an", PVKuehlSchwelle: "Überschuss ab", PVKuehlWunsch: "Wunschtemperatur innen",
       DuschvorratModus: "Warmwasser als Duschvorrat einstellen", DuschvorratSoll: "Duschvorrat (Soll)", DuschvorratGrenze: "Hinweis „Warmwasser knapp“ unter", DuschTemperatur: "Duschtemperatur", DuschDurchfluss: "Durchfluss der Dusche",
       IntensivlueftungsDauer: "Dauer der Intensivlüftung", VergleichspreisWaerme: "Vergleichspreis Wärme", LuftmengeStufe1: "Luftmenge Stufe 1", LuftmengeStufe2: "Luftmenge Stufe 2", LuftmengeStufe3: "Luftmenge Stufe 3", LuftmengeStufe4: "Luftmenge Stufe 4", GrenzwertCO2: "Grenzwert CO₂", GrenzwertFeuchte: "Grenzwert Feuchte",
-      ZeitprogrammAktiv: "Wochenprogramm an", Urlaubsmodus: "Urlaubsmodus", UrlaubAb: "Abreise", UrlaubBis: "Rückkehr",
+      ZeitprogrammAktiv: "Wochenprogramm an", Urlaubsmodus: "Urlaubsmodus", UrlaubGeplant: "Urlaubsmodus geplant", UrlaubAb: "Abreise", UrlaubBis: "Rückkehr",
       UrlaubVorlauf: "Vor der Rückkehr aufwärmen", UrlaubsplanLoeschen: "Urlaubsplan löschen", SollWassertemperatur: "Solltemperatur",
       T300Betriebsart: "T300 in Betrieb", "E-Heizstab": "Heizstab freigegeben", "Soll-E-Heizstab-Temperatur": "Heizstab bis",
       Legionellenfunktion: "Legionellenschaltung der Anlage", T300DisplayStandby: "Display aus nach", WarmwasserBoost: "Boost an", BoostGrenze: "Boost unter",
@@ -349,7 +352,7 @@ const TEXT = {
     compressor: "Compressor", compOff: "off", humidity: "Humidity",
     water: "Hot water", shower: "Enough for about {m} min of showering", middle: "Middle", min: "min",
     litersSub: "of warm water in the tank", litersHot: "warm enough to shower", showerSub: "of showering at {t} °C", bottom: "Bottom", target: "Target", showerTarget: "Shower supply", charge: "Charge",
-    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", allElShort: "All heating panels", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓, saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections, saved for your user", editLeft: "Move left", editRight: "Move right", al: { rec: "Heat recovery dropped: 7 days avg. {a} % instead of {b} %. Check filters and heat exchanger", t300: "Hot water module fault: {t}", unit: "Unit fault: details", filter: "Change the filters: due", clock: "The unit's clock is {n} min off. Set it at its control panel", ice: "T300 evaporator below its defrost limit of {g} °C for {n} min, it may ice up", rod: "Immersion heater heating, uses more power", cycling: "Compressor starts often: {n} starts today", bypassClosed: "Bypass stays closed although the house is warm and it is cooler outside. Check the flap or “Bypass: minimum fresh air”", bypassOpen: "Bypass open with cold fresh air. Check the flap", coolDew: "Supply air only {m} K above the dew point: water can condense. Cool a little less or switch on the dew point protection", coolDewPaused: "Supply air too close to the dew point: cooling paused for an hour", mold: "Mould risk {r}: over 80 % humidity at cold corners. Air the room briefly or set it a little warmer", panel: "Heating panel {r}: heating for over 3 h, the room isn't getting warmer", outage: "After the break on {d}, {n} {n|setting differs|settings differ} from before. Have a look", outdoorSun: "Outdoor sensor {k} K warmer than the weather service by day. Does it get sun?", outdoorOff: "Outdoor sensor {k} K {w} than the weather service for days. Check the sensor", warmer: "warmer", colder: "colder", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed. Heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below {g} °C: from here the T300 defrosts. If it stays there long, the evaporator can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page, a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day, a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate, for the energy", warmAt: "warm about {t}", targetAt: "at {t}", limits: "Limits", limitsSub: "lowest and highest target, for everyone, empty: none", limLow: "from", limHigh: "to", notSet: "not entered", allOn: "{a} of {b} rooms on",
+    floors: { "0": "Ground floor", "1": "Upper floor", "-1": "Basement" }, rooms: "Rooms", sent: "✓ sent", allEl: "Heating elements of all rooms", allElShort: "All heating panels", roomsHist: "History", edit: "Customise", editDone: "Done", editHint: "Show or hide sections, move them with ↑ ↓, saved for your user", editReset: "Reset", editResetDone: "View reset", editOff: "hidden", editShow: "Show", editHide: "Hide", editUp: "Move up", editDown: "Move down", editEmpty: "All sections are hidden.", blocks: { status: "Status row", unit: "Unit", water: "Hot water", rooms: "Rooms", favs: "Favourite values", chart: "Consumption" }, editHintE: "Show or hide sections, saved for your user", editLeft: "Move left", editRight: "Move right", al: { rec: "Heat recovery dropped: 7 days avg. {a} % instead of {b} %. Check filters and heat exchanger", t300: "Hot water module fault: {t}", unit: "Unit fault: details", filter: "Change the filters: due", clock: "The unit's clock is {n} min off. Set it at its control panel", ice: "T300 evaporator below its defrost limit of {g} °C for {n} min, it may ice up", rod: "Immersion heater heating, uses more power", cycling: "Compressor starts often: {n} starts today", bypassClosed: "Bypass stays closed although the house is warm and it is cooler outside. Check the flap or “Bypass: minimum fresh air”", bypassOpen: "Bypass open with cold fresh air. Check the flap", coolDew: "Supply air only {m} K above the dew point: water can condense. Cool a little less or switch on the dew point protection", holiday: "Holiday mode: {n} {n|value has|values have} not reached the unit yet, still trying", coolDewPaused: "Supply air too close to the dew point: cooling paused for an hour", mold: "Mould risk {r}: over 80 % humidity at cold corners. Air the room briefly or set it a little warmer", panel: "Heating panel {r}: heating for over 3 h, the room isn't getting warmer", outage: "After the break on {d}, {n} {n|setting differs|settings differ} from before. Have a look", outdoorSun: "Outdoor sensor {k} K warmer than the weather service by day. Does it get sun?", outdoorOff: "Outdoor sensor {k} K {w} than the weather service for days. Check the sensor", warmer: "warmer", colder: "colder", label: "Notices" }, favPick: "Choose values", t3: { title: "Hot water heat pump (T300)", open: "T300", head: "T300 heat pump", run: "Operation", rodAllowed: "allowed", rodOnDone: "Immersion heater allowed. Heats when needed, uses more power", airIn: "Air in", airOut: "Air out", fan: "Fan", pre: "before evaporator", evap: "Evaporator", suction: "Suction line", comp: "Compressor", middle: "Middle", bottom: "bottom", charge: "Charge", rod: "Heating rod", hot: "Hot water", cold: "Cold water", coil: "Condenser", hpRuns: "Heat pump heating", rodRuns: "Heating rod heating", both: "Heat pump and heating rod heating", idle: "idle", today: "Today", hp: "Heat pump", on: "heating", off: "off", ice: "Evaporator below {g} °C: from here the T300 defrosts. If it stays there long, the evaporator can ice up.", note: "Own drawing after the manual's layout diagram. A value opens its history.", all: "All values" }, favSub: "shown at the top of the start page, a tap on one there opens its history", favNone: "No favourite values yet. Pin values here with “Choose values”.", favK: { T3Frischluft: "Outdoor air", T1Zuluft: "Supply air", T7Abluft: "Extract air", T4Fortluft: "Exhaust air", CurrentCO2: "CO₂", LuftfeuchteRel: "Humidity", Waermerueckgewinnung: "Heat recovery", LuftmengeAktuell: "Air volume", IstLuefterstufe: "Fan level", FilterRestStunden: "Filter time left", DrehzahlKompressor: "Compressor", LeistungGesamt: "Power total", LeistungKompressor: "Compressor power", T13Kompressor: "Hot gas", T11Sauggas: "Suction gas", DruckVerdampfer: "Suction pressure", Vereisung: "Icing", T10Kondensator: "Condenser", COPWaermepumpe: "COP heat pump", COPWaermepumpeHeute: "COP today", EnergieGesamtHeute: "Electricity today", WaermeWaermepumpeHeute: "Heat pump heat today", KompressorLaufzeitHeute: "Compressor running today", WarmwasserIstTemperatur: "Hot water middle", WarmwasserUntenTemperatur: "Hot water bottom", WarmwasserDuschminuten: "Shower minutes", WarmwasserLadezustand: "Tank charge" }, roomsHistTitle: "Room temperatures", roomsHistSub: "all rooms over the day, a name opens the room", panelPower: "Heating panel power", tempCorr: "Temperature correction", tempCorrSub: "setting of the room panel: added to the measured temperature", panelPowerSub: "from the type plate, for the energy", warmAt: "warm about {t}", targetAt: "at {t}", limits: "Limits", limitsSub: "lowest and highest target, for everyone, empty: none", limLow: "from", limHigh: "to", notSet: "not entered", allOn: "{a} of {b} rooms on",
     allOff: "Heating elements of all rooms off", allOnDone: "Heating elements of all rooms on",
     element: { off: "Heating panel off", ready: "Heating panel ready", heating: "Heating panel heating" },
     ventilation: "Ventilation", mode: "Operating mode", boostSub: "runs {m} minutes, then back", waterTarget: "Target temperature",
@@ -379,9 +382,9 @@ const TEXT = {
     filterStop: "shutdown in {n} {n|day|days}", levelHours: "Running time per level", fanSet: "Fan power per level, supply / extract (the unit's setting)", levelShare: "Level {l}", preOn: "Preheater on", preOff: "Preheater off", preT8: "after the preheater {v}",
     close: "Close", warmer: "Warmer", colder: "Colder", more: "More", less: "Less", undo: "Undo",
     unavailable: "unavailable", nowLabel: "Now", switchingOn: "switching on …", switchingOff: "switching off …",
-    holidayEco: "Holiday mode on: rooms cooler, hot water off. In ECO comfort mode the unit keeps setting the ventilation itself.",
-    holidayNeedsPlan: "Please enter departure and return first, then holiday mode can be switched on.",
-    holidayReturnPast: "The return is in the past. Please enter a new return.",
+    holidayNow: "Holiday mode runs from now on",
+    holidayDates: "Please enter departure and return.", holidayWaits: "Starts on {a} and ends on {b} by itself.", holidayRuns: "Running, ends on {b} by itself.",
+    holidayShort: "The trip is shorter than the warm-up time, so holiday mode will not start.",
     holidayOrder: "The return is before the departure. Please check the dates.", home: "Home", energy: "Energy", review: "Review", settings: "Settings", status: "Status",
     stopBottom: "The heat pump stops when the bottom reaches the target (learned), and \"full at\" follows it.",
     stopMid: "The heat pump stops when the middle reaches the target (learned), and \"full at\" follows it.",
@@ -391,7 +394,8 @@ const TEXT = {
       done: "Report copied. You can paste it now.", byHand: "Copying didn't work here. Please select the text and copy it.",
       way: "Connection", ways: { local: "home network", cloud: "Proxon server", demo: "demo unit", bridge: "bridge add-on" }, mode: "Operating mode", faults: "Faults", last: "Last fault", notes: "Notices", none: "none", yes: "yes", room: "Room" },
     link: { label: "Requests sent again", day: "In the last 24 hours", val: "{r} of {n}, {l}", good: "good", some: "raised", many: "too many", wait: "still counting", off: "switched off", short: "many requests sent again",
-      why: { some: "Now and then an answer of the unit gets lost in the home network. The request is then sent again, you don't notice it.", many: "Many answers of the unit get lost in the home network. Single readings may fail because of it." },
+      why: { some: "Now and then an answer of the unit gets lost in the home network. The request is then sent again.", many: "Many answers of the unit get lost in the home network. Single readings may fail because of it." },
+      failed: ["1 reading stayed without any answer", "{n} readings stayed without any answer"], failedShort: "without an answer: {n}",
       tips: ["Is something else talking to the unit, a second Proxon integration for example? Switch it off for a test.", "Try another network cable and another port on the switch.", "Is the unit connected over Wi-Fi or powerline? A cable is more reliable."] },
     first: { title: "How much would you like to see?", sub: "For your user only. You can change it at any time in the settings under \"Look\".",
       simple: ["Only what matters most", "Rooms, hot water and fan level"], all: ["Show everything", "Also the unit, energy, review and settings"] },
@@ -448,6 +452,7 @@ const TEXT = {
         linkq: ["How good is the connection?", "When an answer of the unit gets lost in the home network, it is asked again. Here you see how often that happens, and what to check when it gets too much."],
         report: ["Copy report", "For feedback on GitHub or in the forum: a short text with versions, connection, faults and notices. Without the Device ID, the login and the names of rooms."],
         resend: ["Send requests again: on or off", "When no answer comes in the home network, the integration asks once more. Here you can switch that off, for example to test your network."],
+        trip: ["Holiday: at once or planned", "“Holiday mode” starts at once. “Holiday mode planned” starts at the departure and ends before the return by itself."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -586,7 +591,8 @@ const TEXT = {
     daysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     hint: {
       SchimmelLueften: "One level higher in summer and winter mode. In ECO comfort mode the unit chooses the level itself, so there it is up to 15 min of boost ventilation every hour from 7 to 22 h.",
-      Urlaubsmodus: "Ventilation at level 1, rooms cooler, hot water off. In ECO comfort mode the unit keeps setting the ventilation itself.",
+      Urlaubsmodus: "Starts at once, without dates. Ventilation at level 1, rooms cooler, hot water off. In ECO comfort mode the unit keeps setting the ventilation itself.",
+      UrlaubGeplant: "Starts at the departure and ends before the return by itself.",
       GrenzwertCO2: "Above it the unit ventilates more in ECO comfort mode (only with a CO₂ sensor).",
       VergleichspreisWaerme: "What a kWh of heat would cost otherwise, e.g. gas or district heating. The heat pump sheet shows the heat price next to it. 0 = no comparison.",
       LuftmengeStufe1: "The air volumes of all four levels are in the commissioning report. Estimated until entered; heat output and COP count with it.",
@@ -614,7 +620,7 @@ const TEXT = {
       GlobalKuehlungFreigabe: "Cooling released", PVKuehlung: "Cooling with solar on", PVKuehlSchwelle: "Surplus from", PVKuehlWunsch: "Wish temperature inside", shower: "Shower supply instead of temperature",
       DuschvorratModus: "Set hot water as shower supply", DuschvorratSoll: "Shower supply target", DuschvorratGrenze: "“Hot water low” below", DuschTemperatur: "Shower temperature", DuschDurchfluss: "Shower flow",
       IntensivlueftungsDauer: "Boost duration", VergleichspreisWaerme: "Heat price to compare", LuftmengeStufe1: "Air volume level 1", LuftmengeStufe2: "Air volume level 2", LuftmengeStufe3: "Air volume level 3", LuftmengeStufe4: "Air volume level 4", GrenzwertCO2: "CO₂ limit", GrenzwertFeuchte: "Humidity limit",
-      ZeitprogrammAktiv: "Weekly schedule on", Urlaubsmodus: "Holiday mode", UrlaubAb: "Departure", UrlaubBis: "Return",
+      ZeitprogrammAktiv: "Weekly schedule on", Urlaubsmodus: "Holiday mode", UrlaubGeplant: "Holiday mode planned", UrlaubAb: "Departure", UrlaubBis: "Return",
       UrlaubVorlauf: "Warm up before the return", UrlaubsplanLoeschen: "Clear holiday plan", SollWassertemperatur: "Target temperature",
       T300Betriebsart: "T300 running", "E-Heizstab": "Immersion heater enabled", "Soll-E-Heizstab-Temperatur": "Heater up to",
       Legionellenfunktion: "Unit's legionella function", T300DisplayStandby: "Display off after", WarmwasserBoost: "Boost on", BoostGrenze: "Boost below",
@@ -743,7 +749,7 @@ const SETTINGS = [
   { id: "vent", color: "#3b8fd9", rows: [["num", "IntensivlueftungsDauer"], ["num", "GrenzwertCO2"], ["num", "GrenzwertFeuchte"], ["num", "BypassMinFrischluft"], ["num", "BypassHysterese"],
     ["num", "LuftmengeStufe1"], ["num", "LuftmengeStufe2"], ["num", "LuftmengeStufe3"], ["num", "LuftmengeStufe4"], ["num", "VergleichspreisWaerme"]] },
   { id: "schedule", color: "#5856d6", rows: [["switch", "ZeitprogrammAktiv"], ["days"]] },
-  { id: "holiday", color: "#ff9f0a", rows: [["switch", "Urlaubsmodus"], ["datetime", "UrlaubAb"], ["datetime", "UrlaubBis"], ["num", "UrlaubVorlauf"], ["button", "UrlaubsplanLoeschen"]] },
+  { id: "holiday", color: "#ff9f0a", rows: [["switch", "Urlaubsmodus"], ["switch", "UrlaubGeplant"], ["datetime", "UrlaubAb"], ["datetime", "UrlaubBis"], ["num", "UrlaubVorlauf"], ["button", "UrlaubsplanLoeschen"]] },
   { id: "water", color: "#f07a3a", rows: [["num", "SollWassertemperatur"], ["switch", "T300Betriebsart"], ["switch", "E-Heizstab"], ["num", "Soll-E-Heizstab-Temperatur"], ["switch", "Legionellenfunktion"], ["num", "T300DisplayStandby"], ["switch", "DuschvorratModus"], ["num", "DuschvorratSoll"], ["num", "DuschvorratGrenze"], ["num", "DuschTemperatur"], ["num", "DuschDurchfluss"]] },
   { id: "boost", auto: true, group: "water", color: "#e9772f", main: "WarmwasserBoost", status: "BoostStatus", rows: [["switch", "WarmwasserBoost"], ["num", "BoostGrenze"]] },
   { id: "solar", auto: true, group: "water", color: "#e5a000", main: "SolarWarmwasser", status: "Energiemanager", rows: [["switch", "SolarWarmwasser"], ["num", "SolarSchwelle"], ["num", "SpeicherTemperatur"]] },
@@ -944,6 +950,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .rp-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 0; }
 .rp-k { min-width: 56px; color: var(--fg-2); font-weight: 600; } .rp-p { display: inline-flex; align-items: center; gap: 4px; }
 .rp-p .tin { width: 92px; }
+.row[inert] { opacity: .45; }
 :host(:not([simple])) .simple-fan, :host(:not([simple])) .simple-exit { display: none !important; }  /* only in the simple view (.card would show it) */
 :host([simple]) .simple-fan { display: grid; gap: 10px; } :host([simple]) .simple-exit { display: block; text-align: center; margin: 8px 0 0; order: 999; }
 :host([simple]) .tabs, :host([simple]) #edit-btn, :host([simple]) #unit-card, :host([simple]) #favs, :host([simple]) .hero { display: none !important; }
@@ -2421,7 +2428,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"], ["report", "settings", "report-copy", "conn"], ["resend", "settings", "set-AnfragenWiederholen", "conn"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"], ["report", "settings", "report-copy", "conn"], ["resend", "settings", "set-AnfragenWiederholen", "conn"], ["trip", "settings", "set-UrlaubGeplant", "holiday"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -5065,6 +5072,7 @@ class ProxonPanel extends HTMLElement {
       && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0))  // only where the unit has no CO₂ sensor
       && (n[0] !== "linkq" || this.id("HeimnetzWiederholt"))  // only in the home network
       && (n[0] !== "resend" || this.id("AnfragenWiederholen"))
+      && (n[0] !== "trip" || this.id("UrlaubGeplant"))
       && (n[0] !== "report" || this.id("Antwortzeit_path"))
       && (n[0] !== "fold" || !this.hasAttribute("desk")));  // the control desk has no cards to fold
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
@@ -5397,7 +5405,7 @@ class ProxonPanel extends HTMLElement {
     const t = this.t, has = k => !!this.id(k);
     const body = rows => rows.map(([kind, key, arg]) => {
       const hint = (t.hint || {})[key] && fill(t.hint[key], this._shower());
-      if (kind === "switch") return this._sw(`set-${key}`, this._label(key), hint);
+      if (kind === "switch") return this._sw(`set-${key}`, this._label(key), key === "UrlaubGeplant" ? `<span id="hol-plan">${hint}</span>` : hint);
       if (kind === "select") {
         const st = this.st(key), opts = st ? st.attributes.options || [] : [];
         const label = (o, i) => key === "LegionellenTag" ? t.daysShort[i] : (this._hass.formatEntityState ? this._hass.formatEntityState(st, o) : o);
@@ -5660,7 +5668,8 @@ class ProxonPanel extends HTMLElement {
   // requests in the home network that had to be sent again: how many of how many, and what to check when it is too much
   _linkDraw() {
     const row = this.$("link-row"); if (!row) return;
-    const L = this.t.link, st = this.st("HeimnetzWiederholt"), a = (st && st.attributes) || {}, more = this.$("link-more"), off = this._resendOff(), why = off ? "" : L.why[a.level];
+    const L = this.t.link, st = this.st("HeimnetzWiederholt"), a = (st && st.attributes) || {}, more = this.$("link-more"), off = this._resendOff(), lost = a.failed === 1 ? `${L.failed[0]}.` : a.failed ? `${fill(L.failed[1], { n: this.fmt(a.failed, 0) })}.` : "";
+    const why = off || !L.why[a.level] ? "" : `${L.why[a.level]}${lost ? ` ${lost}` : ""}`;
     setText(this.$("link-val"), off ? L.off : a.level ? fill(L.val, { r: this.fmt(a.sent_again, 0), n: this.fmt(a.requests, 0), l: L[a.level] }) : L.wait);
     more.pxHtml = why ? `<p class="hint">${why}</p>${a.level === "many" ? `<ul class="link-tips">${L.tips.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}` : "";
     setHidden(more, !why);
@@ -5676,7 +5685,7 @@ class ProxonPanel extends HTMLElement {
     const out = [`Proxon Control ${c.version || "?"}, Home Assistant ${(this._hass.config || {}).version || "?"}`,
       `${R.way}: ${off ? t.unavailable : R.ways[wa.via] || R.ways.bridge}${!off && ms !== null ? `, ${f(ms)} ms` : ""}`];
     if (this._resendOff()) out.push(`${t.link.label}: ${t.link.off}`);
-    else if (la.requests) out.push(`${t.link.label} (24 h): ${fill(t.link.val, { r: f(la.sent_again), n: f(la.requests), l: t.link[la.level] || t.link.wait })}`);
+    else if (la.requests) out.push(`${t.link.label} (24 h): ${fill(t.link.val, { r: f(la.sent_again), n: f(la.requests), l: t.link[la.level] || t.link.wait })}${la.failed ? `, ${fill(t.link.failedShort, { n: f(la.failed) })}` : ""}`);
     if (mode) out.push(`${R.mode}: ${this._hass.formatEntityState ? this._hass.formatEntityState(mode) : mode.state}`);
     // faults: the hot water module's by name, the unit's by their words
     const fs = this.st("Stoerung"), fa = (fs && fs.attributes) || {}, words = o => Object.entries(o || {}).filter(([, v]) => /^0x/.test(v) && parseInt(v, 16)).map(([k, v]) => `${k} ${v}`);
@@ -5726,8 +5735,9 @@ class ProxonPanel extends HTMLElement {
     if (id === "holiday") {
       const at = k => { const st = this.st(k); const d = st ? new Date(st.state) : null; return d && !isNaN(d) ? d : null; };
       const day = d => d.toLocaleDateString(lang, { day: "numeric", month: "short" }), from = at("UrlaubAb"), to = at("UrlaubBis");
-      if (on("Urlaubsmodus")) return to ? fill(t.onUntil, { d: day(to) }) : t.yes;
-      return from && to && to > new Date() ? fill(t.planned, { a: day(from), b: day(to) }) : t.noPlan;
+      const plan = !this.id("UrlaubGeplant") || on("UrlaubGeplant");
+      if (on("Urlaubsmodus")) return plan && to ? fill(t.onUntil, { d: day(to) }) : t.yes;
+      return plan && from && to && to > new Date() ? fill(t.planned, { a: day(from), b: day(to) }) : t.noPlan;
     }
     if (id === "water") return [`${t.target} ${deg("SollWassertemperatur")}`, this.id("T300Betriebsart") ? `T300 ${yn("T300Betriebsart").toLowerCase()}` : ""].filter(Boolean).join(", ");
     if (id === "auto") {
@@ -5895,6 +5905,11 @@ class ProxonPanel extends HTMLElement {
         if (kind === "time") {
           const i = v.querySelector(`#time-${CSS.escape(key)}`);
           if (i && st && i !== focused) setVal(i, /^\d\d:\d\d/.test(st.state) ? st.state.slice(0, 5) : "");
+        }
+        if (key === "UrlaubGeplant") { const on = this.swOn(key); setText(this.$("hol-plan"), on && !this.swBusy(key) ? this._holidayPlan() : this.t.hint[key]); }
+        if (["UrlaubAb", "UrlaubBis", "UrlaubVorlauf"].includes(key)) {  // dates and warm-up only count, and can only be changed, while the plan is on
+          const c = v.querySelector(`#${kind === "num" ? "out" : "dt"}-${key}`), row = c && c.closest(".row"), off = !!this.id("UrlaubGeplant") && !this.swOn("UrlaubGeplant");
+          if (row && row.inert !== off) row.inert = off;
         }
         if (kind === "datetime") {
           const i = v.querySelector(`#dt-${CSS.escape(key)}`);
@@ -6077,25 +6092,26 @@ class ProxonPanel extends HTMLElement {
   _toggle(key) {
     const e = this.id(key); if (!e || this.swBusy(key)) return;
     const want = !this.swOn(key);
-    if (want && key === "Urlaubsmodus" && !this._holidayPlanned()) return;
     (this._swPending || (this._swPending = new Map())).set(key, { want, at: Date.now() });
     this._update();
-    this.call("switch", want ? "turn_on" : "turn_off", { entity_id: e }).then(() => {
-      if (want && key === "Urlaubsmodus" && this._unitSetsLevel()) this._toast(this.t.holidayEco, null);
-    }, () => { this._swPending.delete(key); this._update(); });
+    const failed = () => { this._swPending.delete(key); this._update(); };
+    const sent = this.call("switch", want ? "turn_on" : "turn_off", { entity_id: e }).catch(failed);
+    if (want && key === "Urlaubsmodus") this._toast(this.t.holidayNow, async () => {
+      await sent;  // it writes many values: off only after that
+      this._swPending.set(key, { want: false, at: Date.now() }); this._update();
+      await this.call("switch", "turn_off", { entity_id: e }).catch(failed);
+    });
   }
-  // holiday mode only with departure and return (in the future): otherwise a hint, and the first missing date is offered
-  _holidayPlanned() {
-    const t = this.t, at = k => { const st = this.st(k); const d = st ? new Date(st.state) : null; return d && !isNaN(d) ? d : null; };
+  // the holiday plan in a sentence, under its switch: what is missing, or when it starts and ends by itself
+  _holidayPlan() {
+    const t = this.t, at = k => { const d = new Date((this.st(k) || {}).state); return isNaN(d) ? null : d; };
     const start = at("UrlaubAb"), end = at("UrlaubBis");
-    const problem = !start || !end ? t.holidayNeedsPlan : end <= new Date() ? t.holidayReturnPast : end <= start ? t.holidayOrder : null;
-    if (!problem) return true;
-    this._toast(problem, null);
-    if (this._current !== "settings") this._tab("settings");
-    this._showSection("holiday", true);
-    const i = this.$(`dt-${!start ? "UrlaubAb" : "UrlaubBis"}`);
-    if (i) requestAnimationFrame(() => { i.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); i.focus(); });
-    return false;
+    if (!start || !end) return t.holidayDates;
+    if (end <= start) return t.holidayOrder;
+    const back = new Date(end - (this.num("UrlaubVorlauf") || 0) * 3600000);
+    if (back <= start) return t.holidayShort;
+    const say = d => d.toLocaleString(this._hass.language || undefined, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+    return fill(this.swOn("Urlaubsmodus") && start <= new Date() ? t.holidayRuns : t.holidayWaits, { a: say(start), b: say(back) });
   }
 
   _sheetVentilation(from) {
@@ -6912,6 +6928,8 @@ class ProxonPanel extends HTMLElement {
     if (fw && fw.state === "on" && (this.hours("FilterRestStunden") === 0 || (fw.attributes || {}).unit_reports_due === true))
       list.push({ k: "filter", lvl: this.num("FilterAbschaltungTage") !== null && this.num("FilterAbschaltungTage") <= 7 ? "bad" : "warn",
         text: this.num("FilterAbschaltungTage") === null ? A.filter : `${A.filter}, ${fill(this.t.filterStop, { n: this.fmt(this.num("FilterAbschaltungTage"), 0) })}`, go: el => { const id = this.id("FilterRestStunden"); if (id) this._history(id, el); } });
+    const hol = (this.st("Urlaubsmodus") || {}).attributes || {};
+    if (hol.open_late) list.push({ k: "holiday", lvl: "warn", text: fill(A.holiday, { n: hol.open_values }), go: () => this._openSetting("holiday") });
     const drift = this.num("UhrAbweichung");
     if (drift !== null && Math.abs(drift) >= 10)  // as the repair notice
       list.push({ k: "clock", lvl: "info", text: fill(A.clock, { n: this.fmt(Math.abs(drift), 0) }), go: () => this._openSetting("conn") });
@@ -7180,7 +7198,7 @@ class ProxonPanel extends HTMLElement {
   _toast(text, undo) {
     setText(this.$("toast-text"), text); this._undo = undo; setHidden(this.$("toast-undo"), !undo); setHidden(this.$("toast"), false);
     this._toastY.to(0, { damping: 0.85, response: 0.35 });
-    clearTimeout(this._toastTimer); this._toastTimer = setTimeout(() => this._hideToast(), clamp(text.length * 60, 5000, 12000));  // long hints stay longer
+    clearTimeout(this._toastTimer); this._toastTimer = setTimeout(() => this._hideToast(), clamp(text.length * 60, undo ? 8000 : 5000, 12000));  // long hints stay longer
   }
   _hideToast() { this._undo = null; this._toastY.to(1.6, { damping: 1, response: 0.3, onRest: () => { setHidden(this.$("toast"), true); } }); }
 }

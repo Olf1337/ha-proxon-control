@@ -1202,7 +1202,7 @@ class ProxonLinkQuality(ProxonEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 1
-    _unrecorded_attributes = frozenset({"requests", "sent_again"})
+    _unrecorded_attributes = frozenset({"requests", "sent_again", "failed"})
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, LINK_KEY, "link_quality")
@@ -1218,7 +1218,7 @@ class ProxonLinkQuality(ProxonEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         link = self.coordinator.link
-        return {"level": link.level, "requests": link.requests, "sent_again": link.resent}
+        return {"level": link.level, "requests": link.requests, "sent_again": link.resent, "failed": link.failed}
 
 
 class ProxonLastReading(_Moving, ProxonEntity, SensorEntity):

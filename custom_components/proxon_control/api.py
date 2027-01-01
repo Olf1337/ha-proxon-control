@@ -7,6 +7,7 @@ BridgeApi  - talks to the "Proxon Bridge" add-on over the home network.
 """
 from __future__ import annotations
 
+from datetime import UTC, datetime
 import json
 import logging
 import threading
@@ -15,6 +16,7 @@ import urllib.error
 import urllib.request
 
 from . import local, local_cert, registers
+from .link_quality import SHORT, Drops
 from .nabto import NabtoError, create_client
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,7 +26,10 @@ MODE_AUTO = "auto"  # home network first, cloud as fallback
 MODE_LOCAL = "local"  # home network only
 MODE_CLOUD = "cloud"  # Proxon server / Nabto cloud only
 MODES = [MODE_AUTO, MODE_LOCAL, MODE_CLOUD]
-LOCAL_RETRY = 600  # seconds: after a failed local attempt, the auto mode uses the cloud this long before trying again
+# seconds: after a failed local attempt, the auto mode uses the cloud this long before trying again - a lost answer is over
+# soon, a home network that keeps failing is asked less and less
+LOCAL_RETRIES = (60, 120, 300, 600)
+LOCAL_RETRY = LOCAL_RETRIES[-1]
 CERT_RENEW_AFTER = 24 * 3600  # seconds: a refused certificate younger than this is kept
 CERT_RENEW_NEW_AFTER = 7 * 24 * 3600  # one the unit has never accepted is kept longer: a new one would start from the beginning
 PATH_KEY = "Verbindung"  # value added to the data: "local" or "cloud"
@@ -134,6 +139,9 @@ class LocalApi:
         self.tasks = 0  # done or tried, for the diagnostics
         self.asked = self.resent = 0  # requests, and how many of them had to be sent again (link_quality.py)
         self.resend = True  # a request without an answer goes out once more (switch AnfragenWiederholen)
+        self.drops = Drops()  # readings the unit left without an answer
+        self._unheard = 0  # connections in a row nobody answered
+        self._unheard_at = 0.0
         self._names = registers.NameCache()
 
     def _client(self, host: str, sends: int | None = None) -> local.LocalClient:
@@ -231,6 +239,10 @@ class LocalApi:
             self.tasks += 1
             try:
                 client = self._open()
+                if self._unheard and time.monotonic() - self._unheard_at <= SHORT.total_seconds():
+                    self.asked += self._unheard  # not for a unit that was switched off
+                    self.resent += self._unheard
+                self._unheard = 0
                 result = fn(client)
                 if self._accepted != client.host:
                     local_cert.set_accepted(self._dir, self.device_id, client.host)
@@ -239,6 +251,9 @@ class LocalApi:
             except local.LocalRejected as err:  # let in at first, then refused in the middle of the task
                 raise RefusedError(f"{err}. Die Anlage antwortet, nimmt aber gerade keine Verbindung an.") from err
             except local.LocalError as err:
+                if client is None and self.resend:  # it was asked twice, and nothing was counted yet
+                    self._unheard_at = self._unheard_at if self._unheard else time.monotonic()
+                    self._unheard += 1
                 if not self._fixed_host:
                     self.host = None  # the unit may have a new address: look again next time
                 raise ProxonError(str(err)) from err
@@ -253,7 +268,15 @@ class LocalApi:
         return self.read()
 
     def read(self) -> dict[str, float]:
-        return {**self._call(self._names.read), PATH_KEY: "local"}
+        try:
+            values = self._call(self._names.read)
+        except AuthError:
+            raise
+        except ProxonError as err:
+            self.drops.failed(datetime.now(UTC), str(err))
+            raise
+        self.drops.works(datetime.now(UTC))
+        return {**values, PATH_KEY: "local"}
 
     def read_schedule(self) -> dict[str, float]:
         return self._call(registers.read_schedule)
@@ -288,6 +311,7 @@ class HybridApi:
         self.path: str | None = None
         self.failures: dict[str, ProxonError] = {}  # why each way failed when the last call reached the unit on none of them
         self._local_failed_at: float | None = None
+        self._local_failures = 0  # in a row, without an answer in between
         # reading and writing can run at the same time (in different worker threads): the shared state is guarded
         self._state = threading.Lock()
 
@@ -312,7 +336,8 @@ class HybridApi:
         if self.mode == MODE_CLOUD or self.local is None:
             return [self.cloud]
         with self._state:
-            local_paused = self._local_failed_at is not None and time.monotonic() - self._local_failed_at < LOCAL_RETRY
+            pause = LOCAL_RETRIES[min(max(self._local_failures, 1), len(LOCAL_RETRIES)) - 1]
+            local_paused = self._local_failed_at is not None and time.monotonic() - self._local_failed_at < pause
         # while the home network pauses after a failure, it is still the last resort when the cloud fails too
         return [self.cloud, self.local] if local_paused else [self.local, self.cloud]
 
@@ -337,6 +362,7 @@ class HybridApi:
                         if self._local_failed_at is None:
                             _LOGGER.warning("Proxon: home network connection failed (%s) - using the Proxon server for now", err)
                         self._local_failed_at = time.monotonic()
+                        self._local_failures += 1
                 continue
             path = "local" if api is self.local else "cloud"
             with self._state:
@@ -344,6 +370,7 @@ class HybridApi:
                     if self._local_failed_at is not None:
                         _LOGGER.info("Proxon: home network connection works again")
                     self._local_failed_at = None
+                    self._local_failures = 0
                 self.path = path
             return result, path
         self.failures = failed

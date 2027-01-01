@@ -103,8 +103,10 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 @pytest.fixture(autouse=True)
 def no_waiting():
-    """The read-back after a write waits a moment between attempts; not in tests."""
-    with patch.object(R, "time", SimpleNamespace(sleep=lambda s: None, monotonic=time.monotonic)):
+    """The read-back after a write waits a moment between attempts, and so does a second try of a failed reading; not in tests
+    (with the clock stopped that one would never end)."""
+    with patch.object(R, "time", SimpleNamespace(sleep=lambda s: None, monotonic=time.monotonic)), \
+         patch("custom_components.proxon_control.coordinator.READ_AGAIN_SECONDS", 0):
         yield
 
 

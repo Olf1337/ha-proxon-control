@@ -5,6 +5,16 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**New in 2.5.1:**
+- Home network: when a reading fails, it is tried again after 4 seconds; the values stay meanwhile instead of being unavailable until the next reading (#18)
+- Settings, Connection: connections nobody answered count as requests sent again, and readings without any answer are named; so far the connection could look better than it is
+- Holiday: two switches instead of one; “Holiday mode” starts at once and needs no dates, “Holiday mode planned” starts at the departure and ends before the return by itself
+- Dates and warm-up time can only be changed on the page while the plan is on; existing plans stay on
+- Planned holiday: when the unit does not answer at the departure, what is missing is written later, with a notice when it takes longer than 15 minutes; so far it was tried only once
+- Switching on “Holiday mode” on the page shows that it runs from now on, with “Undo”
+- Connection type automatic: after a lost answer back to the home network after 1 minute instead of 10; longer only when it keeps failing
+- Diagnostics file: list of the real dropouts with time and reason; error texts no longer contain the unit's IP address
+
 **New in 2.5.0:** contains everything from 2.4.2b0 to 2.5.0b0:
 - Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
 - What opens a window is a link with a symbol and an arrow; only what switches something is a button, always with its switch
@@ -539,6 +549,17 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Neu in Version 2.5.1
+
+- Heimnetz: Schlägt eine Abfrage fehl, wird sie nach 4 Sekunden noch einmal versucht; die Werte bleiben solange stehen und sind nicht mehr bis zur nächsten Abfrage weg (#18)
+- Einstellungen, Verbindung: Auch Verbindungsversuche ohne Antwort zählen als wiederholte Anfragen, und Abfragen ganz ohne Antwort werden genannt; bisher sah die Verbindung dort besser aus, als sie ist
+- Urlaub: zwei Schalter statt einem; „Urlaubsmodus“ startet sofort und braucht kein Datum, „Urlaubsmodus geplant“ startet zur Abreise und endet vor der Rückkehr von selbst
+- Datum und Aufwärmzeit lassen sich auf der Seite nur ändern, wenn die Planung an ist; bestehende Pläne bleiben an
+- Geplanter Urlaub: Antwortet die Anlage zur Abreise nicht, wird Fehlendes nachgeholt, mit Hinweis nach 15 Minuten; bisher gab es nur einen Versuch
+- „Urlaubsmodus“ auf der Seite einschalten zeigt an, dass er ab sofort läuft, mit „Rückgängig“
+- Verbindungsart automatisch: nach einer verlorenen Antwort schon nach 1 Minute zurück ins Heimnetz statt nach 10; länger nur, wenn es mehrmals nicht klappt
+- Diagnose-Datei: Liste der echten Ausfälle mit Uhrzeit und Grund; Fehlertexte enthalten die IP-Adresse der Anlage nicht mehr
 
 ### Neu in Version 2.5.0
 

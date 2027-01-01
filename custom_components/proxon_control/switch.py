@@ -43,7 +43,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry, async
         # no cooling switch on units that can only heat (device type reported by the unit)
         if key in data and not (key == "GlobalKuehlungFreigabe" and data.get("GeraeteTyp") == 0)
     ]
-    entities += [ProxonHolidaySwitch(coordinator), ProxonPauseSwitch(coordinator)]
+    entities += [ProxonHolidaySwitch(coordinator), ProxonHolidayPlannedSwitch(coordinator), ProxonPauseSwitch(coordinator)]
     if "Intensivlueftung" in (coordinator.data or {}):
         entities.append(ProxonPartySwitch(coordinator))
     if house_rooms(coordinator.data or {}):
@@ -195,11 +195,12 @@ class ProxonHolidaySwitch(ProxonEntity, SwitchEntity):
     @property
     def extra_state_attributes(self) -> dict:
         holiday = self.coordinator.holiday
-        start, back = holiday.plan_start, holiday.back_on_at
+        start, back = (holiday.plan_start, holiday.back_on_at) if holiday.planned and holiday.plan_end else (None, None)
 
         def iso(v):
             return dt_util.as_local(v).isoformat() if v else None
-        return {"saved_values": holiday.saved, "plan_on_at": iso(start), "plan_off_at": iso(back)}
+        return {"saved_values": holiday.saved, "plan_on_at": iso(start), "plan_off_at": iso(back),
+                "open_values": len(holiday.open_values), "open_late": holiday.open_late}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         try:
@@ -212,6 +213,31 @@ class ProxonHolidaySwitch(ProxonEntity, SwitchEntity):
             await self.coordinator.holiday.async_turn_off()
         finally:
             self.async_write_ha_state()
+
+
+class ProxonHolidayPlannedSwitch(ProxonEntity, SwitchEntity):
+    """The holiday plan: holiday mode starts at the departure and ends before the return by itself."""
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "UrlaubGeplant", "holiday_planned")
+
+    @property
+    def available(self) -> bool:
+        return True  # lives in Home Assistant, not in the unit
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.holiday.planned
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.coordinator.holiday.add_listener(self.async_write_ha_state))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.holiday.async_set_planned(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.holiday.async_set_planned(False)
 
 
 class ProxonEnergySwitch(ProxonEnergyEntity, SwitchEntity):

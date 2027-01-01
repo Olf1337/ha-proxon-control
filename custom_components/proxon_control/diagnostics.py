@@ -7,6 +7,7 @@ Device ID, password, the addresses of the unit and of the bridge add-on, the hou
 from __future__ import annotations
 
 import platform
+import re
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -20,6 +21,12 @@ from .registers import scan_sessions
 REDACTED = "**REDACTED**"
 # the unit's address in the home network is in the setup data or (changed later) in the options
 TO_REDACT = {CONF_DEVICE_ID, CONF_PASSWORD, CONF_HOST, CONF_LOCAL_HOST, "house_photo", "notify", "report_notify"}  # the house photo: an option before 2.0; notify: names of phones
+
+IPV4 = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")  # error texts name the unit's address
+
+
+def _plain(text: str) -> str:
+    return IPV4.sub(REDACTED, text)
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonConfigEntry) -> dict[str, Any]:
@@ -43,13 +50,16 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ProxonC
         "coordinator": {
             "update_interval_seconds": coordinator.update_interval.total_seconds() if coordinator.update_interval else None,
             "last_update_success": coordinator.last_update_success,
-            "last_exception": repr(coordinator.last_exception) if coordinator.last_exception else None,
+            "last_exception": _plain(repr(coordinator.last_exception)) if coordinator.last_exception else None,
         },
         # how often a request had to be sent again since the start: many of them mean packets get lost on the way (issue 18)
-        "home_network": {"tasks": home.tasks, "requests": home.asked, "sent_again": home.resent, "last_24_hours": coordinator.link.dump()}
+        "home_network": {"tasks": home.tasks, "requests": home.asked, "sent_again": home.resent, "last_24_hours": coordinator.link.dump(),
+                         # when a reading stayed without an answer (UTC, oldest first): these are the real dropouts
+                         "dropouts": [{**e, "why": _plain(e["why"])} for e in home.drops.dump()]}
         if (home := getattr(coordinator.api, "local", None)) is not None else None,
         "values": dict(sorted(values.items())),
         # every change of compressor, valves, status words and hour counters, with the temperatures then (oldest first)
+        "recording_note": "a row is only written when one of the switching values changes: a gap is no dropout (see home_network, dropouts)",
         "recording": coordinator.trace.dump(),
     }
 
@@ -66,5 +76,5 @@ async def _raw_points(hass: HomeAssistant, coordinator, data: bool) -> dict[str,
         try:
             values.update(await hass.async_add_executor_job(api.read_raw, chunks, data))
         except ProxonError as err:  # one session failed: the rest still helps
-            errors.append(f"{chunks[0][0][0]}:{chunks[0][0][1]}: {err}")
+            errors.append(f"{chunks[0][0][0]}:{chunks[0][0][1]}: {_plain(str(err))}")
     return {"values": values, "errors": errors}

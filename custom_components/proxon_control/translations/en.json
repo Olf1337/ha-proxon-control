@@ -960,6 +960,9 @@
       "holiday": {
         "name": "Holiday mode"
       },
+      "holiday_planned": {
+        "name": "Holiday mode planned"
+      },
       "solar_hot_water": {
         "name": "Solar hot water",
         "state_attributes": {
@@ -1848,6 +1851,10 @@
     "filter_overdue": {
       "title": "{unit}: filter overdue",
       "description": "The unit reports that its filters are due. Without a change it switches itself off about 21 days after the reminder (users' experience), about {days} days from now. After the change reset the filter runtime at the unit or in the Proxon app; this notice then goes away by itself."
+    },
+    "holiday_open": {
+      "title": "{unit}: holiday mode not complete yet",
+      "description": "Values of holiday mode that have not reached the unit yet: {count}. The unit did not answer when it was switched on.\n\nThe integration keeps trying once a minute. The notice goes by itself as soon as everything has arrived."
     },
     "unreachable": {
       "title": "{unit}: the unit doesn't answer",

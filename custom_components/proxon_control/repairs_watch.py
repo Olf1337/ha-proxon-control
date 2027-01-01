@@ -120,6 +120,6 @@ def note_reachable(hass: HomeAssistant, entry: ConfigEntry, now: datetime, error
 
 @callback
 def remove_issues(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    for issue_id in (*_issue_ids(entry), f"unreachable_{entry.entry_id}"):
+    for issue_id in (*_issue_ids(entry), f"unreachable_{entry.entry_id}", f"holiday_open_{entry.entry_id}"):
         ir.async_delete_issue(hass, DOMAIN, issue_id)
     hass.data.get(UNREACHABLE_KEY, {}).pop(entry.entry_id, None)

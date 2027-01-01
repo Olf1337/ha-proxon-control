@@ -211,7 +211,7 @@ Switch them on and off under *Settings → Automations* on the page "Proxon":
 | Window open: no heating | locks a room's heating panel while a window is open there |
 | Mould watch: more ventilation | fans one level up while a room is too humid at the coldest spot of its walls |
 | Block electric heating | no room heats electrically; afterwards the old releases apply again |
-| Holiday with a plan | departure and return; everything is restored afterwards |
+| Holiday at once or planned | at once by switch or with departure and return; everything is restored afterwards |
 | Room schedule | per room comfort and setback times (Mon–Fri, Sat–Sun); changes by hand stay until the next switch |
 | Party mode | boost ventilation and every room 1 °C warmer for 3 hours, then back by itself |
 

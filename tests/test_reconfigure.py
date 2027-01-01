@@ -25,6 +25,7 @@ async def test_reconfigure_keeps_the_password_and_sets_the_address(hass: HomeAss
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "reconfigure_successful"
     assert entry.data["password"] == "secret" and entry.data["local_host"] == "192.168.1.20" and entry.data["mode"] == "auto"
     assert entry.options == {"scan_interval": 10}  # the old address in the options no longer hides the new one
+    await hass.async_block_till_done(wait_background_tasks=True)  # the integration loads anew
 
 
 async def test_reconfigure_with_a_new_password_tests_it_first(hass: HomeAssistant, device) -> None:
@@ -37,6 +38,7 @@ async def test_reconfigure_with_a_new_password_tests_it_first(hass: HomeAssistan
     assert entry.data["password"] == "secret"
     done = await hass.config_entries.flow.async_configure(bad["flow_id"], {"password": "new-secret", "mode": "auto", "local_host": ""})
     assert done["reason"] == "reconfigure_successful" and entry.data["password"] == "new-secret" and "local_host" not in entry.data
+    await hass.async_block_till_done(wait_background_tasks=True)  # the integration loads anew
 
 
 async def test_reconfigure_the_bridge(hass: HomeAssistant) -> None:

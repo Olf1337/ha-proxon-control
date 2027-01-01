@@ -1,6 +1,7 @@
 """Reads all values at the chosen interval (default 10 seconds) and writes changes with read-back."""
 from __future__ import annotations
 
+import asyncio
 from collections import deque
 from datetime import UTC, date, datetime, timedelta
 import logging
@@ -182,6 +183,8 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # the fresh air sensor against the weather service's temperature (kept across restarts)
         self.outdoor_check = OutdoorCheck()
         self.link = LinkQuality()  # requests in the home network that had to be sent again
+        if (home := getattr(api, "local", None)) is not None:
+            self.link.drops = home.drops
         self.cool_guard = False
         self.cool_paused_at: datetime | None = None
         self._cool_busy = False
@@ -247,6 +250,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.outage.load(stored.get(OUTAGE_STORE_KEY) if isinstance(stored, dict) else None)
         self.outdoor_check.load(stored.get(OUTDOOR_STORE_KEY) if isinstance(stored, dict) else None)
         self.link.load(stored.get(LINK_STORE_KEY) if isinstance(stored, dict) else None)
+        self.link.drops.load(stored.get(DROPS_STORE_KEY) if isinstance(stored, dict) else None)
         auto = stored.get(AUTO_STORE_KEY) if isinstance(stored, dict) else None  # changed by the mould and the window watch, still to go back
         if isinstance(auto, dict):
             raised, locked = auto.get("raised"), auto.get("locked")
@@ -318,7 +322,7 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 FAULT_LOG_STORE_KEY: self.fault_log.dump(), CHANGE_LOG_STORE_KEY: self.change_log.dump(),
                 FILTER_LOG_STORE_KEY: self.filter_log.dump(), OUTAGE_STORE_KEY: self.outage.dump(),
                 OUTDOOR_STORE_KEY: self.outdoor_check.dump(), WATER_LOG_STORE_KEY: self.water_log.dump(),
-                RUN_PROFILE_STORE_KEY: self.run_profile.dump(), LINK_STORE_KEY: self.link.dump(),
+                RUN_PROFILE_STORE_KEY: self.run_profile.dump(), LINK_STORE_KEY: self.link.dump(), DROPS_STORE_KEY: self.link.drops.dump(),
                 COOL_STORE_KEY: self.cool_paused_at.isoformat() if self.cool_paused_at else None,
                 AUTO_STORE_KEY: {"raised": list(self.mold_raised) if self.mold_raised else None, "locked": sorted(self._window_locked)}}
 
@@ -486,11 +490,25 @@ class ProxonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.data = data  # not async_set_updated_data: that would also move the next reading
         self.async_update_listeners()
 
+    async def _read(self) -> dict[str, Any]:
+        """One reading. In the home network a failed one is tried again after a few seconds: the unit is often silent only for a
+        moment (issue 18), and the values stay meanwhile. Not at the start, nor while the unit is known to be silent."""
+        try:
+            return await self.hass.async_add_executor_job(self.api.read)
+        except AuthError:
+            raise
+        except ProxonError as err:
+            if self.link_counts is None or not getattr(self.api, "resend", True) or self.last_success is None or not self.last_update_success:
+                raise
+            _LOGGER.debug("Reading failed, trying again in %s s: %s", READ_AGAIN_SECONDS, err)
+        await asyncio.sleep(READ_AGAIN_SECONDS)
+        return await self.hass.async_add_executor_job(self.api.read)
+
     async def _async_update_data(self) -> dict[str, Any]:
         since = self._writes
         later, self.schedule_later = self.schedule_later, False
         try:
-            data: dict[str, Any] = await self.hass.async_add_executor_job(self.api.read)
+            data: dict[str, Any] = await self._read()
             if not later and (self._schedule_read_at is None or time.monotonic() - self._schedule_read_at >= SCHEDULE_SECONDS):
                 try:
                     self._schedule.update(await self.hass.async_add_executor_job(self.api.read_schedule))
@@ -990,6 +1008,8 @@ FILTER_LOG_STORE_KEY = "_filters"  # every filter change
 WATER_LOG_STORE_KEY = "_water_log"  # every heating of the hot-water tank
 RUN_PROFILE_STORE_KEY = "_run_profile"  # how the heat pump runs by outdoor temperature
 LINK_STORE_KEY = "_link"  # requests in the home network per hour
+DROPS_STORE_KEY = "_drops"  # readings there without an answer
+READ_AGAIN_SECONDS = 4
 OUTAGE_STORE_KEY = "_outage"  # the settings of the last reading and a break found after it
 OUTDOOR_STORE_KEY = "_outdoor"  # the outdoor sensor's hourly differences to the weather
 WEATHER_MAX_AGE = timedelta(hours=3)  # an older weather value is not compared

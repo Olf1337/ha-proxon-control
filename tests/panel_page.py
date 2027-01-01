@@ -1131,6 +1131,10 @@ def check(page, data: dict) -> dict:
         p.hass = {{ ...h0, states: {{ ...h0.states, [lk]: {{ entity_id: lk, state: '1', attributes: {{ level, requests: 5700, sent_again }} }} }} }}; await new Promise(r => setTimeout(r, 60));
         const m = s.getElementById('link-more'), text = id => s.getElementById(id).textContent;
         out.link.push(m ? [text('link-val'), m.hidden, m.querySelectorAll('li').length, text('navsum-conn')] : null); }}
+      out.linkFailed = []; for (const failed of [1, 12]) {{  // readings that stayed without an answer are named too
+        p.hass = {{ ...h0, states: {{ ...h0.states, [lk]: {{ entity_id: lk, state: '0', attributes: {{ level: failed > 9 ? 'many' : 'some', requests: 5700, sent_again: 12, failed }} }} }} }};
+        await new Promise(r => setTimeout(r, 60));
+        out.linkFailed.push(s.getElementById('link-more').querySelector('.hint').textContent.split('. ').pop(), p._report().includes(`, ohne Antwort: ${{failed}}`)); }}
       // sending again switched off: says so instead of the share, no tips
       const sw = 'switch.link_again', most = {{ entity_id: lk, state: '16', attributes: {{ level: 'many', requests: 5700, sent_again: 900 }} }};
       p._config = {{ ...p._config, entities: {{ ...p._config.entities, AnfragenWiederholen: sw }} }};
@@ -1395,7 +1399,7 @@ def check(page, data: dict) -> dict:
     if data.get("card"):
         r["card"] = check_card(page, data)
     # last: it opens the energy tab with other values
-    r["compare"] = js("""() => {
+    r["compare"] = js("""async () => {
         const P = window.panel, hs = P._hass, was = P._config, path = P._panelPath, out = {};
         // the T300's evaporator: no notice below 0 °C, one after 30 minutes below its own defrost limit, none without a limit
         const evap = P.id('T300Verdampfer'), rel = P.id('T300RelaisKompressor'), now = Date.now;
@@ -1409,6 +1413,22 @@ def check(page, data: dict) -> dict:
           P._shSince = 0; P._hass = { ...hs, states: { ...hs.states, ...put(sid, v), ...put(goal, s), ...put(comp, '3000'), ...put(mode, 'heating'), ...put(thaw, defrost) } };
           P._alertList(); Date.now = () => now() + min * 60000; P._alertList(); const h = P._health().find(x => x.k === 'UeberhitzungIst'); Date.now = now; P._hass = hs; return [h.lvl, h.note]; };
         out.superheat = sid && goal && thaw ? [heat('4.4', '8', 0), heat('4.4', '8', 31), heat('7', '8', 31), heat('4.4', '8', 31, 'on'), heat('-4.9', '300', 31)] : 'missing'; P._shSince = 0;
+        // holiday: one switch starts at once, the other is the plan; dates and warm-up can only be changed while the plan is on
+        { const hk = ['Urlaubsmodus', 'UrlaubGeplant', 'UrlaubAb', 'UrlaubBis', 'UrlaubVorlauf'].map(k => P.id(k)), $ = id => P.shadowRoot.getElementById(id);
+        const day = n => new Date(Date.now() + n * 86400000).toISOString(), say = () => $('hol-plan').textContent;
+        const rows = () => ['dt-UrlaubAb', 'dt-UrlaubBis', 'out-UrlaubVorlauf'].map(i => $(i).closest('.row').inert).join();
+        let sent = []; const trip = (...v) => { sent = []; P._swPending = new Map();
+          P.hass = { ...hs, callService: (d, s, x) => { sent.push([s, hk.indexOf(x.entity_id)]); return Promise.resolve(); },
+            states: { ...hs.states, ...Object.fromEntries(hk.map((e, i) => [e, { ...(hs.states[e] || { attributes: {} }), state: String(v[i]) }])) } }; P._updateSettings(); };
+        out.trip = []; P._tab('settings', true); P._showSection('holiday', true);
+        trip('off', 'off', 'unknown', 'unknown', 6); out.trip.push(rows(), say()); P._toggle('Urlaubsmodus'); out.trip.push(sent.join());
+        out.trip.push($('toast-text').textContent.startsWith('Urlaubsmodus läuft ab sofort')); $('toast-undo').click(); await new Promise(r => setTimeout(r, 20)); out.trip.push(sent.join());
+        trip('off', 'on', 'unknown', 'unknown', 6); out.trip.push(rows(), say());
+        trip('off', 'on', day(4), day(3), 6); out.trip.push(say().startsWith('Die Rückkehr liegt vor'));
+        trip('off', 'on', day(4), day(4.1), 6); out.trip.push(say().startsWith('Die Reise ist kürzer'));
+        trip('off', 'on', day(4), day(10), 6); out.trip.push(/^Beginnt am .+ und endet am .+ von selbst/.test(say())); P._toggle('UrlaubGeplant'); out.trip.push(sent.join());
+        trip('on', 'on', day(-1), day(10), 6); out.trip.push(/^Läuft und endet am /.test(say()));
+        P._swPending = new Map(); P.hass = hs; P._tab('home', true); }
         const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
         const h = { ...hs, panels: pages };
         // the units side by side in the energy tab: the other unit has twice the power at half the COP
@@ -1429,7 +1449,7 @@ def check(page, data: dict) -> dict:
             hint: R.getElementById('cu-hint').textContent, say: R.getElementById('cu-say').hidden, wide: card.scrollWidth <= card.clientWidth + 1 };
           mine.entities = e; pages.proxon.config.entities = old;
           P.panel = { url_path: 'proxon-einliegerwohnung', config: mine }; P.hass = h; P._updateEnergy(); P._tab('home', true);
-        P.panel = { url_path: path, config: was }; P.hass = hs; return { ...out.cu, ice: out.ice, superheat: out.superheat }; }""")
+        P.panel = { url_path: path, config: was }; P.hass = hs; return { ...out.cu, ice: out.ice, superheat: out.superheat, trip: out.trip }; }""")
     return r
 
 

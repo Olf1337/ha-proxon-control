@@ -960,6 +960,9 @@
       "holiday": {
         "name": "Urlaubsmodus"
       },
+      "holiday_planned": {
+        "name": "Urlaubsmodus geplant"
+      },
       "solar_hot_water": {
         "name": "Solar-Warmwasser",
         "state_attributes": {
@@ -1848,6 +1851,10 @@
     "filter_overdue": {
       "title": "{unit}: Filter überfällig",
       "description": "Die Anlage meldet den Filterwechsel. Ohne Wechsel schaltet sie sich nach Erfahrung anderer Nutzer etwa 21 Tage nach der Meldung ab, noch etwa {days} Tage. Nach dem Wechsel die Filterlaufzeit an der Anlage oder in der Proxon-App zurücksetzen; dieser Hinweis verschwindet dann von selbst."
+    },
+    "holiday_open": {
+      "title": "{unit}: Urlaubsmodus noch nicht vollständig",
+      "description": "Werte des Urlaubsmodus, die noch nicht an der Anlage angekommen sind: {count}. Die Anlage hat beim Einschalten nicht geantwortet.\n\nDie Integration versucht es jede Minute weiter. Der Hinweis verschwindet von selbst, sobald alles angekommen ist."
     },
     "unreachable": {
       "title": "{unit}: Die Anlage antwortet nicht",
