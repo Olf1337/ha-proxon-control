@@ -49,7 +49,7 @@ const TEXT = {
     hc: { title: "Gesundheitscheck", sub: "Alles, was die Anlage gerade misst, in einem Blick", ok: "alles im grünen Bereich", warn: "{n} Punkte prüfen", warn1: "1 Punkt prüfen",
       off: "–", hint: "Grenzen sind Richtwerte aus Proxons Modbus-Liste und Erfahrung, keine Herstellerangaben. Ein Tipp öffnet den Verlauf.",
       fault: ["Störung", "keine", "Störung meldet die Anlage"], filter: ["Filter", "noch {n} {n|Tag|Tage}", "bald wechseln", "fällig: Abschaltung in {n} {n|Tag|Tagen}"],
-      sh: ["Überhitzung", "{v} K (Soll {s} K)", "weicht deutlich vom Soll ab", "nur bei laufender Wärmepumpe"],
+      sh: ["Überhitzung", "{v} K (Soll {s} K)", "seit über 30 min weit vom Soll", "nur beim Heizen, nicht beim Abtauen", "schwankt im Betrieb"],
       thaw: ["Abtauen", "{n}-mal in {h} h Lauf", "ungewöhnlich oft"], ice: ["Vereisung", "{n} %", "über der Schwelle, ohne abzutauen"],
       rec: ["Wärmerückgewinnung", "{n} %", "7 Tage Ø {a} % statt {b} %"], fans: ["Lüfter", "Zuluft {a}, Abluft {b} U/min", "laufen {n} % auseinander"],
       starts: ["Kompressor-Starts", "{n} heute", "taktet", "startet oft"], clock: ["Uhr der Anlage", "stimmt", "{n} min daneben"],
@@ -369,7 +369,7 @@ const TEXT = {
     hc: { title: "Health check", sub: "Everything the unit measures right now, at a glance", ok: "all in the green", warn: "{n} points to check", warn1: "1 point to check",
       off: "–", hint: "Limits are guide values from Proxon's Modbus list and experience, not the maker's figures. A tap opens the history.",
       fault: ["Fault", "none", "the unit reports a fault"], filter: ["Filters", "{n} {n|day|days} left", "change soon", "due: shutdown in {n} {n|day|days}"],
-      sh: ["Superheat", "{v} K (target {s} K)", "far from its target", "only while the heat pump runs"],
+      sh: ["Superheat", "{v} K (target {s} K)", "far from its target for over 30 min", "only while heating, not while defrosting", "varies while running"],
       thaw: ["Defrosting", "{n} times in {h} h running", "unusually often"], ice: ["Icing", "{n} %", "above the threshold without defrosting"],
       rec: ["Heat recovery", "{n} %", "7 days avg. {a} % instead of {b} %"], fans: ["Fans", "supply {a}, extract {b} rpm", "{n} % apart"],
       starts: ["Compressor starts", "{n} today", "short-cycling", "starts often"], clock: ["Unit clock", "correct", "{n} min off"],
@@ -2516,7 +2516,7 @@ class ProxonPanel extends HTMLElement {
   _asUnit(path) {
     if (path === this._panelPath) return this;
     const u = Object.create(this);
-    u._config = this._hass.panels[path].config; u._swPending = new Map(); u._pending = new Map(); u._iceSince = 0;
+    u._config = this._hass.panels[path].config; u._swPending = new Map(); u._pending = new Map(); u._iceSince = 0; u._shSince = 0;
     u._alerts = u._alertList();
     return u;
   }
@@ -6292,8 +6292,9 @@ class ProxonPanel extends HTMLElement {
     if (fl !== null) add("FilterRestStunden", H.filter, stop !== null ? (stop <= 7 ? "bad" : "warn") : fl <= 30 * 24 ? "warn" : "ok",
       stop !== null ? fill(H.filter[3], { n: f(stop) }) : fill(H.filter[1], { n: f(Math.round(fl / 24)) }), stop === null && fl <= 30 * 24 ? H.filter[2] : "");
     const sh = n("UeberhitzungIst"), shs = n("UeberhitzungSoll");
-    if (sh !== null && shs !== null) add("UeberhitzungIst", H.sh, !heating ? "off" : Math.abs(sh - shs) > 3 ? "warn" : "ok",
-      heating ? fill(H.sh[1], { v: f(sh, 1), s: f(shs, 1) }) : H.off, !heating ? H.sh[3] : Math.abs(sh - shs) > 3 ? H.sh[2] : "");
+    if (sh !== null && shs !== null) { const far = this._shFar(), long = far && this._shSince && Date.now() - this._shSince > 30 * 60000;
+      add("UeberhitzungIst", H.sh, far === null ? "off" : long ? "warn" : "ok", far === null ? H.off : fill(H.sh[1], { v: f(sh, 1), s: f(shs, 1) }),
+        far === null ? H.sh[3] : long ? H.sh[2] : far ? H.sh[4] : ""); }
     const th = n("AbtauenStartsHeute"), run = n("KompressorLaufzeitHeute");
     if (th !== null && run !== null) { const often = run >= 3 && th / run > 1.5;  // more than every 40 minutes of running
       add("AbtauenStartsHeute", H.thaw, often ? "warn" : "ok", fill(H.thaw[1], { n: f(th), h: f(run, 1) }), often ? H.thaw[2] : ""); }
@@ -6326,6 +6327,13 @@ class ProxonPanel extends HTMLElement {
     // warnings of the notices bar without a reading of their own here (mould, a panel without effect, the bypass ...)
     for (const w of this._alerts || []) if (ALERT_POINTS.includes(w.k)) out.push({ k: "", al: w.k, name: w.text, lvl: "warn", value: "", note: "" });
     return out;
+  }
+  // the superheat more than 3 K from its target; null while it says nothing: standing, cooling, defrosting, or the unit's
+  // placeholder for "no target" (300 K)
+  _shFar() {
+    const v = this.num("UeberhitzungIst"), s = this.num("UeberhitzungSoll");
+    if (v === null || s === null || s > 50 || !(this.num("DrehzahlKompressor") > 0) || (this.st("AktuellerBetrieb") || {}).state === "cooling" || this.swOn("Abtauen")) return null;
+    return Math.abs(v - s) > 3;
   }
   // several units: each with whether something should be checked there (as its own health check counts), a tap opens its page
   _unitState(path) {
@@ -6911,6 +6919,7 @@ class ProxonPanel extends HTMLElement {
     // runs: only once it stays so, timed while the page is open
     const limit = this._t3Limit(), cold = this._t3Cold();
     this._iceSince = cold ? this._iceSince || Date.now() : 0;
+    this._shSince = this._shFar() ? this._shSince || Date.now() : 0;  // the superheat swings while the valve regulates: timed likewise
     const iceMin = this._iceSince ? (Date.now() - this._iceSince) / 60000 : 0;
     if (iceMin >= 30) list.push({ k: "ice", lvl: "cold", text: fill(A.ice, { n: this.fmt(iceMin, 0), g: this.fmt(limit, 0) }), go: el => this._sheetT300(el) });
     if (this.swOn("T300RelaisHeizstab")) list.push({ k: "rod", lvl: "warn", text: A.rod, go: el => this._sheetWater(el) });

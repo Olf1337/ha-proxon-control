@@ -5,6 +5,9 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
+**Not released yet:**
+- Health check, superheat: warns only when it stays more than 3 K from its target for 30 minutes; so far a single reading was enough, also while defrosting
+
 **New in 2.5.0b0 (beta):** contains everything from 2.4.2b0 to 2.4.2b3, plus a review of the whole code and all views:
 - Automatic functions: if the unit doesn't answer while a value is put back, they try again every 5 minutes; so far the raised value could stay
   - Concerns the hot water target, immersion heater, fan level, cooling and heating panel releases, quick actions, party, mould watch and window watch
@@ -516,6 +519,9 @@ nobody home).
 **Upgrading from 0.1.x:** rooms are now thermostats (`climate` entities). The old room numbers and switches are removed on start; update automations and dashboards that used them.
 
 ## Änderungen im Detail (deutsch)
+
+### Noch nicht veröffentlicht
+- Gesundheitscheck, Überhitzung: Hinweis erst, wenn sie 30 Minuten lang mehr als 3 K vom Soll abweicht; bisher reichte ein einziger Messwert, auch beim Abtauen
 
 ### Neu in Version 2.5.0b0 (Beta)
 Enthält alles aus 2.4.2b0 bis 2.4.2b3, dazu eine Durchsicht des ganzen Codes und aller Ansichten:

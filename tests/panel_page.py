@@ -1404,6 +1404,11 @@ def check(page, data: dict) -> dict:
           P._alertList(); Date.now = () => now() + 31 * 60000;
           const a = P._alertList().find(x => x.k === 'ice'), h = P._health().find(x => x.k === 'T300Verdampfer'); Date.now = now; return [a ? a.text : null, h && h.lvl]; };
         out.ice = evap && rel ? [ice('-6', -15), ice('-16.5', -15), ice('-16.5', null)] : 'missing'; P._iceSince = 0; P._hass = hs;
+        const sid = P.id('UeberhitzungIst'), goal = P.id('UeberhitzungSoll'), comp = P.id('DrehzahlKompressor'), mode = P.id('AktuellerBetrieb'), thaw = P.id('Abtauen');
+        const heat = (v, s, min, defrost = 'off') => { const put = (e, x) => ({ [e]: { ...(hs.states[e] || { attributes: {} }), state: x } });
+          P._shSince = 0; P._hass = { ...hs, states: { ...hs.states, ...put(sid, v), ...put(goal, s), ...put(comp, '3000'), ...put(mode, 'heating'), ...put(thaw, defrost) } };
+          P._alertList(); Date.now = () => now() + min * 60000; P._alertList(); const h = P._health().find(x => x.k === 'UeberhitzungIst'); Date.now = now; P._hass = hs; return [h.lvl, h.note]; };
+        out.superheat = sid && goal && thaw ? [heat('4.4', '8', 0), heat('4.4', '8', 31), heat('7', '8', 31), heat('4.4', '8', 31, 'on'), heat('-4.9', '300', 31)] : 'missing'; P._shSince = 0;
         const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
         const h = { ...hs, panels: pages };
         // the units side by side in the energy tab: the other unit has twice the power at half the COP
@@ -1424,7 +1429,7 @@ def check(page, data: dict) -> dict:
             hint: R.getElementById('cu-hint').textContent, say: R.getElementById('cu-say').hidden, wide: card.scrollWidth <= card.clientWidth + 1 };
           mine.entities = e; pages.proxon.config.entities = old;
           P.panel = { url_path: 'proxon-einliegerwohnung', config: mine }; P.hass = h; P._updateEnergy(); P._tab('home', true);
-        P.panel = { url_path: path, config: was }; P.hass = hs; return { ...out.cu, ice: out.ice }; }""")
+        P.panel = { url_path: path, config: was }; P.hass = hs; return { ...out.cu, ice: out.ice, superheat: out.superheat }; }""")
     return r
 
 

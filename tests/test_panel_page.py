@@ -357,6 +357,8 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         cu = r["compare"]
         assert cu["shown"] and cu["wide"] and cu["say"] and "Proxon zählt erst seit" in cu["hint"], f"{width}: units compared {cu}"
         assert [x[:4] for x in cu["rows"]] == [["Proxon", "240", "40,0", "2,0"], ["Einliegerwohnung", "120", "40,0", "4,0"], ["Zusammen", "360", "80,0", "2,7"]], f"{width}: {cu}"
+        off = ["off", "nur beim Heizen, nicht beim Abtauen"]
+        assert cu["superheat"] == [["ok", "schwankt im Betrieb"], ["warn", "seit über 30 min weit vom Soll"], ["ok", ""], off, off], f"{width}: {cu['superheat']}"
         assert cu["ice"] == [[None, "ok"], ["Verdampfer des T300 seit 31 min unter seiner Abtau-Grenze von −15 °C, er könnte vereisen", "warn"], [None, "ok"]], f"{width}: {cu['ice']}"
         ps = r["pause"]
         assert ps["off"] and ps["open"] == [False, "Automatiken pausiert"] and ps["until"].startswith("Automatiken pausiert bis "), f"{width}: pause {ps}"
