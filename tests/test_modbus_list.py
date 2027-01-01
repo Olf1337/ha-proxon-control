@@ -42,6 +42,22 @@ async def test_icing_and_settings(hass: HomeAssistant, device) -> None:
     assert "Vereisung" not in entry.runtime_data.data
 
 
+def test_the_t300s_defrost_limit() -> None:
+    limit = lambda air, warm=-15.0, cold=-24.0: R.t300_defrost_limit({"T300VorVerdampfer": air, "T300AbtauStart2": warm, "T300AbtauStart15": cold})  # noqa: E731
+    assert (limit(4.0), limit(-2.0), limit(-8.5), limit(-15.0), limit(-20.0)) == (-15.0, -15.0, -19.5, -24.0, -24.0)
+    assert limit(None) is None and limit(4.0, None) is None and limit(4.0, -15.0, -100.0) is None and limit(4.0, 5.0) is None
+
+
+async def test_the_evaporator_tells_its_defrost_limit(hass: HomeAssistant, device) -> None:
+    entry = await setup(hass)
+    evaporator = eid(hass, "sensor", "T300Verdampfer")
+    assert hass.states.get(evaporator).attributes["defrost_below"] == -17.1  # -5.1 °C before it
+    set_raw(device, T300AbtauStart2=0)  # no T300, or one without the setting
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(evaporator).attributes["defrost_below"] is None
+
+
 async def test_bypass_and_correction_written(hass: HomeAssistant, device) -> None:
     await setup(hass)
     device.writes.clear()

@@ -1279,12 +1279,13 @@ def check(page, data: dict) -> dict:
       await p._newsFirst(); await wait(400); res.fresh = [tour.hidden, saved()];
       // a new user chooses the view once: only what matters most (no tour), or everything with the tour; closed: as it is
       const sheet = R.getElementById('sheet'), pick = k => R.querySelector(`.fv-pick[data-v=${{k}}]`), lay = p._layout;
+      const shut = async () => {{ for (let i = 0; i < 80 && !sheet.hidden; i++) await wait(50); await wait(100); }};  // the window slides frame by frame: slower on a busy computer
       const sv = k => window.ws.filter(m => m.type === 'frontend/set_user_data' && m.key === k).length;
       res.view = [!sheet.hidden, [...R.querySelectorAll('.fv-pick b')].map(b => b.textContent), sv('proxon_control_tour'), sheet.scrollWidth <= sheet.clientWidth + 1,
         [...R.querySelectorAll('.fv-pick')].every(b => b.scrollWidth <= b.clientWidth + 1)];
-      pick('simple').click(); await wait(900); res.viewSimple = [sheet.hidden, tour.hidden, p.hasAttribute('simple')]; p._setLayout({{ ...lay, simple: false }});
-      await p._newsFirst(); await wait(400); pick('all').click(); await wait(1300); res.viewAll = [sheet.hidden, !tour.hidden, p.hasAttribute('simple')]; p._tourEnd(); await wait(100);
-      await p._newsFirst(); await wait(400); p._closeSheet(); await wait(900); res.viewShut = [sheet.hidden, tour.hidden, p.hasAttribute('simple')];
+      pick('simple').click(); await shut(); res.viewSimple = [sheet.hidden, tour.hidden, p.hasAttribute('simple')]; p._setLayout({{ ...lay, simple: false }});
+      await p._newsFirst(); await wait(400); pick('all').click(); await shut(); await wait(800); res.viewAll = [sheet.hidden, !tour.hidden, p.hasAttribute('simple')]; p._tourEnd(); await wait(100);
+      await p._newsFirst(); await wait(400); p._closeSheet(); await shut(); res.viewShut = [sheet.hidden, tour.hidden, p.hasAttribute('simple')];
       p.toggleAttribute('kiosk', true); window.ws = []; await p._newsFirst(); await wait(200); res.viewKiosk = [sheet.hidden, sv('proxon_control_news')]; p.toggleAttribute('kiosk', false);
       window.wsAnswer = m => m.type === 'frontend/get_user_data' ? {{ value: m.key.startsWith('proxon_control_layout') ? {{ favs: [] }} : null }} : {{}};
       await p._newsFirst(); await wait(300); res.viewOwn = [sheet.hidden, sv('proxon_control_news')]; p._setLayout(lay);
@@ -1336,6 +1337,13 @@ def check(page, data: dict) -> dict:
     # last: it opens the energy tab with other values
     r["compare"] = js("""() => {
         const P = window.panel, hs = P._hass, was = P._config, path = P._panelPath, out = {};
+        // the T300's evaporator: no notice below 0 °C, one after 30 minutes below its own defrost limit, none without a limit
+        const evap = P.id('T300Verdampfer'), rel = P.id('T300RelaisKompressor'), now = Date.now;
+        const ice = (v, limit) => { P._iceSince = 0;
+          P._hass = { ...hs, states: { ...hs.states, [rel]: { ...hs.states[rel], state: 'on' }, [evap]: { ...hs.states[evap], state: v, attributes: { defrost_below: limit } } } };
+          P._alertList(); Date.now = () => now() + 31 * 60000;
+          const a = P._alertList().find(x => x.k === 'ice'), h = P._health().find(x => x.k === 'T300Verdampfer'); Date.now = now; return [a ? a.text : null, h && h.lvl]; };
+        out.ice = evap && rel ? [ice('-6', -15), ice('-16.5', -15), ice('-16.5', null)] : 'missing'; P._iceSince = 0; P._hass = hs;
         const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
         const h = { ...hs, panels: pages };
         // the units side by side in the energy tab: the other unit has twice the power at half the COP
@@ -1356,7 +1364,7 @@ def check(page, data: dict) -> dict:
             hint: R.getElementById('cu-hint').textContent, say: R.getElementById('cu-say').hidden, wide: card.scrollWidth <= card.clientWidth + 1 };
           mine.entities = e; pages.proxon.config.entities = old;
           P.panel = { url_path: 'proxon-einliegerwohnung', config: mine }; P.hass = h; P._updateEnergy(); P._tab('home', true);
-        P.panel = { url_path: path, config: was }; P.hass = hs; return out.cu; }""")
+        P.panel = { url_path: path, config: was }; P.hass = hs; return { ...out.cu, ice: out.ice }; }""")
     return r
 
 

@@ -30,7 +30,7 @@ RAW_DEFAULT.update({
     "WarmwasserUntenTemperatur": 1300, "PVSignalHeizstab": 0, "PVSignalWaermepumpe": 0, "Bypass": 0, "Erdwaerme": 0, "Magnetventil": 0,
     "Schieberposition": 0, "VentilHeizung": 40, "VentilVorwaerme": 0, "VentilKuehlung": 0, "StatusKompressor": 1, "StatusVentilatoren": 3,
     "DruckVerdampfer": 2850, "T12VorKondensator": 3500, "T13Kompressor": 6000, "T14Sauggas": 1200, "T300Saugleitung": 1100,
-    "T300LuefterDrehzahl": 900, "FirmwareT300": 35,
+    "T300LuefterDrehzahl": 900, "FirmwareT300": 35, "T300AbtauStart2": 850, "T300AbtauStart15": 760,
     "LeistungGesamt": 5318, "LeistungKompressor": 4709, "LeistungLueftung": 609,
     "StundenVorwaerme": 10, "StundenKompressorKuehlen": 300, "StundenKompressorHeizen": 9000, "StundenAbtauen": 200,
     "StundenStufe1": 5000, "StundenStufe2": 20000, "StundenStufe3": 15000, "StundenStufe4": 100,

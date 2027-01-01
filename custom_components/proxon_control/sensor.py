@@ -554,6 +554,8 @@ class ProxonSensor(ProxonEntity, SensorEntity):
         data = self.coordinator.data or {}
         if self._key == "FilterRestStunden":
             return {"filter_lifetime_months": filter_months(data)}
+        if self._key == "T300Verdampfer":  # below this the T300 defrosts (its own setting): only longer below is worth a notice
+            return {"defrost_below": data.get("T300AbtauGrenze")}
         if self._key == "WarmwasserDuschminuten":  # the litres warmer than the shower (an estimate)
             return {"hot_liters": data.get("WarmwasserHeissLiter")}
         if self._key == "COPWaermepumpeHeute":  # the COP curve: one point per day (outdoor average, COP), and today so far

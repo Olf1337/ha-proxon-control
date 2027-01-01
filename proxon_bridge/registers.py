@@ -209,6 +209,9 @@ def _registers() -> list[Reg]:
         # display standby in minutes) as documented by the proxon-hesp-homeassistant project (MIT), checked there on a T300
         # with software 0038.
         Reg("T300DisplayStandby", True, (7, 10), (1, 9)),  # minutes until the T300's display goes to standby
+        # H66, H67 (Modbus list 4x2066, 4x2067): the evaporator temperature a defrost of the T300 starts at, with -2 and -15 °C before it
+        Reg("T300AbtauStart2", True, (7, 67), None, "t300"),
+        Reg("T300AbtauStart15", True, (7, 68), None, "t300"),
         *[Reg(f"Pruefwert_DP0_{n}", False, (0, n)) for n in PROBE_POINTS],
         # electrical power the unit draws (Modbus list: Power Total = PCB + FU, in tenths of a watt; checked on a real unit:
         # 60.9 W + 470.9 W = 531.8 W with the compressor running). The hot-water module isn't included.
@@ -480,6 +483,8 @@ def read_all(client, names: bool = True) -> dict[str, float | str]:
     # how far the evaporator is iced up: its pressure difference against the one that starts a defrost now
     if isinstance(p := out.get("AbtauDruck"), (int, float)) and isinstance(lim := out.get("AbtauSchwelle"), (int, float)) and lim > 0:
         out["Vereisung"] = round(max(0.0, min(150.0, p / lim * 100)), 0)
+    if (limit := t300_defrost_limit(out)) is not None:
+        out["T300AbtauGrenze"] = limit
     if "LaufzeitFilter" in out:
         over = float(out["LaufzeitFilter"]) - filter_months(out) * HOURS_PER_MONTH
         out["FilterRestStunden"] = max(0.0, -over)
@@ -504,6 +509,18 @@ def operation(values: dict) -> float | None:
 
 
 COLD_WATER = 12.0  # °C of the water flowing into the tank, as assumed for the charge
+
+
+def t300_defrost_limit(values: dict) -> float | None:
+    """The evaporator temperature (°C) below which the T300 defrosts, from its two settings by the air before the evaporator;
+    outside of -15 to -2 °C the nearer one. None without the T300's settings (each can be -25 to -5 °C)."""
+    warm, cold, air = values.get("T300AbtauStart2"), values.get("T300AbtauStart15"), values.get("T300VorVerdampfer")
+    if not isinstance(warm, (int, float)) or not isinstance(cold, (int, float)) or not isinstance(air, (int, float)):
+        return None
+    if not (-25 <= warm <= -5 and -25 <= cold <= -5):
+        return None
+    share = (min(-2.0, max(-15.0, air)) + 15) / 13  # 1 at -2 °C, 0 at -15 °C
+    return round(cold + (warm - cold) * share, 1)
 
 
 def water_charge(values: dict) -> float | None:
