@@ -20,7 +20,7 @@
   <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="README.en.md">English version</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="#mehrere-anlagen">Mehrere Anlagen</a> · <a href="CHANGELOG.md">Änderungen</a></p>
+<p align="center"><a href="README.en.md">English version</a> · <a href="#neu-in-250">Neu in 2.5.0</a> · <a href="#installation">Installation</a> · <a href="#einrichtung">Einrichtung</a> · <a href="#mehrere-anlagen">Mehrere Anlagen</a> · <a href="CHANGELOG.md">Änderungen</a></p>
 
 Die Proxon-Anlage (Frischluft-Wärmetechnik, Warmwasser-Wärmepumpe T300) komplett in Home Assistant – mit derselben Anmeldung wie die
 Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als Ausweichweg.
@@ -44,6 +44,41 @@ Proxon-App: **Device ID + Passwort**. Lokal im Heimnetz, der Proxon-Server als A
 </p>
 <p align="center"><sub>Aufnahmen mit der eingebauten Demo-Anlage.</sub></p>
 
+
+## Neu in 2.5.0
+
+Das hat sich seit 2.4.1 geändert. Die vollständige Liste steht im [Änderungsprotokoll](CHANGELOG.md).
+
+**Seite „Proxon“**
+
+- **Karten einklappen:** „Weniger zeigen“ unter „Lüftungsanlage“ und „Warmwasser“ lässt nur die wichtigsten Werte und den Schalter stehen. Anlagenbild, Speicher und die Werte der T300 kommen mit „Mehr zeigen“ zurück. Gilt je Benutzer, nicht im Leitstand.
+- **Links und Tasten klar getrennt:** Was ein Fenster öffnet (Lüftung, Wärmepumpe, T300, Verlauf), ist ein Link mit Symbol und Pfeil. Was etwas schaltet, ist eine Taste mit Schalter.
+- **Erster Besuch:** Jeder neue Benutzer wählt zwischen „Nur das Wichtigste“ (Räume, Warmwasser, Lüftungsstufe) und „Alles zeigen“ mit Tour. Später umstellen: *Einstellungen → Darstellung → Einfache Ansicht*.
+- **Schmale Handys:** Leiste unten, Raumkacheln, Jahresrückblick und die Liste aller Werte passen auf den Bildschirm.
+
+**Verbindung**
+
+- **Schnellerer Neustart:** etwa 2 statt 6 Sekunden (gemessen mit einer simulierten Anlage). Die Anlage wird zuerst unter ihrer letzten Adresse angesprochen und nur gesucht, wenn sie dort nicht antwortet. Das Wochenprogramm folgt ein paar Sekunden später.
+- **Wiederholte Anfragen:** *Einstellungen → Verbindung* zeigt, wie viele Anfragen im Heimnetz in den letzten 24 Stunden wiederholt werden mussten, mit Bewertung und ab 5 % mit Tipps. Auch als Sensor „Wiederholte Anfragen“.
+- **Wiederholen abschaltbar:** mit dem Schalter „Verlorene Anfragen wiederholen“, ab Werk an. Ist er aus, fällt die Abfrage bei einer verlorenen Antwort aus oder läuft über den Proxon-Server.
+- **Bericht kopieren:** *Einstellungen → Verbindung* kopiert einen kurzen Text für GitHub oder das Forum: Versionen, Verbindung, Betriebsart, Störungen, Hinweise und Gesundheitscheck. Ohne Geräte-ID, Zugangsdaten und Raumnamen.
+
+**Automatiken**
+
+- **Werte gehen zuverlässig zurück:** Antwortet die Anlage beim Zurückstellen nicht, wird es spätestens nach 5 Minuten erneut versucht. Bisher konnte zum Beispiel das Warmwasser-Soll erhöht bleiben. Gilt für Warmwasser, Heizstab, Lüftungsstufe, Kühlung, Heizsperren, Schnellaktionen und Partymodus.
+- **Legionellenschutz der Anlage:** wird nach einem Lauf der Automatik sicher wieder eingeschaltet.
+- **Urlaub und gesicherte Einstellungen:** merken sich die üblichen Werte, nicht die vorübergehend erhöhten.
+
+**Bedienung und Anzeige**
+
+- **Schnell hin und zurück:** Wer Raum, Warmwasser oder Lüftungsstufe ändert und gleich zurückstellt, verliert die zweite Änderung nicht mehr. „Rückgängig“ beim Heizstab wirkt sofort.
+- **Laufender Monat und laufendes Jahr:** werden stündlich aktualisiert, auch wenn die Seite auf dem Wand-Tablet tagelang offen ist.
+
+**Weniger Fehlalarme**
+
+- **T300-Verdampfer:** Hinweis erst, wenn er 30 Minuten unter der Abtau-Grenze der T300 bleibt. Werte unter 0 °C sind im Winter normal.
+- **Überhitzung:** Hinweis im Gesundheitscheck erst, wenn sie 30 Minuten weit vom Soll liegt, nicht beim Abtauen.
+- **Berichte und Meilensteine:** kommen nicht mehr doppelt.
 
 ## Funktionen
 

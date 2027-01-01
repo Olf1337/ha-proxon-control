@@ -5,8 +5,28 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
-- Health check, superheat: warns only when it stays more than 3 K from its target for 30 minutes; so far a single reading was enough, also while defrosting
+**New in 2.5.0:** contains everything from 2.4.2b0 to 2.5.0b0:
+- Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
+- What opens a window is a link with a symbol and an arrow; only what switches something is a button, always with its switch
+- Simple view (rooms, hot water and fan level only): also in Settings under Look; on the first visit every user chooses between it and the whole page
+- Faster restart: about 2 instead of 6 seconds (measured with a simulated unit)
+- Home network: Settings, Connection shows how many requests had to be sent again, with tips when there are too many; can be switched off
+- "Copy report" in Settings, Connection: a short text for GitHub or the forum, without the Device ID, the login and the names of rooms
+- Automatic functions: if the unit doesn't answer while a value is put back, they try again within 5 minutes; so far the raised value could stay
+  - Concerns the hot water target, immersion heater, fan level, cooling and heating panel releases, quick actions, party, mould watch and window watch
+  - The unit's own legionella protection is switched on again reliably
+  - Holiday mode and the settings backup keep the usual values, not ones an automatic function has raised for a while
+- Switching: a reading already under way no longer brings the old value back
+- Changing a value and quickly back (room, hot water, fan level): the second change got lost
+- Immersion heater: "Undo" works right after switching it on too
+- Hot water card: the page stood still when the T300 reports no charge
+- Energy and review: the running month and year stood still while the page stayed open for days; months now follow Home Assistant's time zone
+- Weekly schedule: if reading it failed at the start, its entities were missing
+- T300 evaporator: notice only below the T300's own defrost limit, no longer at every temperature below 0 °C
+- Health check, superheat: notice only when it stays more than 3 K from its target for 30 minutes, not while defrosting
+- Reports and milestones no longer come twice
+- Phone: the buttons in the year and month review, the bar at the bottom, the + of a room tile and the list of all values fit narrow screens too
+- English page: fan and compressor speeds in rpm
 
 **New in 2.5.0b0 (beta):** contains everything from 2.4.2b0 to 2.4.2b3, plus a review of the whole code and all views:
 - Automatic functions: if the unit doesn't answer while a value is put back, they try again every 5 minutes; so far the raised value could stay
@@ -520,8 +540,31 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
-- Gesundheitscheck, Überhitzung: Hinweis erst, wenn sie 30 Minuten lang mehr als 3 K vom Soll abweicht; bisher reichte ein einziger Messwert, auch beim Abtauen
+### Neu in Version 2.5.0
+
+Enthält alles aus 2.4.2b0 bis 2.5.0b0:
+
+- Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ öffnet sie wieder
+- Was ein Fenster öffnet, ist ein Link mit Symbol und Pfeil; nur was etwas schaltet, ist eine Taste, immer mit Schalter
+- Einfache Ansicht (nur Räume, Warmwasser und Lüfterstufe): auch in den Einstellungen unter Darstellung; beim ersten Besuch wählt jeder Benutzer zwischen ihr und der ganzen Seite
+- Schnellerer Neustart: etwa 2 statt 6 Sekunden (gemessen mit einer simulierten Anlage)
+- Heimnetz: Einstellungen, Verbindung zeigt, wie viele Anfragen wiederholt werden mussten, mit Tipps, wenn es zu viele sind; abschaltbar
+- „Bericht kopieren“ in Einstellungen, Verbindung: ein kurzer Text für GitHub oder das Forum, ohne Device-ID, Anmeldung und Raumnamen
+- Automatiken: Antwortet die Anlage beim Zurückstellen eines Werts nicht, versuchen sie es spätestens nach 5 Minuten erneut; bisher konnte der erhöhte Wert stehen bleiben
+  - Betrifft Warmwasser-Soll, Heizstab, Lüfterstufe, Freigaben für Kühlung und Heizpanels, Schnellaktionen, Party, Schimmel- und Fensterwächter
+  - Der Legionellenschutz der Anlage wird zuverlässig wieder eingeschaltet
+  - Urlaubsmodus und Einstellungs-Sicherung merken sich die üblichen Werte, nicht die von einer Automatik vorübergehend erhöhten
+- Schalten: Eine schon laufende Abfrage holt den alten Wert nicht mehr zurück
+- Wert ändern und schnell wieder zurück (Raum, Warmwasser, Lüfterstufe): Die zweite Änderung ging verloren
+- Heizstab: „Rückgängig“ wirkt auch direkt nach dem Einschalten
+- Warmwasser-Karte: Die Seite blieb stehen, wenn die T300 keinen Ladezustand meldet
+- Energie und Rückblick: Der laufende Monat und das laufende Jahr blieben stehen, wenn die Seite tagelang offen war; Monate richten sich jetzt nach der Zeitzone von Home Assistant
+- Wochenprogramm: Schlug das Lesen beim Start fehl, fehlten seine Entitäten
+- T300-Verdampfer: Hinweis erst unter der eigenen Abtaugrenze der T300, nicht mehr bei jeder Temperatur unter 0 °C
+- Gesundheitscheck, Überhitzung: Hinweis erst, wenn sie 30 Minuten lang mehr als 3 K vom Soll abweicht, nicht beim Abtauen
+- Berichte und Meilensteine kommen nicht mehr doppelt
+- Handy: Die Tasten im Jahres- und Monatsrückblick, die Leiste unten, das + der Raumkachel und die Liste aller Werte passen auch auf schmale Bildschirme
+- Englische Seite: Drehzahlen in rpm
 
 ### Neu in Version 2.5.0b0 (Beta)
 Enthält alles aus 2.4.2b0 bis 2.4.2b3, dazu eine Durchsicht des ganzen Codes und aller Ansichten:

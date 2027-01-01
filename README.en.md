@@ -20,7 +20,7 @@
   <a href="https://www.paypal.com/paypalme/olf1337"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&amp;logoColor=white" alt="Buy me a coffee"></a>
 </p>
 
-<p align="center"><a href="README.md">Deutsche Version</a> · <a href="#installation">Installation</a> · <a href="#setup">Setup</a> · <a href="#several-units">Several units</a> · <a href="CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="README.md">Deutsche Version</a> · <a href="#new-in-250">New in 2.5.0</a> · <a href="#installation">Installation</a> · <a href="#setup">Setup</a> · <a href="#several-units">Several units</a> · <a href="CHANGELOG.md">Changes</a></p>
 
 Your Proxon unit (fresh-air heat technology, T300 hot-water heat pump) fully in Home Assistant – with the same login as the
 Proxon app: **Device ID + password**. Local in the home network, Proxon's server as fallback.
@@ -43,6 +43,41 @@ Proxon app: **Device ID + password**. Local in the home network, Proxon's server
   <img src="docs/panel-kiosk.png" width="49%" alt="Wall tablet: clock, state, ventilation, hot water and rooms">
 </p>
 <p align="center"><sub>Taken with the built-in demo unit. The interface follows Home Assistant's language (German and English).</sub></p>
+
+## New in 2.5.0
+
+What has changed since 2.4.1. The full list is in the [changelog](CHANGELOG.md).
+
+**Page "Proxon"**
+
+- **Fold the cards:** "Show less" under "Ventilation unit" and "Hot water" leaves only the values that matter and the switch. The unit's picture, the tank and the T300's values come back with "Show more". Per user, not in the control desk.
+- **Links and buttons told apart:** what opens a window (Ventilation, Heat pump, T300, History) is a link with a symbol and an arrow. What switches something is a button with a switch.
+- **First visit:** every new user chooses between "Only what matters most" (rooms, hot water, fan level) and "Show everything" with the tour. To change it later: *Settings → Look → Simple view*.
+- **Narrow phones:** the bar at the bottom, room tiles, the year in review and the list of all values fit the screen.
+
+**Connection**
+
+- **Faster restart:** about 2 instead of 6 seconds (measured with a simulated unit). The unit is first tried at its last address and searched for only when it doesn't answer there. The weekly schedule follows a few seconds later.
+- **Requests sent again:** *Settings → Connection* shows how many requests in the home network had to be sent again in the last 24 hours, with a rating and, from 5 % on, tips. Also as a sensor.
+- **Can be switched off:** with "Send lost requests again", on by default. When it is off, a lost answer means this reading fails or goes over the Proxon server.
+- **Copy report:** *Settings → Connection* copies a short text for GitHub or the forum: versions, connection, operating mode, faults, notices and health check. Without the Device ID, the login and the names of rooms.
+
+**Automations**
+
+- **Values go back reliably:** if the unit doesn't answer while a value is put back, it is tried again within 5 minutes. So far the hot water target, for example, could stay raised. Applies to hot water, immersion heater, fan level, cooling, heating locks, quick actions and party mode.
+- **The unit's own legionella protection:** is always switched on again after a run of the automation.
+- **Holiday mode and saved settings:** keep the usual values, not the ones raised for a while.
+
+**Operation and display**
+
+- **Quickly there and back:** changing a room, the hot water or the fan level and setting it back at once no longer loses the second change. "Undo" for the immersion heater works immediately.
+- **Running month and year:** updated every hour, even when the page stays open on the wall tablet for days.
+
+**Fewer false alarms**
+
+- **T300 evaporator:** a notice only when it stays below the T300's defrost limit for 30 minutes. Below 0 °C is normal in winter.
+- **Superheat:** a notice in the health check only when it is far from its target for 30 minutes, not while defrosting.
+- **Reports and milestones:** no longer come twice.
 
 ## Features
 
