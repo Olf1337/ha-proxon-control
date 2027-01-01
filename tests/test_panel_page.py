@@ -278,18 +278,18 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert fd["none"] == [0, True, 0] and fd["open"] == ["vent", True] and fd["cleared"] == [True, True], f"{width}: search {fd}"
         assert fd["auto"] in (False, ["auto", "true", True]), f"{width}: search {fd}"
         nw_ = r["news"]
-        assert nw_["open"] and nw_["n"] == "Neu: 1 von 39" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
+        assert nw_["open"] and nw_["n"] == "Neu: 1 von 40" and nw_["skip"] == "Überspringen", f"{width}: news {nw_}"
         assert nw_["first"] == ["settings", "Schimmel-Wächter"], f"{width}: news first {nw_}"
         assert nw_["second"] == ["settings", "look", "Wand-Tablet", "k-open"], f"{width}: news kiosk {nw_}"
         assert nw_["end"] == [True, "home", ["energy", "review", "rooms", "warm", "mold", "kiosk", "t300", "faults", "bypass", "flow", "changes", "rpcopy", "quick", "snap", "fx", "fwlog",
                                                   "cooldew", "outage", "outdoor", "find", "why", "wlog", "runs", "trial", "trialn", "relief", "accent", "roomcard", "ktank",
                                                   "quickall", "quickcard", "quicktell", "legcheck", "marks", "units", "activity", "pause", "roomrow", "roomsize", "cardmode", "simpleset",
-                                                  "fold", "linkq"]] \
+                                                  "fold", "linkq", "report"]] \
             and not nw_["again"], f"{width}: news end {nw_}"
         assert nw_["fresh"] == [True, ["warm", "mold", "rooms", "review", "energy", "kiosk", "t300", "faults", "bypass", "flow", "changes",
                                        "rpcopy", "quick", "snap", "fx", "fwlog", "cooldew", "outage", "outdoor", "dknav", "find", "why", "wlog", "runs",
             "trial", "trialn", "relief", "accent", "roomcard", "ktank", "quickall", "quickcard", "quicktell", "legcheck", "marks", "units",
-            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset", "fold", "linkq"]], f"{width}: news for a new user {nw_}"
+            "unitsw", "activity", "pause", "cmpunits", "roomrow", "roomsize", "cardmode", "co2own", "simpleset", "fold", "linkq", "report"]], f"{width}: news for a new user {nw_}"
         assert nw_["view"] == [True, ["Nur das Wichtigste", "Alles zeigen"], 1, True, True], f"{width}: first view {nw_['view']}"
         assert nw_["viewSimple"] == [True, True, True] and nw_["viewAll"] == [True, True, False], f"{width}: first view {nw_}"
         assert nw_["viewShut"] == [True, True, False] and nw_["viewKiosk"] == [True, 0] and nw_["viewOwn"] == [True, 1], f"{width}: first view {nw_}"
@@ -446,6 +446,14 @@ async def test_page_in_a_browser(hass: HomeAssistant, device, tmp_path: Path) ->
         assert len(t3["vals"]) >= 6 and all(v != "–" for v in t3["vals"]), f"{width}: the T300's values in the drawing {t3}"
         assert t3["link"][0][1:3] == [True, 0] and t3["link"][1][:3] == ["12 von 5.700, gut", True, 0], f"{width}: requests sent again {t3['link']}"
         assert t3["link"][2][:3] == ["120 von 5.700, erhöht", False, 0] and t3["link"][3][:3] == ["900 von 5.700, zu viele", False, 3], f"{width}: requests sent again {t3['link']}"
+        rp = t3["report"]
+        for line in ("Proxon Control 9.9.9, Home Assistant 2026.12.3", "Wiederholte Anfragen (24 h): 12 von 5.700, gut", "Störungen: fault_2 0x0010",
+                     "Letzte Störung: 2026-12-30 08:15 fault_2 0x0010", "Hinweise:", "Gesundheitscheck:"):
+            assert line in rp["text"], f"{width}: report without {line}: {rp['text']}"
+        assert "Verbindung: " in rp["text"] and rp["text"].count("Raum ") >= 2, f"{width}: report {rp['text']}"
+        assert rp["n"] and rp["names"] == [] and "Haus Muster" not in rp["text"], f"{width}: names in the report {rp}"
+        assert rp["before"] and rp["shown"] and rp["old"] and rp["left"] == 0 and rp["wide"], f"{width}: report {rp}"
+        assert [x[:15] for x in rp["said"]] == ["Bericht kopiert", "Bericht kopiert", "Kopieren ging h"], f"{width}: report {rp['said']}"
         assert "viele Anfragen wiederholt" in t3["link"][3][3] and t3["linkWide"], f"{width}: requests sent again {t3['link']}"
         assert t3["conn"] and t3["conn"][0][0] == "Verbindungsweg" and all(v for _, v in t3["conn"]), f"{width}: connection section {t3}"
         for sec, s in r["settings"].items():

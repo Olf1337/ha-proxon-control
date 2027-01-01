@@ -1105,6 +1105,29 @@ def check(page, data: dict) -> dict:
         out.link.push(m ? [text('link-val'), m.hidden, m.querySelectorAll('li').length, text('navsum-conn')] : null); }}
       out.linkWide = s.getElementById('page-conn').scrollWidth <= s.getElementById('page-conn').clientWidth + 1;
       p._config = e0; p.hass = h0; await new Promise(r => setTimeout(r, 60));
+      // the report to copy: with the clipboard, by the old way without it, and by hand; rooms by number, never by name
+      const clip = Object.getOwnPropertyDescriptor(navigator, 'clipboard'), exec = document.execCommand, rep = out.report = {{}}, rm = e0.rooms[0].n;
+      const ids = {{ HeimnetzWiederholt: lk, [`NBE${{rm}}HeiztNicht`]: 'binary_sensor.rep_panel', [`NBE${{rm}}Schimmelgefahr`]: 'binary_sensor.rep_mold', Stoerung: 'binary_sensor.rep_fault' }};
+      const on = (id, attributes = {{}}) => ({{ [id]: {{ entity_id: id, state: 'on', attributes }} }});
+      p._config = {{ ...e0, unit: 'Haus Muster', version: '9.9.9', entities: {{ ...e0.entities, ...ids }} }};
+      p.hass = {{ ...h0, config: {{ ...h0.config, version: '2026.12.3' }}, states: {{ ...h0.states, ...on('binary_sensor.rep_panel'), ...on('binary_sensor.rep_mold'),
+        ...on('binary_sensor.rep_fault', {{ fault_1: '0x0000', fault_2: '0x0010', hot_water_module: [], last_fault: {{ time: '2026-12-30T08:15:00+00:00', fault_2: '0x0010' }} }}),
+        [lk]: {{ entity_id: lk, state: '1', attributes: {{ level: 'good', requests: 5700, sent_again: 12 }} }} }} }};
+      await new Promise(r => setTimeout(r, 60));
+      const names = e0.rooms.map(x => (p._room(x.n) || {{}}).name).filter(Boolean), go = s.getElementById('report-copy'), said = () => s.getElementById('toast-text').textContent;
+      rep.before = s.getElementById('report-text').hidden; let got = null;
+      Object.defineProperty(navigator, 'clipboard', {{ configurable: true, value: {{ writeText: async x => {{ got = x; }} }} }});
+      go.click(); await new Promise(r => setTimeout(r, 60));
+      rep.text = got; rep.shown = !s.getElementById('report-text').hidden && s.getElementById('report-text').textContent === got;
+      rep.names = names.filter(x => got.includes(x)); rep.n = names.length; rep.said = [said()];
+      Object.defineProperty(navigator, 'clipboard', {{ configurable: true, value: undefined }});
+      let marked = null; document.execCommand = () => {{ const a = s.activeElement; marked = a && a.value; return true; }};
+      go.click(); await new Promise(r => setTimeout(r, 60)); rep.old = marked === got; rep.said.push(said());
+      document.execCommand = () => false; go.click(); await new Promise(r => setTimeout(r, 60)); rep.said.push(said());
+      rep.left = s.querySelectorAll('textarea[readonly]').length;
+      rep.wide = s.getElementById('page-conn').scrollWidth <= s.getElementById('page-conn').clientWidth + 1;
+      document.execCommand = exec; if (clip) Object.defineProperty(navigator, 'clipboard', clip); else delete navigator.clipboard;
+      p._hideToast(); s.getElementById('report-text').hidden = true; p._config = e0; p.hass = h0; await new Promise(r => setTimeout(r, 60));
       out.conn = [...s.querySelectorAll('.val-row')].map(b => [b.querySelector('.row-label').textContent, b.querySelector('.row-val').textContent]);
       p._tab('home'); await new Promise(r => setTimeout(r, 600)); return out;
     }}""")

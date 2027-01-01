@@ -67,6 +67,9 @@ const TEXT = {
     stopMid: "Die Wärmepumpe schaltet ab, wenn die Mitte das Soll erreicht (gelernt). Danach richtet sich „voll um“.",
     stopUnknown: "Noch nicht gesehen, bei welchem Fühler die Wärmepumpe abschaltet. Bis dahin rechnet „voll um“ mit dem wärmeren.",
     fold: { less: "Weniger zeigen", more: "Mehr zeigen" },
+    report: { go: "Bericht kopieren", label: "Bericht", hint: "Kurzer Text für GitHub oder das Forum: Versionen, Verbindung, Störungen und Hinweise. Ohne Geräte-ID, Zugangsdaten und Raumnamen.",
+      done: "Bericht kopiert. Du kannst ihn jetzt einfügen.", byHand: "Kopieren ging hier nicht. Bitte den Text markieren und kopieren.",
+      way: "Verbindung", ways: { local: "Heimnetz", cloud: "Proxon-Server", demo: "Demo-Anlage", bridge: "Bridge-Add-on" }, mode: "Betriebsart", faults: "Störungen", last: "Letzte Störung", notes: "Hinweise", none: "keine", yes: "ja", room: "Raum" },
     link: { label: "Wiederholte Anfragen", day: "In den letzten 24 Stunden", val: "{r} von {n}, {l}", good: "gut", some: "erhöht", many: "zu viele", wait: "wird noch gezählt", short: "viele Anfragen wiederholt",
       why: { some: "Ab und zu geht im Heimnetz eine Antwort der Anlage verloren. Die Anfrage wird dann wiederholt, du merkst davon nichts.", many: "Im Heimnetz gehen viele Antworten der Anlage verloren. Einzelne Abfragen können deshalb ausfallen." },
       tips: ["Läuft noch etwas, das mit der Anlage spricht, zum Beispiel eine zweite Proxon-Integration? Zum Test abschalten.", "Anderes LAN-Kabel und anderen Anschluss am Switch probieren.", "Hängt die Anlage über WLAN oder Powerline am Netz? Ein Kabel ist zuverlässiger."] },
@@ -76,7 +79,7 @@ const TEXT = {
     rp: { copy: "Auf andere Räume übertragen", copyTo: "Diesen Plan übernehmen für:", copyAll: "Alle", copyGo: "Übertragen", copied: "Plan auf {n} Räume übertragen", comfort: "Komfort", eco: "Absenkung", wd: "Mo–Fr", we: "Sa–So", add: "+ Zeit", none: "ganztags Absenkung", saved: "Gespeichert",
       hint: "In den Zeiten gilt Komfort, sonst Absenkung. Am Bedienteil geänderte Werte bleiben bis zum nächsten Wechsel. Pausiert im Urlaubs- und Partymodus.", paused: "pausiert (Urlaub oder Party)" },
     find: { ph: "Einstellung suchen", none: "Nichts gefunden. Versuch es mit einem anderen Wort.", count: "{n} Treffer", room: "Zuhause, dann den Raum antippen", opts: "Optionen der Integration in Home Assistant",
-      words: { auto: "Pause anhalten Kundendienst Wartung stoppen", data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen Handy Nachricht Benachrichtigung", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", legcheck: "Meldung Warnung abschalten Legionellenprüfung", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
+      words: { copy: "Issue GitHub Forum Fehler melden Rückmeldung Diagnose", auto: "Pause anhalten Kundendienst Wartung stoppen", data: "Stromausfall Backup Sicherung wiederherstellen zurückholen exportieren importieren", look: "Design Aussehen Farbe Thema Wand-Tablet", quick: "Knopf Taste Schalter Taster NFC Widget Sprache Kochen Handy Nachricht Benachrichtigung", holiday: "Abwesend Ferien Reise", water: "Speicher Boiler Dusche", vent: "Luft Lüfter Ventilator", schedule: "Zeitplan Wochenplan", rplan: "Zeitplan Raumplan Heizzeiten", conn: "Netzwerk Internet Heimnetz", night: "Absenkung Schlafen", coolrel: "Klima Sommer", heatlock: "Wärmeelement Heizpanel", window: "Lüften offen", mold: "Feuchte Schimmel", legcheck: "Meldung Warnung abschalten Legionellenprüfung", cooldew: "Kondenswasser Feuchte", party: "Gäste Besuch", solar: "Photovoltaik Sonne Solar", pvcool: "Photovoltaik Sonne Solar", price: "Tarif Tibber", T300DisplayStandby: "Bildschirm Standby Speicher T300" },
       rooms: [["Grenzen für das Soll", "niedrigstes höchstes Raum Kinderzimmer"], ["Leistung des Wärmeelements", "Watt Heizpanel Verbrauch"]],
       options: [["Wetter für den Wochen-Ausblick", "Außenfühler Außentemperatur Wetterdienst Entität"], ["Fester Strompreis", "Kosten Euro Cent"], ["Sensor für den Strompreis", "Tarif Tibber"], ["Sensor für Solarüberschuss", "Photovoltaik PV Einspeisung"], ["Räume im Obergeschoss oder Keller", "Etage Stockwerk Geschoss"], ["Monatsbericht und Wochenbericht", "Benachrichtigung Handy senden"], ["Verbindung und IP-Adresse", "Heimnetz Bridge Cloud"], ["Abfrageintervall", "Sekunden aktualisieren"], ["Nur lesen", "Schreiben sperren"], ["Leistung von Warmwasser-Wärmepumpe und Heizstab", "Watt"]] },
     news: { step: "Neu: {n} von {m}", skip: "Überspringen", updated: "Neue Version. Die Seite lädt neu …",
@@ -123,6 +126,7 @@ const TEXT = {
         simpleset: ["Lieber weniger auf der Seite?", "Unter Darstellung schaltest du die „Einfache Ansicht“ ein: nur Räume, Warmwasser und Lüftungsstufe. Sie gilt nur für dich, zurück geht es unten auf der Seite."],
         fold: ["Karten einklappen", "Mit „Weniger zeigen“ werden die Karten „Lüftungsanlage“ und „Warmwasser“ kurz: nur noch das Wichtigste und der Schalter. Das gilt nur für dich, „Mehr zeigen“ klappt sie wieder auf."],
         linkq: ["Wie gut ist die Verbindung?", "Geht im Heimnetz eine Antwort der Anlage verloren, wird noch einmal gefragt. Hier steht, wie oft das vorkommt, und was du prüfen kannst, wenn es zu viel wird."],
+        report: ["Bericht kopieren", "Für eine Rückmeldung auf GitHub oder im Forum: ein kurzer Text mit Versionen, Verbindung, Störungen und Hinweisen. Ohne Geräte-ID, Zugangsdaten und Raumnamen."],
         activity: ["Proxon in „Aktivität“", "Home Assistant zeigt unter Aktivität jetzt ganze Sätze: Schnellaktion gestartet, Warmwasser geladen, Filter gewechselt, Störung, Änderung am Gerät."],
         dknav: ["Leitstand: Sprungleiste", "Direkt zu Anlage, Luft, Warmwasser oder Räumen springen. Die Leiste zeigt auch, wo du gerade bist."],
         outage: ["Nach einem Stromausfall", "War die Anlage länger nicht erreichbar und sind danach Einstellungen anders, erscheint ein Hinweis. Der Stand von vorher steht hier und lässt sich zurückholen."],
@@ -381,6 +385,9 @@ const TEXT = {
     stopMid: "The heat pump stops when the middle reaches the target (learned), and \"full at\" follows it.",
     stopUnknown: "Not seen yet which temperature stops the heat pump, until then \"full at\" uses the warmer one.",
     fold: { less: "Show less", more: "Show more" },
+    report: { go: "Copy report", label: "Report", hint: "A short text for GitHub or the forum: versions, connection, faults and notices. Without the Device ID, the login and the names of rooms.",
+      done: "Report copied. You can paste it now.", byHand: "Copying didn't work here. Please select the text and copy it.",
+      way: "Connection", ways: { local: "home network", cloud: "Proxon server", demo: "demo unit", bridge: "bridge add-on" }, mode: "Operating mode", faults: "Faults", last: "Last fault", notes: "Notices", none: "none", yes: "yes", room: "Room" },
     link: { label: "Requests sent again", day: "In the last 24 hours", val: "{r} of {n}, {l}", good: "good", some: "raised", many: "too many", wait: "still counting", short: "many requests sent again",
       why: { some: "Now and then an answer of the unit gets lost in the home network. The request is then sent again, you don't notice it.", many: "Many answers of the unit get lost in the home network. Single readings may fail because of it." },
       tips: ["Is something else talking to the unit, a second Proxon integration for example? Switch it off for a test.", "Try another network cable and another port on the switch.", "Is the unit connected over Wi-Fi or powerline? A cable is more reliable."] },
@@ -390,7 +397,7 @@ const TEXT = {
     rp: { copy: "Copy to other rooms", copyTo: "Use this plan for:", copyAll: "All", copyGo: "Copy", copied: "Plan copied to {n} rooms", comfort: "Comfort", eco: "Setback", wd: "Mon–Fri", we: "Sat–Sun", add: "+ period", none: "setback all day", saved: "Saved",
       hint: "Comfort within the periods, setback otherwise. A change at the room panel stays until the next switch. Paused in holiday and party mode.", paused: "paused (holiday or party)" },
     find: { ph: "Search settings", none: "Nothing found. Try another word.", count: "{n} {n|result|results}", room: "Home, then tap the room", opts: "Options of the integration in Home Assistant",
-      words: { auto: "pause hold service technician stop", data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button switch NFC widget voice cooking phone message notification", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
+      words: { copy: "issue GitHub forum report a problem feedback diagnostics", auto: "pause hold service technician stop", data: "power cut backup restore put back export import", look: "design appearance colour color theme wall tablet", quick: "button switch NFC widget voice cooking phone message notification", holiday: "away vacation travel", water: "tank boiler shower", vent: "air fan", schedule: "time plan weekly", rplan: "time plan heating times", conn: "network internet", night: "setback sleep", coolrel: "climate summer", heatlock: "heating panel", window: "open airing", mold: "humidity mould mold", cooldew: "condensation humidity", party: "guests", solar: "photovoltaic sun solar", pvcool: "photovoltaic sun solar", price: "tariff tibber", T300DisplayStandby: "screen standby tank T300" },
       rooms: [["Limits for the target", "lowest highest room children"], ["Heating panel power", "watt consumption"]],
       options: [["Weather for the week ahead", "outdoor sensor temperature entity"], ["Fixed electricity price", "cost euro cent"], ["Electricity price sensor", "tariff tibber"], ["Solar surplus sensor", "photovoltaic pv feed-in"], ["Rooms on the upper floor or in the basement", "upstairs storey"], ["Monthly and weekly report", "notification phone send"], ["Connection and IP address", "home network bridge cloud"], ["Query interval", "polling seconds refresh"], ["Read only", "lock writing"], ["Power of the hot-water heat pump and immersion heater", "watt"]] },
     news: { step: "New: {n} of {m}", skip: "Skip", updated: "New version. The page reloads …",
@@ -437,6 +444,7 @@ const TEXT = {
         simpleset: ["Rather less on the page?", "Under Look you switch on the \"Simple view\": only rooms, hot water and the fan level. It is for your user only, the way back is at the bottom of the page."],
         fold: ["Fold the cards", "\"Show less\" makes the cards \"Ventilation unit\" and \"Hot water\" short: only what matters most and the switch. It is for your user only, \"Show more\" opens them again."],
         linkq: ["How good is the connection?", "When an answer of the unit gets lost in the home network, it is asked again. Here you see how often that happens, and what to check when it gets too much."],
+        report: ["Copy report", "For feedback on GitHub or in the forum: a short text with versions, connection, faults and notices. Without the Device ID, the login and the names of rooms."],
         activity: ["Proxon in Activity", "Under Activity, Home Assistant now shows whole sentences: quick action started, hot water heated, filter changed, fault, change made at the unit."],
         dknav: ["Control desk: jump bar", "Go straight to unit, air, hot water or rooms. The bar also shows where you are."],
         outage: ["After a power cut", "If the unit was unreachable for a while and settings differ afterwards, a notice shows. The settings from before are listed here and can be put back."],
@@ -751,7 +759,7 @@ const SETTINGS = [
   { id: "coolrel", color: "#3b82d6", rows: [["switch", "GlobalKuehlungFreigabe"], ["jump", "PVKuehlung", "pvcool"], ["jump", "Nachtkuehlung", "cooling"]] },
   { id: "night", color: "#6e6ad6", rows: [["switch", "NachtabsenkungAktiv"], ["num", "NachtabsenkungTemperatur"], ["time", "NachtabsenkungStart"], ["time", "NachtabsenkungEnde"]] },
   // read only: how the page reaches the unit, how fast it answers, its last answer and its clock
-  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["link", "HeimnetzWiederholt"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"]] },
+  { id: "conn", color: "#6f7f8f", rows: [["val", "Antwortzeit_path"], ["val", "Antwortzeit"], ["link", "HeimnetzWiederholt"], ["val", "LetzteAbfrage"], ["val", "Uhr"], ["val", "UhrAbweichung"], ["report", "Antwortzeit_path"]] },
 ];
 const AUTO_COLOR = "#187566";
 const icon = (id, color) => `<span class="ico" style="background:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ICONS[id]}"/></svg></span>`;
@@ -1124,6 +1132,7 @@ svg.e-rec { width: 100%; height: 76px; display: block; overflow: visible; }
 .fv-pick .a { fill: var(--fg); opacity: .16; } .fv-pick .l { fill: var(--fg); opacity: .3; } .fv-pick .u { fill: var(--accent); opacity: .75; } .fv-pick .w { fill: var(--warm); opacity: .7; }
 .fv-pick:active { transform: scale(.985); }
 @media (hover: hover) { :host .fv-pick:hover { color: var(--accent); border-color: var(--accent); } }
+.report { margin: 6px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--line); color: var(--fg); font: 500 var(--fs-xs)/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .link-tips { margin: 6px 0 12px; padding-left: 18px; display: grid; gap: 6px; color: var(--fg-2); font-size: var(--fs-s); line-height: 1.45; }
 .nw-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 :host .nw-acts .chip:hover, :host .nw-link:hover { color: var(--accent); border-color: var(--accent); }
@@ -1307,6 +1316,8 @@ svg.hpd.tl .tl-n { font-weight: 650; fill: var(--fg-2); letter-spacing: 0; text-
 .day::after { content: "›"; color: var(--fg-3); font-size: var(--fs-l); margin-left: 4px; }
 .textbtn { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 14px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 .textbtn.warn { color: var(--danger); }
+#report-copy { padding-bottom: 2px; } #report-copy + .hint { margin-top: 0; }
+@media (hover: hover) { #report-copy:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .phase { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .phase-times { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--fg-2); }
 .menu { width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; cursor: pointer; display: grid; place-items: center; margin-left: -8px; }
@@ -2411,7 +2422,7 @@ const WHATS_NEW = ["2.0"];  // versions (major.minor) that tell what's new once
 const TOUR_KEY = "proxon_control_tour";
 // what's new: shown once as a short tour (each one at its place, or skipped); [id, tab, element, settings section]. The ids a
 // user has seen are kept in the frontend data; a new feature gets a line here and its texts under news.items
-const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"]];
+const NEWS = [["warm", "home", "floors"], ["mold", "settings", "ah-mold", "mold"], ["rooms", "home", "floors"], ["review", "review", "tab-review"], ["energy", "energy", "e-grid"], ["kiosk", "settings", "k-open", "look"], ["t300", "settings", "out-T300DisplayStandby", "water"], ["faults", "review", "e-fl-card"], ["bypass", "settings", "out-BypassMinFrischluft", "vent"], ["flow", "energy", "e-flow-card"], ["changes", "review", "e-ch-card"], ["rpcopy", "settings", "ah-rplan", "rplan"], ["quick", "home", "qa"], ["snap", "settings", "snap-save", "data"], ["fx", "review", "e-ch-card"], ["fwlog", "review", "e-fw-card"], ["cooldew", "settings", "ah-cooldew", "cooldew"], ["outage", "settings", "snap-save", "data"], ["outdoor", "home", "unit-card"], ["dknav", "home", "dk-nav"], ["find", "settings", "sa-q"], ["why", "home", "unit-card"], ["wlog", "review", "e-wl-card"], ["runs", "home", "unit-card"], ["trial", "review", "e-tr-card"], ["trialn", "review", "e-tr-card"], ["relief", "settings", "look-look", "look"], ["accent", "settings", "look-relief_accent", "look"], ["roomcard", "home", "floors"], ["ktank", "settings", "k-open", "look"], ["quickall", "home", "qa"], ["quickcard", "home", "qa"], ["quicktell", "settings", "qa-add", "quick"], ["legcheck", "settings", "ah-legcheck", "legcheck"], ["marks", "home", "floors"], ["units", "home", "h-title"], ["unitsw", "home", "h-unit"], ["activity", "home", "status"], ["pause", "settings", "ps-card", "auto"], ["cmpunits", "energy", "e-units-card"], ["roomrow", "home", "floors"], ["roomsize", "settings", "look-rooms_size", "look"], ["cardmode", "home", "floors"], ["co2own", "home", "unit"], ["simpleset", "settings", "simple-go", "look"], ["fold", "home", "unit-fold"], ["linkq", "settings", "link-row", "conn"], ["report", "settings", "report-copy", "conn"]];
 const NEWS_KEY = "proxon_control_news";
 let LOADED_BUILD = null;  // the build of this script (the first one the page saw): another one later means an update  // the tour was taken (frontend/set_user_data)
 // the tour's stops: the tab and the section (left out when the look doesn't show it)
@@ -5040,6 +5051,7 @@ class ProxonPanel extends HTMLElement {
     const fresh = NEWS.filter(n => !seen.includes(n[0]) && this.t.news.items[n[0]] && (n[0] !== "dknav" || this._dkPhone()) && (!["unitsw", "cmpunits"].includes(n[0]) || this._several)
       && (n[0] !== "co2own" || !(this.num("CurrentCO2") > 0))  // only where the unit has no CO₂ sensor
       && (n[0] !== "linkq" || this.id("HeimnetzWiederholt"))  // only in the home network
+      && (n[0] !== "report" || this.id("Antwortzeit_path"))
       && (n[0] !== "fold" || !this.hasAttribute("desk")));  // the control desk has no cards to fold
     if (!fresh.length || !this._built || !this.$("sheet").hidden || !this.$("tour").hidden) return;
     this._tourStart(fresh);
@@ -5384,6 +5396,7 @@ class ProxonPanel extends HTMLElement {
       if (kind === "button") return `<button class="textbtn warn" id="btn-${key}">${this._label(key)}</button>`;
       if (kind === "val") return `<button class="row val-row" data-k="${key}"><span class="row-label">${this._label(key)}</span><span class="num row-val" id="val-${key}"></span></button>`;
       if (kind === "link") return `<button class="row val-row" id="link-row" data-link data-k="${key}"><span class="row-label">${t.link.label}<small>${t.link.day}</small></span><span class="num row-val" id="link-val"></span></button><div id="link-more" hidden></div>`;
+      if (kind === "report") return `<button class="textbtn" id="report-copy">${t.report.go}</button><p class="hint">${t.report.hint}</p><pre class="report" id="report-text" tabindex="0" aria-label="${t.report.label}" hidden></pre>`;
       if (kind === "rplan") return `<div class="rp" id="rplan"></div><p class="hint">${t.rp.hint}</p>`;
       if (kind === "jump") return `<button class="day jump" data-open="${arg}"><span>${t.s[arg]}</span><span class="num" id="jump-${arg}"></span></button>`;
       return t.days.map((name, d) => `<button class="day sched" id="day-${d}"><span>${name}</span><span class="num" id="day-sum-${d}"></span></button>`).join("");
@@ -5507,6 +5520,7 @@ class ProxonPanel extends HTMLElement {
     }
     for (let d = 0; d < 7; d++) { const b = v.querySelector(`#day-${d}`); if (b) b.addEventListener("click", () => this._sheetDay(d, b)); }
     v.querySelectorAll(".val-row").forEach(b => b.addEventListener("click", () => { const id = this.id(b.dataset.k); if (id) this._history(id, b); }));
+    if (this.$("report-copy")) this.$("report-copy").addEventListener("click", () => this._reportCopy());
     v.querySelectorAll(".jump").forEach(b => b.addEventListener("click", () => {  // the cooling section: open that automation
       this._showSection("auto", true);
       const head = this.$(`ah-${b.dataset.open}`);
@@ -5636,6 +5650,43 @@ class ProxonPanel extends HTMLElement {
     setText(this.$("link-val"), a.level ? fill(L.val, { r: this.fmt(a.sent_again, 0), n: this.fmt(a.requests, 0), l: L[a.level] }) : L.wait);
     more.pxHtml = why ? `<p class="hint">${why}</p>${a.level === "many" ? `<ul class="link-tips">${L.tips.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}` : "";
     setHidden(more, !why);
+  }
+  // the state of the unit as a short text for an issue or the forum. Without the Device ID, the unit's name and the rooms' names:
+  // rooms by their number, and only what is listed here
+  _report() {
+    const t = this.t, R = t.report, A = t.al, f = v => this.fmt(v, 0), c = this._config || {};
+    const way = this.st("Antwortzeit_path"), wa = (way && way.attributes) || {}, ms = this.num("Antwortzeit");
+    const off = !way || ["unavailable", "unknown"].includes(way.state);
+    const lk = this.st("HeimnetzWiederholt"), la = (lk && lk.attributes) || {}, mode = this.st("Betriebsart");
+    const out = [`Proxon Control ${c.version || "?"}, Home Assistant ${(this._hass.config || {}).version || "?"}`,
+      `${R.way}: ${off ? t.unavailable : R.ways[wa.via] || R.ways.bridge}${!off && ms !== null ? `, ${f(ms)} ms` : ""}`];
+    if (la.requests) out.push(`${t.link.label} (24 h): ${fill(t.link.val, { r: f(la.sent_again), n: f(la.requests), l: t.link[la.level] || t.link.wait })}`);
+    if (mode) out.push(`${R.mode}: ${this._hass.formatEntityState ? this._hass.formatEntityState(mode) : mode.state}`);
+    // faults: the hot water module's by name, the unit's by their words
+    const fs = this.st("Stoerung"), fa = (fs && fs.attributes) || {}, words = o => Object.entries(o || {}).filter(([, v]) => /^0x/.test(v) && parseInt(v, 16)).map(([k, v]) => `${k} ${v}`);
+    const faults = fs && fs.state === "on" ? [...(Array.isArray(fa.hot_water_module) ? fa.hot_water_module : []), ...words(fa)] : [];
+    out.push(`${R.faults}: ${fs ? faults.join(", ") || (fs.state === "on" ? R.yes : R.none) : t.unavailable}`);
+    if (fa.last_fault) out.push(`${R.last}: ${String(fa.last_fault.time).slice(0, 16).replace("T", " ")} ${words(fa.last_fault).join(", ")}`.trim());
+    const rooms = k => (c.rooms || []).filter(r => this.swOn(`NBE${r.n}${k}`)).map(r => `${R.room} ${r.n}`).join(", ");
+    const named = { panel: () => fill(A.panel, { r: rooms("HeiztNicht") }), mold: () => fill(A.mold, { r: rooms("Schimmelgefahr") }) };
+    const list = (title, rows) => out.push(...(rows.length ? [`${title}:`, ...rows.map(x => `- ${x}`)] : [`${title}: ${R.none}`]));
+    list(R.notes, this._alertList().filter(a => !["t300", "unit"].includes(a.k)).map(a => (named[a.k] ? named[a.k]() : a.k === "outage" ? a.text.replace(/\.\s[^.]+$/, "") : a.text)));
+    list(t.hc.title, this._health().filter(h => h.k && h.k !== "Stoerung" && (h.lvl === "warn" || h.lvl === "bad")).map(h => `${h.name}: ${h.value}${h.note ? `, ${h.note}` : ""}`));
+    return out.join("\n");
+  }
+  async _reportCopy() {
+    const R = this.t.report, text = this._report(), box = this.$("report-text"), btn = this.$("report-copy");
+    setText(box, text); setHidden(box, false);
+    let done = false;
+    try { await navigator.clipboard.writeText(text); done = true; } catch (_) { /* not there without https, as in most home networks */ }
+    if (!done) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.readOnly = true; ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      this.shadowRoot.appendChild(ta); ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, text.length);
+      try { done = document.execCommand("copy"); } catch (_) { /* shown to copy by hand */ }
+      ta.remove(); btn.focus({ preventScroll: true });
+    }
+    this._toast(done ? R.done : R.byHand, null);
   }
   // the line under a section in the list: what matters at a glance
   _secSummary(id) {

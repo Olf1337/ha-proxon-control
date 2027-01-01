@@ -277,7 +277,8 @@ In der Integration dann „Über das Proxon-Bridge-Add-on“ mit Adresse, Port `
 - **Mehrere Proxon-Anlagen im selben Netz:** Die Suche nimmt die, die deine Zugangsdaten annimmt. Klappt das nicht, die IP-Adresse der eigenen Anlage eintragen. Beide nutzen: [Mehrere Anlagen](#mehrere-anlagen).
 - **Docker Desktop (Windows/macOS):** Broadcasts kommen nicht durch – IP-Adresse der Anlage eintragen.
 - **Anmeldung schlägt fehl:** Der Dialog zeigt, was klappt und was nicht, mit einem Text zum Kopieren. Mehr steht unter *Einstellungen → System → Protokolle* und in `/config/proxon_control/helper.log`.
-- **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;
+- **Rückmeldung geben:** Auf der Proxon-Seite kopiert *Einstellungen → Verbindung → Bericht kopieren* einen kurzen Text mit Versionen, Verbindung, Störungen und Hinweisen, ohne Geräte-ID und Raumnamen.
+- **Fehler melden:** [Issue](https://github.com/Olf1337/ha-proxon-control/issues) mit diesem Bericht und den Diagnosedaten (*Proxon Control → ⋮ → Diagnosedaten herunterladen*;
   ohne Passwort und IP-Adresse). Startet die Integration nicht, gibt es keine Diagnosedaten – dann den Bericht aus *Verbindung prüfen* und das Debug-Protokoll
   (*⋮ → Protokolle → Debug-Protokollierung aktivieren*, *Neu laden*, nach 1–2 Minuten wieder ausschalten).
 
