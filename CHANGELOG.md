@@ -5,7 +5,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 
 ## English summary
 
-**Not released yet:**
+**New in 2.4.2b2 (beta):**
 - Faster restart: about 2 instead of 6 seconds (measured with a simulated unit)
   - Home network: the unit is first tried at its last address, it is searched for only when it doesn't answer there
   - Weekly schedule: read right after the start; its entities have their values a few seconds later
@@ -495,7 +495,7 @@ nobody home).
 
 ## Änderungen im Detail (deutsch)
 
-### Noch nicht veröffentlicht
+### Neu in Version 2.4.2b2 (Beta)
 - Schnellerer Neustart: etwa 2 statt 6 Sekunden (gemessen mit einer simulierten Anlage)
   - Heimnetz: Die Anlage wird zuerst unter ihrer letzten Adresse angesprochen, gesucht wird nur, wenn sie dort nicht antwortet
   - Wochenprogramm: wird gleich nach dem Start gelesen; seine Entitäten haben ihre Werte ein paar Sekunden später
