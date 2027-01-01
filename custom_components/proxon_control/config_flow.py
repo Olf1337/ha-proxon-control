@@ -72,6 +72,7 @@ from .const import (
     DOMAIN,
     ENTRY_MINOR_VERSION,
     ENTRY_VERSION,
+    HA_NOTICES,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     MODES,
@@ -141,8 +142,9 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 data[CONF_WEATHER_ENTITY] = user_input[CONF_WEATHER_ENTITY]
             if user_input.get(CONF_CO2_SENSOR):
                 data[CONF_CO2_SENSOR] = user_input[CONF_CO2_SENSOR]
-            if target := (user_input.get(CONF_REPORT_NOTIFY) or "").strip():
-                data[CONF_REPORT_NOTIFY] = target.removeprefix("notify.")
+            target = (user_input.get(CONF_REPORT_NOTIFY) or "").strip().removeprefix("notify.")
+            if target and target != HA_NOTICES:
+                data[CONF_REPORT_NOTIFY] = target
             if self._login:  # kept only where it differs from the setup (an empty address: find the unit automatically)
                 setup = self.config_entry.data
                 mode, host = user_input.get(CONF_MODE, DEFAULT_MODE), (user_input.get(CONF_LOCAL_HOST) or "").strip()
@@ -214,7 +216,7 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                 vol.Optional(CONF_MONTHLY_REPORT, default=True): BooleanSelector(),
                 vol.Optional(CONF_WEEKLY_REPORT, default=True): BooleanSelector(),
                 vol.Optional(CONF_REPORT_NOTIFY): SelectSelector(SelectSelectorConfig(
-                    options=sorted(self.hass.services.async_services_for_domain("notify")), custom_value=True, mode=SelectSelectorMode.DROPDOWN,
+                    options=sorted(s for s in self.hass.services.async_services_for_domain("notify") if s != HA_NOTICES), custom_value=True, mode=SelectSelectorMode.DROPDOWN,
                 )),
                 **house,
             }

@@ -1339,11 +1339,12 @@ def check(page, data: dict) -> dict:
         const page = (id, unit) => ({ config: { ...was, entry_id: id, unit, name: unit } }), pages = { proxon: page('one', 'Proxon'), 'proxon-einliegerwohnung': page('two', 'Einliegerwohnung') };
         const h = { ...hs, panels: pages };
         // the units side by side in the energy tab: the other unit has twice the power at half the COP
+        const before = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);  // a day outside the running week
         const day = new Date().toISOString().slice(0, 10), e = was.entities, old = pages.proxon.config.entities, near = {}, far = {}, sts = { ...hs.states };
           const vals = { EnergieGesamtWoche: 100, EnergieWarmwasserWPWoche: 20, EnergieHeizstabWoche: 0, StromkostenWoche: 30, COPWaermepumpeHeute: 4 };
           for (const [k, v] of Object.entries(vals)) {
             near[k] = `sensor.near_${k}`; far[k] = `sensor.far_${k}`;
-            const at = (cop, since) => (k === 'COPWaermepumpeHeute' ? { days: [{ d: day.slice(0, 4) + '-01-01', kwh: 999, cop }], today: { d: day, kwh: 40, cop } } : { counting_since: since });
+            const at = (cop, since) => (k === 'COPWaermepumpeHeute' ? { days: [{ d: before, kwh: 999, cop }], today: { d: day, kwh: 40, cop } } : { counting_since: since });
             sts[near[k]] = { state: String(v), attributes: at(4, '2020-01-01T00:00:00Z') };
             sts[far[k]] = { state: String(v * 2), attributes: at(2, new Date().toISOString()) };
           }
@@ -1481,7 +1482,8 @@ def check_card(page, data: dict) -> dict:
       const qa = res.room.quick = { idle: seen(), head: qR.getElementById('q-open').textContent };
       qR.querySelectorAll('.q-b')[1].click(); await nap(5); qk.hass = quick(0, end); qa.run = seen(); qa.more = [...qR.querySelectorAll('.q-m')].map(b => getComputedStyle(b).display !== 'none');
       qR.querySelector('.q-b').click(); await nap(5); qR.querySelector('.q-m').click(); await nap(5); qa.calls = [...sent]; qa.wide = qk.scrollWidth - qk.offsetWidth;
-      await nap(500); let q5 = 0; const mo5 = new MutationObserver(l => { q5 += l.length; }); mo5.observe(qR, { subtree: true, childList: true, characterData: true, attributes: true });
+      for (let i = 0; i < 100 && (i < 10 || qR.querySelector('.roll')); i++) await nap(50);  // until the rolling figure has come to rest
+      let q5 = 0; const mo5 = new MutationObserver(l => { q5 += l.length; }); mo5.observe(qR, { subtree: true, childList: true, characterData: true, attributes: true });
       qk.hass = quick(0, end); await nap(30); mo5.disconnect(); qa.quiet = q5;
       sent.length = 0; qk.hass = quick(0, end, 'x', true); qR.querySelector('.q-m').click(); qR.querySelector('.q-m').click(); await nap(5); qa.once = sent.length;
       let_go(); await nap(5);

@@ -20,7 +20,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import rod as ROD
-from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, CONF_WEEKLY_REPORT, DOMAIN
+from .const import CONF_FIXED_PRICE, CONF_HEAT_COMPARE_PRICE, CONF_MONTHLY_REPORT, CONF_REPORT_NOTIFY, CONF_WEEKLY_REPORT, DOMAIN, HA_NOTICES
 from .units import with_unit
 
 _LOGGER = logging.getLogger(__name__)
@@ -191,6 +191,12 @@ def last_monday(today: date) -> date:
     return today - timedelta(days=today.weekday() + 7)
 
 
+def notify_target(entry: ConfigEntry) -> str | None:
+    """The notify action reports and milestones are also sent to; not Home Assistant's own notices, they would show twice."""
+    target = str(entry.options.get(CONF_REPORT_NOTIFY) or "").strip().removeprefix("notify.")
+    return target if target and target != HA_NOTICES else None
+
+
 class MonthlyReport:
     """Sends the report once a month; remembers the last month sent."""
 
@@ -260,9 +266,9 @@ class MonthlyReport:
     async def _notify(self, title: str, message: str, kind: str) -> None:
         title = with_unit(self.hass, self.entry, title)
         persistent_notification.async_create(self.hass, message, title, f"{DOMAIN}_{kind}_{self.entry.entry_id}")
-        if target := self.entry.options.get(CONF_REPORT_NOTIFY):
+        if target := notify_target(self.entry):
             try:
-                await self.hass.services.async_call("notify", str(target).removeprefix("notify."),
+                await self.hass.services.async_call("notify", target,
                                                     {"title": title, "message": message.replace("**", "").replace("_", "")}, blocking=True)
             except Exception as err:  # noqa: BLE001 - a broken phone target must not stop the report in Home Assistant
                 _LOGGER.warning("Report not sent to notify.%s: %s", target, err)

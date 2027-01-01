@@ -9,6 +9,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.proxon_control import report as R
+from custom_components.proxon_control.milestones import Milestones
 
 from .test_integration import eid, setup
 
@@ -82,8 +83,29 @@ async def test_report_options(hass: HomeAssistant, device) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     field = next(v for k, v in result["data_schema"].schema.items() if k == "report_notify")
     assert "mobile_app_phone" in field.config["options"]
+    assert "persistent_notification" not in field.config["options"]  # Home Assistant's notices: the report is there anyway
     await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 10, "monthly_report": False, "report_notify": "notify.mobile_app_phone"})
     assert entry.options == {"scan_interval": 10, "monthly_report": False, "report_notify": "mobile_app_phone"}
     result = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 10, "monthly_report": True})
     assert entry.options == {"scan_interval": 10}  # on is the default: not stored
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 10, "report_notify": "notify.persistent_notification"})
+    assert entry.options == {"scan_interval": 10}
+
+
+@pytest.mark.parametrize("target", ["persistent_notification", "notify.persistent_notification"])
+async def test_home_assistants_own_notices_as_the_target_dont_show_it_twice(hass: HomeAssistant, device, freezer, target) -> None:
+    freezer.move_to("2026-12-02 10:00:00+01:00")
+    entry = await setup(hass)
+    sent: list[ServiceCall] = []
+    hass.services.async_register("notify", "persistent_notification", sent.append)
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "report_notify": target, "monthly_report": False, "weekly_report": False})
+    await hass.async_block_till_done()
+    entry.runtime_data.heat.d.days = month(2026, 11, 30)
+    await hass.services.async_call("button", "press", {"entity_id": eid(hass, "button", "MonatsberichtSenden")}, blocking=True)
+    notes = [n for n in hass.data["persistent_notification"].values() if n["title"] == "Proxon: November 2026"]
+    assert len(notes) == 1 and sent == []
+    milestones = Milestones(hass, entry.runtime_data, entry)
+    await milestones._tell({"id": "days_30", "kind": "days", "v": 30, "d": "2026-12-02"})
+    assert sent == []

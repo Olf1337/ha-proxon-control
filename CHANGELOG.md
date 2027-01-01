@@ -13,6 +13,7 @@ Was sich in jeder Version geändert hat, die neueste zuerst. Die Release-Hinweis
 - Home network: Settings, Connection shows how many requests of the last 24 hours had to be sent again, rated good, raised or too many
   - From 5 % on with tips on what to check; also a sensor "Requests sent again" and in the diagnostics
 - First visit of a new user: choice between "Only what matters most" (simple view) and "Show everything" (with the tour)
+- Reports and milestones came twice with `persistent_notification` as the additional target; it is no longer offered and skipped where it is set
 
 **New in 2.4.2b1 (beta):**
 - Cards "Ventilation unit" and "Hot water": "Show less" makes them short, "Show more" opens them again
@@ -501,6 +502,7 @@ nobody home).
 - Heimnetz: Einstellungen, Verbindung zeigt, wie viele Anfragen der letzten 24 Stunden wiederholt werden mussten, bewertet mit gut, erhöht oder zu viele
   - Ab 5 % mit Tipps, was man prüfen kann; dazu ein Sensor „Wiederholte Anfragen“ und die Zahlen in der Diagnose
 - Erster Besuch eines neuen Benutzers: Auswahl zwischen „Nur das Wichtigste“ (Einfache Ansicht) und „Alles zeigen“ (mit Rundgang)
+- Berichte und Meilensteine kamen doppelt, wenn als zusätzliches Ziel `persistent_notification` eingestellt war; es wird nicht mehr angeboten und übersprungen, wo es eingestellt ist
 
 ### Neu in Version 2.4.2b1 (Beta)
 - Karten „Lüftungsanlage“ und „Warmwasser“: „Weniger zeigen“ macht sie kurz, „Mehr zeigen“ klappt sie wieder auf

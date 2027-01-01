@@ -19,7 +19,8 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_REPORT_NOTIFY, DOMAIN
+from .const import DOMAIN
+from .report import notify_target
 from .units import is_main, with_unit
 
 _LOGGER = logging.getLogger(__name__)
@@ -180,8 +181,8 @@ class Milestones:
         title = with_unit(self.hass, self.entry, t["title"])
         own = "" if is_main(self.hass, self.entry) else f"_{self.entry.entry_id}"
         persistent_notification.async_create(self.hass, text, title, f"{DOMAIN}_milestone_{m['id']}{own}")
-        if target := self.entry.options.get(CONF_REPORT_NOTIFY):
+        if target := notify_target(self.entry):
             try:
-                await self.hass.services.async_call("notify", str(target), {"title": title, "message": label(m, lang)}, blocking=True)
+                await self.hass.services.async_call("notify", target, {"title": title, "message": label(m, lang)}, blocking=True)
             except Exception as err:  # noqa: BLE001 - a broken phone target must not stop the milestones
                 _LOGGER.warning("Milestone not sent to notify.%s: %s", target, err)
